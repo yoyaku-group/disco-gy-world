@@ -45,3 +45,7 @@ tiles/
 # Generated heightmaps (build artifacts, regenerate with heightmap_generator.py)
 packages/web/public/data/genre_heightmap.png
 .claude/worktrees/
+
+# SQLite write-ahead log and shared memory, live runtime files
+*.db-shm
+*.db-wal
