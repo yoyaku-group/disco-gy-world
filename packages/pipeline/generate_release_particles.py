@@ -7,12 +7,15 @@ Outputs a compact binary format for efficient frontend loading.
 
 import json
 import os
-import struct
-from collections import defaultdict
+from pathlib import Path
 
-RELEASES_JSONL = os.path.expanduser("~/repos/discoworld/data/processed/electronic_releases.jsonl")
-WORLD_JSON = os.path.expanduser("~/repos/discoworld/packages/web/public/data/world.json")
-OUTPUT_JSON = os.path.expanduser("~/repos/discoworld/packages/web/public/data/release_particles.json")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+WEB_DATA = PROJECT_ROOT / "packages" / "web" / "public" / "data"
+RELEASES_JSONL = PROJECT_ROOT / "data" / "processed" / "electronic_releases.jsonl"
+WORLD_JSON = WEB_DATA / "world.json"
+OUTPUT_JSON = WEB_DATA / "release_particles.json"
+
+MAX_PARTICLES = 50000  # Limit for frontend performance
 
 # Load genre positions from world.json
 with open(WORLD_JSON) as f:
@@ -91,65 +94,69 @@ def get_position_for_styles(styles):
     return {"x": x, "y": 0, "z": z, "color": color}
 
 
-# Process releases
-print("Generating release particles...")
-particles = []
-MAX_PARTICLES = 50000  # Limit for frontend performance
-vinyl_only = True
+def generate(releases_path=RELEASES_JSONL, output_path=OUTPUT_JSON):
+    """Read the ingested releases and write one particle per playable vinyl."""
+    print("Generating release particles...")
+    particles = []
+    vinyl_only = True
 
-count = 0
-with open(RELEASES_JSONL) as f:
-    for line in f:
-        r = json.loads(line)
+    count = 0
+    with open(releases_path) as f:
+        for line in f:
+            r = json.loads(line)
 
-        # Must have YouTube for playability
-        if not r.get("videos"):
-            continue
-
-        # Prefer vinyl
-        if vinyl_only:
-            is_vinyl = False
-            for fmt in r.get("formats", []):
-                name = fmt.get("name", "").lower()
-                descs = [d.lower() for d in fmt.get("descriptions", [])]
-                if name == "vinyl" or '12"' in descs or '10"' in descs or '7"' in descs:
-                    is_vinyl = True
-                    break
-            if not is_vinyl:
+            # Must have YouTube for playability
+            if not r.get("videos"):
                 continue
 
-        pos = get_position_for_styles(r.get("styles", []))
-        year = int(r["year"]) if r.get("year", "").isdigit() else 2000
+            # Prefer vinyl
+            if vinyl_only:
+                is_vinyl = False
+                for fmt in r.get("formats", []):
+                    name = fmt.get("name", "").lower()
+                    descs = [d.lower() for d in fmt.get("descriptions", [])]
+                    if name == "vinyl" or '12"' in descs or '10"' in descs or '7"' in descs:
+                        is_vinyl = True
+                        break
+                if not is_vinyl:
+                    continue
 
-        artists_str = ", ".join(a["name"] for a in r.get("artists", [])[:2])
-        label_str = r["labels"][0]["name"] if r.get("labels") else ""
+            pos = get_position_for_styles(r.get("styles", []))
+            year = int(r["year"]) if r.get("year", "").isdigit() else 2000
 
-        particles.append({
-            "id": r["id"],
-            "x": round(pos["x"], 2),
-            "z": round(pos["z"], 2),
-            "year": year,
-            "color": pos["color"],
-            "artist": artists_str[:50],
-            "title": r["title"][:60],
-            "label": label_str[:40],
-            "yt": r["videos"][0]["url"] if r["videos"] else "",
-        })
+            artists_str = ", ".join(a["name"] for a in r.get("artists", [])[:2])
+            label_str = r["labels"][0]["name"] if r.get("labels") else ""
 
-        count += 1
-        if count >= MAX_PARTICLES:
-            break
-        if count % 10000 == 0:
-            print(f"  {count:,} particles generated...")
+            particles.append({
+                "id": r["id"],
+                "x": round(pos["x"], 2),
+                "z": round(pos["z"], 2),
+                "year": year,
+                "color": pos["color"],
+                "artist": artists_str[:50],
+                "title": r["title"][:60],
+                "label": label_str[:40],
+                "yt": r["videos"][0]["url"] if r["videos"] else "",
+            })
 
-print(f"\nGenerated {len(particles)} release particles")
+            count += 1
+            if count >= MAX_PARTICLES:
+                break
+            if count % 10000 == 0:
+                print(f"  {count:,} particles generated...")
 
-output = {
-    "meta": {"count": len(particles), "vinyl_only": vinyl_only},
-    "particles": particles,
-}
+    print(f"\nGenerated {len(particles)} release particles")
 
-with open(OUTPUT_JSON, "w") as f:
-    json.dump(output, f)
+    output = {
+        "meta": {"count": len(particles), "vinyl_only": vinyl_only},
+        "particles": particles,
+    }
 
-print(f"Written to {OUTPUT_JSON} ({os.path.getsize(OUTPUT_JSON) / 1024 / 1024:.1f} MB)")
+    with open(output_path, "w") as f:
+        json.dump(output, f)
+
+    print(f"Written to {output_path} ({os.path.getsize(output_path) / 1024 / 1024:.1f} MB)")
+
+
+if __name__ == "__main__":
+    generate()

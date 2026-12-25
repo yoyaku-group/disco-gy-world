@@ -1,0 +1,3 @@
+# Everything needed to run packages/api/tests.
+-r requirements.txt
+pytest>=8,<10

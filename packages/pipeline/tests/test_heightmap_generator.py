@@ -4,21 +4,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+import numpy as np
 import pytest
-
-try:
-    import numpy as np
-    from heightmap_generator import (
-        point_in_polygon,
-        build_territory_lookup,
-        OCEAN_LEVEL,
-        HEIGHTMAP_SIZE,
-    )
-    HAS_NUMPY = True
-except ImportError:
-    HAS_NUMPY = False
-
-pytestmark = pytest.mark.skipif(not HAS_NUMPY, reason="numpy/scipy not available")
+from heightmap_generator import (
+    point_in_polygon,
+    build_territory_lookup,
+    OCEAN_LEVEL,
+    HEIGHTMAP_SIZE,
+)
 
 
 # --- point_in_polygon ---

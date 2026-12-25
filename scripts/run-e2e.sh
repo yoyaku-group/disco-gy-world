@@ -5,7 +5,7 @@
 # Background: prod is behind Cloudflare bot-challenge, so Playwright hits
 # 403 / HTML-not-JSON on URL variants. Running against vite preview
 # bypasses CF entirely and gives reproducible, reliable regression
-# coverage across all 449 lines of e2e/discoworld.spec.js.
+# coverage. The tests are in packages/web/e2e/.
 #
 # Requires: Node 20+, Python 3.11+, API deps + Playwright browsers installed.
 

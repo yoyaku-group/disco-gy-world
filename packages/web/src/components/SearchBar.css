@@ -272,6 +272,19 @@
 
 /* Responsive */
 
+/* Smaller computers and tablets: the view switch takes its room in the header */
+@media (min-width: 769px) and (max-width: 1299px) {
+  .searchbar {
+    min-width: 0;
+  }
+  .searchbar-kbd {
+    display: none;
+  }
+  .searchbar-dropdown {
+    min-width: 320px;
+  }
+}
+
 @media (max-width: 768px) {
   .searchbar {
     flex: 0 1 220px;

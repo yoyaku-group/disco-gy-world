@@ -10,7 +10,7 @@ from taxonomy_bridge import build_bridge, get_genres_for_style, get_styles_for_g
 
 
 @pytest.fixture(scope="module")
-def bridge():
+def bridge(discogs_stats):
     return build_bridge()
 
 

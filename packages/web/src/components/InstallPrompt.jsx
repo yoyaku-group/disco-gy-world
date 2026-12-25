@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 
 export default function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState(null)
-  const [dismissed, setDismissed] = useState(false)
+  const [dismissed, setDismissed] = useState(() => !!sessionStorage.getItem('pwa-install-dismissed'))
   const [isOffline, setIsOffline] = useState(!navigator.onLine)
 
   useEffect(() => {
@@ -10,10 +10,7 @@ export default function InstallPrompt() {
     if (window.matchMedia('(display-mode: standalone)').matches) return
 
     // Check if previously dismissed
-    if (sessionStorage.getItem('pwa-install-dismissed')) {
-      setDismissed(true)
-      return
-    }
+    if (sessionStorage.getItem('pwa-install-dismissed')) return
 
     const handler = (e) => {
       e.preventDefault()

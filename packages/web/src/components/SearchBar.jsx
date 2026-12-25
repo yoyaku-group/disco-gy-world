@@ -247,7 +247,7 @@ export default function SearchBar() {
   // Track which section each index falls in for rendering
   let globalIdx = 0
 
-  const renderGroup = (title, icon, items, type, _accentColor) => {
+  const renderGroup = (title, icon, items, type) => {
     if (items.length === 0) return null
     const startIdx = globalIdx
     const group = (
@@ -349,9 +349,9 @@ export default function SearchBar() {
             globalIdx = 0
             return (
               <>
-                {renderGroup('Genres', null, results.genres, 'genre', '#00e5ff')}
-                {renderGroup('Artists', null, results.artists, 'artist', '#00e5ff')}
-                {renderGroup('Labels', null, results.labels, 'label', '#ffb300')}
+                {renderGroup('Genres', null, results.genres, 'genre')}
+                {renderGroup('Artists', null, results.artists, 'artist')}
+                {renderGroup('Labels', null, results.labels, 'label')}
               </>
             )
           })()}

@@ -130,7 +130,7 @@ export default function useUrlState() {
     const year = params.get('year')
     if (year) {
       const y = parseInt(year, 10)
-      if (!isNaN(y) && y >= 1960 && y <= 2030) {
+      if (!isNaN(y) && y >= 1960 && y <= 2026) {
         state.year = y
       }
     }

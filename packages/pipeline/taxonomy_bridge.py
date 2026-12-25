@@ -14,6 +14,8 @@ from difflib import SequenceMatcher
 
 DATA_DIR = Path(__file__).parent / "data"
 PROJECT_ROOT = Path(__file__).parent.parent.parent
+# Written by ingest_releases.py from a Discogs dump; not in the repository.
+STATS_PATH = PROJECT_ROOT / "data" / "processed" / "stats.json"
 
 # Manual overrides for styles that don't fuzzy-match well
 # key = Discogs style, value = list of world.json genre names
@@ -108,12 +110,11 @@ def load_world_genres() -> list[dict]:
 
 def load_discogs_styles() -> list[str]:
     """Load Discogs electronic styles from stats.json (100 styles)."""
-    stats_path = PROJECT_ROOT / "data" / "processed" / "stats.json"
-    if stats_path.exists():
-        with open(stats_path) as f:
+    if STATS_PATH.exists():
+        with open(STATS_PATH) as f:
             stats = json.load(f)
         return list(stats.get("styles", {}).keys())
-    raise FileNotFoundError(f"stats.json not found at {stats_path}")
+    raise FileNotFoundError(f"stats.json not found at {STATS_PATH}")
 
 
 def fuzzy_match(style: str, genres: list[dict], threshold: float = 0.75) -> list[str]:

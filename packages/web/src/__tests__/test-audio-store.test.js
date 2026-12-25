@@ -8,11 +8,7 @@ vi.mock('../lib/audioAnalyzer', () => ({
 }))
 
 // Mock requestAnimationFrame / cancelAnimationFrame
-let rafCallback = null
-globalThis.requestAnimationFrame = vi.fn((cb) => {
-  rafCallback = cb
-  return 1
-})
+globalThis.requestAnimationFrame = vi.fn(() => 1)
 globalThis.cancelAnimationFrame = vi.fn()
 
 const { default: useAudioStore } = await import('../stores/useAudioStore')
@@ -54,11 +50,25 @@ describe('useAudioStore — Initial state', () => {
 describe('useAudioStore — setPlaying', () => {
   beforeEach(resetAudioStore)
 
-  it('setPlaying(true) auto-switches from off to simulated', () => {
+  // A playing track must not move the visuals with made-up levels: the
+  // simulated mode starts only when the visitor picks it (cycleAudioMode).
+  it('setPlaying(true) keeps the off mode and starts no animation loop', () => {
+    useAudioStore.getState().stopLoop()
+    globalThis.requestAnimationFrame.mockClear()
     useAudioStore.getState().setPlaying(true)
     const s = useAudioStore.getState()
     expect(s.isPlaying).toBe(true)
-    expect(s.audioMode).toBe('simulated')
+    expect(s.audioMode).toBe('off')
+    expect(globalThis.requestAnimationFrame).not.toHaveBeenCalled()
+  })
+
+  it('setPlaying(true) starts the loop when simulated mode is already chosen', () => {
+    useAudioStore.getState().stopLoop()
+    useAudioStore.setState({ audioMode: 'simulated' })
+    globalThis.requestAnimationFrame.mockClear()
+    useAudioStore.getState().setPlaying(true)
+    expect(useAudioStore.getState().audioMode).toBe('simulated')
+    expect(globalThis.requestAnimationFrame).toHaveBeenCalledTimes(1)
   })
 
   it('setPlaying(false) stops playing', () => {

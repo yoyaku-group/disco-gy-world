@@ -2,6 +2,15 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// For every file the service worker keeps: the page gets it only once it is complete.
+// In Safari's engine, leaving the page while a file was passing through blocked the
+// service worker: the next page stayed empty for 70 seconds.
+const wholeFile = {
+  handlerWillRespond: async ({ response }) =>
+    // An opaque answer cannot be read. It can only be a file from the cache, so it is complete.
+    response.type === 'opaque' ? response : new Response(await response.arrayBuffer(), response),
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
@@ -61,31 +70,19 @@ export default defineConfig({
             options: {
               cacheName: 'world-data',
               networkTimeoutSeconds: 5,
+              plugins: [wholeFile],
               expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 7 },
               cacheableResponse: { statuses: [0, 200] }
             }
           },
           {
-            // YouTube / external API calls — network first, fall back to cache
-            urlPattern: /^https:\/\/(www\.googleapis\.com|i\.ytimg\.com|img\.youtube\.com)/,
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'api-cache',
-              expiration: {
-                maxEntries: 100,
-                maxAgeSeconds: 60 * 60 * 24 // 24 hours
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          },
-          {
-            // Google Fonts
+            // Google Fonts. Asked for with CORS, because `wholeFile` reads the answer.
             urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'google-fonts',
+              fetchOptions: { mode: 'cors', credentials: 'omit' },
+              plugins: [wholeFile],
               expiration: {
                 maxEntries: 20,
                 maxAgeSeconds: 60 * 60 * 24 * 365 // 1 year
@@ -101,6 +98,7 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'cdn-cache',
+              plugins: [wholeFile],
               expiration: {
                 maxEntries: 50,
                 maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days

@@ -1,7 +1,8 @@
-fastapi
-uvicorn[standard]
-asyncpg
-pydantic
-httpx
-rapidfuzz
-youtube-search-python
+# Runtime dependencies of the API. Test tools: requirements-dev.txt.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+pydantic>=2.7,<3
+# youtube-search-python passes `proxies=`, an argument httpx 0.28 removed.
+httpx>=0.27,<0.28
+rapidfuzz>=3.9,<5
+youtube-search-python>=1.6.6,<2

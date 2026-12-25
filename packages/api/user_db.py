@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS users (
     access_token TEXT,
     access_secret TEXT,
     avatar_url TEXT,
-    synced_at DATETIME
+    synced_at DATETIME,
+    session_token TEXT
 );
 
 CREATE TABLE IF NOT EXISTS user_collection (
@@ -44,12 +45,34 @@ def _get_user_db_path() -> Path:
     return _USER_DB_PATHS[0]
 
 
+# Columns added to `users` after its first release. CREATE TABLE IF NOT EXISTS
+# leaves an existing table alone, so an older database gets them here.
+_ADDED_USER_COLUMNS = {
+    "session_token": "TEXT",
+}
+
+
+def _upgrade_users(conn: sqlite3.Connection) -> None:
+    """Add the columns an older `users` table lacks. Existing rows are kept."""
+    # Take the write lock before reading the columns: two workers starting
+    # together would otherwise both see the column missing and both add it.
+    conn.execute("BEGIN IMMEDIATE")
+    existing = {row[1] for row in conn.execute("PRAGMA table_info(users)")}
+    for name, sql_type in _ADDED_USER_COLUMNS.items():
+        if name not in existing:
+            conn.execute(f"ALTER TABLE users ADD COLUMN {name} {sql_type}")
+    conn.commit()
+
+
 def init_user_db() -> None:
-    """Create user tables if they don't exist."""
+    """Create the user tables, or bring an older database up to date."""
     db_path = _get_user_db_path()
     conn = sqlite3.connect(db_path)
-    conn.executescript(_SCHEMA)
-    conn.close()
+    try:
+        conn.executescript(_SCHEMA)
+        _upgrade_users(conn)
+    finally:
+        conn.close()
 
 
 @contextmanager

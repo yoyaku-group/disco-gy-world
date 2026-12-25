@@ -91,7 +91,6 @@ export default function ReleaseParticles({ maxCount }) {
     if (posAttr && energy > 0.01) {
       const t = state.clock.elapsedTime
       const beatLift = beat ? 0.4 : 0
-      const particles = data.particles
       for (let i = 0; i < count; i++) {
         const baseY = 0.2 + ((i * 7919) % 1000) / 2000
         // Each particle oscillates slightly, phase-offset by index

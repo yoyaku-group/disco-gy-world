@@ -9,7 +9,6 @@
 [![CI](https://github.com/benjaminbelaga/disco-gy-world/actions/workflows/ci.yml/badge.svg)](https://github.com/benjaminbelaga/disco-gy-world/actions)
 [![AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Data: CC0](https://img.shields.io/badge/data-CC0-green.svg)](DATA-LICENSE.md)
-[![Tests: 346](https://img.shields.io/badge/tests-346-brightgreen.svg)](#testing)
 [![React](https://img.shields.io/badge/React-19-61DAFB.svg?logo=react)](https://react.dev)
 [![Three.js](https://img.shields.io/badge/Three.js-r183-black.svg?logo=three.js)](https://threejs.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688.svg?logo=fastapi)](https://fastapi.tiangolo.com)
@@ -62,11 +61,11 @@ npm install
 npm run dev
 # Open http://localhost:5173
 
-# API (in another terminal)
-cd packages/api
-pip install fastapi uvicorn httpx requests pydantic
-cd ../..
-python3 -m uvicorn packages.api.main:app --port 8000
+# API (in another terminal, from the repository root)
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r packages/api/requirements.txt
+python -m uvicorn packages.api.main:app --port 8787   # the port the web app expects
 
 # Optional: set env vars for Discogs features (see packages/api/main.py for required variables)
 # DISCOGS_CONSUMER_KEY, DISCOGS_CONSUMER_SECRET, DISCOGS_TOKEN
@@ -96,7 +95,7 @@ back to in-memory genre data.
 
 > **Local development only.** This Compose setup is for running the app on your
 > machine — it is **not** the production deployment path. Production is deployed
-> via `discoworld-business/deploy/deploy.sh` (rsync + PM2), not Docker.
+> with a separate tool, not Docker.
 
 > **Note:** The 3D world loads from pre-built static JSON files in `packages/web/public/data/`. No database needed for basic exploration. The SQLite DB is only needed for search, recommendations, and collection features.
 
@@ -124,7 +123,7 @@ python build_db.py
 | Record shops | 7,121 from OpenStreetMap |
 | Labels geocoded | 30,188 across 81 cities |
 | MusicBrainz matches | 80% match rate with cover art |
-| Automated tests | 346 (API, pipeline, frontend, E2E) |
+| Automated tests | API, pipeline, web, end to end ([how to run them](#testing)) |
 | External audio files | Zero — biome audio is procedurally synthesized |
 
 ---
@@ -149,7 +148,7 @@ packages/
 │   ├── routes/        genres, releases, search, auth, collection, recommendations,
 │   │                  artists, cities, labels, shops, paths, taste_profile,
 │   │                  personal_reco, crate_neighbors, contributors, genre_edits
-│   └── tests/         103 API tests
+│   └── tests/         API tests
 └── pipeline/      Python data processing (15+ scripts)
     ├── build_db.py                 Orchestrator (XML → SQLite)
     ├── taxonomy_bridge.py          Discogs ↔ Ishkur genre mapping
@@ -198,7 +197,7 @@ Discogs Monthly Dump (CC0, ~7GB) ──► XML stream parser
 | **Backend** | FastAPI (Python 3.11+) |
 | **Database** | SQLite (main data + user data) |
 | **Testing** | pytest + Vitest + Playwright |
-| **CI** | GitHub Actions (3 parallel test jobs on PR) |
+| **CI** | GitHub Actions (web, API, pipeline and end-to-end jobs on every PR) |
 
 ---
 
@@ -222,21 +221,9 @@ Each biome has its own procedurally generated ambient soundscape — no audio fi
 
 ## Testing
 
-346 automated tests across 4 layers:
-
-```bash
-# API tests (103 tests)
-python3 -m pytest packages/api/tests/ -v
-
-# Pipeline tests (63+ tests)
-python3 -m pytest packages/pipeline/tests/ -v
-
-# Frontend unit tests (137+ tests)
-cd packages/web && npx vitest run
-
-# Playwright E2E browser tests (43+ tests)
-cd packages/web && npx playwright test
-```
+Four layers, all run by CI on every pull request: API and pipeline (pytest), web
+unit tests (Vitest), and end-to-end tests in a real browser (Playwright). The
+commands are in [CONTRIBUTING.md](CONTRIBUTING.md#running-tests).
 
 ---
 

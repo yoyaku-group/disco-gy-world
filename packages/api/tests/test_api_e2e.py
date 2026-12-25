@@ -1,6 +1,20 @@
-"""DiscoWorld API — comprehensive E2E test suite."""
+"""DiscoWorld API — comprehensive E2E test suite.
+
+Release data comes from the small corpus of conftest.py, so the tests name the
+records they expect: an empty answer has the right shape too.
+"""
+
+import json
+import sqlite3
+from pathlib import Path
 
 import pytest
+
+from packages.api.routes import cities, crate_neighbors
+
+CITIES_JSON = (
+    Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "cities.json"
+)
 
 
 # ============================================================================
@@ -139,32 +153,42 @@ class TestReleases:
         assert "offset" in data
         assert data["limit"] == 20
         assert data["offset"] == 0
+        assert data["total"] == len(data["releases"]) == 14
 
     def test_releases_filter_country(self, client):
         r = client.get("/api/releases", params={"country": "Germany"})
         assert r.status_code == 200
         data = r.json()
-        for rel in data["releases"]:
-            assert rel["country"] == "Germany"
+        assert data["total"] == 6
+        assert [rel["country"] for rel in data["releases"]] == ["Germany"] * 6
+
+    def test_releases_filter_style(self, client):
+        r = client.get("/api/releases", params={"style": "House"})
+        assert r.status_code == 200
+        data = r.json()
+        # The whole name of a style: Deep House and Tech House are other styles.
+        assert data["total"] == 6
+        assert [json.loads(rel["styles"]) for rel in data["releases"]] == [["House"]] * 6
 
     def test_releases_filter_year_range(self, client):
         r = client.get("/api/releases", params={"year_min": 2000, "year_max": 2005})
         assert r.status_code == 200
         data = r.json()
-        for rel in data["releases"]:
-            assert 2000 <= rel["year"] <= 2005
+        assert [rel["year"] for rel in data["releases"]] == [2005, 2004, 2003, 2002, 2001, 2000]
 
     def test_releases_filter_label(self, client):
         r = client.get("/api/releases", params={"label": "Svek"})
         assert r.status_code == 200
         data = r.json()
-        assert data["total"] >= 1
+        assert data["total"] == 1
+        assert data["releases"][0]["title"] == "Stockholm"
 
     def test_releases_filter_q(self, client):
         r = client.get("/api/releases", params={"q": "Wink"})
         assert r.status_code == 200
         data = r.json()
-        assert data["total"] >= 1
+        assert data["total"] == 1
+        assert data["releases"][0]["artist"] == "Josh Wink"
 
     def test_releases_pagination(self, client):
         r1 = client.get("/api/releases", params={"limit": 5, "offset": 0})
@@ -173,6 +197,7 @@ class TestReleases:
         assert r2.status_code == 200
         ids1 = {rel["id"] for rel in r1.json()["releases"]}
         ids2 = {rel["id"] for rel in r2.json()["releases"]}
+        assert len(ids1) == len(ids2) == 5
         assert ids1.isdisjoint(ids2), "Pages should not overlap"
 
     def test_releases_limit_cap(self, client):
@@ -190,9 +215,11 @@ class TestRecommendations:
         r = client.get("/api/recommendations/1")
         assert r.status_code == 200
         data = r.json()
-        assert "release" in data
-        assert "recommendations" in data
-        assert isinstance(data["recommendations"], list)
+        assert data["release"]["title"] == "Stockholm"
+        # The closest one first.
+        assert [rec["title"] for rec in data["recommendations"]] == [
+            "Profound Sounds Vol. 1", "Untitled 0",
+        ]
 
     def test_recommendations_not_found(self, client):
         r = client.get("/api/recommendations/999999999")
@@ -209,13 +236,17 @@ class TestUnifiedSearch:
         r = client.get("/api/search/unified", params={"q": "house"})
         assert r.status_code == 200
         data = r.json()
-        assert "query" in data
-        assert "genres" in data
-        assert "artists" in data
-        assert "labels" in data
-        assert isinstance(data["genres"], list)
-        assert isinstance(data["artists"], list)
-        assert isinstance(data["labels"], list)
+        assert data["query"] == "house"
+        assert len(data["genres"]) == 8
+        assert all("house" in genre["name"].lower() for genre in data["genres"])
+        assert [label["name"] for label in data["labels"]] == ["Ruffhouse Records"]
+        assert data["artists"] == []
+
+    def test_unified_search_artist(self, client):
+        r = client.get("/api/search/unified", params={"q": "wink"})
+        assert r.status_code == 200
+        [artist] = r.json()["artists"]
+        assert (artist["name"], artist["release_count"]) == ("Josh Wink", 1)
 
     def test_unified_search_no_query(self, client):
         r = client.get("/api/search/unified")
@@ -223,10 +254,11 @@ class TestUnifiedSearch:
 
     def test_unified_search_genre_has_score(self, client):
         r = client.get("/api/search/unified", params={"q": "techno"})
-        data = r.json()
-        if data["genres"]:
-            assert "score" in data["genres"][0]
-            assert "slug" in data["genres"][0]
+        genres = r.json()["genres"]
+        assert len(genres) > 0
+        for genre in genres:
+            assert genre["slug"]
+            assert genre["score"] > 0
 
 
 # ============================================================================
@@ -239,10 +271,9 @@ class TestArtists:
         r = client.get("/api/artists/The Persuader/releases")
         assert r.status_code == 200
         data = r.json()
-        assert "artist" in data
-        assert "releases" in data
-        assert "total" in data
-        assert data["total"] >= 1
+        assert data["artist"] == "The Persuader"
+        assert data["total"] == 1
+        assert data["releases"][0]["title"] == "Stockholm"
 
     def test_artist_releases_unknown(self, client):
         r = client.get("/api/artists/ZZZZNONEXISTENT99999/releases")
@@ -262,18 +293,20 @@ class TestArtistTimeline:
         r = client.get("/api/artists/The Persuader/timeline")
         assert r.status_code == 200
         data = r.json()
-        assert "artist" in data
-        assert "timeline" in data
-        assert "total" in data
-        assert isinstance(data["timeline"], list)
+        deep_house = {"name": "Deep House", "slug": "deephouse"}
+        assert data["artist"] == "The Persuader"
+        assert data["total"] == 1
+        assert data["genres"] == [deep_house]
+        [entry] = data["timeline"]
+        assert (entry["id"], entry["title"], entry["year"]) == (1, "Stockholm", 1999)
+        assert entry["genres"] == [deep_house]
 
-    def test_artist_timeline_structure(self, client):
-        r = client.get("/api/artists/The Persuader/timeline")
+    def test_artist_timeline_goes_from_the_oldest_to_the_newest(self, client):
+        # Part of a name: every "Test Artist ..." of the corpus.
+        r = client.get("/api/artists/Test Artist/timeline")
         data = r.json()
-        if data["timeline"]:
-            entry = data["timeline"][0]
-            assert "title" in entry
-            assert "year" in entry
+        assert [entry["year"] for entry in data["timeline"]] == list(range(1996, 2008))
+        assert (data["year_min"], data["year_max"]) == (1996, 2007)
 
 
 # ============================================================================
@@ -286,10 +319,9 @@ class TestLabels:
         r = client.get("/api/labels/Svek/releases")
         assert r.status_code == 200
         data = r.json()
-        assert "label" in data
-        assert "releases" in data
-        assert "total" in data
-        assert data["total"] >= 1
+        assert data["label"] == "Svek"
+        assert data["total"] == 1
+        assert data["releases"][0]["artist"] == "The Persuader"
 
     def test_label_releases_unknown(self, client):
         r = client.get("/api/labels/ZZZZNONEXISTENT99999/releases")
@@ -308,10 +340,13 @@ class TestLabelGenres:
         r = client.get("/api/labels/Svek/genres")
         assert r.status_code == 200
         data = r.json()
-        assert "label" in data
-        assert "genres" in data
-        assert isinstance(data["genres"], list)
-        assert "release_count" in data
+        assert data == {
+            "label": "Svek",
+            "genres": [{"name": "Deep House", "slug": "deephouse"}],
+            "release_count": 1,
+            "year_min": 1999,
+            "year_max": 1999,
+        }
 
 
 # ============================================================================
@@ -324,16 +359,21 @@ class TestCities:
         r = client.get("/api/cities")
         assert r.status_code == 200
         data = r.json()
-        assert "cities" in data
-        assert "count" in data
-        assert data["count"] == 35
+        # The file is regenerated by the pipeline, so compare with its content
+        # rather than with a number written here (35 never matched the file).
+        published = json.loads(CITIES_JSON.read_text())["cities"]
+        assert len(published) > 0
+        assert data["count"] == len(published)
+        assert [c["id"] for c in data["cities"]] == [c["id"] for c in published]
 
     def test_cities_filter_country(self, client):
-        r = client.get("/api/cities", params={"country": "DE"})
-        assert r.status_code == 200
-        data = r.json()
-        for city in data["cities"]:
-            assert city["country"].upper() == "DE"
+        published = json.loads(CITIES_JSON.read_text())["cities"]
+        german = [c["id"] for c in published if c["country"] == "Germany"]
+        assert len(german) > 0
+        for country in ("Germany", "germany"):
+            r = client.get("/api/cities", params={"country": country})
+            assert r.status_code == 200
+            assert [c["id"] for c in r.json()["cities"]] == german
 
     def test_cities_city_structure(self, client):
         r = client.get("/api/cities")
@@ -366,15 +406,28 @@ class TestCityById:
 # ============================================================================
 
 
+@pytest.fixture()
+def known_city(monkeypatch):
+    """A city with artists and labels: pipeline/enrich_cities.py adds them to cities.json."""
+    monkeypatch.setitem(cities._cities_by_id, "testville", {
+        "id": "testville",
+        "name": "Testville",
+        "artists": ["Nobody Known", "Josh Wink"],
+        "labels": ["Svek", "Test Label 0"],
+    })
+
+
 class TestCityArtists:
-    def test_city_artists(self, client):
-        r = client.get("/api/cities/detroit/artists")
+    def test_city_artists(self, client, known_city):
+        r = client.get("/api/cities/testville/artists")
         assert r.status_code == 200
         data = r.json()
-        assert "city_id" in data
-        assert "city_name" in data
-        assert "artists" in data
-        assert isinstance(data["artists"], list)
+        assert (data["city_id"], data["city_name"], data["total"]) == ("testville", "Testville", 2)
+        # With their number of records, the largest first.
+        assert data["artists"] == [
+            {"name": "Josh Wink", "release_count": 1},
+            {"name": "Nobody Known", "release_count": 0},
+        ]
 
     def test_city_artists_invalid_city(self, client):
         r = client.get("/api/cities/nonexistent-city-xyz/artists")
@@ -387,14 +440,15 @@ class TestCityArtists:
 
 
 class TestCityLabels:
-    def test_city_labels(self, client):
-        r = client.get("/api/cities/detroit/labels")
+    def test_city_labels(self, client, known_city):
+        r = client.get("/api/cities/testville/labels")
         assert r.status_code == 200
         data = r.json()
-        assert "city_id" in data
-        assert "city_name" in data
-        assert "labels" in data
-        assert isinstance(data["labels"], list)
+        assert (data["city_id"], data["city_name"], data["total"]) == ("testville", "Testville", 2)
+        assert data["labels"] == [
+            {"name": "Test Label 0", "release_count": 4},
+            {"name": "Svek", "release_count": 1},
+        ]
 
     def test_city_labels_invalid_city(self, client):
         r = client.get("/api/cities/nonexistent-city-xyz/labels")
@@ -420,6 +474,7 @@ class TestShops:
         r = client.get("/api/shops", params={"city": "berlin"})
         assert r.status_code == 200
         data = r.json()
+        assert data["count"] == len(data["shops"]) > 0
         for shop in data["shops"]:
             assert "berlin" in shop.get("city", "").lower()
 
@@ -427,9 +482,11 @@ class TestShops:
         r = client.get("/api/shops", params={"lat": 52.5, "lng": 13.4, "radius": 10})
         assert r.status_code == 200
         data = r.json()
-        assert isinstance(data["shops"], list)
-        # All returned shops should be within ~10km of Berlin center
-        assert data["count"] <= data["total"]
+        assert 0 < data["count"] <= data["total"]
+        # 10 km around the centre of Berlin: 0.09 degrees of latitude, 0.15 of longitude.
+        for shop in data["shops"]:
+            assert abs(shop["lat"] - 52.5) < 0.1
+            assert abs(shop["lng"] - 13.4) < 0.16
 
 
 # ============================================================================
@@ -563,16 +620,29 @@ class TestPersonalRecommendations:
 
 
 class TestCrateNeighbors:
-    def test_crate_neighbors(self, client):
+    def test_crate_neighbors(self, client, monkeypatch, tmp_path):
+        # Computed offline and not in the repository, like the corpus. Discogs ids.
+        path = tmp_path / "cf.db"
+        conn = sqlite3.connect(path)
+        conn.execute("CREATE TABLE cf_neighbors (release_id INTEGER, neighbor_id INTEGER, score REAL)")
+        conn.execute("INSERT INTO cf_neighbors VALUES (1, 1000, 0.2), (1, 3, 0.8), (3, 1, 0.8)")
+        conn.commit()
+        conn.close()
+        monkeypatch.setattr(crate_neighbors, "_CF_DB_PATHS", [path])
+
         r = client.get("/api/crate-neighbors/1")
-        # Either 200 (data available) or 503 (CF DB not built)
-        assert r.status_code in (200, 503)
-        if r.status_code == 200:
-            data = r.json()
-            assert "release_id" in data
-            assert "crate_neighbors" in data
-        else:
-            assert "not available" in r.json()["detail"].lower()
+        assert r.status_code == 200
+        data = r.json()
+        assert data["release"]["title"] == "Stockholm"
+        assert [(n["title"], n["cf_score"]) for n in data["crate_neighbors"]] == [
+            ("Profound Sounds Vol. 1", 0.8), ("Untitled 0", 0.2),
+        ]
+
+    def test_crate_neighbors_without_their_data(self, client, monkeypatch, tmp_path):
+        monkeypatch.setattr(crate_neighbors, "_CF_DB_PATHS", [tmp_path / "absent.db"])
+        r = client.get("/api/crate-neighbors/1")
+        assert r.status_code == 503
+        assert "not available" in r.json()["detail"].lower()
 
 
 # ============================================================================

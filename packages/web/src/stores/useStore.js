@@ -10,7 +10,7 @@ function loadFavorites() {
 }
 
 function saveFavorites(favorites) {
-  try { localStorage.setItem('discoworld-favorites', JSON.stringify(favorites)) } catch {}
+  try { localStorage.setItem('discoworld-favorites', JSON.stringify(favorites)) } catch { /* storage unavailable */ }
 }
 
 const useStore = create((set, get) => ({
@@ -20,7 +20,10 @@ const useStore = create((set, get) => ({
 
   // Filters
   activeGenre: null,
-  setActiveGenre: (genre) => set({ activeGenre: genre }),
+  setActiveGenre: (genre) => set((s) => genre === s.activeGenre ? {} : {
+    activeGenre: genre,
+    autoPlayed: { list: 0, queue: s.playerQueue, track: s.currentTrack },
+  }),
 
   // Selection
   selectedRelease: null,
@@ -65,6 +68,22 @@ const useStore = create((set, get) => ({
     currentTrack: queue[startIndex] || null,
     playing: queue.length > 0,
   }),
+
+  // Records that a genre starts by itself: the classics (list 1) when it opens,
+  // the Discogs list (2) once it has arrived. Each list starts once per opening,
+  // even if the panel is mounted again. `autoPlayed` keeps what was playing at
+  // the opening, or what was started here since: anything else was chosen by the
+  // visitor and is left alone.
+  autoPlayed: { list: 0, queue: null, track: null },
+  autoPlayGenre: (list, queue) => set((s) => {
+    const last = s.autoPlayed
+    if (list <= last.list || s.playerQueue !== last.queue || s.currentTrack !== last.track) return {}
+    return {
+      playerQueue: queue, playerIndex: 0, currentTrack: queue[0], playing: true,
+      autoPlayed: { list, queue, track: queue[0] },
+    }
+  }),
+
   playNext: () => set((s) => {
     if (s.shuffleMode && s.playerQueue.length > 1) {
       let rand, attempts = 0
@@ -150,13 +169,18 @@ const useStore = create((set, get) => ({
   autoTour: false,
   toggleAutoTour: () => set(s => ({ autoTour: !s.autoTour })),
 
+  // Row of buttons at the bottom left (element set by ExploreButton). DriftMode,
+  // which is downloaded later, adds its own button there.
+  buttonRow: null,
+  setButtonRow: (element) => set({ buttonRow: element }),
+
   // Discogs releases (from preview dataset)
   discogsReleases: [],
   setDiscogsReleases: (r) => set({ discogsReleases: r }),
 
   // Data
   genres: [],
-  releases: [],
+  releases: {}, // tracks keyed by genre slug (world.json "tracks"), not a list
   links: [],
   setGenres: (genres) => set({ genres: enrichGenresWithAtlasColor(genres) }),
   setReleases: (releases) => set({ releases }),
@@ -297,7 +321,7 @@ const useStore = create((set, get) => ({
 
     // After 5 interactions or 2 minutes: full UI
     if (interactions >= 5 || elapsed >= twoMinutes) {
-      try { localStorage.setItem('discoworld-onboarded', '1') } catch {}
+      try { localStorage.setItem('discoworld-onboarded', '1') } catch { /* storage unavailable */ }
       return { onboardingInteractions: interactions, onboardingStep: 'complete' }
     }
 
@@ -309,7 +333,7 @@ const useStore = create((set, get) => ({
     return { onboardingInteractions: interactions }
   }),
   completeOnboarding: () => {
-    try { localStorage.setItem('discoworld-onboarded', '1') } catch {}
+    try { localStorage.setItem('discoworld-onboarded', '1') } catch { /* storage unavailable */ }
     set({ onboardingStep: 'complete' })
   },
   startOnboardingTimer: () => set({ onboardingStartTime: Date.now() }),

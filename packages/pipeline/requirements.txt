@@ -1,5 +1,14 @@
-lxml
-psycopg2-binary
-tqdm
-noise
-scipy
+# Runtime dependencies of the data pipeline. Test tools: requirements-dev.txt.
+numpy>=1.26,<3
+scipy>=1.11,<2
+scikit-learn>=1.4,<2
+# noise and implicit may be compiled at install time: this needs a C compiler
+# and the Python headers.
+noise>=1.2.2,<2
+implicit>=0.7.2,<0.8
+lxml>=5,<7
+tqdm>=4.66,<5
+requests>=2.31,<3
+psycopg2-binary>=2.9.9,<3
+# collection_crawler.py reuses packages/api/discogs_client.py.
+httpx>=0.27,<0.28

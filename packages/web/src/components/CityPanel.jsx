@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import useStore from '../stores/useStore'
 
 function formatGenre(slug) {
@@ -89,6 +89,19 @@ function findGenreTracks(releases, genre) {
   return out
 }
 
+// Every playable track of the city's genres, without duplicates.
+function collectCityTracks(city, releases) {
+  const tracks = []
+  for (const genre of city?.genres || []) {
+    for (const t of findGenreTracks(releases, genre)) {
+      if (t.youtube && !tracks.some(x => x.artist === t.artist && x.title === t.title)) {
+        tracks.push({ ...t, genre: formatGenre(genre) })
+      }
+    }
+  }
+  return tracks
+}
+
 export default function CityPanel() {
   const selectedCity = useStore(s => s.selectedCity)
   const setSelectedCity = useStore(s => s.setSelectedCity)
@@ -98,45 +111,34 @@ export default function CityPanel() {
   const currentTrack = useStore(s => s.currentTrack)
   const playing = useStore(s => s.playing)
 
-  if (!selectedCity) return null
-
-  // Collect ALL playable tracks from all city genres
-  const cityGenres = selectedCity.genres || []
-  const allCityTracks = []
-
-  for (const genre of cityGenres) {
-    const genreTracks = findGenreTracks(releases, genre)
-    for (const t of genreTracks) {
-      if (t.youtube && !allCityTracks.some(x => x.artist === t.artist && x.title === t.title)) {
-        allCityTracks.push({ ...t, genre: formatGenre(genre) })
-      }
-    }
-  }
-
-  const isQueuePlaying = currentTrack && playing && allCityTracks.some(
-    t => t.artist === currentTrack.artist && t.title === currentTrack.title
+  const allCityTracks = useMemo(
+    () => collectCityTracks(selectedCity, releases),
+    [selectedCity, releases]
   )
 
-  // Auto-play when a new city is selected. Capped + try/catch to survive
-  // cities like Alexandria whose parent-genre fallback unions ~155 tracks
-  // across 31 subgenre keys — passing that big a queue to setPlayerQueue was
-  // suspected of crashing (ErrorBoundary surfaced a blank dialog in prod).
+  // Auto-play when a new city is selected, but not when the same one is
+  // clicked again. Auto-play queues the first 50 tracks; "Play all" queues
+  // the whole list.
   const prevCityNameRef = useRef(null)
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!selectedCity) { prevCityNameRef.current = null; return }
     if (selectedCity.name === prevCityNameRef.current) return
     prevCityNameRef.current = selectedCity.name
-    try {
-      if (allCityTracks.length > 0) {
-        // Cap queue at 50 to keep the YT player + React reconciliation snappy.
-        const capped = allCityTracks.slice(0, 50)
-        setPlayerQueue(capped, 0)
-      }
-    } catch (err) {
-      console.error('[CityPanel] auto-play failed:', err)
+    if (allCityTracks.length > 0) {
+      setPlayerQueue(allCityTracks.slice(0, 50), 0)
     }
-  }, [selectedCity])
+  }, [selectedCity, allCityTracks, setPlayerQueue])
+
+  // Keep this return below every hook. When it sat above useRef/useEffect,
+  // the first city selected changed the number of hooks between two renders
+  // and React stopped the view with error 310, whatever the queue length.
+  if (!selectedCity) return null
+
+  const cityGenres = selectedCity.genres || []
+
+  const isQueuePlaying = currentTrack && playing && allCityTracks.some(
+    t => t.artist === currentTrack.artist && t.title === currentTrack.title
+  )
 
   const releaseStr = selectedCity.release_count
     ? selectedCity.release_count.toLocaleString()

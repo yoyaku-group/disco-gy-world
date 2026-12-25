@@ -5,7 +5,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-import pytest
 from genre_population import (
     count_releases_per_genre,
     enrich_world_json,
@@ -17,34 +16,25 @@ from genre_population import (
 
 # --- count_releases_per_genre ---
 
-def test_count_releases_requires_jsonl():
-    """Should fail gracefully or skip if JSONL data not available."""
-    if not JSONL_PATH.exists():
-        pytest.skip("electronic_releases.jsonl not available")
-    counts = count_releases_per_genre(limit=100)
-    assert isinstance(counts, dict)
+def test_count_releases_maps_styles_to_genres(discogs_stats, releases_jsonl):
+    counts = count_releases_per_genre()
+    # Two of the three sample releases are Ambient. The one with two styles
+    # counts once for each genre it maps to.
+    assert counts["Ambient"] == 2
+    assert counts["Detroit Techno"] == 1
+    # The Pop Rock release maps to no genre.
+    assert all(isinstance(genre, str) and count > 0 for genre, count in counts.items())
 
 
-def test_count_releases_returns_dict():
-    if not JSONL_PATH.exists():
-        pytest.skip("electronic_releases.jsonl not available")
-    counts = count_releases_per_genre(limit=50)
-    assert isinstance(counts, dict)
-    for genre, count in counts.items():
-        assert isinstance(genre, str)
-        assert isinstance(count, int)
-        assert count > 0
+def test_count_releases_with_limit(discogs_stats, releases_jsonl):
+    assert count_releases_per_genre(limit=1)["Ambient"] == 1
 
 
-def test_count_releases_with_limit():
-    if not JSONL_PATH.exists():
-        pytest.skip("electronic_releases.jsonl not available")
-    counts_small = count_releases_per_genre(limit=10)
-    counts_larger = count_releases_per_genre(limit=100)
-    # Larger limit should produce >= as many total mappings
-    total_small = sum(counts_small.values())
-    total_larger = sum(counts_larger.values())
-    assert total_larger >= total_small
+def test_count_releases_skips_unreadable_lines(discogs_stats, releases_jsonl):
+    before = count_releases_per_genre()
+    with open(releases_jsonl, "a") as f:
+        f.write("{not json\n")
+    assert count_releases_per_genre() == before
 
 
 # --- enrich_world_json ---

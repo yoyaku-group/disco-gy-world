@@ -182,7 +182,9 @@ export function createGenreParticles(biomeType, count = 300) {
     opacity: config.opacity,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    sizeAttenuation: true,
+    // The cloud surrounds the camera: sized by distance, the points next to it
+    // would cover the scene with large squares. `size` is in pixels.
+    sizeAttenuation: false,
   })
 
   const points = new THREE.Points(geometry, material)

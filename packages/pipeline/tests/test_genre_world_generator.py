@@ -5,26 +5,19 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
+import numpy as np
 import pytest
-
-try:
-    import numpy as np
-    from genre_world_generator import (
-        build_adjacency,
-        compute_elevation,
-        compute_voronoi,
-        force_directed_refine,
-        _hexagon,
-        _polygon_area,
-        _clip_to_circle,
-        BIOME_ELEVATION,
-        WORLD_RADIUS,
-    )
-    HAS_NUMPY = True
-except ImportError:
-    HAS_NUMPY = False
-
-pytestmark = pytest.mark.skipif(not HAS_NUMPY, reason="numpy/scipy not available")
+from genre_world_generator import (
+    build_adjacency,
+    compute_elevation,
+    compute_voronoi,
+    force_directed_refine,
+    _hexagon,
+    _polygon_area,
+    _clip_to_circle,
+    BIOME_ELEVATION,
+    WORLD_RADIUS,
+)
 
 
 # --- Fixtures ---

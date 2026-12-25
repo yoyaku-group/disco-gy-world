@@ -68,7 +68,7 @@ function LabelOverlay({ label, genreCount, releaseCount, yearMin, yearMax, onClo
       style={{
         position: 'fixed',
         left: 24,
-        bottom: 80,
+        bottom: 128, // above the row of ExploreButton
         zIndex: 25,
         background: 'rgba(12, 12, 25, 0.88)',
         backdropFilter: 'blur(24px)',

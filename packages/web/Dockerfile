@@ -5,9 +5,7 @@ FROM node:22-alpine AS build
 # the repo-root docs/ dir — so the web package must sit at packages/web.
 WORKDIR /repo/packages/web
 COPY packages/web/package*.json ./
-# vite-plugin-pwa@1.2.0 peer-deps vite<=7 but project uses vite@8;
-# lockfile was resolved with relaxed peers, so match that here.
-RUN npm ci --legacy-peer-deps
+RUN npm ci
 COPY packages/web ./
 COPY docs /repo/docs
 RUN npm run build

@@ -25,7 +25,8 @@ html, body, #root {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  gap: 12px;
+  padding: 0 304px 0 24px; /* right: room for .view-switch, which lies on top */
   z-index: 20;
   background: linear-gradient(to bottom, rgba(10,10,15,0.9) 0%, transparent 100%);
   pointer-events: none;
@@ -508,10 +509,10 @@ html, body, #root {
   opacity: 0;
 }
 
-/* View Switch */
+/* View Switch, at the right end of the header (see its padding) */
 .view-switch {
   position: fixed;
-  top: 16px;
+  top: 8px;
   right: 16px;
   z-index: 100;
   display: flex;
@@ -547,10 +548,23 @@ html, body, #root {
   color: #66ccff;
 }
 
+/* In the header the search box gives way first, then the number of genres, which
+   the timeline shows too, then the names of the views. */
+@media (min-width: 1024px) {
+  .header nav { white-space: nowrap; }
+}
+@media (max-width: 1299px) {
+  .header-genre-count { display: none; }
+}
+@media (min-width: 769px) and (max-width: 1023px) {
+  .header { padding-right: 164px; }
+  .view-switch-btn span:last-child { display: none; }
+}
+
 /* ---- MINIMAP ---- */
 .minimap {
   position: fixed;
-  bottom: 20px;
+  bottom: 128px; /* above the row of ExploreButton, itself above the player */
   left: 20px;
   z-index: 50;
   border-radius: 8px;
@@ -561,16 +575,10 @@ html, body, #root {
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
   opacity: 0.85;
-  transition: bottom 0.2s ease, opacity 0.2s;
+  transition: opacity 0.2s;
 }
 .minimap:hover {
   opacity: 1;
-}
-.minimap--above-player {
-  bottom: 92px; /* 72px full player + 20px gap */
-}
-.minimap--above-player-mini {
-  bottom: 56px; /* 36px collapsed player + 20px gap */
 }
 
 /* ---- LAYER CONTROLS ---- */
@@ -623,6 +631,7 @@ html, body, #root {
 @media (max-width: 768px) {
   .header {
     height: 48px;
+    gap: 0;
     padding: 0 12px;
   }
   .logo {
@@ -1099,11 +1108,8 @@ html, body, #root {
 }
 
 /* ---- DRIFT MODE ---- */
+/* In the row of ExploreButton, at the bottom left */
 .drift-btn {
-  position: fixed;
-  left: 24px;
-  bottom: 80px;
-  z-index: 30;
   display: flex;
   align-items: center;
   padding: 8px 16px;
@@ -1337,9 +1343,10 @@ html, body, #root {
 
 /* ---- DRIFT MOBILE ---- */
 @media (max-width: 768px) {
-  .drift-btn {
+  .drift-btn { /* no room in the row */
+    position: fixed;
     left: 12px;
-    top: 56px;
+    top: 88px;
     padding: 8px 14px;
     font-size: 11px;
     min-height: 44px;

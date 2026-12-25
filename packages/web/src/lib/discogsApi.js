@@ -154,8 +154,6 @@ export function computeTasteProfile(username, releases, wantlistReleases = []) {
   const labelCounts = {}
   const yearCounts = {}
   const decadeCounts = {}
-  let totalHave = 0
-  let totalWant = 0
   let rareCount = 0
 
   for (const rel of releases) {
@@ -178,8 +176,6 @@ export function computeTasteProfile(username, releases, wantlistReleases = []) {
       decadeCounts[decade] = (decadeCounts[decade] || 0) + 1
     }
     // Rarity: if want/have ratio > 1.5, it's rare
-    totalHave += rel.haveCount
-    totalWant += rel.wantCount
     if (rel.haveCount > 0 && rel.wantCount / rel.haveCount > 1.5) {
       rareCount++
     }
