@@ -41,9 +41,14 @@ const VIEWS = [
 export default function ViewSwitch() {
   const viewMode = useStore(s => s.viewMode)
   const setViewMode = useStore(s => s.setViewMode)
+  const hasPlayer = useStore(s => !!s.currentTrack)
+  const playerCollapsed = useStore(s => s.playerCollapsed)
+  const abovePlayer = hasPlayer
+    ? (playerCollapsed ? ' view-switch--above-player-mini' : ' view-switch--above-player')
+    : ''
 
   return (
-    <div className="view-switch" role="tablist" aria-label="View mode">
+    <div className={`view-switch${abovePlayer}`} role="tablist" aria-label="View mode">
       {VIEWS.map(v => (
         <button
           key={v.id}

@@ -196,7 +196,16 @@ test.describe('Header', () => {
   // On a phone Login and Collection are outside the screen (see phone.spec.js).
   const use = (button, hasTouch) => hasTouch ? button.press('Enter') : button.click()
 
+  test('there is no Login while the sign-in is closed', async ({ page }) => {
+    const answered = page.waitForResponse('**/api/auth/config')
+    await openSite(page)
+    expect(await (await answered).json()).toEqual({ discogs: false })
+    await expect(page.getByRole('button', { name: 'Share' }).first()).toBeAttached()
+    await expect(page.getByRole('button', { name: 'Login' })).toHaveCount(0)
+  })
+
   test('Login opens the login panel', async ({ page, hasTouch }) => {
+    await page.route('**/api/auth/config', route => route.fulfill({ json: { discogs: true } }))
     await openSite(page)
     await use(page.getByRole('button', { name: 'Login' }), hasTouch)
     await expect(page.getByRole('dialog', { name: 'Connect' })).toBeVisible()

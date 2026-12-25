@@ -794,6 +794,8 @@ html, body, #root {
     padding: 4px;
     border-radius: 12px;
   }
+  .view-switch--above-player { bottom: 84px; } /* 64px player + the site links */
+  .view-switch--above-player-mini { bottom: 60px; }
   .view-switch-btn {
     padding: 10px 16px;
     font-size: 11px;

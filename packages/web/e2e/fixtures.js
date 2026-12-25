@@ -129,6 +129,13 @@ export const test = base.extend({
         problems.push(message.text().slice(0, 300))
       }
     })
+    // Playwright's WebKit sometimes never sends the first requests of a new page (2 % of the
+    // loads on a busy machine; the server hears nothing of them). A second try works.
+    const goto = page.goto.bind(page)
+    page.goto = (url, options) => goto(url, { timeout: 20_000, ...options }).catch((error) => {
+      if (error.name !== 'TimeoutError') throw error
+      return goto(url, options)
+    })
     await run(page)
     expect(problems, 'errors raised by the page during the test').toEqual([])
     await expect(page.getByText('Something went wrong')).toHaveCount(0)
