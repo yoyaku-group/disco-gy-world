@@ -1,0 +1,51 @@
+# packages/api/pages: the pages around the map
+
+The map is drawn by JavaScript and WebGL. These pages say the same things in plain HTML, for search engines,
+link previews and people without 3D. No script runs on them.
+
+| Address | Content |
+|---|---|
+| `/genres` | all genres by family |
+| `/genre/{slug}` | one genre: names, period, text, records in stock and to come, neighbours. `?page=2` and `?later=2` go on in the two lists |
+| `/genre/{slug}/preview.png` | the image shown when that page is shared |
+| `/record/{sku}` | one record, made for sharing. Not indexed; its canonical address is its page on yoyaku.io |
+| `/legal`, `/privacy`, `/credits` | the texts of `texts/*.md`, word for word, without JavaScript |
+| `/fr/legal`, `/fr/privacy` | the same two in French (`texts/*.fr.md`), in a French frame, each linked with the English one |
+| `/sitemap.xml` | home, genres, each genre, the legal and privacy texts |
+
+- Genres come from `packages/api/map_data.py`, which reads `map.json` and `genres.json` when they are there. A new map
+  changes nothing here: replace its files, then run the image script below. The slugs it gave up are in its `moved`: their
+  addresses answer 301 with the new one.
+- Without `map.json` it reads `world.json`, for its genres and links only: the words of that file are those of the author
+  of the guide it came from, so no page shows or summarises them. A line in the log says so. The JSON routes answer
+  what that file holds, as before.
+- A reason of the map speaks of the newer genre. Next to an older one the page says "Led to {this genre}: {reason}".
+- The number of genres is not written anywhere: it changes with the map.
+- Sentences about buying stand in English, then in French in the same size. The French is in `purchase.fr.json`, the
+  delivery price in `words.py`, the French around the two French texts in `frame.fr.json`.
+- The shop comes from `packages/api/shop`: records, stock and prices appear only when the purchase mode is `on`. When the
+  shop was `on` and then went silent, its records stay listed, with no price and no word about stock.
+- A record links to `/record/{sku}`, which offers both yoyaku.io and the map: these pages also serve people without 3D.
+- `texts/*.md` hold what a visitor reads and nothing else: no comment, no note. What is not settled is not written there: a
+  test refuses "to confirm" and the like, and a commit with a failing test does not go online. Change "Last updated" with
+  the text, in both languages on the same day. `{phone}` is filled from `words.py`. The signs that work are those of
+  `from_markdown()` in `markup.py`.
+- `/privacy` describes what the site really does: nothing from YouTube or Google before a yes, and the list of what stays
+  on the device. `packages/web/e2e/first-visit.spec.js` checks the first; change the second with the code of the map.
+- Every page links to the legal notice, the privacy page, the credits, the licences, the source code and
+  `/#youtube-choice`, where the map lets a visitor change the answer about YouTube.
+- The build of `packages/web` writes `/third-party-licenses.txt` and stops when a text is missing: add it to
+  `packages/web/licenses`. The licences of the fonts are in `packages/web/public/fonts`.
+- Pictures and fonts come from this site or from yoyaku.io, and no script runs: the Content-Security-Policy of each page
+  allows nothing else. `no-transform` keeps a proxy from adding a script or rewriting an e-mail address.
+- The service worker of the map must leave these addresses alone: `navigateFallbackAllowlist` in
+  `packages/web/vite.config.js`. The web server must send them to the API: see `packages/web/nginx.conf`. The same
+  pages written in capitals or with a final slash answer 301, when the web server sends those addresses too.
+- `markup.py` escapes every value. Only text built by `fill()` or marked `Safe` is markup.
+- Full addresses use `DISCOWORLD_ORIGIN` when it is https, else `https://world.yoyaku.io`.
+- No Product data for search engines: Google accepts it only on pages where the visitor can buy, "not pages with links to
+  other sites that sell the product".
+- Dates in the sitemap: `meta.generatedAt` of the map, or the newest record of the genre. Change `generatedAt` when texts
+  change.
+- Images: `python -m packages.api.pages.make_images` (needs Pillow), after a genre is added, renamed, moved or recoloured.
+  A genre without its image is shared with the image of the whole map.

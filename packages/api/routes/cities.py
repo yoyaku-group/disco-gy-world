@@ -1,9 +1,10 @@
 """City data endpoint — geographic data for the Earth Globe view."""
 
-import json
-from pathlib import Path
+from fastapi import APIRouter, Depends, HTTPException, Query
 
-from fastapi import APIRouter, HTTPException, Query
+from .. import map_data
+from ..inputs import Offset, Slug, Text
+from ..limits import limited
 
 router = APIRouter(prefix="/api/cities", tags=["cities"])
 
@@ -11,25 +12,9 @@ router = APIRouter(prefix="/api/cities", tags=["cities"])
 # Data loading
 # ---------------------------------------------------------------------------
 
-_candidates = [
-    Path(__file__).resolve().parent.parent.parent / "web" / "public" / "data" / "cities.json",
-]
-_CITIES_JSON = next((p for p in _candidates if p.exists()), _candidates[0])
-
-_city_data: dict = {}
-_cities_by_id: dict = {}
-
-
-def _load_cities() -> None:
-    global _city_data, _cities_by_id
-    if not _CITIES_JSON.exists():
-        return
-    with open(_CITIES_JSON) as f:
-        _city_data = json.load(f)
-    _cities_by_id = {c["id"]: c for c in _city_data.get("cities", [])}
-
-
-_load_cities()
+_world = map_data.current()
+_city_data: dict = _world.cities
+_cities_by_id: dict = {c["id"]: c for c in _city_data.get("cities", [])}
 
 # ---------------------------------------------------------------------------
 # Endpoints
@@ -38,9 +23,9 @@ _load_cities()
 
 @router.get("")
 def list_cities(
-    country: str | None = None,
-    genre: str | None = None,
-    min_releases: int | None = None,
+    country: Text = None,
+    genre: Text = None,
+    min_releases: int | None = Query(None, ge=0, le=100_000_000),
 ):
     """Return city list with coordinates and genre associations.
 
@@ -56,7 +41,7 @@ def list_cities(
         cities = [c for c in cities if c["country"].lower() == country_lower]
 
     if genre:
-        genre_lower = genre.lower()
+        genre_lower = _world.now(genre.lower()).lower()
         cities = [c for c in cities if genre_lower in [g.lower() for g in c["genres"]]]
 
     if min_releases is not None:
@@ -70,28 +55,28 @@ def list_cities(
 
 
 @router.get("/{city_id}")
-def get_city(city_id: str):
+def get_city(city_id: Slug):
     """Return a single city by ID."""
     city = _cities_by_id.get(city_id)
     if city is None:
-        raise HTTPException(status_code=404, detail=f"City '{city_id}' not found")
+        raise HTTPException(status_code=404, detail="City not found")
     return city
 
 
-@router.get("/{city_id}/artists")
+@router.get("/{city_id}/artists", dependencies=[Depends(limited("catalogue"))])
 def city_artists(
-    city_id: str,
-    limit: int = Query(50, le=500),
-    offset: int = Query(0),
+    city_id: Slug,
+    limit: int = Query(50, ge=1, le=500),
+    offset: Offset = 0,
 ):
     """List top artists associated with a city.
 
-    Returns artists from the enriched cities.json data.
+    Returns artists from the enriched cities.json data (none in version 2).
     If the DB is available, also queries releases for additional artist matches.
     """
     city = _cities_by_id.get(city_id)
     if city is None:
-        raise HTTPException(status_code=404, detail=f"City '{city_id}' not found")
+        raise HTTPException(status_code=404, detail="City not found")
 
     artists = city.get("artists", [])
     total = len(artists)
@@ -129,11 +114,11 @@ def city_artists(
     return result
 
 
-@router.get("/{city_id}/labels")
+@router.get("/{city_id}/labels", dependencies=[Depends(limited("catalogue"))])
 def city_labels(
-    city_id: str,
-    limit: int = Query(50, le=500),
-    offset: int = Query(0),
+    city_id: Slug,
+    limit: int = Query(50, ge=1, le=500),
+    offset: Offset = 0,
 ):
     """List top labels associated with a city.
 
@@ -142,7 +127,7 @@ def city_labels(
     """
     city = _cities_by_id.get(city_id)
     if city is None:
-        raise HTTPException(status_code=404, detail=f"City '{city_id}' not found")
+        raise HTTPException(status_code=404, detail="City not found")
 
     labels = city.get("labels", [])
     total = len(labels)

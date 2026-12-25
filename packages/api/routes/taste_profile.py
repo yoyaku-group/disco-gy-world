@@ -1,22 +1,23 @@
 """Taste profile analysis — collection analytics and gap detection.
 
-Analyzes a Discogs user's collection to produce genre distribution, style vectors,
-diversity/rarity scores, timeline, top labels, and gap analysis.
-
-Works WITHOUT OAuth: accepts ?discogs_username=xxx.
-Requires collection to be synced first (call /api/recommendations/personal to trigger).
+Analyzes the signed-in visitor's Discogs collection to produce genre distribution,
+style vectors, diversity/rarity scores, timeline, top labels, and gap analysis.
 """
 
 import json
 import math
 from collections import Counter, defaultdict
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException
 
-from ..db import get_db
-from ..user_db import get_user_db
+from .. import library
+from ..db import get_db, select_in
+from ..limits import count
+from ..sessions import OPEN_AND_PRIVATE, Visitor, signed_in
 
-router = APIRouter(prefix="/api/taste-profile", tags=["taste-profile"])
+router = APIRouter(
+    prefix="/api/taste-profile", tags=["taste-profile"], dependencies=OPEN_AND_PRIVATE
+)
 
 
 def _parse_styles(styles_json: str | None) -> list[str]:
@@ -60,50 +61,21 @@ def _shannon_diversity(counts: dict[str, int | float]) -> float:
 
 
 @router.get("")
-def taste_profile(
-    discogs_username: str = Query(..., description="Discogs username"),
-):
-    """Analyze a user's collection and return a full taste profile.
-
-    Call /api/recommendations/personal?discogs_username=xxx first to sync
-    the collection if not already done.
+def taste_profile(visitor: Visitor = Depends(signed_in)):
+    """Analyze the visitor's collection and return a full taste profile.
 
     Returns:
-    - genre_distribution: genre -> count (via taxonomy_bridge mapping)
-    - style_vector: top 50 Discogs styles weighted by rating
+    - genres: genre, count, share (via taxonomy_bridge mapping)
+    - styles: top Discogs styles weighted by rating
     - diversity_score: 0-10 Shannon entropy across genres
     - rarity_score: % of collection from labels with < 100 releases in DB
-    - timeline: decade -> count
+    - decades: decade, count, share
     - top_labels: [{name, count}]
-    - gap_analysis: adjacent genres with 0 coverage
+    - gaps: adjacent genres with 0 coverage
     """
-    # Get user's collection from user_db
-    with get_user_db() as uconn:
-        user = uconn.execute(
-            "SELECT id, synced_at FROM users WHERE discogs_username = ?",
-            (discogs_username,),
-        ).fetchone()
-
-        if not user or not user["synced_at"]:
-            raise HTTPException(
-                400,
-                f"Collection not synced yet for '{discogs_username}'. "
-                f"Call /api/recommendations/personal?discogs_username={discogs_username} first.",
-            )
-
-        coll_rows = uconn.execute(
-            """SELECT discogs_release_id, rating
-               FROM user_collection
-               WHERE user_id = ? AND source = 'collection'""",
-            (user["id"],),
-        ).fetchall()
-
-    if not coll_rows:
-        raise HTTPException(
-            404,
-            f"No collection data for '{discogs_username}'. "
-            "Sync first via /api/recommendations/personal.",
-        )
+    count("personal", f"user {visitor.id}")
+    library.read_from_discogs(visitor)
+    coll_rows = library.records(visitor.id, "collection")
 
     # Map discogs_release_ids to main DB releases
     discogs_ids = [r["discogs_release_id"] for r in coll_rows]
@@ -111,25 +83,24 @@ def taste_profile(
 
     try:
         with get_db() as conn:
-            placeholders = ",".join("?" * len(discogs_ids))
-            releases = conn.execute(
-                f"SELECT * FROM releases WHERE discogs_id IN ({placeholders})",
-                discogs_ids,
-            ).fetchall()
+            releases = select_in(
+                conn, "SELECT * FROM releases WHERE discogs_id IN ({})", discogs_ids
+            )
 
             if not releases:
                 return {
-                    "username": discogs_username,
-                    "collection_size": len(coll_rows),
+                    "username": visitor.username,
+                    "total_releases": len(coll_rows),
                     "matched_in_db": 0,
-                    "genre_distribution": {},
-                    "style_vector": {},
+                    "genres": [],
+                    "styles": [],
                     "diversity_score": 0,
                     "rarity_score": 0,
-                    "timeline": {},
+                    "decades": [],
                     "top_labels": [],
                     "top_countries": {},
-                    "gap_analysis": [],
+                    "gaps": [],
+                    "wantlist_count": 0,
                     "message": "No releases matched our database (vinyl electronic only).",
                 }
 
@@ -147,19 +118,15 @@ def taste_profile(
 
             # Load genre links for gap analysis
             link_rows = conn.execute(
-                """SELECT gs.name as source_name, gt.name as target_name, gl.weight
+                """SELECT gs.name as source_name, gt.name as target_name
                    FROM genre_links gl
                    JOIN genres gs ON gs.id = gl.source_id
                    JOIN genres gt ON gt.id = gl.target_id"""
             ).fetchall()
-            genre_neighbors: dict[str, list[tuple[str, float]]] = defaultdict(list)
+            genre_neighbors: dict[str, list[str]] = defaultdict(list)
             for row in link_rows:
-                genre_neighbors[row["source_name"]].append(
-                    (row["target_name"], row["weight"])
-                )
-                genre_neighbors[row["target_name"]].append(
-                    (row["source_name"], row["weight"])
-                )
+                genre_neighbors[row["source_name"]].append(row["target_name"])
+                genre_neighbors[row["target_name"]].append(row["source_name"])
 
             # Aggregate stats
             genre_counts: Counter = Counter()
@@ -238,14 +205,14 @@ def taste_profile(
             )
 
             seen_gaps = set()
-            for genre_name, count in sorted_genres[:15]:
-                if count < 3:
+            for genre_name, owned in sorted_genres[:15]:
+                if owned < 3:
                     continue
                 neighbors = genre_neighbors.get(genre_name, [])
-                for neighbor_name, _w in neighbors:
+                for neighbor_name in neighbors:
                     if neighbor_name not in user_genres and neighbor_name not in seen_gaps:
                         gap_messages.append(
-                            f"You have {count} {genre_name} but 0 {neighbor_name}"
+                            f"You have {owned} {genre_name} but 0 {neighbor_name}"
                         )
                         seen_gaps.add(neighbor_name)
                         if len(gap_messages) >= 10:
@@ -305,7 +272,7 @@ def taste_profile(
                     gaps_formatted.append({"genre": msg, "reason": msg})
 
             return {
-                "username": discogs_username,
+                "username": visitor.username,
                 "total_releases": len(coll_rows),
                 "matched_in_db": total_matched,
                 "genres": genres_array,
@@ -323,6 +290,4 @@ def taste_profile(
             }
 
     except FileNotFoundError:
-        raise HTTPException(
-            503, "Database not available. Run build_db.py to generate it."
-        )
+        raise HTTPException(503, "Database not available.")

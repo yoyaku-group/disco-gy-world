@@ -1,12 +1,13 @@
 """Unified search endpoint -- genres, artists, labels with fuzzy matching."""
 
-import json
-import re
+import sqlite3
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
-from ..db import get_db, db_available
+from ..db import db_available, get_db, get_db_path, like
+from ..limits import limited, turn
+from ..shop.text import genre_score
 
 router = APIRouter(prefix="/api", tags=["search"])
 
@@ -16,7 +17,7 @@ _genres_by_slug: dict = {}
 
 
 def init_search_genres(genres: list, genres_by_slug: dict) -> None:
-    """Called from main.py after loading world.json."""
+    """Called from main.py with the genres of the map."""
     global _genres, _genres_by_slug
     _genres = genres
     _genres_by_slug = genres_by_slug
@@ -44,20 +45,10 @@ def _fuzzy_score(query: str, text: str) -> float:
 
 
 def _search_genres(query: str, limit: int) -> list:
-    """Search genres from in-memory world.json data."""
+    """Search the genres of the map."""
     results = []
     for g in _genres:
-        searchable_parts = [g["name"]]
-        if g.get("scene"):
-            searchable_parts.append(g["scene"])
-        if g.get("aka"):
-            searchable_parts.extend(a.strip() for a in g["aka"].split(","))
-
-        best_score = 0.0
-        for part in searchable_parts:
-            score = _fuzzy_score(query, part)
-            best_score = max(best_score, score)
-
+        best_score = genre_score(query, g)
         if best_score > 0:
             results.append({
                 "name": g["name"],
@@ -75,86 +66,68 @@ def _search_genres(query: str, limit: int) -> list:
     return results[:limit]
 
 
-def _search_artists(query: str, limit: int) -> list:
-    """Search distinct artists from SQLite releases table."""
-    if not db_available():
-        return []
-
-    with get_db() as conn:
-        # Use LIKE for prefix + contains matching, deduplicate
-        rows = conn.execute(
-            """
-            SELECT artist, COUNT(*) as release_count
-            FROM releases
-            WHERE artist LIKE ? AND artist IS NOT NULL AND artist != ''
-            GROUP BY artist
-            ORDER BY
-                CASE
-                    WHEN LOWER(artist) = LOWER(?) THEN 0
-                    WHEN LOWER(artist) LIKE LOWER(? || '%') THEN 1
-                    ELSE 2
-                END,
-                release_count DESC
-            LIMIT ?
-            """,
-            (f"%{query}%", query, query, limit * 3),
-        ).fetchall()
-
-        results = []
-        for row in rows:
-            score = _fuzzy_score(query, row["artist"])
-            if score > 0:
-                results.append({
-                    "name": row["artist"],
-                    "release_count": row["release_count"],
-                    "score": round(score, 1),
-                })
-
-        results.sort(key=lambda r: (r["score"], r["release_count"]), reverse=True)
-        return results[:limit]
+# The names of artists and labels with their number of releases, copied once from
+# the release table: counting them there took 145 ms of work for each pause in
+# typing, on 954,703 rows. The copy takes 8 MB and 25 ms.
+_names: sqlite3.Connection | None = None
+_names_of: tuple | None = None
 
 
-def _search_labels(query: str, limit: int) -> list:
-    """Search distinct labels from SQLite releases table."""
-    if not db_available():
-        return []
-
-    with get_db() as conn:
-        rows = conn.execute(
-            """
-            SELECT label, COUNT(*) as release_count
-            FROM releases
-            WHERE label LIKE ? AND label IS NOT NULL AND label != ''
-            GROUP BY label
-            ORDER BY
-                CASE
-                    WHEN LOWER(label) = LOWER(?) THEN 0
-                    WHEN LOWER(label) LIKE LOWER(? || '%') THEN 1
-                    ELSE 2
-                END,
-                release_count DESC
-            LIMIT ?
-            """,
-            (f"%{query}%", query, query, limit * 3),
-        ).fetchall()
-
-        results = []
-        for row in rows:
-            score = _fuzzy_score(query, row["label"])
-            if score > 0:
-                results.append({
-                    "name": row["label"],
-                    "release_count": row["release_count"],
-                    "score": round(score, 1),
-                })
-
-        results.sort(key=lambda r: (r["score"], r["release_count"]), reverse=True)
-        return results[:limit]
+def _names_db() -> sqlite3.Connection:
+    global _names, _names_of
+    path = get_db_path()
+    source = (path, path.stat().st_mtime_ns) if path else None
+    if _names is None or source != _names_of:
+        copy = sqlite3.connect(":memory:", check_same_thread=False)
+        copy.row_factory = sqlite3.Row
+        with get_db() as conn:
+            for kind in ("artist", "label"):
+                copy.execute(f"CREATE TABLE {kind} (name TEXT, release_count INTEGER)")
+                copy.executemany(f"INSERT INTO {kind} VALUES (?, ?)", conn.execute(
+                    f"SELECT {kind}, COUNT(*) FROM releases WHERE {kind} != '' GROUP BY {kind}"
+                ))
+        copy.commit()
+        _names, _names_of = copy, source
+    return _names
 
 
-@router.get("/search/unified")
+def _search_names(kind: str, query: str, limit: int) -> list:
+    """Artists or labels whose name contains the query, those that begin with it first."""
+    rows = _names_db().execute(
+        f"""
+        SELECT name, release_count
+        FROM {kind}
+        WHERE name LIKE ? ESCAPE '!'
+        ORDER BY
+            CASE
+                WHEN LOWER(name) = LOWER(?) THEN 0
+                WHEN LOWER(name) LIKE LOWER(? || '%') ESCAPE '!' THEN 1
+                ELSE 2
+            END,
+            release_count DESC
+        LIMIT ?
+        """,
+        (f"%{like(query)}%", query, like(query), limit * 3),
+    ).fetchall()
+
+    results = []
+    for row in rows:
+        score = _fuzzy_score(query, row["name"])
+        if score > 0:
+            results.append({
+                "name": row["name"],
+                "release_count": row["release_count"],
+                "score": round(score, 1),
+            })
+
+    results.sort(key=lambda r: (r["score"], r["release_count"]), reverse=True)
+    return results[:limit]
+
+
+@router.get("/search/unified", dependencies=[Depends(limited("search"))])
 def unified_search(
-    q: Optional[str] = Query(None, min_length=1),
+    request: Request,
+    q: Optional[str] = Query(None, min_length=1, max_length=100),
     limit: int = Query(8, ge=1, le=50),
 ):
     """Fuzzy search across genres, artists, and labels. Returns grouped results."""
@@ -166,8 +139,11 @@ def unified_search(
         return {"query": q, "genres": [], "artists": [], "labels": []}
 
     genres = _search_genres(q_clean, limit)
-    artists = _search_artists(q_clean, limit)
-    labels = _search_labels(q_clean, limit)
+    artists, labels = [], []
+    if db_available():
+        with turn("search", request):  # one at a time: they share the connection
+            artists = _search_names("artist", q_clean, limit)
+            labels = _search_names("label", q_clean, limit)
 
     return {
         "query": q,

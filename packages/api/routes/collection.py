@@ -1,107 +1,44 @@
-"""User collection routes — sync, browse, wantlist, taste stats."""
+"""User collection routes — browse, wantlist, taste stats, for the visitor's own copy."""
 
 import json
 from collections import Counter
-from datetime import datetime
+from typing import Literal
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 
-from ..discogs_client import fetch_all_collection, fetch_all_wantlist
-from ..user_db import get_user_db
-from .auth import _lookup_session
+from .. import library
+from ..db import db_available, get_db, select_in
+from ..inputs import Offset
+from ..limits import count
+from ..sessions import OPEN_AND_PRIVATE, Visitor, signed_in
 
-router = APIRouter(prefix="/api/collection", tags=["collection"])
+router = APIRouter(prefix="/api/collection", tags=["collection"], dependencies=OPEN_AND_PRIVATE)
 
-
-def _get_user_from_session(session_token: str | None) -> dict:
-    """Validate session and return user info."""
-    user = _lookup_session(session_token)
-    if not user:
-        raise HTTPException(401, "Not authenticated. Provide a valid session_token.")
-    return user
+_DETAILS = ("title", "artist", "label", "year", "styles", "country")
 
 
-# ---------------------------------------------------------------------------
-# Sync
-# ---------------------------------------------------------------------------
+def _own_records(visitor: Visitor, source: str | None = None) -> list[dict]:
+    count("personal", f"user {visitor.id}")
+    return library.records(visitor.id, source)
 
 
-@router.get("/sync")
-def sync_collection(session_token: str = Query(...)):
-    """Fetch user's Discogs collection + wantlist and store locally.
-
-    This calls the Discogs API (rate-limited to 60 req/min) and may take
-    a few seconds for large collections.
-    """
-    session = _get_user_from_session(session_token)
-    user_id = session["user_id"]
-    username = session["discogs_username"]
-
-    # Get user's token from DB
-    with get_user_db() as conn:
-        user = conn.execute(
-            "SELECT access_token FROM users WHERE id = ?", (user_id,)
-        ).fetchone()
-        if not user:
-            raise HTTPException(404, "User not found")
-        token = user["access_token"]
-
-    # Fetch collection from Discogs
-    try:
-        releases = fetch_all_collection(username, token=token)
-    except Exception as e:
-        raise HTTPException(502, f"Discogs API error (collection): {e}")
-
-    # Fetch wantlist
-    try:
-        wants = fetch_all_wantlist(username, token=token)
-    except Exception as e:
-        raise HTTPException(502, f"Discogs API error (wantlist): {e}")
-
-    # Store in DB
-    now = datetime.utcnow().isoformat()
-    with get_user_db() as conn:
-        # Clear old data for this user
-        conn.execute("DELETE FROM user_collection WHERE user_id = ?", (user_id,))
-
-        # Insert collection
-        for rel in releases:
-            basic = rel.get("basic_information", {})
-            discogs_id = rel.get("id") or basic.get("id", 0)
-            rating = rel.get("rating", 0)
-            date_added = rel.get("date_added", "")
-            conn.execute(
-                """INSERT OR REPLACE INTO user_collection
-                   (user_id, release_id, discogs_release_id, rating, date_added, source)
-                   VALUES (?, ?, ?, ?, ?, 'collection')""",
-                (user_id, basic.get("id", 0), discogs_id, rating, date_added),
-            )
-
-        # Insert wantlist
-        for want in wants:
-            basic = want.get("basic_information", {})
-            discogs_id = want.get("id") or basic.get("id", 0)
-            rating = want.get("rating", 0)
-            date_added = want.get("date_added", "")
-            conn.execute(
-                """INSERT OR REPLACE INTO user_collection
-                   (user_id, release_id, discogs_release_id, rating, date_added, source)
-                   VALUES (?, ?, ?, ?, ?, 'wantlist')""",
-                (user_id, basic.get("id", 0), discogs_id, rating, date_added),
-            )
-
-        # Update synced_at
-        conn.execute(
-            "UPDATE users SET synced_at = ? WHERE id = ?", (now, user_id)
-        )
-        conn.commit()
-
-    return {
-        "status": "ok",
-        "synced_at": now,
-        "collection_count": len(releases),
-        "wantlist_count": len(wants),
-    }
+def _with_details(records: list[dict]) -> list[dict]:
+    """Add title, artist… from the release database, None where it has no such release."""
+    known = {}
+    if db_available():
+        with get_db() as conn:
+            known = {
+                row["discogs_id"]: row
+                for row in select_in(
+                    conn, "SELECT * FROM releases WHERE discogs_id IN ({})",
+                    [r["discogs_release_id"] for r in records],
+                )
+            }
+    return [
+        {**r, **{name: known[r["discogs_release_id"]][name] if r["discogs_release_id"] in known else None
+                 for name in _DETAILS}}
+        for r in records
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -109,102 +46,34 @@ def sync_collection(session_token: str = Query(...)):
 # ---------------------------------------------------------------------------
 
 
-@router.get("")
-def get_collection(
-    session_token: str = Query(...),
-    source: str = Query("collection", description="'collection' or 'wantlist'"),
-    limit: int = Query(50, le=500),
-    offset: int = Query(0),
-):
-    """Return user's synced collection from local DB."""
-    session = _get_user_from_session(session_token)
-    user_id = session["user_id"]
-
-    with get_user_db() as conn:
-        total = conn.execute(
-            "SELECT COUNT(*) FROM user_collection WHERE user_id = ? AND source = ?",
-            (user_id, source),
-        ).fetchone()[0]
-
-        rows = conn.execute(
-            """SELECT uc.discogs_release_id, uc.rating, uc.date_added, uc.source,
-                      r.title, r.artist, r.label, r.year, r.styles, r.country
-               FROM user_collection uc
-               LEFT JOIN releases r ON r.discogs_id = uc.discogs_release_id
-               WHERE uc.user_id = ? AND uc.source = ?
-               ORDER BY uc.date_added DESC
-               LIMIT ? OFFSET ?""",
-            (user_id, source, limit, offset),
-        ).fetchall()
-
+def _page(records: list[dict], limit: int, offset: int) -> dict:
     return {
-        "total": total,
+        "total": len(records),
         "limit": limit,
         "offset": offset,
-        "releases": [
-            {
-                "discogs_release_id": r["discogs_release_id"],
-                "rating": r["rating"],
-                "date_added": r["date_added"],
-                "source": r["source"],
-                "title": r["title"],
-                "artist": r["artist"],
-                "label": r["label"],
-                "year": r["year"],
-                "styles": r["styles"],
-                "country": r["country"],
-            }
-            for r in rows
-        ],
+        "releases": _with_details(records[offset: offset + limit]),
     }
+
+
+@router.get("")
+def get_collection(
+    source: Literal["collection", "wantlist"] = "collection",
+    limit: int = Query(50, ge=1, le=500),
+    offset: Offset = 0,
+    visitor: Visitor = Depends(signed_in),
+):
+    """Return the visitor's records from our copy."""
+    return _page(_own_records(visitor, source), limit, offset)
 
 
 @router.get("/wantlist")
 def get_wantlist(
-    session_token: str = Query(...),
-    limit: int = Query(50, le=500),
-    offset: int = Query(0),
+    limit: int = Query(50, ge=1, le=500),
+    offset: Offset = 0,
+    visitor: Visitor = Depends(signed_in),
 ):
-    """Return user's wantlist from local DB."""
-    session = _get_user_from_session(session_token)
-    user_id = session["user_id"]
-
-    with get_user_db() as conn:
-        total = conn.execute(
-            "SELECT COUNT(*) FROM user_collection WHERE user_id = ? AND source = 'wantlist'",
-            (user_id,),
-        ).fetchone()[0]
-
-        rows = conn.execute(
-            """SELECT uc.discogs_release_id, uc.rating, uc.date_added,
-                      r.title, r.artist, r.label, r.year, r.styles, r.country
-               FROM user_collection uc
-               LEFT JOIN releases r ON r.discogs_id = uc.discogs_release_id
-               WHERE uc.user_id = ? AND uc.source = 'wantlist'
-               ORDER BY uc.date_added DESC
-               LIMIT ? OFFSET ?""",
-            (user_id, limit, offset),
-        ).fetchall()
-
-    return {
-        "total": total,
-        "limit": limit,
-        "offset": offset,
-        "releases": [
-            {
-                "discogs_release_id": r["discogs_release_id"],
-                "rating": r["rating"],
-                "date_added": r["date_added"],
-                "title": r["title"],
-                "artist": r["artist"],
-                "label": r["label"],
-                "year": r["year"],
-                "styles": r["styles"],
-                "country": r["country"],
-            }
-            for r in rows
-        ],
-    }
+    """Return the visitor's wantlist from our copy."""
+    return _page(_own_records(visitor, "wantlist"), limit, offset)
 
 
 # ---------------------------------------------------------------------------
@@ -213,20 +82,9 @@ def get_wantlist(
 
 
 @router.get("/stats")
-def collection_stats(session_token: str = Query(...)):
+def collection_stats(visitor: Visitor = Depends(signed_in)):
     """Taste profile stats: genre distribution, decade spread, rarity score, top labels."""
-    session = _get_user_from_session(session_token)
-    user_id = session["user_id"]
-
-    with get_user_db() as conn:
-        rows = conn.execute(
-            """SELECT uc.discogs_release_id, uc.rating, uc.source,
-                      r.styles, r.year, r.label, r.country
-               FROM user_collection uc
-               LEFT JOIN releases r ON r.discogs_id = uc.discogs_release_id
-               WHERE uc.user_id = ?""",
-            (user_id,),
-        ).fetchall()
+    rows = _with_details(_own_records(visitor))
 
     if not rows:
         return {

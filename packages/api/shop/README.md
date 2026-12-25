@@ -1,0 +1,112 @@
+# packages/api/shop: what is on sale at yoyaku.io
+
+Read only. This package is the only part of DiscoWorld that calls the shop. It never touches a cart:
+buying happens on yoyaku.io, at the `handoff` address that `/api/shop/live` returns.
+
+## Routes
+
+| Route | Answer |
+|---|---|
+| `GET /api/shop/status` | purchase mode, size and age of the catalogue |
+| `GET /api/shop/genres` | number of records in stock per genre of the map |
+| `GET /api/shop/in-stock` | records by genre and text, sorted, a page at a time |
+| `GET /api/shop/record/{sku}` | one record |
+| `GET /api/shop/live?ids=1,2` | state and price right now, asked to the shop |
+| `GET /api/shop/tracks/{sku}` | audio excerpts |
+| `GET /api/search?q=` | genres, and `records` in stock |
+
+Shapes: `models.py`, published in `/api/openapi.json`. A shop that does not answer gives HTTP 503
+`{"error": "shop_unreachable"}`.
+
+## How it works
+
+- **Catalogue** (`catalogue.py`). Read every 10 minutes, one page at a time, into a new object that replaces the old
+  one only if the reading is complete and holds at least 60 % of the previous number of records. A reading that lacks
+  records is done once more, and what is still missing is logged. After a failure it tries again after 1, 2, 4... minutes,
+  10 at most. Each good reading is written to one JSON file, so a restart starts with the last good list. A page is as old
+  as the date the shop wrote in it (`generated_at`). After 60 minutes without a good reading the catalogue is `stale`:
+  records stay listed, `price` is null and `buy` becomes `unavailable`.
+- **Only records**. The shop lists its T-shirts, slipmats, gift cards and supplies with the records. Left out everywhere:
+  a product that has neither a music style nor an excerpt, one that has no artist, no label and no excerpt, and the few
+  references of `NOT_RECORDS` in `records.py` (sold like a record, and not one). So `count` is a little lower than the
+  shop's own total.
+- **Live check** (`live.py`). Ids asked by different visitors travel together, up to 50 per call; the same id is
+  asked once per 10 seconds; at most 4 calls per second and 2 at a time; 4 seconds per visitor; pause of 30 seconds after
+  5 failures in a row. Ids that are not in the catalogue may use only a fifth of the queue, and one visitor 40 of its
+  500 places. Every other route shows what it learned (sold, new price) until a reading of the catalogue that started
+  later. It is written to the file at once, so a restart does not forget it.
+- **Excerpts** (`tracks.py`). Only for records of the catalogue: the shop is never asked about another reference. A
+  reference may hold spaces or a slash (`9%2FX`). Remembered one hour, for as many records as a catalogue can hold: a
+  record costs the shop one call per hour. At most 20 per record, https, on the listed hosts only. 2 calls at a time; a
+  question waits 4 seconds at most for a turn, then the shop has 4 seconds. One visitor has 2 questions under way at
+  most: the next ones wait behind these, not in front of other visitors. Answer or refusal within 8 seconds in all.
+- **One visitor** is one address (a /64 for IPv6), read from the `X-Real-IP` header that the proxy on the same machine
+  sets. With a proxy elsewhere (another container), give its address to uvicorn in `FORWARDED_ALLOW_IPS`; without that,
+  all visitors share the limits of one.
+- **The door** (`upstream.py`). No redirect, no cookie, 1 MB per answer (5 MB per catalogue page) once decompressed.
+- **Mode**. `off`, `preview` or `on`: the most restrictive of the shop's own word (heard in each catalogue page and each live
+  answer, forgotten after 60 minutes of silence) and world's own switch (read at each request). Anything unknown is `off`.
+- **Genres** (`style_map.json`, `styles.py`). Each music style of the shop gives 0 to 3 genres of the map: see below.
+- **Search** (`text.py`). Accents, case, punctuation, "&"/"and" and "The" are ignored; `ABC-01`, `abc 01` and `ABC01` are the same.
+  Of a long text, the first 10 different words are compared. The records are read twice at most for one text.
+  In `/api/search`, a catalogue number written as typed comes first: `FS007` and `FS-007` are two records.
+  When nothing answers there, titles close to the text are given ("mahagony" gives "Mahogany"): one mistake in a word
+  of 4 to 6 letters, two in a longer one, none in a short word or a number.
+- Everything runs in the event loop with time limits, so a slow shop never holds the other routes. The API must stay on
+  one uvicorn process: with several, each one would read the shop for itself.
+
+## Genres of a record
+
+`style_map.json` has one line per music style of the shop:
+
+| Field | Meaning |
+|---|---|
+| `slug`, `name`, `records` | as in the shop's public list (`/wp-json/wp/v2/musicstyle`; `records` is its `count`) |
+| `genres` | genre slugs of the map, 3 at most, the best one first |
+| `use` | `exact`, `wide` (counts only when no `exact` style is there) or `none` (no genre) |
+
+A record keeps 3 genres at most. The style with the fewest records in the shop speaks first, because it says more than a
+common one; with the same number, the longer name, which is the narrower kind. The order in which the shop sends the
+styles and the order of the file play no part.
+
+The genres of a style are given together, or not at all when there is no room left: this map cuts Deep House in two, US
+and Euro, and nobody said which one a record is. So give a style several genres only when its name covers them all.
+
+This map has no House, Techno, Drum & Bass or Jazz, only precise kinds of them: these styles are `none`. A record without
+any genre is `unplaced` and stays in the general list. So does a record whose styles are new in the shop: add a line here.
+When the map changes, only `genres` and `use` change.
+
+## Settings
+
+An install where none of `SHOP_MODE`, `SHOP_MODE_FILE`, `SHOP_BASE_URL` is set never calls the shop: mode `off`, empty
+catalogue. To list the records without selling, set `SHOP_MODE=off`.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `SHOP_MODE` | unset = `off` | world's own switch: `off`, `preview`, `on` |
+| `SHOP_MODE_FILE` | unset | file that holds the same word; changing it needs no restart. With both, the most restrictive wins |
+| `SHOP_BASE_URL` | `https://yoyaku.io` | https only, or http on this machine for tests |
+| `SHOP_SNAPSHOT` | `data/processed/shop_catalogue.json` | the last good catalogue; the folder must be writable and survive a redeploy |
+| `SHOP_READ_EVERY` | 600 | seconds between two readings |
+| `SHOP_PAGE_TIMEOUT` | 20 | seconds for one catalogue page |
+| `SHOP_STALE_AFTER` | 3600 | seconds before the catalogue counts as old |
+| `SHOP_MIN_RATIO` | 0.6 | smallest share of the previous catalogue that is believed |
+| `SHOP_LIVE_MEMORY` | 10 | seconds during which an id is not asked again |
+| `SHOP_LIVE_TIMEOUT` | 4 | seconds |
+| `SHOP_LIVE_GAP` | 0.25 | seconds between two live calls |
+| `SHOP_BREAKER_FAILURES` / `SHOP_BREAKER_PAUSE` | 5 / 30 | failures in a row, then seconds without any call |
+| `SHOP_TRACKS_MEMORY` | 3600 | seconds |
+| `SHOP_TRACKS_PER_MINUTE` | 600 | most calls per minute to the audio route; keep it several times the next one |
+| `SHOP_TRACKS_PER_VISITOR` | 120 | the same, for one visitor |
+| `SHOP_AUDIO_HOSTS` | yoyaku.io and its CDN | hosts, separated by commas |
+
+If the shop really loses more than 40 % of its records at once, the new list is refused and the site goes stale after an
+hour. Check the shop, then restart once with `SHOP_MIN_RATIO=0`, or delete the snapshot file and restart.
+
+## Tests
+
+`python -m pytest packages/api/tests -k shop`. `packages/api/tests/fake_shop.py` plays the shop with invented records:
+
+    python -m packages.api.tests.fake_shop --port 4601
+
+It prints the settings to start the API next to it. `POST /__control` changes a price, sells a record, slows down, fails.
