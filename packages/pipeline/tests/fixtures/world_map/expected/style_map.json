@@ -1,0 +1,33 @@
+{
+"note":[
+"From the music styles of yoyaku.io to the genres of the map. README.md explains each field.",
+"Written by packages/pipeline/world_map from shop_styles.csv: correct it there, not here."
+],
+"styles":[
+{"slug":"harbour","name":"Harbour","records":900,"use":"exact","genres":["harbour"]},
+{"slug":"deepquay","name":"Deep Quay","records":865,"use":"exact","genres":["deepquay"]},
+{"slug":"latetide","name":"Late Tide","records":830,"use":"exact","genres":["latetide"]},
+{"slug":"echolantern","name":"Echo Lantern","records":795,"use":"exact","genres":["echolantern"]},
+{"slug":"glasslamp","name":"Glass Lamp","records":760,"use":"exact","genres":["glasslamp"]},
+{"slug":"coldcopper","name":"Cold Copper","records":725,"use":"exact","genres":["coldcopper"]},
+{"slug":"hardcopper","name":"Hard Copper","records":690,"use":"exact","genres":["hardcopper"]},
+{"slug":"morningrise","name":"Morning Rise","records":655,"use":"exact","genres":["morningrise"]},
+{"slug":"tunnel","name":"Tunnel","records":620,"use":"exact","genres":["tunnel"]},
+{"slug":"darktunnel","name":"Dark Tunnel","records":585,"use":"exact","genres":["darktunnel"]},
+{"slug":"halfspeed","name":"Half Speed","records":550,"use":"exact","genres":["halfspeed"]},
+{"slug":"meadow","name":"Meadow","records":515,"use":"exact","genres":["meadow"]},
+{"slug":"birdtape","name":"Birdtape","records":480,"use":"exact","genres":["birdtape"]},
+{"slug":"signal","name":"Signal","records":445,"use":"exact","genres":["signal"]},
+{"slug":"carnival","name":"Carnival","records":410,"use":"exact","genres":["carnival"]},
+{"slug":"steelparade","name":"Steel Parade","records":375,"use":"exact","genres":["steelparade"]},
+{"slug":"frost","name":"Frost","records":340,"use":"exact","genres":["frost"]},
+{"slug":"frostpop","name":"Frost Pop","records":305,"use":"exact","genres":["frostpop"]},
+{"slug":"velvet","name":"Velvet","records":270,"use":"exact","genres":["velvet"]},
+{"slug":"slowvelvet","name":"Slow Velvet","records":235,"use":"exact","genres":["slowvelvet"]},
+{"slug":"leftfield-bass","name":"Leftfield & Bass","records":200,"use":"wide","genres":["brokensignal","tunnel"]},
+{"slug":"machines","name":"Machines","records":165,"use":"wide","genres":["copper","signal","frost"]},
+{"slug":"merchandise","name":"Merchandise","records":130,"use":"none","genres":[]},
+{"slug":"good-mood","name":"Good Mood","records":95,"use":"none","genres":[]},
+{"slug":"old-copper","name":"Old Copper","records":60,"use":"exact","genres":["copper","coldcopper"]}
+]
+}

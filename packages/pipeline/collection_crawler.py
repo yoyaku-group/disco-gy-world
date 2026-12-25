@@ -14,14 +14,14 @@ Estimated time for 1000 users at 60 req/min: ~8 hours (depends on collection siz
 import argparse
 import hashlib
 import json
+import os
 import sqlite3
 import sys
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "api"))
-
-from discogs_client import api_get, DISCOGS_TOKEN, RateLimiter
+import httpx
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -31,8 +31,61 @@ DATA_DIR = Path(__file__).resolve().parent.parent.parent / "data"
 CF_DB_PATH = DATA_DIR / "discoworld_cf.db"
 MAIN_DB_PATH = DATA_DIR / "discoworld.db"
 
-# Rate limiter shared with discogs_client (but we create our own for isolation)
+# ---------------------------------------------------------------------------
+# Discogs API, with the maintainer's own token
+# ---------------------------------------------------------------------------
+
+DISCOGS_API_URL = "https://api.discogs.com"
+USER_AGENT = "DiscoWorld/2.0 +https://github.com/benjaminbelaga/discoworld"
+TOKEN_FILE = Path.home() / ".credentials" / "yoyaku" / "api-keys" / "discogs.env"
+
+
+def _token() -> str:
+    """DISCOGS_TOKEN, or the token kept in the maintainer's file."""
+    kept = {}
+    if TOKEN_FILE.exists():
+        lines = [line.split("=", 1) for line in TOKEN_FILE.read_text().splitlines() if "=" in line]
+        kept = {name.strip(): value.strip() for name, value in lines}
+    return (
+        os.environ.get("DISCOGS_TOKEN")
+        or kept.get("DISCOGS_TOKEN")
+        or kept.get("YOYAKU_DISCOGS_PERSONAL_TOKEN")
+        or ""
+    )
+
+
+@dataclass
+class RateLimiter:
+    """Simple sliding-window rate limiter."""
+
+    max_requests: int
+    window_seconds: float
+    _timestamps: list[float] = field(default_factory=list)
+
+    def wait(self) -> None:
+        cutoff = time.time() - self.window_seconds
+        self._timestamps = [t for t in self._timestamps if t > cutoff]
+        if len(self._timestamps) >= self.max_requests:
+            time.sleep(self._timestamps[0] - cutoff + 0.1)
+        self._timestamps.append(time.time())
+
+
 _limiter = RateLimiter(max_requests=55, window_seconds=60.0)
+
+
+def api_get(path: str, params: dict | None = None) -> dict:
+    """GET from the Discogs API."""
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "application/vnd.discogs.v2.discogs+json",
+    }
+    token = _token()
+    if token:
+        headers["Authorization"] = f"Discogs token={token}"
+    resp = httpx.get(f"{DISCOGS_API_URL}{path}", params=params, headers=headers, timeout=30.0)
+    resp.raise_for_status()
+    return resp.json()
+
 
 # ---------------------------------------------------------------------------
 # Database setup

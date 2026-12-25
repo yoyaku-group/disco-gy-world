@@ -10,5 +10,5 @@ lxml>=5,<7
 tqdm>=4.66,<5
 requests>=2.31,<3
 psycopg2-binary>=2.9.9,<3
-# collection_crawler.py reuses packages/api/discogs_client.py.
+# collection_crawler.py calls Discogs with it.
 httpx>=0.27,<0.28

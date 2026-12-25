@@ -1,0 +1,386 @@
+slug,name,records
+house,House,7465
+techno,Techno,6182
+deep-house,Deep House,4121
+minimal,Minimal,3253
+tech-house,Tech House,3011
+electro,Electro,2956
+breakbeat,Breakbeat,2224
+ambient,Ambient,1709
+acid,Acid,1356
+minimal-house,Minimal House,1030
+experimental,Experimental,1006
+dub-techno,Dub Techno,903
+minimal-techno,Minimal Techno,794
+electronic,Electronic,782
+downtempo,Downtempo,753
+deep-techno,Deep Techno,598
+disco,Disco,584
+idm,IDM,541
+trance,Trance,528
+dub,Dub,507
+progressive-house,Progressive House,494
+jazz,Jazz,404
+leftfield,Leftfield,339
+pop,Pop,331
+uk-garage,UK Garage,329
+hip-hop,Hip Hop,282
+acid-house,Acid House,276
+funk,Funk,269
+beats,Beats,258
+abstract,Abstract,253
+drumnbass,Drum & Bass,231
+bass,Bass,225
+synth-pop,Synth Pop,204
+nu-disco,Nu Disco,203
+tribal-house,Tribal House,176
+balearic,Balearic,165
+soul,Soul,154
+broken-beat,Broken Beat,138
+drone,Drone,132
+new-wave,New Wave,129
+chicago-house,Chicago House,121
+rock,Rock,113
+dubstep,Dubstep,103
+italo-disco,Italo Disco,103
+modern-classical,Modern Classical,103
+industrial,Industrial,101
+classics,Classics,95
+afro,Afro,92
+indie,Indie,91
+jungle,Jungle,86
+ebm,EBM,79
+reggae,Reggae,63
+garage-house,Garage House,57
+bleep,Bleep,55
+electro-house,Electro House,52
+trip-hop,Trip Hop,52
+latin,Latin,49
+folk,Folk,48
+world,World,48
+dub-house,Dub House,46
+new-beat,New Beat,43
+boogie,Boogie,37
+krautrock,Krautrock,36
+vocal,Vocal,34
+afrobeat,Afrobeat,31
+post-punk,Post-Punk,31
+ambient-house,Ambient House,28
+hardcore,Hardcore,27
+fusion,Fusion,25
+ghetto-house,Ghetto House,25
+rb,R&B,25
+contemporary,Contemporary,24
+dark-ambient,Dark Ambient,24
+field-recording,Field Recording,23
+soundtrack,Soundtrack,22
+electroacoustic,Electroacoustic,21
+neo-trance,Neo Trance,20
+beatdown,Beatdown,17
+hip-house,Hip House,17
+instrumental,Instrumental,17
+ghettotech,Ghettotech,16
+grime,Grime,16
+electro-pop,Electro Pop,15
+glitch,Glitch,15
+lo-fi,Lo-fi,15
+acid-jazz,Acid Jazz,14
+free-improvisation,Free Improvisation,14
+lounge,Lounge,14
+salsa,Salsa,14
+musique-concrete,Musique Concrète,13
+cumbia,Cumbia,12
+halftime,Halftime,12
+noise,Noise,12
+darkwave,Darkwave,11
+shoegaze,Shoegaze,11
+soul-jazz,Soul-Jazz,11
+avant-garde-jazz,Avant-garde Jazz,10
+modal,Modal,10
+psychedelic-rock,Psychedelic Rock,10
+punk,Punk,10
+spoken-word,Spoken Word,10
+avantgarde,Avantgarde,9
+experimental-techno,Experimental Techno,9
+footwork,Footwork,9
+freestyle,Freestyle,9
+chill-out,Chill Out,8
+goa-trance,Goa Trance,8
+rhythmic-noise,Rhythmic Noise,8
+sound-collage,Sound Collage,8
+2-step,2-Step,7
+afro-cuban,Afro-Cuban,7
+alt-pop,Alt-Pop,7
+chillwave,Chillwave,7
+dancehall,Dancehall,7
+ethereal,Ethereal,7
+free-jazz,Free Jazz,7
+jazz-rock,Jazz-Rock,7
+jazzdance,Jazzdance,7
+neofolk,Neofolk,7
+aor,AOR,6
+blues,Blues,6
+dark-electro,Dark Electro,6
+dungeon-synth,Dungeon Synth,6
+easy-listening,Easy Listening,6
+euro-house,Euro House,6
+folk-rock,Folk Rock,6
+freetekno,Freetekno,6
+illbient,Illbient,6
+latin-jazz,Latin Jazz,6
+noisecore,Noisecore,6
+psy-trance,Psy-Trance,6
+acid-techno,Acid Techno,5
+boogaloo,Boogaloo,5
+classical,Classical,5
+ghetto,Ghetto,5
+guaguanco,Guaguancó,5
+hard-house,Hard House,5
+hard-techno,Hard Techno,5
+hyperpop,Hyperpop,5
+math-rock,Math Rock,5
+poetry,Poetry,5
+post-rock,Post Rock,5
+smooth-jazz,Smooth Jazz,5
+uk-funky,UK Funky,5
+big-band,Big Band,4
+black-metal,Black Metal,4
+bop,Bop,4
+champeta,Champeta,4
+disco-house,Disco House,4
+electroclash,Electroclash,4
+euro-disco,Euro-Disco,4
+eurodance,Eurodance,4
+french-house,French House,4
+future-jazz,Future Jazz,4
+gospel,Gospel,4
+parody,Parody,4
+phonk,Phonk,4
+pop-rock,Pop Rock,4
+post-bop,Post Bop,4
+reggaeton,Reggaeton,4
+soft-rock,Soft Rock,4
+tropical-house,Tropical House,4
+acid-rock,Acid Rock,3
+berlin-school,Berlin-School,3
+bolero,Bolero,3
+bossa-nova,Bossa Nova,3
+chanson,Chanson,3
+chiptune,Chiptune,3
+choral,Choral,3
+country,Country,3
+gamelan,Gamelan,3
+guaracha,Guaracha,3
+hard-trance,Hard Trance,3
+hardcore-hip-hop,Hardcore Hip-Hop,3
+heavy-metal,Heavy Metal,3
+metalcore,Metalcore,3
+minimalism,Minimalism,3
+modern,Modern,3
+mpb,MPB,3
+progressive-metal,Progressive Metal,3
+ska,Ska,3
+swing,Swing,3
+afro-house,Afro House,2
+atmospheric-black-metal,Atmospheric Black Metal,2
+big-beat,Big Beat,2
+boom-bap,Boom Bap,2
+cloud-rap,Cloud Rap,2
+conscious,Conscious,2
+deconstructed-club,Deconstructed Club,2
+gabber,Gabber,2
+hardstyle,Hardstyle,2
+hypnagogic-pop,Hypnagogic pop,2
+juke,Juke,2
+library,Library,2
+new-jack-swing,New Jack Swing,2
+prog-rock,Prog Rock,2
+rai,Raï,2
+rock-roll,Rock & Roll,2
+sludge-metal,Sludge Metal,2
+sound-art,Sound Art,2
+spiritual-jazz,Spiritual Jazz,2
+surf,Surf,2
+trap,Trap,2
+uk-street-soul,UK Street Soul,2
+video-game-music,Video Game Music,2
+afro-cuban-jazz,Afro-Cuban Jazz,1
+amapiano,Amapiano,1
+anison,Anison,1
+arena-rock,Arena Rock,1
+ballad,Ballad,1
+ballroom,Ballroom,1
+baltimore-club,Baltimore Club,1
+baroque,Baroque,1
+bossanova,Bossanova,1
+brass-band,Brass Band,1
+breakcore,Breakcore,1
+carnatic,Carnatic,1
+catalan-music,Catalan Music,1
+cha-cha,Cha-Cha,1
+country-rock,Country Rock,1
+depressive-black-metal,Depressive Black Metal,1
+descarga,Descarga,1
+donk,Donk,1
+edits-house,Edits House,1
+eurobeat,Eurobeat,1
+europop,Europop,1
+funana,Funaná,1
+gangsta,Gangsta,1
+goth-rock,Goth Rock,1
+guajira,Guajira,1
+hands-up,Hands Up,1
+hard-beat,Hard Beat,1
+hard-bop,Hard Bop,1
+highlife,Highlife,1
+hindustani,Hindustani,1
+indian-classical,Indian Classical,1
+italodance,Italodance,1
+j-rock,J-Rock,1
+jersey-club,Jersey Club,1
+lovers-rock,Lovers Rock,1
+makina,Makina,1
+maloya,Maloya,1
+mambo,Mambo,1
+mbalax,Mbalax,1
+medieval,Medieval,1
+ndw,NDW,1
+nu-metal,Nu Metal,1
+p-funk,P.Funk,1
+pachanga,Pachanga,1
+post-metal,Post-Metal,1
+post-modern,Post-Modern,1
+power-electronics,Power Electronics,1
+ragga,Ragga,1
+ragtime,Ragtime,1
+rockabilly,Rockabilly,1
+samba,Samba,1
+slowcore,Slowcore,1
+soca,Soca,1
+sound-poetry,Sound Poetry,1
+space-age,Space-Age,1
+symphonic-rock,Symphonic Rock,1
+synthpunk,Synthpunk,1
+theme,Theme,1
+thrash,Thrash,1
+volksmusik,Volksmusik,1
+witch-house,Witch House,1
+140bpm,140bpm,0
+2000black,2000black,0
+aboriginal,Aboriginal,0
+africa-70,Africa 70,0
+afro-jazz,afro jazz,0
+afrobeats,afrobeats,0
+afrocuban,afrocuban,0
+afrojazz,afrojazz,0
+ambience,Ambience,0
+analogue,Analogue,0
+andalusian-classical,Andalusian Classical,0
+aphex-twin,aphex twin,0
+art-rock,Art Rock,0
+audiobook,Audiobook,0
+barcelona,Barcelona,0
+barker,Barker,0
+batucada,Batucada,0
+beach,beach,0
+beat,Beat,0
+berghain,Berghain,0
+berlin,Berlin,0
+bluegrass,Bluegrass,0
+blues-rock,Blues Rock,0
+bouncy-techno,Bouncy Techno,0
+braindance,braindance,0
+britpop,Britpop,0
+bubblegum,Bubblegum,0
+buenos-aires,Buenos Aires,0
+chill,chill,0
+china,China,0
+city-pop,City Pop,0
+classic-rock,Classic Rock,0
+coldwave,Coldwave,0
+comedy,Comedy,0
+cosmic-italo-disco-new-wave,Cosmic/Italo Disco/New Wave,0
+country-blues,Country Blues,0
+cuban-jazz,cuban jazz,0
+delta-blues,Delta Blues,0
+didi-kern,Didi Kern,0
+disco-italo-indie-dance-new-beat-dark-d,Disco/Italo/Indie Dance/New Beat/Dark D,0
+doom-metal,Doom Metal,0
+drone-techno,drone techno,0
+edinburgh,Edinburgh,0
+electronic-electronica,"Electronic, Electronica",0
+emo,Emo,0
+experimental-electronic,experimental electronic,0
+experimental-pop,experimental pop,0
+fela-kuti,Fela Kuti,0
+fender-rhodes,Fender Rhodes,0
+flamenco,Flamenco,0
+folk-world-country,"Folk, World, & Country",0
+funk-metal,Funk Metal,0
+garage-rock,Garage Rock,0
+ghettoboom,Ghettoboom,0
+glam,Glam,0
+glitch-hop,Glitch Hop,0
+go-go,Go-Go,0
+grindcore,Grindcore,0
+happy-hardcore,Happy Hardcore,0
+hard-rock,Hard Rock,0
+hawaiian,Hawaiian,0
+headz,Headz,0
+hip-hop-instrumental,Hip-hop Instrumental,0
+hip-hop-rap,Hip-Hop/Rap,0
+house-techno,House / Techno,0
+italian-library-music,italian library music,0
+j-pop,J-pop,0
+jazz-funk,Jazz-Funk,0
+juergen-berlakovich,Juergen Berlakovich,0
+jump-blues,Jump Blues,0
+jungle-dnb,Jungle DnB,0
+k15,K15,0
+kayokyoku,Kayōkyoku,0
+latin-pop,Latin Pop,0
+leftfield-bass,Leftfield Bass,0
+leisure-system,Leisure System,0
+madrid,Madrid,0
+manchester,Manchester,0
+mathcore,Mathcore,0
+memphis-blues,Memphis Blues,0
+miami-bass,Miami Bass,0
+mod,Mod,0
+moog,moog,0
+musical,Musical,0
+neo-romantic,Neo-Romantic,0
+nigerian-music,nigerian music,0
+nintendocore,Nintendocore,0
+non-music,Non-Music,0
+nujazz,nujazz,0
+nuremberg,Nuremberg,0
+oi,Oi,0
+old-skool,Old Skool,0
+opera,Opera,0
+ottoman-classical,Ottoman Classical,0
+pax-nicholas,Pax Nicholas,0
+piero-umiliani,Piero Umiliani,0
+pop-punk,Pop Punk,0
+pop-rap,Pop Rap,0
+portland,Portland,0
+post-hardcore,Post-Hardcore,0
+power-pop,Power Pop,0
+power-violence,Power Violence,0
+rb-soul,R&B/Soul,0
+religious,Religious,0
+schlager,Schlager,0
+sequencer-music,sequencer music,0
+soul-funk,Soul/Funk,0
+south-american,South American,0
+southern-rock,Southern Rock,0
+space-rock,Space Rock,0
+speed-metal,Speed Metal,0
+stage-screen,Stage & Screen,0
+stoner-rock,Stoner Rock,0
+susanna-gartmayer,Susanna Gartmayer,0
+thug-rap,Thug Rap,0
+toulouse,Toulouse,0
+trip-hop-headz,Trip Hop/Headz,0
+turntablism,Turntablism,0
+ye-ye,Yé-Yé,0

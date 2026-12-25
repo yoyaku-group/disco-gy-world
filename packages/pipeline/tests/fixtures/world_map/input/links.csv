@@ -1,0 +1,77 @@
+from,to,year,reason,evidence
+harbour,echolantern,1979,"Warmer, louder, hand drums join in",https://example.org/links/1
+lantern,echolantern,1979,"Stranger, lighter, the bass leads",https://example.org/links/2
+echolantern,saltdisco,1980,"Colder, louder, fewer drums",https://example.org/links/3
+harbour,saltdisco,1980,"Slower, rougher, more echo",https://example.org/links/4
+frost,frostpop,1981,"Warmer, darker, the bass leads",https://example.org/links/5
+meadow,openmeadow,1981,"Drier, stranger, less melody",https://example.org/links/6
+frostpop,blackfrost,1984,"Lighter, rounder, more echo",https://example.org/links/7
+harbour,quayshuffle,1984,"Warmer, brighter, fewer drums",https://example.org/links/8
+carnival,nightparade,1985,"Warmer, lighter, fewer drums",https://example.org/links/9
+frost,nightparade,1985,"Louder, drier, room for strings",https://example.org/links/10
+harbour,nightparade,1985,"Slower, warmer, longer chords",https://example.org/links/11
+copper,coldcopper,1986,"Slower, warmer, a broken beat",https://example.org/links/12
+quayshuffle,deepquay,1987,"Darker, softer, fewer drums",https://example.org/links/13
+copper,copperacid,1988,"Softer, brighter, room for strings",https://example.org/links/14
+velvet,velvethour,1988,"Stranger, drier, longer chords",https://example.org/links/15
+meadow,birdtape,1989,"Drier, warmer, a broken beat",https://example.org/links/16
+openmeadow,birdtape,1989,"Brighter, warmer, room for strings",https://example.org/links/17
+blackfrost,steelparade,1990,"Slower, lighter, less melody",https://example.org/links/18
+carnival,steelparade,1990,"Colder, rougher, a broken beat",https://example.org/links/19
+echolantern,steelparade,1990,"Warmer, drier, a heavier kick",https://example.org/links/20
+frost,rise&drift,1990,"Louder, darker, hand drums join in",https://example.org/links/21
+echolantern,tunnel,1991,"Drier, colder, a heavier kick",https://example.org/links/22
+echolantern,wickstep,1991,"Slower, darker, more tape noise",https://example.org/links/23
+lantern,wickstep,1991,"Stranger, rougher, the bass leads",https://example.org/links/24
+coldcopper,hardcopper,1992,"Rounder, stranger, room for strings",https://example.org/links/25
+signal,brokensignal,1992,"Lighter, drier, more echo",https://example.org/links/26
+openmeadow,darktunnel,1993,"Drier, darker, more voice",https://example.org/links/27
+tunnel,darktunnel,1993,"Rounder, rougher, a broken beat",https://example.org/links/28
+darktunnel,highdrift,1994,"Stranger, darker, fewer drums",https://example.org/links/29
+frost,slowvelvet,1994,"Colder, lighter, hand drums join in",https://example.org/links/30
+rise&drift,highdrift,1994,"Drier, louder, a broken beat",https://example.org/links/31
+velvet,slowvelvet,1994,"Drier, louder, longer chords",https://example.org/links/32
+echolantern,cafésignal,1995,"Brighter, rounder, less melody",https://example.org/links/33
+signal,cafésignal,1995,"Rounder, darker, no voice at all",https://example.org/links/34
+steelparade,cafésignal,1995,"Colder, darker, no voice at all",https://example.org/links/35
+deepquay,latetide,1996,"Colder, lighter, a broken beat",https://example.org/links/36
+harbour,latetide,1996,"Brighter, louder, no voice at all",https://example.org/links/37
+highdrift,latetide,1996,"Rounder, softer, the bass leads",https://example.org/links/38
+velvethour,latetide,1996,"Louder, stranger, a heavier kick",https://example.org/links/39
+highdrift,2-steptunnel,1997,"Brighter, lighter, fewer drums",https://example.org/links/40
+rise&drift,morningrise,1997,"Brighter, darker, a broken beat",https://example.org/links/41
+tunnel,2-steptunnel,1997,"Colder, brighter, more tape noise",https://example.org/links/42
+tunnel,morningrise,1997,"Lighter, darker, fewer drums",https://example.org/links/43
+deepquay,glasslamp,1998,"Brighter, lighter, a broken beat",https://example.org/links/44
+lantern,glasslamp,1998,"Slower, rougher, the bass leads",https://example.org/links/45
+latetide,glasslamp,1998,"Lighter, drier, a heavier kick",https://example.org/links/46
+brokensignal,tinysignal,1999,"Brighter, colder, longer chords",https://example.org/links/47
+darktunnel,tinysignal,1999,"Colder, drier, more echo",https://example.org/links/48
+meadow,tinysignal,1999,"Lighter, rounder, a broken beat",https://example.org/links/49
+quayshuffle,tinysignal,1999,"Rougher, slower, more tape noise",https://example.org/links/50
+tunnel,liquidtunnel,1999,"Warmer, softer, a broken beat",https://example.org/links/51
+velvethour,tinysignal,1999,"Darker, rougher, room for strings",https://example.org/links/52
+frost,softsolder,2001,"Slower, stranger, more tape noise",https://example.org/links/53
+glasslamp,softsolder,2001,"Lighter, softer, no voice at all",https://example.org/links/54
+hardcopper,softsolder,2001,"Warmer, louder, no voice at all",https://example.org/links/55
+rise&drift,softsolder,2001,"Darker, lighter, room for strings",https://example.org/links/56
+latetide,winterfield,2002,"Brighter, rougher, hand drums join in",https://example.org/links/57
+meadow,winterfield,2002,"Rougher, softer, no voice at all",https://example.org/links/58
+blackfrost,thaw,2003,"Rounder, softer, more voice",https://example.org/links/59
+copperacid,thaw,2003,"Rougher, rounder, a broken beat",https://example.org/links/60
+frost,thaw,2003,"Brighter, lighter, hand drums join in",https://example.org/links/61
+softsolder,thaw,2003,"Softer, lighter, more echo",https://example.org/links/62
+rise&drift,slowdrift,2004,"Louder, colder, more tape noise",https://example.org/links/63
+slowvelvet,slowdrift,2004,"Lighter, rounder, less melody",https://example.org/links/64
+softsolder,slowdrift,2004,"Colder, brighter, room for strings",https://example.org/links/65
+deepquay,newvelvet,2005,"Rougher, stranger, more echo",https://example.org/links/66
+thaw,newvelvet,2005,"Rounder, drier, a heavier kick",https://example.org/links/67
+velvet,newvelvet,2005,"Softer, rounder, no voice at all",https://example.org/links/68
+liquidtunnel,halfspeed,2006,"Louder, softer, more tape noise",https://example.org/links/69
+signal,halfspeed,2006,"Softer, colder, room for strings",https://example.org/links/70
+carnival,newcarnival,2008,"Slower, darker, more echo",https://example.org/links/71
+darktunnel,newcarnival,2008,"Warmer, softer, room for strings",https://example.org/links/72
+glasslamp,newcarnival,2008,"Softer, rounder, more voice",https://example.org/links/73
+2-steptunnel,underpass,2010,"Stranger, darker, more tape noise",https://example.org/links/74
+halfspeed,underpass,2010,"Slower, softer, no voice at all",https://example.org/links/75
+tunnel,underpass,2010,"Drier, darker, a heavier kick",https://example.org/links/76
