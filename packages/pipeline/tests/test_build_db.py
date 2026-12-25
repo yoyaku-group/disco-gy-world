@@ -47,13 +47,15 @@ def test_create_db_creates_all_expected_tables(tmp_db):
     expected = {
         "genres", "genre_links", "taxonomy_bridge",
         "style_cooccurrence", "releases", "release_neighbors",
-        "users", "user_collection",
     }
     tables = {
         row[0] for row in
         conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
     }
     assert expected.issubset(tables), f"Missing tables: {expected - tables}"
+    # Accounts live in the API's own file (packages/api/user_db.py). The corpus
+    # is rebuilt from scratch, so nothing personal may be stored in it.
+    assert not {"users", "user_collection"} & tables
 
 
 def test_create_db_creates_indexes(tmp_db):
@@ -62,8 +64,11 @@ def test_create_db_creates_indexes(tmp_db):
         row[0] for row in
         conn.execute("SELECT name FROM sqlite_master WHERE type='index'").fetchall()
     }
-    assert "idx_releases_year" in indexes
-    assert "idx_releases_country" in indexes
+    # The columns the API looks up or sorts by.
+    assert {
+        "idx_genres_slug", "idx_releases_year", "idx_releases_artist",
+        "idx_releases_label", "idx_taxonomy_style",
+    } <= indexes
 
 
 def test_create_db_is_idempotent(tmp_path):
@@ -85,8 +90,8 @@ def test_genres_table_columns(tmp_db):
     conn, _ = tmp_db
     cursor = conn.execute("PRAGMA table_info(genres)")
     columns = {row[1] for row in cursor.fetchall()}
-    expected = {"id", "name", "slug", "scene", "biome", "bpm_min", "bpm_max",
-                "emerged", "year", "release_count", "description"}
+    # Exactly what populate_genres() fills, plus the key.
+    expected = {"id", "name", "slug", "scene", "biome", "year", "description"}
     assert expected == columns
 
 
@@ -95,7 +100,8 @@ def test_releases_table_columns(tmp_db):
     cursor = conn.execute("PRAGMA table_info(releases)")
     columns = {row[1] for row in cursor.fetchall()}
     expected = {"id", "discogs_id", "title", "artist", "label", "catno",
-                "country", "year", "format", "styles", "youtube_url"}
+                "country", "year", "format", "styles", "youtube_url",
+                "sku", "shop_url"}
     assert expected == columns
 
 
@@ -139,6 +145,6 @@ def test_genre_links_foreign_key(tmp_db):
         (id_a, id_b),
     )
     conn.commit()
-    row = conn.execute("SELECT * FROM genre_links").fetchone()
+    row = conn.execute("SELECT source_id, target_id FROM genre_links").fetchone()
     assert row[0] == id_a
     assert row[1] == id_b

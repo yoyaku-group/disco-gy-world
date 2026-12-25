@@ -6,7 +6,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import pytest
+import cross_genre_bridges
+from build_db import create_db
+from collection_crawler import init_cf_db
 from cross_genre_bridges import (
+    find_bridge_releases,
     get_release_clusters,
     STYLE_TO_CLUSTER,
 )
@@ -102,8 +106,43 @@ def test_subgenres_map_to_parent_cluster():
     assert STYLE_TO_CLUSTER.get("Goa Trance") == STYLE_TO_CLUSTER.get("Trance")
 
 
-def test_find_bridge_releases_skipped_without_db():
-    """find_bridge_releases requires databases — skip if not available."""
-    from cross_genre_bridges import CF_DB_PATH, MAIN_DB_PATH
-    if not CF_DB_PATH.exists() or not MAIN_DB_PATH.exists():
-        pytest.skip("Full databases not available for bridge detection")
+def test_find_bridge_releases(tmp_path, monkeypatch):
+    """A record owned by people who also collect another cluster is a bridge."""
+    main_db, cf_db = tmp_path / "main.db", tmp_path / "cf.db"
+    conn = create_db(main_db)
+    conn.executemany(
+        "INSERT INTO releases (discogs_id, title, artist, styles) VALUES (?, ?, ?, ?)",
+        [
+            (1, "Shared", "A", '["Techno"]'),
+            (2, "House only", "B", '["House"]'),
+            (3, "Techno only", "C", '["Techno"]'),
+        ],
+    )
+    conn.commit()
+    conn.close()
+
+    conn = init_cf_db(cf_db)
+    conn.executemany(
+        "INSERT INTO public_collections (user_hash, release_id) VALUES (?, ?)",
+        [(f"user{i}", release_id) for i in range(3) for release_id in (1, 2)]
+        + [("techno_fan", 1), ("techno_fan", 3)],
+    )
+    conn.commit()
+    conn.close()
+
+    monkeypatch.setattr(cross_genre_bridges, "MAIN_DB_PATH", main_db)
+    monkeypatch.setattr(cross_genre_bridges, "CF_DB_PATH", cf_db)
+    bridges = {b["release_id"]: b for b in find_bridge_releases(min_genres=2, min_users=3)}
+
+    assert bridges[1]["title"] == "Shared"
+    assert bridges[1]["own_genres"] == ["Techno"]
+    assert bridges[1]["connecting_genres"] == ["House"]
+    # The techno-only collector spans one cluster, so does not count as an owner.
+    assert bridges[1]["owner_count"] == 3
+    assert 3 not in bridges
+
+
+def test_find_bridge_releases_needs_both_databases(tmp_path, monkeypatch):
+    monkeypatch.setattr(cross_genre_bridges, "CF_DB_PATH", tmp_path / "absent.db")
+    with pytest.raises(SystemExit):
+        find_bridge_releases()

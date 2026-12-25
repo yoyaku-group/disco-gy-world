@@ -69,23 +69,6 @@ def test_duplicate_styles_in_release_deduplicated():
     assert matrix[pair] == 1
 
 
-def test_smoke_first_10k_releases():
-    """Smoke test: run on first 10K real releases if available."""
-    from itertools import islice
-
-    try:
-        from style_cooccurrence import stream_releases
-        releases = list(islice(stream_releases(), 10_000))
-    except FileNotFoundError:
-        import pytest
-        pytest.skip("JSONL data file not available")
-
-    matrix = build_cooccurrence(releases)
-    assert len(matrix) > 0, "Expected at least some co-occurrence pairs in 10K releases"
-
-    # Top pairs should have reasonable counts
-    top = sorted(matrix.items(), key=lambda x: -x[1])[:10]
-    for pair, count in top:
-        assert count > 0
-        assert len(pair) == 2
-        assert pair[0] < pair[1], "Pairs should be sorted alphabetically"
+def test_cooccurrence_reads_the_releases_file(releases_jsonl):
+    """Without an argument, the matrix is built from the ingested releases file."""
+    assert build_cooccurrence() == {("Ambient", "Techno"): 1}
