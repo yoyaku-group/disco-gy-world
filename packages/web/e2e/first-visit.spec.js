@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import drawLessOften from './draw-less-often.js'
+import { openSite, scenePicture } from './fixtures.js'
 
 // Without the service worker each request is made by the page itself, so none is missed.
 test.use({ serviceWorkers: 'block' })
@@ -116,9 +117,11 @@ test.describe('a phone that cannot draw the map', () => {
   })
 
   test('3D that stops on the way', async ({ page }) => {
-    await page.goto('/')
+    await openSite(page)
+    // Once the map is drawn: stopped while three.js prepares its first picture, it cannot start again.
+    const drawn = () => expect.poll(async () => (await scenePicture(page)).colours).toBeGreaterThan(1_000)
+    await drawn()
     const message = page.getByRole('alert')
-    // Once three.js holds the canvas: stopped before that, a browser never starts it again.
     const stop = () => page.locator('canvas[data-engine]').first().evaluate((canvas) => {
       window.stopped = canvas.getContext('webgl2').getExtension('WEBGL_lose_context')
       window.stopped.loseContext()
@@ -127,6 +130,7 @@ test.describe('a phone that cannot draw the map', () => {
     await expect(message).toContainText('The 3D world stopped on this device.')
     await page.evaluate(() => window.stopped.restoreContext())
     await expect(message).toBeHidden()
+    await drawn()
     await stop()
     await message.getByRole('link', { name: 'See all genres without the map' }).click()
     await expect(page).toHaveURL('/genres')
