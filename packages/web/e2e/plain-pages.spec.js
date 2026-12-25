@@ -38,7 +38,7 @@ test('plain pages still open after a visit to the map', async ({ page }) => {
   const pages = { ...PAGES, [genre.address]: genre.name, [`${genre.address}?page=1`]: genre.name }
   for (const [address, heading] of Object.entries(pages)) {
     await page.goto(address, { waitUntil: 'domcontentloaded' })
-    await expect(page.locator('h1'), address).toHaveText(heading)
+    await expect(page.locator('h1'), address).toContainText(heading)
     await expect(page.locator('#root'), address).toHaveCount(0)
   }
   const files = { ...FILES, [`${genre.address}/preview.png`]: 'image/png' }

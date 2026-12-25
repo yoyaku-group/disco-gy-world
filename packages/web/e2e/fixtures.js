@@ -87,17 +87,25 @@ function drawLessOften() {
  * including one that was replaced by the "Something went wrong" message.
  *
  * `returning` (default true): the visitor has already passed the welcome screen.
+ * `youtube` (default 'yes'): the answer about YouTube kept on the device, or null.
  */
 export const test = base.extend({
   returning: [true, { option: true }],
+  youtube: ['yes', { option: true }],
 
-  context: async ({ context, returning }, run) => {
+  context: async ({ context, returning, youtube }, run) => {
     await stubOutsideWorld(context)
     await context.addInitScript(drawLessOften)
     if (returning) {
       await context.addInitScript(() => {
         if (location.hostname.endsWith('localhost')) localStorage.setItem('discoworld-onboarded', '1')
       })
+    }
+    if (youtube) {
+      await context.addInitScript((choice) => {
+        if (!location.hostname.endsWith('localhost')) return
+        localStorage.setItem('world-youtube-choice', JSON.stringify({ choice, at: new Date().toISOString(), text: 1 }))
+      }, youtube)
     }
     await run(context)
   },
