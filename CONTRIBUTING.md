@@ -44,12 +44,11 @@ npm install
 npm run dev
 # → http://localhost:5173
 
-# API (in another terminal)
-cd packages/api
-python -m venv .venv
+# API (in another terminal, from the repository root)
+python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
+python -m pip install -r packages/api/requirements.txt
+python -m uvicorn packages.api.main:app --reload --port 8787   # the port the web app expects
 
 # Data pipeline (optional — only if you need to rebuild the DB)
 cd packages/pipeline
@@ -59,25 +58,36 @@ python build_db.py
 
 ### Running Tests
 
+CI runs these four layers on every pull request. From the repository root, in a
+Python 3.11 virtual environment (the two requirements files can share one):
+
 ```bash
-# All tests (from repo root)
-cd discoworld
+# API
+python -m pip install -r packages/api/requirements-dev.txt
+python -m pytest packages/api/tests
 
-# API tests (87 tests)
-python3 -m pytest packages/api/tests/ -v
+# Pipeline (may compile two packages: needs a C compiler)
+python -m pip install -r packages/pipeline/requirements-dev.txt
+python -m pytest packages/pipeline/tests
 
-# Pipeline tests (63+ tests)
-python3 -m pytest packages/pipeline/tests/ -v
+# Web: lint, unit tests, build
+cd packages/web
+npm ci
+npm run lint
+npm test
+npm run build
 
-# Frontend unit tests (137+ tests)
-cd packages/web && npx vitest run
-
-# Playwright E2E tests (43+ tests)
-cd packages/web && npx playwright test
-
-# Frontend lint
-cd packages/web && npm run lint
+# End to end, in packages/web, on the build made above. It starts the API and
+# the site itself (ports 8787 and 4173), so keep the Python environment active.
+npx playwright install chromium
+npx playwright test --project=chromium          # computer
+npx playwright test --project=iphone-chromium   # iPhone size and touch
 ```
+
+For the phone, CI runs the `iphone` project instead: the same tests in WebKit,
+Safari's engine (`npx playwright install webkit`). Set `E2E_WEB_PORT`,
+`E2E_API_PORT` or `E2E_PYTHON` if a port is taken or if `python3` is not the
+right interpreter.
 
 ### Code Architecture
 
@@ -109,7 +119,7 @@ packages/
 │   │   │   ├── shareCard.js      OG image generator
 │   │   │   ├── buildingSystem.js Procedural genre architecture
 │   │   │   └── driftEngine.js    Serendipity auto-navigation
-│   │   └── __tests__/        11 test files
+│   │   └── __tests__/        Unit tests
 │   └── e2e/              Playwright browser tests
 └── pipeline/     Python data processing
     ├── build_db.py           Orchestrator (JSONL → SQLite)
