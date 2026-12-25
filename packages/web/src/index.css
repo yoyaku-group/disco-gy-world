@@ -1,4 +1,16 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+/* Served by this site: a page asks no one else for its fonts. */
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/SpaceGrotesk-Variable.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Variable.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
 
 * {
   margin: 0;
@@ -285,6 +297,58 @@ html, body, #root {
   text-transform: uppercase;
 }
 .loading-screen .subtitle { font-size: 14px; opacity: 0.4; }
+
+/* Without 3D: the way to the plain pages, over the welcome box too */
+.without-map {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #fff;
+}
+.map-stopped {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - 24px));
+  padding: 16px;
+  z-index: 210;
+  text-align: center;
+  background: #15151f;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+}
+.map-stopped button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 12px 0 4px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-links {
+  position: fixed;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(640px, calc(100vw - 16px));
+  z-index: 201; /* over the welcome box */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 14px;
+  font-size: 11px;
+  line-height: 24px;
+  pointer-events: none;
+}
+.site-links a { color: rgba(255, 255, 255, 0.85); pointer-events: auto; }
+.site-links--above-player { bottom: 76px; } /* 72px full player */
+.site-links--above-player-mini { bottom: 40px; } /* 36px collapsed player */
 .loading-bar {
   width: 200px;
   height: 2px;
@@ -709,6 +773,16 @@ html, body, #root {
   .vibe-search { flex: 0 1 200px; }
   .vibe-search-input { font-size: 16px; } /* prevents iOS zoom */
   .vibe-search-kbd { display: none; }
+
+  /* Between the view buttons and the Explore button, over a bottom sheet */
+  .site-links {
+    bottom: 34px;
+    width: 100%;
+    padding: 0 8px;
+    line-height: 22px;
+    background: rgba(10, 10, 20, 0.9);
+  }
+  .site-links--above-player { bottom: 64px; line-height: 16px; }
 
   /* View switch: bottom nav bar */
   .view-switch {

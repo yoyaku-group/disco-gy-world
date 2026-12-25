@@ -1,0 +1,38 @@
+.youtube-choice {
+  margin: auto;
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  background: #15151f;
+  color: #ececec;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.youtube-choice::backdrop { background: rgba(0, 0, 0, 0.65); }
+.youtube-choice h2 { font-size: 18px; outline: none; }
+.youtube-choice p { margin-top: 12px; }
+.youtube-choice a { color: inherit; }
+/* Both answers look the same: neither is suggested. */
+.youtube-choice-answers {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+.youtube-choice-answers button {
+  flex: 1;
+  min-height: 48px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.youtube-choice-answers button:hover { background: rgba(255, 255, 255, 0.2); }
+.youtube-choice a:focus-visible,
+.youtube-choice-answers button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

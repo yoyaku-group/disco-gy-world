@@ -1,6 +1,17 @@
+import process from 'node:process'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import completeLicenses from './third-party-licenses.js'
+
+// Pages written by the API (packages/api/pages), not by this app.
+const API = `http://localhost:${process.env.E2E_API_PORT || 8787}`
+const PAGES = {
+  '/api': API,
+  '^/(genre|record)/': API,
+  '^/(genres|(fr/)?(legal|privacy)|credits)/?(\\?|$)': API,
+  '^/sitemap\\.xml(\\?|$)': API,
+}
 
 // For every file the service worker keeps: the page gets it only once it is complete.
 // In Safari's engine, leaving the page while a file was passing through blocked the
@@ -17,11 +28,13 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/*.svg'],
+      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'DiscoWorld — Non-Linear Musical Exploration',
+        id: '/',
+        name: 'DiscoWorld: a map of electronic music',
         short_name: 'DiscoWorld',
-        description: 'Explore 4.8 million electronic music releases on an interactive 3D map.',
+        description: 'A 3D map of the genres of electronic music.',
+        lang: 'en',
         theme_color: '#0a0a0f',
         background_color: '#0a0a0f',
         display: 'standalone',
@@ -30,30 +43,18 @@ export default defineConfig({
         scope: '/',
         categories: ['music', 'entertainment', 'education'],
         icons: [
-          {
-            src: '/icons/icon-192.svg',
-            sizes: '192x192',
-            type: 'image/svg+xml',
-            purpose: 'any'
-          },
-          {
-            src: '/icons/icon-512.svg',
-            sizes: '512x512',
-            type: 'image/svg+xml',
-            purpose: 'any'
-          },
-          {
-            src: '/icons/icon-512.svg',
-            sizes: '512x512',
-            type: 'image/svg+xml',
-            purpose: 'maskable'
-          }
+          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
         ]
       },
       workbox: {
         // ttf included — the troika label font is a .ttf and MUST be cached
         // for offline (woff2 blanks the 3D world, see tokens/labels.js).
         globPatterns: ['**/*.{js,css,html,svg,ttf,woff,woff2}'],
+        // The map lives at "/" only. Without this the service worker also answers
+        // with it for the plain pages, the licences and the files to download.
+        navigateFallbackAllowlist: [/^\/(\?|$)/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
@@ -74,54 +75,14 @@ export default defineConfig({
               expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 7 },
               cacheableResponse: { statuses: [0, 200] }
             }
-          },
-          {
-            // Google Fonts. Asked for with CORS, because `wholeFile` reads the answer.
-            urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com/,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'google-fonts',
-              fetchOptions: { mode: 'cors', credentials: 'omit' },
-              plugins: [wholeFile],
-              expiration: {
-                maxEntries: 20,
-                maxAgeSeconds: 60 * 60 * 24 * 365 // 1 year
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
-          },
-          {
-            // CDN assets (three.js examples, etc.)
-            urlPattern: /^https:\/\/cdn\./,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'cdn-cache',
-              plugins: [wholeFile],
-              expiration: {
-                maxEntries: 50,
-                maxAgeSeconds: 60 * 60 * 24 * 30 // 30 days
-              },
-              cacheableResponse: {
-                statuses: [0, 200]
-              }
-            }
           }
         ]
       }
-    })
+    }),
+    completeLicenses('third-party-licenses.txt')
   ],
-  server: {
-    proxy: {
-      '/api': 'http://localhost:8787',
-    },
-  },
-  preview: {
-    proxy: {
-      '/api': 'http://localhost:8787',
-    },
-  },
+  server: { proxy: PAGES },
+  preview: { proxy: PAGES },
   test: {
     globals: true,
     environment: 'jsdom',
@@ -130,6 +91,8 @@ export default defineConfig({
     exclude: ['e2e/**', 'node_modules/**'],
   },
   build: {
+    // Every page links to this file.
+    license: { fileName: 'third-party-licenses.txt' },
     // Exclude postfx from modulepreload — it's desktop-only and lazy-loaded
     // via React.lazy() in App.jsx, so preloading forces mobile to download
     // ~397 KB gzip it will never execute (audit 2026-04-17 AGENT-E).

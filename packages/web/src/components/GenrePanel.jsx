@@ -172,22 +172,33 @@ export default function GenrePanel() {
   // The Discogs data dumps carry no image URLs, so artwork can only come from
   // the live API — which is why this goes through our own cached endpoint
   // rather than hitting Discogs from the browser. One batched request per
-  // genre, ids we already hold. Ten rows, one call.
+  // genre, ids we already hold. Ten rows, one call. The endpoint gives the covers
+  // it has and says how long to wait before asking for the others.
   useEffect(() => {
     const ids = discogsForGenre
       .map(r => r.id)
       .filter(id => id && !(id in artwork))
     if (!ids.length) return
 
+    let timer
     let cancelled = false
-    fetch(`/api/artwork?ids=${ids.join(',')}`)
-      .then(r => (r.ok ? r.json() : null))
-      .then(data => {
-        if (cancelled || !data?.artwork) return
-        setArtwork(prev => ({ ...prev, ...data.artwork }))
-      })
-      .catch(() => {})
-    return () => { cancelled = true }
+    const ask = async (missing, timesLeft) => {
+      const res = await fetch(`/api/artwork?ids=${missing.join(',')}`)
+      const data = await res.json()
+      if (cancelled) return
+      const found = data.artwork || {}
+      setArtwork(prev => ({ ...prev, ...found }))
+      const left = missing.filter(id => !(id in found))
+      const wait = Number(data.retry_after || res.headers.get('Retry-After'))
+      if (left.length && wait > 0 && timesLeft > 0) {
+        timer = setTimeout(() => ask(left, timesLeft - 1).catch(() => {}), Math.max(wait, 5) * 1000)
+      }
+    }
+    ask(ids, 3).catch(() => {})
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [discogsForGenre])
 

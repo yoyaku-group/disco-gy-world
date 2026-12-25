@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary'
+import YouTubeChoice from './components/YouTubeChoice'
 import { registerSW } from 'virtual:pwa-register'
 
 // Stash the last unhandled error on window so prod crashes are diagnosable
@@ -56,5 +57,6 @@ createRoot(document.getElementById('root')).render(
     <ErrorBoundary name="Root">
       <App />
     </ErrorBoundary>
+    <YouTubeChoice />
   </StrictMode>,
 )

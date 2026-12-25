@@ -4,10 +4,20 @@ import { buildSearchIndex, searchGenres } from '../utils/vibeSearch'
 import './SearchBar.css'
 
 const API_BASE = import.meta.env.VITE_API_URL || ''
+const NOTHING = { genres: [], artists: [], labels: [] }
+
+const wait = (seconds, signal) => new Promise((resolve, reject) => {
+  const timer = setTimeout(resolve, seconds * 1000)
+  signal.addEventListener('abort', () => {
+    clearTimeout(timer)
+    reject(signal.reason)
+  })
+})
 
 export default function SearchBar() {
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState({ genres: [], artists: [], labels: [] })
+  const [results, setResults] = useState(NOTHING)
+  const [notice, setNotice] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const [selectedIdx, setSelectedIdx] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -48,10 +58,28 @@ export default function SearchBar() {
 
   const hasResults = flatResults.length > 0
 
+  // Give up the question under way: another one follows, or the box is closed
+  const forget = useCallback(() => {
+    clearTimeout(debounceRef.current)
+    abortRef.current?.abort()
+    setNotice('')
+    setLoading(false)
+  }, [])
+
+  const close = useCallback(() => {
+    forget()
+    setQuery('')
+    setResults(NOTHING)
+    setIsOpen(false)
+    setSelectedIdx(0)
+    inputRef.current?.blur()
+  }, [forget])
+
   // Search: local genres instantly, API for artists/labels
   const doSearch = useCallback(async (q) => {
+    forget()
     if (!q || q.trim().length < 2) {
-      setResults({ genres: [], artists: [], labels: [] })
+      setResults(NOTHING)
       setIsOpen(false)
       return
     }
@@ -74,16 +102,26 @@ export default function SearchBar() {
     setIsOpen(true)
 
     // Async API search for artists + labels
-    if (abortRef.current) abortRef.current.abort()
     const controller = new AbortController()
+    const { signal } = controller
     abortRef.current = controller
+    const ask = () => fetch(
+      `${API_BASE}/api/search/unified?q=${encodeURIComponent(q.trim())}&limit=6`,
+      { signal }
+    )
+    let busy = false
 
     setLoading(true)
     try {
-      const res = await fetch(
-        `${API_BASE}/api/search/unified?q=${encodeURIComponent(q.trim())}&limit=6`,
-        { signal: controller.signal }
-      )
+      let res = await ask()
+      if (res.status === 429 || res.status === 503) {
+        // No place for this search: ask once more when the server says
+        busy = true
+        setResults({ ...NOTHING, genres: localGenres })
+        setNotice('The search is busy, trying again…')
+        await wait(Number(res.headers.get('Retry-After')) || 2, signal)
+        res = await ask()
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const data = await res.json()
 
@@ -92,16 +130,15 @@ export default function SearchBar() {
         artists: data.artists || [],
         labels: data.labels || [],
       })
-      setIsOpen(true)
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        // Keep local genre results on API failure
-        setResults(prev => ({ ...prev, artists: [], labels: [] }))
-      }
-    } finally {
-      setLoading(false)
+      setNotice('')
+    } catch {
+      if (signal.aborted) return
+      // Keep local genre results on API failure
+      setResults({ ...NOTHING, genres: localGenres })
+      if (busy) setNotice('The search is busy. Please try again in a moment.')
     }
-  }, [searchIndex, genres])
+    setLoading(false)
+  }, [forget, searchIndex, genres])
 
   // URL paste detection: YouTube / Discogs → locate matching track on map.
   // Returns { track, genreSlug } or null if no match.
@@ -150,25 +187,12 @@ export default function SearchBar() {
           setCameraTarget(genre)
         }
         setCurrentTrack(match.track)
-        // Inline close (can't reference close() — declared later, TDZ)
-        setQuery('')
-        setResults({ genres: [], artists: [], labels: [] })
-        setIsOpen(false)
-        setSelectedIdx(0)
-        inputRef.current?.blur()
+        close()
         return
       }
     }
     debounceRef.current = setTimeout(() => doSearch(val), 200)
-  }, [doSearch, locateByUrl, genreMap, genres, setActiveGenre, setCameraTarget, setCurrentTrack])
-
-  const close = useCallback(() => {
-    setQuery('')
-    setResults({ genres: [], artists: [], labels: [] })
-    setIsOpen(false)
-    setSelectedIdx(0)
-    inputRef.current?.blur()
-  }, [])
+  }, [doSearch, close, locateByUrl, genreMap, genres, setActiveGenre, setCameraTarget, setCurrentTrack])
 
   const selectItem = useCallback((item) => {
     if (!item) return
@@ -310,7 +334,7 @@ export default function SearchBar() {
 
   return (
     <div className="searchbar" ref={containerRef}>
-      <div className={`searchbar-input-wrap ${isOpen && hasResults ? 'active' : ''}`}>
+      <div className={`searchbar-input-wrap ${isOpen && (hasResults || notice) ? 'active' : ''}`}>
         <svg className="searchbar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.35-4.35" />
@@ -323,7 +347,7 @@ export default function SearchBar() {
           value={query}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
-          onFocus={() => { if (hasResults) setIsOpen(true) }}
+          onFocus={() => { if (hasResults || notice) setIsOpen(true) }}
           aria-label="Search DiscoWorld"
           aria-expanded={isOpen}
           role="combobox"
@@ -343,7 +367,7 @@ export default function SearchBar() {
         </kbd>
       </div>
 
-      {isOpen && hasResults && (
+      {isOpen && (hasResults || notice) && (
         <div className="searchbar-dropdown" id="searchbar-listbox" role="listbox">
           {(() => {
             globalIdx = 0
@@ -355,12 +379,15 @@ export default function SearchBar() {
               </>
             )
           })()}
-          <div className="searchbar-footer">
-            <span>{flatResults.length} result{flatResults.length !== 1 ? 's' : ''}</span>
-            <span className="searchbar-footer-hints">
-              <kbd>↑↓</kbd> navigate <kbd>Enter</kbd> select <kbd>Esc</kbd> close
-            </span>
-          </div>
+          {notice && <div className="searchbar-notice" role="status">{notice}</div>}
+          {hasResults && (
+            <div className="searchbar-footer">
+              <span>{flatResults.length} result{flatResults.length !== 1 ? 's' : ''}</span>
+              <span className="searchbar-footer-hints">
+                <kbd>↑↓</kbd> navigate <kbd>Enter</kbd> select <kbd>Esc</kbd> close
+              </span>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -3,50 +3,65 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>DiscoWorld — Non-Linear Musical Exploration</title>
-    <meta name="description" content="Explore 4.8 million electronic music releases on an interactive 3D map. Navigate by genre, geography, and time. Open source." />
+    <title>DiscoWorld: a map of electronic music</title>
+    <meta name="description" content="A 3D map of electronic music. Find a genre, hear it, and see which ones it is related to. Made by the record store YOYAKU." />
     <link rel="canonical" href="https://world.yoyaku.io/" />
     <meta name="robots" content="index,follow" />
-    <meta property="og:title" content="DiscoWorld — Non-Linear Musical Exploration" />
-    <meta property="og:description" content="A 3D interactive world mapping 4.8M electronic music releases across 166 genres and 50 years of history." />
+    <meta property="og:title" content="DiscoWorld: a map of electronic music" />
+    <meta property="og:description" content="A 3D map of the genres of electronic music, and how they are related." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://world.yoyaku.io/" />
     <meta property="og:site_name" content="DiscoWorld" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://world.yoyaku.io/social-preview.png" />
-    <meta property="og:image:width" content="1280" />
-    <meta property="og:image:height" content="640" />
-    <meta property="og:image:alt" content="DiscoWorld 3D music map preview" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The genres of the map, as coloured dots joined by lines" />
     <meta property="og:image:type" content="image/png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DiscoWorld" />
-    <meta name="twitter:description" content="Explore electronic music in 3D. 166 genres. 50 years. 4.8M releases." />
+    <meta name="twitter:title" content="DiscoWorld: a map of electronic music" />
+    <meta name="twitter:description" content="A 3D map of the genres of electronic music, and how they are related." />
     <meta name="twitter:image" content="https://world.yoyaku.io/social-preview.png" />
-    <meta name="twitter:image:alt" content="DiscoWorld 3D music map preview" />
+    <meta name="twitter:image:alt" content="The genres of the map, as coloured dots joined by lines" />
     <meta name="theme-color" content="#0a0a0f" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="DiscoWorld" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "DiscoWorld",
-      "alternateName": "DiscoWorld — Non-Linear Musical Exploration",
       "url": "https://world.yoyaku.io/",
-      "description": "A 3D interactive world mapping 4.8M electronic music releases across 166 genres and 50 years of history.",
+      "description": "A 3D map of the genres of electronic music.",
       "inLanguage": "en",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://world.yoyaku.io/?genre={search_term_string}",
-        "query-input": "required name=search_term_string"
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://yoyaku.io/#organization",
+        "name": "YOYAKU",
+        "url": "https://yoyaku.io/"
       }
     }
     </script>
   </head>
   <body>
+    <noscript>
+      <div style="padding: 32px 20px; font-size: 18px; line-height: 1.5">
+        <h1 style="margin-bottom: 12px; font-size: 30px">DiscoWorld</h1>
+        <p>The map of electronic music needs JavaScript.</p>
+        <p><a href="/genres" style="display: inline-block; padding: 12px 0; color: inherit">See all genres without the map</a></p>
+        <p>
+          <a href="/legal" style="display: inline-block; padding: 12px 16px 12px 0; color: inherit">Legal</a>
+          <a href="/privacy" style="display: inline-block; padding: 12px 16px 12px 0; color: inherit">Privacy</a>
+          <a href="/credits" style="display: inline-block; padding: 12px 16px 12px 0; color: inherit">Credits</a>
+          <a href="/third-party-licenses.txt" style="display: inline-block; padding: 12px 16px 12px 0; color: inherit">Third-party licences</a>
+          <a href="https://github.com/yoyaku-group/disco-gy-world" style="display: inline-block; padding: 12px 0; color: inherit">Source code (AGPL-3.0)</a>
+        </p>
+      </div>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

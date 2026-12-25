@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState, useCallback, useSyncExternalStore } from 'react'
 import useStore from '../stores/useStore'
 import useAudioStore from '../stores/useAudioStore'
-import { addWant, removeWant, fetchWantlistIds, getSessionToken } from '../lib/discogsApi'
+import useYouTube from '../lib/youtube'
+import {
+  addWant, removeWant, fetchWantlistIds, getSession, getSessionToken, subscribeSession,
+} from '../lib/discogsApi'
 import './MusicPlayer.css'
 
 /**
@@ -54,10 +57,14 @@ export default function MusicPlayer() {
   const setWantlistIds = useStore(s => s.setWantlistIds)
   const markWant = useStore(s => s.markWant)
   const setShowYoyakuLogin = useStore(s => s.setShowYoyakuLogin)
+  const youtubeAllowed = useYouTube(s => s.answer?.choice === 'yes')
+  const youtubeRefused = useYouTube(s => s.answer?.choice === 'no')
+  const askYouTube = useYouTube(s => s.ask)
+  const loadYouTube = useYouTube(s => s.load)
+  const YT = useYouTube(s => s.YT)
 
   const playerRef = useRef(null)
   const progressInterval = useRef(null)
-  const apiReadyRef = useRef(false)
   const ytContainerRef = useRef(null)
 
   const [isPlaying, setIsPlaying] = useState(false)
@@ -88,6 +95,9 @@ export default function MusicPlayer() {
 
   const trackDiscogsId = currentTrack?.discogsId || null
   const isWanted = trackDiscogsId ? !!wantlistIds[String(trackDiscogsId)] : false
+  // The heart writes to the visitor's Discogs wantlist: nothing without the sign-in
+  const { available } = useSyncExternalStore(subscribeSession, getSession)
+  const showHeart = available && !!trackDiscogsId
 
   const handleToggleWant = useCallback(async () => {
     if (!trackDiscogsId || wantBusy) return
@@ -102,6 +112,7 @@ export default function MusicPlayer() {
     setWantBusy(false)
     if (!ok) {
       markWant(trackDiscogsId, wanted) // revert
+      if (getSession().reconnect) setShowYoyakuLogin(true)
       return
     }
     setWantFlash(wanted ? 'removed' : 'added')
@@ -113,35 +124,10 @@ export default function MusicPlayer() {
     setPlayerCollapsedStore(collapsed)
   }, [collapsed, setPlayerCollapsedStore])
 
-  // Load YouTube IFrame API once
+  // Nothing comes from YouTube before a yes, nor before there is something to play
   useEffect(() => {
-    if (window.YT && window.YT.Player) {
-      apiReadyRef.current = true
-      return
-    }
-    if (document.querySelector('script[src*="youtube.com/iframe_api"]')) return
-
-    window.onYouTubeIframeAPIReady = () => {
-      apiReadyRef.current = true
-      // Trigger re-render by dispatching a custom event
-      window.dispatchEvent(new Event('yt-api-ready'))
-    }
-    const tag = document.createElement('script')
-    tag.src = 'https://www.youtube.com/iframe_api'
-    document.head.appendChild(tag)
-  }, [])
-
-  // Listen for API ready if it wasn't loaded yet
-  const [ytReady, setYtReady] = useState(() => !!(window.YT && window.YT.Player))
-  useEffect(() => {
-    if (ytReady) return
-    function onReady() {
-      apiReadyRef.current = true
-      setYtReady(true)
-    }
-    window.addEventListener('yt-api-ready', onReady)
-    return () => window.removeEventListener('yt-api-ready', onReady)
-  }, [ytReady])
+    if (youtubeAllowed && currentTrack) loadYouTube()
+  }, [youtubeAllowed, currentTrack, loadYouTube])
 
   // Stable callback refs for playNext to avoid re-creating player on playNext change
   const playNextRef = useRef(playNext)
@@ -178,12 +164,15 @@ export default function MusicPlayer() {
       return
     }
 
-    if (!ytReady || !window.YT?.Player) return
-
     setShowSearchButton(false)
     setProgress(0)
     setDuration(0)
     setCurrentTime(0)
+
+    if (!youtubeAllowed || !YT) {
+      setIsPlaying(false)
+      return
+    }
 
     // Tear the previous player down in this order — polling, then the video,
     // then destroy, then the DOM. Reversing any pair is what produced the
@@ -222,7 +211,8 @@ export default function MusicPlayer() {
     })
     ytIframeObserver.observe(wrapper, { childList: true, subtree: true })
 
-    playerRef.current = new window.YT.Player(targetDiv, {
+    playerRef.current = new YT.Player(targetDiv, {
+      host: 'https://www.youtube-nocookie.com',
       videoId,
       playerVars: {
         autoplay: 1,
@@ -290,7 +280,7 @@ export default function MusicPlayer() {
         playerRef.current = null
       }
     }
-  }, [currentTrack, ytReady])
+  }, [currentTrack, YT, youtubeAllowed])
 
   // Seek handler
   function handleSeek(e) {
@@ -306,6 +296,7 @@ export default function MusicPlayer() {
 
   // Play/Pause toggle
   function handlePlayPause() {
+    if (videoId && !youtubeAllowed) return askYouTube(youtubeRefused ? 'choice' : 'video')
     if (!playerRef.current) return
     if (isPlaying) {
       playerRef.current.pauseVideo()
@@ -344,7 +335,7 @@ export default function MusicPlayer() {
   }
 
   const videoId = currentTrack ? extractVideoId(currentTrack.youtube) : null
-  const thumbnailUrl = videoId
+  const thumbnailUrl = videoId && youtubeAllowed
     ? `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`
     : null
   const hasQueue = playerQueue.length > 1
@@ -367,7 +358,7 @@ export default function MusicPlayer() {
             {currentTrack.artist} — {currentTrack.title}
           </span>
         </div>
-        {trackDiscogsId && (
+        {showHeart && (
           <button
             className={`music-player-btn music-player-btn--want${isWanted ? ' music-player-btn--wanted' : ''}`}
             onClick={handleToggleWant}
@@ -418,7 +409,7 @@ export default function MusicPlayer() {
             alt={`${currentTrack.artist} — ${currentTrack.title}`}
             draggable={false}
           />
-        ) : (
+        ) : !videoId && (
           <button
             className="music-player-yt-fallback"
             onClick={handleOpenYouTube}
@@ -430,11 +421,11 @@ export default function MusicPlayer() {
         )}
 
         {/* PiP video popup on hover — uses same player, just repositioned */}
-        {showVideo && videoId && !showSearchButton && (
+        {showVideo && thumbnailUrl && !showSearchButton && (
           <div className="music-player-pip">
             <iframe
               className="music-player-pip-iframe"
-              src={`https://www.youtube.com/embed/${videoId}?autoplay=0&controls=1&modestbranding=1&rel=0&playsinline=1`}
+              src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=0&controls=1&modestbranding=1&rel=0&playsinline=1`}
               title={`Video: ${currentTrack.artist} — ${currentTrack.title}`}
               allow="autoplay; encrypted-media"
               allowFullScreen={false}
@@ -454,7 +445,13 @@ export default function MusicPlayer() {
           )}
         </div>
         <div className="music-player-meta">
-          <span className="music-player-time">{formatTime(currentTime)} / {formatTime(duration)}</span>
+          {videoId && youtubeRefused ? (
+            <span className="music-player-youtube">
+              YouTube is off here. <button onClick={() => askYouTube('choice')}>Change my choice</button>
+            </span>
+          ) : (
+            <span className="music-player-time">{formatTime(currentTime)} / {formatTime(duration)}</span>
+          )}
           {currentTrack.year && <span>{currentTrack.year}</span>}
           {queueLabel && <span className="music-player-track-counter">{queueLabel}</span>}
         </div>
@@ -496,7 +493,7 @@ export default function MusicPlayer() {
 
       {/* Right-side actions */}
       <div className="music-player-actions" role="group" aria-label="Player actions">
-        {trackDiscogsId && (
+        {showHeart && (
           <button
             className={`music-player-btn music-player-btn--sm music-player-btn--want${isWanted ? ' music-player-btn--wanted' : ''}`}
             onClick={handleToggleWant}
