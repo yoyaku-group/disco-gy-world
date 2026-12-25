@@ -1,18 +1,14 @@
-import { useEffect, useRef } from 'react'
-import { initiateLogin } from '../lib/discogsApi'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { clearLoginProblem, getSession, initiateLogin, subscribeSession } from '../lib/discogsApi'
 
-// Discogs OAuth is the only sign-in this app has.
-//
-// There used to be a second path here — "Continue with YOYAKU", an email +
-// password form POSTing to /api/auth/login. That route does not exist: the auth
-// router only serves /discogs/login, /discogs/callback, /discogs/login/token and
-// /logout, so every submission 404'd and the panel answered "Login failed".
-// It was removed rather than wired, because what it collected was a live
-// yoyaku.io shop password, sent cross-origin to a world.yoyaku.io endpoint. A
-// naive implementation of that route (look the email up, compare the hash) is a
-// credential-stuffing oracle against the shop's 16k customer accounts. Sign-in
-// with a YOYAKU account belongs behind OAuth on yoyaku.io, not behind a password
-// field on this domain.
+const PROBLEMS = {
+  cancelled: 'You did not authorize the connection on Discogs. Nothing was saved.',
+  expired: 'That sign-in took too long or was started in another browser. Please try again.',
+  failed: 'Discogs did not answer. Please try again in a moment.',
+}
+
+// Discogs is the only sign-in this app has. A YOYAKU account would sign in on
+// yoyaku.io: this site never asks for a password.
 export default function YoyakuLogin({ onClose }) {
   const panelRef = useRef(null)
   const previouslyFocusedRef = useRef(null)
@@ -42,13 +38,27 @@ export default function YoyakuLogin({ onClose }) {
     }
   }, [onClose])
 
+  const { ready, available, user, reconnect } = useSyncExternalStore(subscribeSession, getSession)
+  const [problem, setProblem] = useState(() => getSession().problem)
+  const [starting, setStarting] = useState(false)
+
+  // What went wrong last time is said once: the next opening starts afresh
+  useEffect(clearLoginProblem, [])
+
   const handleDiscogs = async () => {
-    // Discogs redirects to the API callback, which exchanges tokens and
-    // redirects to /auth/callback?session_token=... on the frontend
-    const apiCallback = `${window.location.origin}/api/auth/discogs/callback?frontend_url=${encodeURIComponent(window.location.origin)}`
-    await initiateLogin(apiCallback)
-    // initiateLogin redirects — nothing to do after
+    setStarting(true)
+    setProblem(null)
+    // On success the browser leaves for Discogs
+    if (!(await initiateLogin())) {
+      setStarting(false)
+      setProblem('failed')
+    }
   }
+
+  let subtitle = 'Unlock your collection & recommendations'
+  if (user && reconnect) subtitle = `Discogs no longer accepts the connection of ${user.discogs_username}. Please connect again.`
+  else if (user) subtitle = `Signed in as ${user.discogs_username}`
+  else if (ready && !available) subtitle = 'Sign-in is not available at the moment. Everything else is open.'
 
   return (
     <div className="yl-panel" ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="yl-login-title">
@@ -65,19 +75,21 @@ export default function YoyakuLogin({ onClose }) {
       </div>
 
       <h2 id="yl-login-title" className="yl-title">Connect</h2>
-      <p className="yl-subtitle">Unlock your collection &amp; recommendations</p>
+      <p className="yl-subtitle">{subtitle}</p>
+      {problem && <p className="yl-error" role="alert" style={{ marginBottom: 14 }}>{PROBLEMS[problem]}</p>}
 
-      {/* Primary: Discogs OAuth */}
-      <button className="yl-btn yl-btn-discogs" onClick={handleDiscogs}>
-        <svg className="yl-btn-icon" viewBox="0 0 24 24" fill="currentColor">
-          <circle cx="12" cy="12" r="11" opacity="0.15"/>
-          <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-          <circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-          <circle cx="12" cy="12" r="2" fill="none" stroke="currentColor" strokeWidth="1.5"/>
-          <circle cx="12" cy="12" r="0.8" fill="currentColor"/>
-        </svg>
-        Continue with Discogs
-      </button>
+      {available && (!user || reconnect) && (
+        <button className="yl-btn yl-btn-discogs" onClick={handleDiscogs} disabled={starting}>
+          <svg className="yl-btn-icon" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="11" opacity="0.15"/>
+            <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+            <circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+            <circle cx="12" cy="12" r="2" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+            <circle cx="12" cy="12" r="0.8" fill="currentColor"/>
+          </svg>
+          Continue with Discogs
+        </button>
+      )}
 
       <div className="yl-footer">
         <a href="https://yoyaku.io/my-account/" target="_blank" rel="noopener noreferrer">

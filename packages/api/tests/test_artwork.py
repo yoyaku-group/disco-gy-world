@@ -42,13 +42,25 @@ def test_a_cover_is_asked_once_then_remembered(client, discogs):
     assert discogs == [FOUND]
 
 
-@pytest.mark.parametrize("release_id", [NO_COVER, NO_ANSWER])
-def test_a_record_without_cover_does_not_cost_the_others_theirs(client, discogs, release_id):
-    answer = covers(client, release_id, FOUND)
-    assert answer[str(release_id)] == {
+def test_a_record_without_cover_does_not_cost_the_others_theirs(client, discogs, shelf):
+    shelf(NO_COVER)
+    answer = covers(client, NO_COVER, FOUND)
+    assert answer[str(NO_COVER)] == {
         "thumb": None, "cover": None, "status": "missing", "source": "discogs",
     }
     assert answer[str(FOUND)]["thumb"] == THUMB
+
+
+def test_what_was_found_before_discogs_stopped_answering_is_kept(client, discogs):
+    answer = covers(client, FOUND, NO_ANSWER)
+    # The other record is left out, not called "missing": the page asks again later.
+    assert list(answer) == [str(FOUND)] and answer[str(FOUND)]["thumb"] == THUMB
+
+
+def test_discogs_is_not_asked_about_a_record_outside_the_catalogue(client, discogs):
+    answer = covers(client, 987654)
+    assert answer["987654"]["status"] == "missing" and answer["987654"]["source"] == "none"
+    assert discogs == []
 
 
 def test_cached_only_leaves_discogs_alone(client, discogs):

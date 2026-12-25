@@ -82,7 +82,6 @@ test.describe('Phone screen', () => {
   })
 
   test('the player buttons can be tapped', async ({ page }) => {
-    test.fixme(true, 'phone layout: the view buttons lie on top of the player buttons')
     await openSite(page, '/?genre=detroittechno')
     for (const name of [/^(Play|Pause)$/, 'Next track', 'Minimize player']) {
       await reachable(player(page).getByRole('button', { name }))

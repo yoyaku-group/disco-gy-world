@@ -52,13 +52,17 @@ stopgap: it is what serves the site if the corpus file is ever absent again.
 import json
 import sqlite3
 from contextlib import contextmanager
+from functools import lru_cache
 from pathlib import Path
+
+from fastapi import Request
+
+from . import map_data, settings
+from .limits import count, turn, visitor_address
 
 _ROOT = Path(__file__).resolve().parent.parent.parent
 
-DB_PATHS = [
-    _ROOT / "data" / "discoworld.db",
-]
+DB_PATHS = [settings.database("discoworld.db", "DISCOWORLD_DB")]
 
 # The JSON lives at <root>/data/ in production and at packages/web/public/data/
 # in a dev checkout. Both are checked; first hit wins.
@@ -181,8 +185,8 @@ def _normalize(name: str) -> str:
     return "".join(ch for ch in name.lower() if ch.isalnum())
 
 
-def _hydrate_genres(conn: sqlite3.Connection, world: dict) -> None:
-    for genre in world.get("genres", []):
+def _hydrate_genres(conn: sqlite3.Connection, world: map_data.GenreMap) -> None:
+    for genre in world.listed.values():
         conn.execute(
             "INSERT OR REPLACE INTO genres (name, slug, scene, biome, year, description) "
             "VALUES (?, ?, ?, ?, ?, ?)",
@@ -195,12 +199,12 @@ def _hydrate_genres(conn: sqlite3.Connection, world: dict) -> None:
                 (genre.get("description") or "")[:500],
             ),
         )
-    for link in world.get("links", []):
+    for source, target in world.links:
         conn.execute(
             "INSERT OR IGNORE INTO genre_links (source_id, target_id, link_type) "
             "SELECT g1.id, g2.id, 'influence' FROM genres g1, genres g2 "
             "WHERE g1.slug = ? AND g2.slug = ?",
-            (link.get("source"), link.get("target")),
+            (source, target),
         )
 
 
@@ -269,7 +273,10 @@ def _hydrate_taxonomy(conn: sqlite3.Connection, styles: list[str]) -> None:
 
 
 def _build_memory_db() -> sqlite3.Connection | None:
-    world = _load_json("world.json")
+    try:
+        world = map_data.current()
+    except FileNotFoundError:
+        world = None
     preview = _load_json("releases_preview.json")
     if world is None and preview is None:
         return None
@@ -321,7 +328,7 @@ def get_db():
     if conn is None:
         raise FileNotFoundError(
             "No DiscoWorld corpus and no preview JSON to fall back to. "
-            "Run packages/pipeline/build_db.py, or deploy data/world.json and "
+            "Run packages/pipeline/build_db.py, or deploy the map and "
             "data/releases_preview.json."
         )
     # Process-lifetime connection — do not close it on the way out.
@@ -338,3 +345,68 @@ def db_source() -> str:
     if get_db_path() is not None:
         return "corpus"
     return "preview" if _memory_db() is not None else "none"
+
+
+def select_in(conn: sqlite3.Connection, sql: str, values: list) -> list[sqlite3.Row]:
+    """Run `sql`, whose `IN ({})` receives `values`, in parts SQLite accepts."""
+    rows: list[sqlite3.Row] = []
+    for start in range(0, len(values), 500):
+        part = values[start: start + 500]
+        rows += conn.execute(sql.format(",".join("?" * len(part))), part).fetchall()
+    return rows
+
+
+def like(text: str) -> str:
+    """`text` as plain characters in a pattern. The SQL says LIKE ? ESCAPE '!'."""
+    return text.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+
+
+@contextmanager
+def releases_of(request: Request, column: str, name: str):
+    """(connection, SQL condition, value) for the releases of an artist or a label.
+
+    The exact name first. It is what the site sends: it links out of a release
+    whose artist and label it already holds. That distinction is worth 600x:
+    `artist = ?` uses an index and returns in 2 ms, `artist LIKE '%name%'` cannot
+    use any and reads all 954,703 rows for 1,247 ms. Names that nothing carries
+    exactly are looked for inside the others, seldom and a few at a time.
+    """
+    with get_db() as conn:
+        if conn.execute(f"SELECT 1 FROM releases WHERE {column} = ? LIMIT 1", (name,)).fetchone():
+            with turn("catalogue", request):
+                yield conn, f"{column} = ?", name
+        else:
+            with whole_table(request):
+                yield conn, f"{column} LIKE ? ESCAPE '!'", f"%{like(name)}%"
+
+
+@contextmanager
+def whole_table(request: Request):
+    """Around a question that reads every release, for lack of an index."""
+    count("whole_table", visitor_address(request))
+    with turn("whole_table", request):
+        yield
+
+
+# ---------------------------------------------------------------------------
+# What is in our catalogue
+# ---------------------------------------------------------------------------
+
+
+@lru_cache(maxsize=1)
+def _preview_ids() -> frozenset[int]:
+    """Discogs ids of the releases the pages bring themselves."""
+    preview = _load_json("releases_preview.json") or []
+    rows = preview.get("releases", []) if isinstance(preview, dict) else preview
+    return frozenset(int(r["id"]) for r in rows if str(r.get("id", "")).isdigit())
+
+
+def known_releases(discogs_ids: list[int]) -> set[int]:
+    """Those of these Discogs ids that the site can show."""
+    known = set(_preview_ids().intersection(discogs_ids))
+    if db_available():
+        with get_db() as conn:
+            known.update(row["discogs_id"] for row in select_in(
+                conn, "SELECT discogs_id FROM releases WHERE discogs_id IN ({})", discogs_ids
+            ))
+    return known

@@ -5,6 +5,7 @@ import SearchBar from './SearchBar'
 import CollectionButton from './CollectionButton'
 import CollectionToggle from './CollectionToggle'
 import AudioSourceToggle from './AudioSourceToggle'
+import AccountControl from './AccountControl'
 import YoyakuLogin from './YoyakuLogin'
 import './YoyakuLogin.css'
 
@@ -13,7 +14,6 @@ export default function Header() {
   const [toast, setToast] = useState(false)
   const showYoyakuLogin = useStore(s => s.showYoyakuLogin)
   const setShowYoyakuLogin = useStore(s => s.setShowYoyakuLogin)
-  const yoyakuSession = typeof localStorage !== 'undefined' ? localStorage.getItem('yoyaku-session') : null
 
   const handleShare = useCallback(() => {
     const url = buildShareUrl()
@@ -77,26 +77,7 @@ export default function Header() {
           </svg>
           Share
         </button>
-        {!yoyakuSession && (
-          <button
-            onClick={() => setShowYoyakuLogin(true)}
-            title="Connect YOYAKU account"
-            style={{
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: 8,
-              color: 'rgba(255,255,255,0.6)',
-              cursor: 'pointer',
-              padding: '6px 10px',
-              fontSize: 13,
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(0,255,255,0.08)'; e.currentTarget.style.color = '#0ff' }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.06)'; e.currentTarget.style.color = 'rgba(255,255,255,0.6)' }}
-          >
-            Login
-          </button>
-        )}
+        <AccountControl />
         <AudioSourceToggle />
         <CollectionToggle />
         <CollectionButton />

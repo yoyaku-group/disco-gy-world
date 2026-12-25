@@ -1,12 +1,13 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useSyncExternalStore } from 'react'
 import useStore from '../stores/useStore'
+import { getSession, subscribeSession } from '../lib/discogsApi'
 import Tooltip from './Tooltip'
 
 /**
  * Onboarding flow for DiscoWorld.
  *
  * Steps:
- *   1. "vibe" — Welcome screen with Login / Just explore
+ *   1. "vibe" — Welcome screen with Just explore, and Login when the server offers it
  *   2. "exploring" — Camera flies to genre, samples auto-play
  *   3. "tooltip" — After first genre click, contextual hint
  *   4. "discogs" — After 3 genre interactions, optional Discogs import
@@ -17,6 +18,8 @@ export default function Onboarding() {
   const completeOnboarding = useStore(s => s.completeOnboarding)
   const advanceOnboarding = useStore(s => s.advanceOnboarding)
   const setShowYoyakuLogin = useStore(s => s.setShowYoyakuLogin)
+  const { available, user } = useSyncExternalStore(subscribeSession, getSession)
+  const offerLogin = available && !user
 
   const [showDiscogsDismissed, setShowDiscogsDismissed] = useState(false)
 
@@ -62,14 +65,17 @@ export default function Onboarding() {
           </p>
 
           <div className="onboarding-actions" style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', marginTop: '32px' }}>
-            <button
-              className="onboarding-login-btn"
-              onClick={handleLogin}
-              aria-label="Login to your account"
-            >
-              Login
-            </button>
-            <button className="onboarding-skip-link" onClick={handleSkip} aria-label="Skip and explore freely">
+            {offerLogin && (
+              <button
+                className="onboarding-login-btn"
+                onClick={handleLogin}
+                aria-label="Login to your account"
+              >
+                Login
+              </button>
+            )}
+            <button className={offerLogin ? 'onboarding-skip-link' : 'onboarding-login-btn'}
+              onClick={handleSkip} aria-label="Skip and explore freely">
               Just explore
             </button>
           </div>

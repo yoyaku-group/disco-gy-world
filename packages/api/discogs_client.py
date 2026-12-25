@@ -1,15 +1,18 @@
-"""Discogs API client with rate limiting and OAuth 1.0a support."""
+"""Discogs API client with a shared call allowance and OAuth 1.0a support."""
 
 import os
 import secrets as _secrets
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import Lock
-from typing import Any
+from typing import Any, NamedTuple
 from urllib.parse import parse_qsl, quote
 
 import httpx
+
+from . import limits
 
 # ---------------------------------------------------------------------------
 # Credentials
@@ -37,8 +40,8 @@ _env = _load_env()
 # discogs.env carries the token under YOYAKU_DISCOGS_PERSONAL_TOKEN; there is no
 # bare DISCOGS_TOKEN key in it, on this machine or on the server. Without the
 # fallback every call goes out unauthenticated, which Discogs rate-limits to
-# 25 req/min instead of 60 — and the RateLimiter below is configured for 58, so
-# we would have been silently over budget rather than under it.
+# 25 req/min instead of 60 — and the allowance below counts on 60, so we would
+# have been silently over budget rather than under it.
 DISCOGS_TOKEN = (
     os.environ.get("DISCOGS_TOKEN")
     or _env.get("DISCOGS_TOKEN", "")
@@ -62,129 +65,123 @@ AUTHORIZE_URL = "https://www.discogs.com/oauth/authorize"
 ACCESS_TOKEN_URL = "https://api.discogs.com/oauth/access_token"
 
 # ---------------------------------------------------------------------------
-# Rate limiter — 60 req/min for authenticated requests
+# Call allowance — Discogs grants 60 calls a minute to our address, all visitors
+# together
 # ---------------------------------------------------------------------------
 
+# A use stops when the calls of the last minute, of all uses together, reach its
+# number: covers and collections leave some for sign-in and hearts.
+CEILINGS = {
+    "covers": 40,
+    "collection": 46,  # one reading takes up to fifteen calls
+    "account": 50,  # sign-in, wantlist changes
+}
+COVERS = 25  # covers alone never take more than half of it
+# The same for one address. Whatever one visitor does, there is enough left for
+# another one to sign in, open a genre and see recommendations.
+VISITOR_CALLS = 30
+VISITOR_COVERS = 15
 
-@dataclass
-class RateLimiter:
-    """Simple sliding-window rate limiter."""
 
-    max_requests: int = 58  # Leave 2 margin
-    window_seconds: float = 60.0
-    _timestamps: list[float] = field(default_factory=list)
-    _lock: Lock = field(default_factory=Lock)
+class DiscogsError(Exception):
+    """Discogs did not give a usable answer. Carries no address and no name."""
 
-    def wait(self) -> None:
+    def __init__(self, status: int | None = None, retry_after: float | None = None):
+        super().__init__(f"Discogs answered {status or 'nothing usable'}")
+        self.status = status
+        self.retry_after = retry_after
+
+
+class _Call(NamedTuple):
+    moment: float
+    use: str
+    address: str
+
+
+class Allowance:
+    """Counts the calls of the last minute. Refuses at once, never waits."""
+
+    def __init__(self):
+        self._calls: deque[_Call] = deque()
+        self._lock = Lock()
+
+    def clear(self) -> None:
         with self._lock:
-            now = time.time()
-            cutoff = now - self.window_seconds
-            self._timestamps = [t for t in self._timestamps if t > cutoff]
-            if len(self._timestamps) >= self.max_requests:
-                sleep_time = self._timestamps[0] - cutoff + 0.1
-                time.sleep(sleep_time)
-            self._timestamps.append(time.time())
+            self._calls.clear()
+
+    def take(self, use: str, address: str) -> None:
+        """Count one call caused by the visitor at this address, or raise a DiscogsError."""
+        now = limits._now()
+        with self._lock:
+            while self._calls and self._calls[0].moment <= now - 60:
+                self._calls.popleft()
+            everyone = list(self._calls)
+            visitor = [call for call in everyone if call.address == address]
+            rules = [(everyone, CEILINGS[use]), (visitor, VISITOR_CALLS)]
+            if use == "covers":
+                rules += [
+                    ([call for call in calls if call.use == use], most)
+                    for calls, most in ((everyone, COVERS), (visitor, VISITOR_COVERS))
+                ]
+            # For each number reached, the call that has to leave before one more fits.
+            waits = [
+                calls[-most].moment + 60 - now for calls, most in rules if len(calls) >= most
+            ]
+            if waits:
+                raise DiscogsError(429, retry_after=max(waits))
+            self._calls.append(_Call(now, use, address))
 
 
-_limiter = RateLimiter()
+allowance = Allowance()
 
 # ---------------------------------------------------------------------------
 # Client
 # ---------------------------------------------------------------------------
 
 
-def _headers(user_agent: str | None = None) -> dict[str, str]:
-    return {
-        "User-Agent": user_agent or DISCOGS_USER_AGENT,
+def _send(
+    use: str,
+    address: str,
+    method: str,
+    url: str,
+    authorization: str = "",
+    params: dict[str, Any] | None = None,
+) -> httpx.Response:
+    """One call to Discogs. Every failure becomes a DiscogsError."""
+    allowance.take(use, address)
+    headers = {
+        "User-Agent": DISCOGS_USER_AGENT,
         "Accept": "application/vnd.discogs.v2.discogs+json",
     }
+    if authorization:
+        headers["Authorization"] = authorization
+    try:
+        resp = httpx.request(method, url, params=params, headers=headers, timeout=10.0)
+    except httpx.HTTPError:
+        raise DiscogsError() from None
+    if resp.status_code == 429:
+        raise DiscogsError(429, retry_after=60)
+    if not resp.is_success:
+        raise DiscogsError(resp.status_code)
+    return resp
 
 
-def api_get(
-    path: str,
-    params: dict[str, Any] | None = None,
-    token: str | None = None,
-) -> dict:
-    """GET from Discogs API using personal token auth.
-
-    For MVP, we use the personal access token. OAuth 1.0a can be added later
-    when consumer key/secret are available.
-    """
-    _limiter.wait()
-    auth_token = token or DISCOGS_TOKEN
-    url = f"{DISCOGS_API_URL}{path}"
-    all_params = {}
-    # Only include token param if we actually have one (public API works without)
-    if auth_token:
-        all_params["token"] = auth_token
-    if params:
-        all_params.update(params)
-
-    resp = httpx.get(url, params=all_params, headers=_headers(), timeout=30.0)
-    resp.raise_for_status()
-    return resp.json()
+def _json(resp: httpx.Response) -> dict:
+    try:
+        data = resp.json()
+    except ValueError:
+        raise DiscogsError() from None
+    if not isinstance(data, dict):
+        raise DiscogsError()
+    return data
 
 
-def fetch_collection(
-    username: str, token: str | None = None, page: int = 1, per_page: int = 100
-) -> dict:
-    """Fetch a user's collection folders/0/releases (all folders)."""
-    return api_get(
-        f"/users/{username}/collection/folders/0/releases",
-        params={"page": page, "per_page": per_page, "sort": "added", "sort_order": "desc"},
-        token=token,
+def fetch_release(release_id: int, address: str) -> dict:
+    """A public release, read with the site's own token for the visitor at this address."""
+    authorization = f"Discogs token={DISCOGS_TOKEN}" if DISCOGS_TOKEN else ""
+    return _json(
+        _send("covers", address, "GET", f"{DISCOGS_API_URL}/releases/{release_id}", authorization)
     )
-
-
-def fetch_all_collection(username: str, token: str | None = None) -> list[dict]:
-    """Fetch all pages of a user's collection."""
-    all_releases: list[dict] = []
-    page = 1
-    while True:
-        data = fetch_collection(username, token=token, page=page, per_page=100)
-        releases = data.get("releases", [])
-        all_releases.extend(releases)
-        pagination = data.get("pagination", {})
-        if page >= pagination.get("pages", 1):
-            break
-        page += 1
-    return all_releases
-
-
-def fetch_wantlist(
-    username: str, token: str | None = None, page: int = 1, per_page: int = 100
-) -> dict:
-    """Fetch a user's wantlist."""
-    return api_get(
-        f"/users/{username}/wants",
-        params={"page": page, "per_page": per_page},
-        token=token,
-    )
-
-
-def fetch_all_wantlist(username: str, token: str | None = None) -> list[dict]:
-    """Fetch all pages of a user's wantlist."""
-    all_wants: list[dict] = []
-    page = 1
-    while True:
-        data = fetch_wantlist(username, token=token, page=page, per_page=100)
-        wants = data.get("wants", [])
-        all_wants.extend(wants)
-        pagination = data.get("pagination", {})
-        if page >= pagination.get("pages", 1):
-            break
-        page += 1
-    return all_wants
-
-
-def fetch_identity(token: str | None = None) -> dict:
-    """Fetch the identity of the authenticated user."""
-    return api_get("/oauth/identity", token=token)
-
-
-def fetch_user_profile(username: str, token: str | None = None) -> dict:
-    """Fetch a user's public profile."""
-    return api_get(f"/users/{username}", token=token)
 
 
 # ---------------------------------------------------------------------------
@@ -197,6 +194,15 @@ def fetch_user_profile(username: str, token: str | None = None) -> dict:
 # requirements.txt AND from the production host, so every OAuth login
 # 502'd at import time.
 # ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Access:
+    """What signs a call in a visitor's name, and the address that causes the call."""
+
+    token: str = field(repr=False)
+    secret: str = field(repr=False)
+    address: str
 
 
 def oauth_configured() -> bool:
@@ -232,112 +238,93 @@ def _oauth_header(
 def oauth_request(
     method: str,
     url: str,
-    access_token: str = "",
-    access_secret: str = "",
+    access: Access,
     callback: str | None = None,
     verifier: str | None = None,
+    params: dict[str, Any] | None = None,
+    use: str = "account",
 ) -> httpx.Response:
     """Perform an OAuth 1.0a signed request against Discogs."""
-    _limiter.wait()
-    headers = _headers()
-    headers["Authorization"] = _oauth_header(
-        token=access_token,
-        token_secret=access_secret,
-        callback=callback,
-        verifier=verifier,
+    authorization = _oauth_header(
+        token=access.token, token_secret=access.secret, callback=callback, verifier=verifier
     )
-    resp = httpx.request(method, url, headers=headers, timeout=30.0)
-    resp.raise_for_status()
-    return resp
+    return _send(use, access.address, method, url, authorization, params)
 
 
-def get_request_token(callback_url: str) -> tuple[str, str, str]:
+def _token_pair(resp: httpx.Response) -> tuple[str, str]:
+    data = dict(parse_qsl(resp.text))
+    try:
+        return data["oauth_token"], data["oauth_token_secret"]
+    except KeyError:
+        raise DiscogsError() from None
+
+
+def get_request_token(callback_url: str, address: str) -> tuple[str, str, str]:
     """Step 1: Get a request token from Discogs.
 
     Returns (request_token, request_secret, authorize_url).
     """
-    resp = oauth_request("GET", REQUEST_TOKEN_URL, callback=callback_url)
-    data = dict(parse_qsl(resp.text))
-    request_token = data["oauth_token"]
-    request_secret = data["oauth_token_secret"]
-    authorize_url = f"{AUTHORIZE_URL}?oauth_token={request_token}"
-    return request_token, request_secret, authorize_url
-
-
-def get_access_token(
-    request_token: str, request_secret: str, oauth_verifier: str
-) -> tuple[str, str]:
-    """Step 2: Exchange request token + verifier for access token.
-
-    Returns (access_token, access_secret).
-    """
-    resp = oauth_request(
-        "POST",
-        ACCESS_TOKEN_URL,
-        access_token=request_token,
-        access_secret=request_secret,
-        verifier=oauth_verifier,
+    token, secret = _token_pair(
+        oauth_request("GET", REQUEST_TOKEN_URL, Access("", "", address), callback=callback_url)
     )
-    data = dict(parse_qsl(resp.text))
-    return data["oauth_token"], data["oauth_token_secret"]
+    return token, secret, f"{AUTHORIZE_URL}?oauth_token={quote(token, safe='')}"
 
 
-def fetch_identity_oauth(access_token: str, access_secret: str) -> dict:
-    """Fetch identity using OAuth 1.0a credentials (not personal token)."""
-    resp = oauth_request(
-        "GET", f"{DISCOGS_API_URL}/oauth/identity", access_token, access_secret
+def get_access_token(request: Access, oauth_verifier: str) -> Access:
+    """Step 2: Exchange request token + verifier for the visitor's access."""
+    pair = _token_pair(
+        oauth_request("POST", ACCESS_TOKEN_URL, request, verifier=oauth_verifier)
     )
-    return resp.json()
-
-
-def fetch_user_profile_oauth(
-    username: str, access_token: str, access_secret: str
-) -> dict:
-    """Fetch user profile using OAuth 1.0a credentials."""
-    resp = oauth_request(
-        "GET", f"{DISCOGS_API_URL}/users/{username}", access_token, access_secret
-    )
-    return resp.json()
+    return Access(*pair, request.address)
 
 
 # ---------------------------------------------------------------------------
-# Wantlist writes — OAuth session or personal token
+# Calls in the visitor's name, signed with the access the visitor gave us
 # ---------------------------------------------------------------------------
 
 
-def _authed_request(
-    method: str, path: str, access_token: str, access_secret: str = ""
-) -> httpx.Response:
-    """Authenticated Discogs call. OAuth 1.0a when the user has an access
-    secret (OAuth login), personal-token auth otherwise (token login)."""
-    url = f"{DISCOGS_API_URL}{path}"
-    if access_secret:
-        return oauth_request(method, url, access_token, access_secret)
-    _limiter.wait()
-    headers = _headers()
-    headers["Authorization"] = f"Discogs token={access_token}"
-    resp = httpx.request(method, url, headers=headers, timeout=30.0)
-    resp.raise_for_status()
-    return resp
+def _user_url(username: str, rest: str = "") -> str:
+    return f"{DISCOGS_API_URL}/users/{quote(username, safe='')}{rest}"
 
 
-def add_want(
-    username: str, release_id: int, access_token: str, access_secret: str = ""
-) -> dict:
-    """Add a release to the user's Discogs wantlist."""
-    resp = _authed_request(
-        "PUT", f"/users/{username}/wants/{release_id}", access_token, access_secret
+def fetch_identity(access: Access) -> dict:
+    return _json(oauth_request("GET", f"{DISCOGS_API_URL}/oauth/identity", access))
+
+
+def fetch_user_profile(username: str, access: Access) -> dict:
+    return _json(oauth_request("GET", _user_url(username), access))
+
+
+def _fetch_pages(url, name, params, access: Access, max_pages: int) -> list[dict]:
+    items: list[dict] = []
+    for page in range(1, max_pages + 1):
+        data = _json(oauth_request(
+            "GET", url, access,
+            params={**params, "page": page, "per_page": 100}, use="collection",
+        ))
+        items.extend(data.get(name) or [])
+        if page >= (data.get("pagination") or {}).get("pages", 1):
+            break
+    return items
+
+
+def fetch_collection(username: str, access: Access, max_pages: int) -> list[dict]:
+    """The most recent releases of the visitor's collection, all folders."""
+    return _fetch_pages(
+        _user_url(username, "/collection/folders/0/releases"), "releases",
+        {"sort": "added", "sort_order": "desc"}, access, max_pages,
     )
-    try:
-        return resp.json()
-    except ValueError:
-        return {}
 
 
-def remove_want(
-    username: str, release_id: int, access_token: str, access_secret: str = ""
-) -> None:
-    """Remove a release from the user's Discogs wantlist (204 on success)."""
-    _authed_request(
-        "DELETE", f"/users/{username}/wants/{release_id}", access_token, access_secret
-    )
+def fetch_wantlist(username: str, access: Access, max_pages: int) -> list[dict]:
+    return _fetch_pages(_user_url(username, "/wants"), "wants", {}, access, max_pages)
+
+
+def add_want(username: str, release_id: int, access: Access) -> None:
+    """Add a release to the visitor's Discogs wantlist."""
+    oauth_request("PUT", _user_url(username, f"/wants/{release_id}"), access)
+
+
+def remove_want(username: str, release_id: int, access: Access) -> None:
+    """Remove a release from the visitor's Discogs wantlist."""
+    oauth_request("DELETE", _user_url(username, f"/wants/{release_id}"), access)

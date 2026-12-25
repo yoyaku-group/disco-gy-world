@@ -4,9 +4,14 @@ import json
 import math
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 
-router = APIRouter(prefix="/api/shops", tags=["shops"])
+from ..inputs import Text
+from ..limits import limited
+
+router = APIRouter(
+    prefix="/api/shops", tags=["shops"], dependencies=[Depends(limited("catalogue"))]
+)
 
 # ---------------------------------------------------------------------------
 # Data loading
@@ -54,12 +59,12 @@ def _haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
 
 @router.get("")
 def list_shops(
-    lat: float | None = None,
-    lng: float | None = None,
-    radius: float = Query(50, description="Radius in km (default 50)"),
-    city: str | None = None,
+    lat: float | None = Query(None, ge=-90, le=90, allow_inf_nan=False),
+    lng: float | None = Query(None, ge=-180, le=180, allow_inf_nan=False),
+    radius: float = Query(50, ge=0, le=20_100, allow_inf_nan=False, description="Radius in km (default 50)"),
+    city: Text = None,
     vinyl: bool | None = None,
-    limit: int = Query(200, le=1000),
+    limit: int = Query(200, ge=1, le=1000),
 ):
     """Search record shops by location or city name.
 

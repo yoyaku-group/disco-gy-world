@@ -58,6 +58,27 @@ test.describe('Loading', () => {
   })
 })
 
+test.describe('YouTube', () => {
+  test.use({ youtube: null })
+
+  test('is asked for nothing before a yes, then plays the record', async ({ page, hasTouch }) => {
+    const asked = []
+    page.on('request', request => { if (/youtube|ytimg|google\.com/.test(new URL(request.url()).host)) asked.push(request.url()) })
+    await openSite(page, '/?genre=detroittechno')
+    const record = await idleRecord(page, 'Classic tracks')
+    await press(record.row, hasTouch)
+    await expect(player(page, record)).toBeVisible()
+    expect(asked).toEqual([])
+
+    await press(player(page, record).getByRole('button', { name: 'Play', exact: true }), hasTouch)
+    const question = page.getByRole('dialog', { name: 'Play this video from YouTube?' })
+    await expect(question).toBeVisible()
+    expect(asked).toEqual([])
+    await press(question.getByRole('button', { name: 'Allow and play' }), hasTouch)
+    await expectPlaying(page, record)
+  })
+})
+
 test.describe('Genres view', () => {
   test('Explore opens a genre with records', async ({ page }) => {
     await openSite(page)
@@ -175,7 +196,16 @@ test.describe('Header', () => {
   // On a phone Login and Collection are outside the screen (see phone.spec.js).
   const use = (button, hasTouch) => hasTouch ? button.press('Enter') : button.click()
 
+  test('there is no Login while the sign-in is closed', async ({ page }) => {
+    const answered = page.waitForResponse('**/api/auth/config')
+    await openSite(page)
+    expect(await (await answered).json()).toEqual({ discogs: false })
+    await expect(page.getByRole('button', { name: 'Share' }).first()).toBeAttached()
+    await expect(page.getByRole('button', { name: 'Login' })).toHaveCount(0)
+  })
+
   test('Login opens the login panel', async ({ page, hasTouch }) => {
+    await page.route('**/api/auth/config', route => route.fulfill({ json: { discogs: true } }))
     await openSite(page)
     await use(page.getByRole('button', { name: 'Login' }), hasTouch)
     await expect(page.getByRole('dialog', { name: 'Connect' })).toBeVisible()

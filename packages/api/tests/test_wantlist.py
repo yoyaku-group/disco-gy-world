@@ -1,109 +1,89 @@
-"""Wantlist routes — add/remove/ids with mocked Discogs calls."""
+"""The wantlist heart: Discogs first, then our copy, for the signed-in visitor only."""
 
-from unittest.mock import patch
-
-import httpx
 import pytest
 
-from packages.api.user_db import get_user_db, init_user_db
+from packages.api import discogs_client
 
 
 @pytest.fixture()
-def session_user():
-    """Create a user with Discogs OAuth creds + a session token."""
-    init_user_db()
-    with get_user_db() as conn:
-        conn.execute(
-            "DELETE FROM users WHERE discogs_username = ?", ("wantlist_tester",)
-        )
-        cursor = conn.execute(
-            "INSERT INTO users (discogs_username, access_token, access_secret, "
-            "session_token) VALUES (?, ?, ?, ?)",
-            ("wantlist_tester", "tok", "sec", "wantlist-session-token"),
-        )
-        user_id = cursor.lastrowid
-        conn.execute(
-            "DELETE FROM user_collection WHERE user_id = ?", (user_id,)
-        )
-        conn.commit()
-    yield {"user_id": user_id, "session_token": "wantlist-session-token"}
-    with get_user_db() as conn:
-        conn.execute("DELETE FROM user_collection WHERE user_id = ?", (user_id,))
-        conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
-        conn.commit()
+def digger(discogs, new_browser):
+    browser = new_browser()
+    browser.sign_in(discogs, "digger")
+    return browser
 
 
-class TestWantlistAuth:
-    def test_ids_requires_session(self, client):
-        r = client.get("/api/wantlist/ids", params={"session_token": "bogus"})
-        assert r.status_code == 401
-
-    def test_add_requires_session(self, client):
-        r = client.put("/api/wantlist/12345", params={"session_token": "bogus"})
-        assert r.status_code == 401
+def test_nothing_without_a_session(discogs, new_browser):
+    browser = new_browser()
+    assert browser.get("/api/wantlist/ids").status_code == 401
+    assert browser.put("/api/wantlist/1005").status_code == 401
+    assert browser.delete("/api/wantlist/1005").status_code == 401
+    assert discogs.requests == []
 
 
-class TestWantlistAddRemove:
-    def test_add_then_ids_then_remove(self, client, session_user):
-        token = session_user["session_token"]
+def test_add_then_read_then_remove(discogs, digger):
+    assert digger.put("/api/wantlist/1009").json() == {"status": "added", "release_id": 1009}
+    assert digger.get("/api/wantlist/ids").json() == {"ids": [1009]}
+    assert discogs.wants["digger"] == [{"id": 1009}]
 
-        with patch(
-            "packages.api.routes.wantlist.add_want", return_value={"id": 999}
-        ) as mock_add:
-            r = client.put("/api/wantlist/999", params={"session_token": token})
-        assert r.status_code == 200
-        assert r.json() == {"status": "added", "release_id": 999}
-        mock_add.assert_called_once_with("wantlist_tester", 999, "tok", "sec")
-
-        r = client.get("/api/wantlist/ids", params={"session_token": token})
-        assert r.status_code == 200
-        assert 999 in r.json()["ids"]
-
-        with patch("packages.api.routes.wantlist.remove_want") as mock_rm:
-            r = client.delete("/api/wantlist/999", params={"session_token": token})
-        assert r.status_code == 200
-        assert r.json() == {"status": "removed", "release_id": 999}
-        mock_rm.assert_called_once_with("wantlist_tester", 999, "tok", "sec")
-
-        r = client.get("/api/wantlist/ids", params={"session_token": token})
-        assert 999 not in r.json()["ids"]
-
-    def test_remove_idempotent_on_discogs_404(self, client, session_user):
-        token = session_user["session_token"]
-        resp_404 = httpx.Response(
-            404, request=httpx.Request("DELETE", "https://api.discogs.com/x")
-        )
-        err = httpx.HTTPStatusError("404", request=resp_404.request, response=resp_404)
-
-        with patch("packages.api.routes.wantlist.remove_want", side_effect=err):
-            r = client.delete("/api/wantlist/424242", params={"session_token": token})
-        assert r.status_code == 200
-        assert r.json()["status"] == "removed"
-
-    def test_add_maps_discogs_401_to_reauth(self, client, session_user):
-        token = session_user["session_token"]
-        resp_401 = httpx.Response(
-            401, request=httpx.Request("PUT", "https://api.discogs.com/x")
-        )
-        err = httpx.HTTPStatusError("401", request=resp_401.request, response=resp_401)
-
-        with patch("packages.api.routes.wantlist.add_want", side_effect=err):
-            r = client.put("/api/wantlist/5", params={"session_token": token})
-        assert r.status_code == 401
-        assert "Reconnect" in r.json()["detail"]
+    assert digger.delete("/api/wantlist/1009").json() == {"status": "removed", "release_id": 1009}
+    assert digger.get("/api/wantlist/ids").json() == {"ids": []}
+    assert discogs.wants["digger"] == []
 
 
-class TestOAuthHeader:
-    def test_plaintext_header_shape(self):
-        from packages.api import discogs_client as dc
+def test_only_releases_of_our_catalogue(discogs, digger):
+    """A change costs a call of the site's allowance: only for what the site shows."""
+    before = len(discogs.requests)
+    assert digger.put("/api/wantlist/123456").status_code == 404
+    assert digger.delete("/api/wantlist/123456").status_code == 404
+    assert len(discogs.requests) == before
+    assert digger.get("/api/wantlist/ids").json() == {"ids": []}
 
-        with (
-            patch.object(dc, "DISCOGS_CONSUMER_KEY", "ckey"),
-            patch.object(dc, "DISCOGS_CONSUMER_SECRET", "csecret"),
-        ):
-            header = dc._oauth_header(token="atok", token_secret="asec")
-        assert header.startswith("OAuth ")
-        assert 'oauth_consumer_key="ckey"' in header
-        assert 'oauth_signature="csecret%26asec"' in header
-        assert 'oauth_signature_method="PLAINTEXT"' in header
-        assert 'oauth_token="atok"' in header
+
+def test_removing_what_discogs_no_longer_has(discogs, digger):
+    digger.put("/api/wantlist/1007")
+    discogs.wants["digger"] = []
+    assert digger.delete("/api/wantlist/1007").status_code == 200
+    assert digger.get("/api/wantlist/ids").json() == {"ids": []}
+
+
+@pytest.mark.parametrize("status,expected", [(401, 409), (403, 409), (404, 404), (429, 429), (500, 502)])
+def test_discogs_refuses(discogs, digger, status, expected):
+    discogs.fail["/wants/"] = status
+    answer = digger.put("/api/wantlist/1005")
+    assert answer.status_code == expected
+    assert ("retry-after" in answer.headers) == (expected == 429)
+    assert "digger" not in answer.text and "discogs.com" not in answer.text
+    assert digger.get("/api/wantlist/ids").json() == {"ids": []}
+    # The session goes on, whatever Discogs says, and the visitor can end it.
+    assert digger.me["authenticated"] is True
+    assert digger.post("/api/auth/logout-everywhere").status_code == 200
+    assert digger.me["authenticated"] is False
+
+
+def test_two_visitors_do_not_mix(discogs, digger, new_browser):
+    friend = new_browser()
+    friend.sign_in(discogs, "friend")
+    digger.put("/api/wantlist/1005")
+    friend.put("/api/wantlist/1006")
+    friend.delete("/api/wantlist/1005")
+    assert digger.get("/api/wantlist/ids").json() == {"ids": [1005]}
+    assert friend.get("/api/wantlist/ids").json() == {"ids": [1006]}
+    assert discogs.wants == {"digger": [{"id": 1005}], "friend": [{"id": 1006}]}
+
+
+def test_a_name_with_special_characters_stays_in_its_place(discogs, new_browser):
+    browser = new_browser()
+    browser.sign_in(discogs, "a/../b?c#d")
+    assert browser.put("/api/wantlist/1005").status_code == 200
+    assert discogs.requests[-1].url.raw_path == b"/users/a%2F..%2Fb%3Fc%23d/wants/1005"
+
+
+def test_how_a_request_is_signed(monkeypatch):
+    monkeypatch.setattr(discogs_client, "DISCOGS_CONSUMER_KEY", "ckey")
+    monkeypatch.setattr(discogs_client, "DISCOGS_CONSUMER_SECRET", "csecret")
+    header = discogs_client._oauth_header(token="atok", token_secret="asec")
+    assert header.startswith("OAuth ")
+    assert 'oauth_consumer_key="ckey"' in header
+    assert 'oauth_signature="csecret%26asec"' in header
+    assert 'oauth_signature_method="PLAINTEXT"' in header
+    assert 'oauth_token="atok"' in header

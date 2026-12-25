@@ -1,31 +1,35 @@
 """Label endpoints — releases by label, genres where a label is present."""
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
-from ..db import get_db, db_available
+from ..db import db_available, releases_of
+from ..inputs import Name, Offset
+from ..limits import limited
 
-router = APIRouter(prefix="/api/labels", tags=["labels"])
+router = APIRouter(
+    prefix="/api/labels", tags=["labels"], dependencies=[Depends(limited("catalogue"))]
+)
 
 
 @router.get("/{name}/releases")
 def label_releases(
-    name: str,
-    limit: int = Query(50, le=200),
-    offset: int = Query(0),
+    request: Request,
+    name: Name,
+    limit: int = Query(50, ge=1, le=200),
+    offset: Offset = 0,
 ):
-    """All releases from a given label (case-insensitive substring match)."""
+    """All releases of a label: this exact name, or else the names that contain it."""
     if not db_available():
         raise HTTPException(503, "Database not available.")
 
-    with get_db() as conn:
+    with releases_of(request, "label", name) as (conn, condition, value):
         total = conn.execute(
-            "SELECT COUNT(*) FROM releases WHERE label LIKE ?",
-            (f"%{name}%",),
+            f"SELECT COUNT(*) FROM releases WHERE {condition}", (value,)
         ).fetchone()[0]
 
         rows = conn.execute(
-            "SELECT * FROM releases WHERE label LIKE ? ORDER BY year DESC LIMIT ? OFFSET ?",
-            (f"%{name}%", limit, offset),
+            f"SELECT * FROM releases WHERE {condition} ORDER BY year DESC LIMIT ? OFFSET ?",
+            (value, limit, offset),
         ).fetchall()
 
         return {
@@ -38,16 +42,15 @@ def label_releases(
 
 
 @router.get("/{name}/genres")
-def label_genres(name: str):
+def label_genres(request: Request, name: Name):
     """Genres where this label has releases (via taxonomy bridge or style matching)."""
     if not db_available():
         raise HTTPException(503, "Database not available.")
 
-    with get_db() as conn:
+    with releases_of(request, "label", name) as (conn, condition, value):
         # Get distinct styles from this label's releases
         rows = conn.execute(
-            "SELECT DISTINCT styles FROM releases WHERE label LIKE ?",
-            (f"%{name}%",),
+            f"SELECT DISTINCT styles FROM releases WHERE {condition}", (value,)
         ).fetchall()
 
         import json
@@ -75,8 +78,8 @@ def label_genres(name: str):
 
         # Year range and release count
         stats = conn.execute(
-            "SELECT COUNT(*), MIN(year), MAX(year) FROM releases WHERE label LIKE ? AND year > 0",
-            (f"%{name}%",),
+            f"SELECT COUNT(*), MIN(year), MAX(year) FROM releases WHERE {condition} AND year > 0",
+            (value,),
         ).fetchone()
 
         return {

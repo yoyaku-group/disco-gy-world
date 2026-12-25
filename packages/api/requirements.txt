@@ -1,8 +1,10 @@
 # Runtime dependencies of the API. Test tools: requirements-dev.txt.
-fastapi>=0.115,<1
+# The minimums have no published flaw (OSV, December 2026).
+fastapi>=0.133,<1
+starlette>=1.3.1,<2
 uvicorn[standard]>=0.30,<1
+h11>=0.16,<1
 pydantic>=2.7,<3
-# youtube-search-python passes `proxies=`, an argument httpx 0.28 removed.
-httpx>=0.27,<0.28
-rapidfuzz>=3.9,<5
-youtube-search-python>=1.6.6,<2
+httpx>=0.27,<1
+# Encrypts the Discogs access of signed-in visitors.
+cryptography>=50

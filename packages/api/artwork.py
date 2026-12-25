@@ -20,13 +20,13 @@ import sqlite3
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from threading import Lock
 
-import httpx
+from . import discogs_client, settings
+from .db import known_releases
+from .discogs_client import DiscogsError
 
-from . import discogs_client
-
-_ROOT = Path(__file__).resolve().parent.parent.parent
-_CACHE_PATHS = [_ROOT / "data" / "artwork_cache.db"]
+_CACHE_PATHS = [settings.database("artwork_cache.db")]
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS artwork (
@@ -50,12 +50,19 @@ def _cache_path() -> Path:
     return _CACHE_PATHS[0]
 
 
+_opening = Lock()
+
+
 @contextmanager
 def _cache():
-    conn = sqlite3.connect(_cache_path())
+    conn = sqlite3.connect(_cache_path(), timeout=30)
     conn.row_factory = sqlite3.Row
     try:
-        conn.executescript(_SCHEMA)
+        with _opening:  # two requests cannot change the journal of a new file together
+            # Storing a cover waits neither for those who read nor for the disk.
+            conn.execute("PRAGMA journal_mode = WAL")
+            conn.execute("PRAGMA synchronous = NORMAL")
+            conn.executescript(_SCHEMA)
         yield conn
     finally:
         conn.close()
@@ -66,11 +73,13 @@ def _fresh(row: sqlite3.Row, now: float) -> bool:
     return (now - row["fetched_at"]) < ttl
 
 
-def _fetch_one(release_id: int) -> dict:
-    """Ask Discogs. Never raises — a failure is a miss, not a 500."""
+def _fetch_one(release_id: int, address: str) -> dict:
+    """Ask Discogs. Only "no such release" is a miss; any other failure is raised."""
     try:
-        data = discogs_client.api_get(f"/releases/{release_id}")
-    except (httpx.HTTPError, ValueError):
+        data = discogs_client.fetch_release(release_id, address)
+    except DiscogsError as error:
+        if error.status != 404:
+            raise
         return {"thumb": None, "cover": None, "status": "missing"}
 
     thumb = data.get("thumb") or None
@@ -87,12 +96,21 @@ def _fetch_one(release_id: int) -> dict:
     }
 
 
-def resolve(release_ids: list[int], allow_fetch: bool = True) -> dict[int, dict]:
-    """Return {release_id: {thumb, cover, status, source}} for the ids given.
+def resolve(
+    release_ids: list[int], address: str | None = None
+) -> tuple[dict[int, dict], DiscogsError | None]:
+    """Return {release_id: {thumb, cover, status, source}} for the ids given, and
+    what cut the search short, if anything did.
 
     `source` is 'cache' or 'discogs', so a caller can see how much of a response
-    cost real API budget. With `allow_fetch=False` only cached entries come back —
-    useful for a warm-path render that must not block on the network.
+    cost real API budget, or 'none' for a release outside our catalogue: Discogs
+    is not asked about it. Calls count against the visitor at `address`; without
+    one only cached entries come back — useful for a warm-path render that must
+    not block on the network.
+
+    When Discogs, or the visitor's share of its allowance, stops answering, what
+    was found so far comes back and the other ids are left out: the page asks
+    again later.
     """
     now = time.time()
     out: dict[int, dict] = {}
@@ -121,17 +139,31 @@ def resolve(release_ids: list[int], allow_fetch: bool = True) -> dict[int, dict]
             else:
                 missing.append(rid)
 
-        if not allow_fetch:
-            return out
+    if address is None:
+        return out, None
 
-        for rid in missing:
-            result = _fetch_one(rid)
-            conn.execute(
+    known = known_releases(missing) if missing else set()
+    for rid in set(missing) - known:
+        out[rid] = {"thumb": None, "cover": None, "status": "missing", "source": "none"}
+
+    # The cache is not held while Discogs answers.
+    fetched: list[tuple] = []
+    problem: DiscogsError | None = None
+    for rid in [rid for rid in missing if rid in known]:
+        try:
+            result = _fetch_one(rid, address)
+        except DiscogsError as error:
+            problem = error
+            break
+        out[rid] = {**result, "source": "discogs"}
+        fetched.append((rid, result["thumb"], result["cover"], result["status"], now))
+
+    if fetched:
+        with _cache() as conn:
+            conn.executemany(
                 "INSERT OR REPLACE INTO artwork (release_id, thumb, cover, status, fetched_at) "
                 "VALUES (?, ?, ?, ?, ?)",
-                (rid, result["thumb"], result["cover"], result["status"], now),
+                fetched,
             )
-            out[rid] = {**result, "source": "discogs"}
-        conn.commit()
-
-    return out
+            conn.commit()
+    return out, problem

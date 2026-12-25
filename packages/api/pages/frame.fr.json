@@ -1,0 +1,21 @@
+{
+ "crumbs": "Fil d’Ariane",
+ "made": "DiscoWorld est réalisé par YOYAKU, disquaire, 14 boulevard de la Chapelle, 75018 Paris.",
+ "about": "À propos de ce site",
+ "links": {
+  "map": "La carte",
+  "genres": "Tous les genres",
+  "shop": "yoyaku.io",
+  "legal": "Mentions légales",
+  "privacy": "Confidentialité",
+  "credits": "Crédits",
+  "licences": "Licences des composants",
+  "source": "Code source (AGPL-3.0)",
+  "youtube": "Choix YouTube"
+ },
+ "image": "La carte de la musique électronique",
+ "descriptions": {
+  "/fr/legal": "Qui publie et héberge DiscoWorld, comment on y achète un disque, et les conditions d’utilisation.",
+  "/fr/privacy": "Ce que DiscoWorld sait d’une visite, ce qui reste sur votre appareil, et vos droits."
+ }
+}

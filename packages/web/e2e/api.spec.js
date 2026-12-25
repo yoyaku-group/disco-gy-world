@@ -116,40 +116,11 @@ test.describe('API behind the site', () => {
     expect(json.biomes).toHaveLength(json.biomeCount)
   })
 
-  test('paths/popular returns the paths people made', async ({ request }) => {
-    const created = await request.post('/api/paths', {
-      data: { title: 'E2E Popular Path', waypoints: [{ slug: 'techno' }] },
-    })
-    expect(created.ok()).toBeTruthy()
-    const response = await request.get('/api/paths/popular')
-    expect(response.ok()).toBeTruthy()
-    const json = await response.json()
-    expect(json.length).toBeGreaterThan(0)
-    for (const path of json) expect(path.waypoints.length).toBeGreaterThan(0)
-  })
-
-  test('create and retrieve dig path', async ({ request }) => {
-    const createResponse = await request.post('/api/paths', {
-      data: {
-        title: 'E2E Test Path',
-        description: 'Created by Playwright',
-        waypoints: [
-          { slug: 'techno', note: 'Start here' },
-          { slug: 'house', note: 'Then explore' },
-        ],
-      },
-    })
-    expect(createResponse.ok()).toBeTruthy()
-    const created = await createResponse.json()
-    expect(created.id).toBeDefined()
-    expect(created.title).toBe('E2E Test Path')
-    expect(created.waypoints).toHaveLength(2)
-
-    const getResponse = await request.get(`/api/paths/${created.id}`)
-    expect(getResponse.ok()).toBeTruthy()
-    const retrieved = await getResponse.json()
-    expect(retrieved.title).toBe('E2E Test Path')
-    expect(retrieved.views).toBeGreaterThanOrEqual(1)
+  // The API removed these routes (packages/api/tests/test_answers_and_logs.py).
+  test('dig paths are no longer served', async ({ request }) => {
+    expect((await request.get('/api/paths/popular')).status()).toBe(404)
+    const made = await request.post('/api/paths', { data: { title: 'A path', waypoints: [{ slug: 'techno' }] } })
+    expect(made.status()).toBe(404)
   })
 
   test('artist releases endpoint', async ({ request }) => {

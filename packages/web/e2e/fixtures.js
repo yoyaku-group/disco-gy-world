@@ -87,17 +87,25 @@ function drawLessOften() {
  * including one that was replaced by the "Something went wrong" message.
  *
  * `returning` (default true): the visitor has already passed the welcome screen.
+ * `youtube` (default 'yes'): the answer about YouTube kept on the device, or null.
  */
 export const test = base.extend({
   returning: [true, { option: true }],
+  youtube: ['yes', { option: true }],
 
-  context: async ({ context, returning }, run) => {
+  context: async ({ context, returning, youtube }, run) => {
     await stubOutsideWorld(context)
     await context.addInitScript(drawLessOften)
     if (returning) {
       await context.addInitScript(() => {
         if (location.hostname.endsWith('localhost')) localStorage.setItem('discoworld-onboarded', '1')
       })
+    }
+    if (youtube) {
+      await context.addInitScript((choice) => {
+        if (!location.hostname.endsWith('localhost')) return
+        localStorage.setItem('world-youtube-choice', JSON.stringify({ choice, at: new Date().toISOString(), text: 1 }))
+      }, youtube)
     }
     await run(context)
   },
@@ -120,6 +128,13 @@ export const test = base.extend({
       if (message.type() === 'error' && message.text().startsWith('[ErrorBoundary]')) {
         problems.push(message.text().slice(0, 300))
       }
+    })
+    // Playwright's WebKit sometimes never sends the first requests of a new page (2 % of the
+    // loads on a busy machine; the server hears nothing of them). A second try works.
+    const goto = page.goto.bind(page)
+    page.goto = (url, options) => goto(url, { timeout: 20_000, ...options }).catch((error) => {
+      if (error.name !== 'TimeoutError') throw error
+      return goto(url, options)
     })
     await run(page)
     expect(problems, 'errors raised by the page during the test').toEqual([])

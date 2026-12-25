@@ -308,82 +308,202 @@ function computeGaps(ownedGenres, ownedStyles, sortedGenres, sortedStyles) {
 }
 
 // ---------------------------------------------------------------------------
-// Auth helpers — Discogs OAuth 1.0a + token fallback
+// Sign-in with Discogs
+//
+// The session is a cookie that scripts cannot read: the browser sends it by
+// itself with every call to our API. This module only remembers what the server
+// answered about it. Components read that with getSession / subscribeSession.
 // ---------------------------------------------------------------------------
 
 const API_BASE = '/api'
-const SESSION_KEY = 'discoworld-session-token'
+const OLD_SESSION_KEY = 'discoworld-session-token'
+const CALLBACK_PATH = `${API_BASE}/auth/discogs/callback`
 
 /**
- * Initiate Discogs login. If OAuth is configured server-side, opens the
- * authorize URL. Otherwise falls back to personal token flow.
- *
- * @param {string} callbackUrl - Where Discogs redirects after authorization
- * @returns {Promise<{mode: string, authorize_url?: string, session_token?: string, user?: object}>}
+ * @typedef {object} Session
+ * @property {boolean} ready - the server has answered
+ * @property {boolean} available - the server offers the Discogs sign-in
+ * @property {{discogs_username: string, avatar_url: string}|null} user
+ * @property {boolean} reconnect - Discogs no longer accepts the access of this visitor
+ * @property {'cancelled'|'expired'|'failed'|null} problem - how the last sign-in ended, if badly
  */
-export async function initiateLogin(callbackUrl) {
-  try {
-    const url = `${API_BASE}/auth/discogs/login?callback_url=${encodeURIComponent(callbackUrl)}`
-    const res = await fetch(url)
-    if (!res.ok) return null
-    const data = await res.json()
 
-    if (data.mode === 'oauth' && data.authorize_url) {
-      // OAuth mode — redirect user to Discogs authorization page
-      window.location.href = data.authorize_url
-      return data
-    }
+/** @type {Session} */
+let session = { ready: false, available: false, user: null, reconnect: false, problem: null }
+const listeners = new Set()
 
-    // Token fallback — already authenticated
-    if (data.session_token) {
-      sessionStorage.setItem(SESSION_KEY, data.session_token)
+function updateSession(change) {
+  session = { ...session, ...change }
+  listeners.forEach(listener => listener())
+}
+
+/** @returns {Session} the same object until something changes */
+export function getSession() {
+  return session
+}
+
+/** Call `listener` after every change. Returns the function that stops it. */
+export function subscribeSession(listener) {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+export function isSignedIn() {
+  return session.user !== null
+}
+
+// MusicPlayer still asks by this name. It is a yes or no: there is no token here.
+export { isSignedIn as getSessionToken }
+
+/**
+ * Call our API. Wherever it is noticed, a 401 means that the session has ended, and
+ * a 409 that it goes on but Discogs wants the visitor to connect again.
+ */
+async function callApi(path, options) {
+  const res = await fetch(`${API_BASE}${path}`, { credentials: 'same-origin', ...options })
+  if (res.status === 401 && session.user) updateSession({ user: null, reconnect: false })
+  if (res.status === 409 && session.user && !session.reconnect) updateSession({ reconnect: true })
+  return res
+}
+
+async function readJson(path) {
+  const res = await callApi(path)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.json()
+}
+
+/** The answer of our API, asked once more a little later if need be. Undefined: still none. */
+async function readPatiently(path) {
+  for (const wait of [0, 3000]) {
+    if (wait) await new Promise(resolve => setTimeout(resolve, wait))
+    try {
+      const res = await callApi(path)
+      if (res.ok) return await res.json().catch(() => null) // a web page: no API here
+      if (res.status !== 429 && res.status < 500) return null
+    } catch {
+      // no network
     }
-    return data
-  } catch {
-    // API unavailable — fail silently in static-only mode
-    return null
   }
 }
 
 /**
- * Handle the OAuth callback. Called from the /auth/callback page after
- * Discogs redirects back with a session_token in the URL query.
+ * Ask the server whether sign-in exists and who is signed in.
+ * Without an API (static site), nobody is and it does not. A server that refuses
+ * or fails says neither: what was known before stays.
  *
- * @param {URLSearchParams} params - URL search params from the callback
- * @returns {{session_token: string} | null}
- */
-export function handleCallback(params) {
-  const sessionToken = params.get('session_token')
-  if (!sessionToken) return null
-  sessionStorage.setItem(SESSION_KEY, sessionToken)
-  return { session_token: sessionToken }
-}
-
-/**
- * Check if there is an active session and return user info.
- *
- * @returns {Promise<{authenticated: boolean, user: object|null}>}
+ * @returns {Promise<Session>}
  */
 export async function checkSession() {
-  const token = sessionStorage.getItem(SESSION_KEY)
-  if (!token) return { authenticated: false, user: null }
-
   try {
-    const res = await fetch(`${API_BASE}/auth/me?session_token=${encodeURIComponent(token)}`)
-    if (!res.ok) return { authenticated: false, user: null }
-    return res.json()
+    sessionStorage.removeItem(OLD_SESSION_KEY) // no longer used
   } catch {
-    // API unavailable — fail silently in static-only mode
-    return { authenticated: false, user: null }
+    // storage unavailable
+  }
+  const [config, me] = await Promise.all([readPatiently('/auth/config'), readPatiently('/auth/me')])
+  updateSession({
+    ready: true,
+    ...(config !== undefined && { available: config?.discogs === true }),
+    ...(me !== undefined && { user: me?.authenticated ? me.user : null }),
+  })
+  return session
+}
+
+/**
+ * Go to Discogs to sign in. The server brings the visitor back to this page.
+ *
+ * @returns {Promise<boolean>} false when the sign-in could not start
+ */
+export async function initiateLogin() {
+  try {
+    const { pathname, search, hash } = window.location
+    const here = encodeURIComponent(pathname + search + hash)
+    const { authorize_url: url } = await readJson(`/auth/discogs/login?return_to=${here}`)
+    window.location.assign(url)
+    return true
+  } catch {
+    return false
   }
 }
 
 /**
- * Get the stored session token (for authenticated API calls).
- * @returns {string|null}
+ * Read, then remove from the address, what the sign-in left there.
+ *
+ * @returns {Promise<string|null>} what went wrong, or null
  */
-export function getSessionToken() {
-  return sessionStorage.getItem(SESSION_KEY)
+export async function finishLogin() {
+  const url = new URL(window.location.href)
+
+  // The offline worker of the site can answer the return from Discogs with this
+  // page instead of letting it reach the server. Hand it over, once.
+  if (url.pathname === CALLBACK_PATH) {
+    window.history.replaceState({}, '', '/')
+    const res = await callApi(`/auth/discogs/callback${url.search}`).catch(() => null)
+    if (!res?.redirected) {
+      updateSession({ problem: 'failed' })
+      return 'failed'
+    }
+    window.location.replace(res.url) // the page the visitor came from
+    return null
+  }
+
+  const problem = url.searchParams.get('sign_in')
+  if (!problem) return null
+  url.searchParams.delete('sign_in')
+  window.history.replaceState({}, '', url.pathname + url.search + url.hash)
+  const known = ['cancelled', 'expired'].includes(problem) ? problem : 'failed'
+  updateSession({ problem: known })
+  return known
+}
+
+export function clearLoginProblem() {
+  if (session.problem) updateSession({ problem: null })
+}
+
+async function leave(path, method) {
+  try {
+    const res = await callApi(path, { method })
+    // 401: the session was already over, which is what was asked for.
+    if (!res.ok && res.status !== 401) return false
+  } catch {
+    return false
+  }
+  updateSession({ user: null, reconnect: false })
+  return true
+}
+
+/** Sign out of this browser. @returns {Promise<boolean>} */
+export function logout() {
+  return leave('/auth/logout', 'POST')
+}
+
+/** Sign out of every browser. @returns {Promise<boolean>} */
+export function logoutEverywhere() {
+  return leave('/auth/logout-everywhere', 'POST')
+}
+
+/** Erase the account and everything the server keeps with it. @returns {Promise<boolean>} */
+export async function deleteMyData() {
+  try {
+    const res = await callApi('/auth/me', { method: 'DELETE' })
+    if (!res.ok) return false
+  } catch {
+    return false
+  }
+  clearCachedProfile()
+  updateSession({ user: null, reconnect: false })
+  return true
+}
+
+/**
+ * Recommendations from the signed-in visitor's own collection.
+ *
+ * @returns {Promise<{recommendations: Array, message?: string}>}
+ * @throws {Error} with `status`, the HTTP status, when there was an answer
+ */
+export async function fetchPersonalRecommendations() {
+  const res = await callApi('/recommendations/personal')
+  if (!res.ok) throw Object.assign(new Error('RECOMMENDATIONS_UNAVAILABLE'), { status: res.status })
+  return res.json()
 }
 
 // ---------------------------------------------------------------------------
@@ -392,18 +512,25 @@ export function getSessionToken() {
 
 /**
  * Fetch the Discogs release ids already in the user's wantlist mirror.
- * @returns {Promise<number[]|null>} ids, or null when not authenticated / API down
+ * @returns {Promise<number[]|null>} ids, or null when not signed in / API down
  */
 export async function fetchWantlistIds() {
-  const token = getSessionToken()
-  if (!token) return null
+  if (!isSignedIn()) return null
   try {
-    const res = await fetch(`${API_BASE}/wantlist/ids?session_token=${encodeURIComponent(token)}`)
-    if (!res.ok) return null
-    const data = await res.json()
+    const data = await readJson('/wantlist/ids')
     return Array.isArray(data.ids) ? data.ids : []
   } catch {
     return null
+  }
+}
+
+async function changeWant(releaseId, method) {
+  if (!isSignedIn()) return false
+  try {
+    const res = await callApi(`/wantlist/${encodeURIComponent(releaseId)}`, { method })
+    return res.ok
+  } catch {
+    return false
   }
 }
 
@@ -412,18 +539,8 @@ export async function fetchWantlistIds() {
  * @param {number|string} releaseId
  * @returns {Promise<boolean>} success
  */
-export async function addWant(releaseId) {
-  const token = getSessionToken()
-  if (!token) return false
-  try {
-    const res = await fetch(
-      `${API_BASE}/wantlist/${encodeURIComponent(releaseId)}?session_token=${encodeURIComponent(token)}`,
-      { method: 'PUT' }
-    )
-    return res.ok
-  } catch {
-    return false
-  }
+export function addWant(releaseId) {
+  return changeWant(releaseId, 'PUT')
 }
 
 /**
@@ -431,31 +548,8 @@ export async function addWant(releaseId) {
  * @param {number|string} releaseId
  * @returns {Promise<boolean>} success
  */
-export async function removeWant(releaseId) {
-  const token = getSessionToken()
-  if (!token) return false
-  try {
-    const res = await fetch(
-      `${API_BASE}/wantlist/${encodeURIComponent(releaseId)}?session_token=${encodeURIComponent(token)}`,
-      { method: 'DELETE' }
-    )
-    return res.ok
-  } catch {
-    return false
-  }
-}
-
-/**
- * Logout — clear session server-side and locally.
- */
-export async function logout() {
-  const token = sessionStorage.getItem(SESSION_KEY)
-  if (token) {
-    await fetch(`${API_BASE}/auth/logout?session_token=${encodeURIComponent(token)}`, {
-      method: 'POST',
-    }).catch(() => {})
-  }
-  sessionStorage.removeItem(SESSION_KEY)
+export function removeWant(releaseId) {
+  return changeWant(releaseId, 'DELETE')
 }
 
 // ---------------------------------------------------------------------------

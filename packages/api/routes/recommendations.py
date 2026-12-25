@@ -1,14 +1,19 @@
 """Recommendation endpoint — content-based release neighbors."""
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 from ..db import get_db
+from ..inputs import ReleaseId
+from ..limits import limited
 
-router = APIRouter(prefix="/api/recommendations", tags=["recommendations"])
+router = APIRouter(
+    prefix="/api/recommendations", tags=["recommendations"],
+    dependencies=[Depends(limited("catalogue"))],
+)
 
 
 @router.get("/{release_id}")
-def get_recommendations(release_id: int, limit: int = Query(10, le=50)):
+def get_recommendations(release_id: ReleaseId, limit: int = Query(10, ge=1, le=50)):
     """Get similar releases based on pre-computed content similarity."""
     try:
         with get_db() as conn:
@@ -31,6 +36,4 @@ def get_recommendations(release_id: int, limit: int = Query(10, le=50)):
                 "recommendations": [dict(n) for n in neighbors],
             }
     except FileNotFoundError:
-        raise HTTPException(
-            503, "Database not available. Run build_db.py to generate it."
-        )
+        raise HTTPException(503, "Database not available.")

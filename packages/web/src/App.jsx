@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { handleCallback } from './lib/discogsApi'
+import { checkSession, fetchWantlistIds, finishLogin, getSession, subscribeSession } from './lib/discogsApi'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, AdaptiveDpr, Preload } from '@react-three/drei'
 import * as THREE from 'three'
@@ -53,7 +53,9 @@ import Minimap from './components/Minimap'
 import LayerControls from './components/LayerControls'
 // import StrudelPlayer from './components/StrudelPlayer' // Disabled — needs polish, see ROADMAP
 import InstallPrompt from './components/InstallPrompt'
+import SiteLinks from './components/SiteLinks'
 import { pathFromUrl } from './lib/pathSerializer'
+import { canDraw } from './lib/webgl'
 import ErrorBoundary from './components/ErrorBoundary'
 // import { setBiome, stopSoundscape } from './lib/soundscape' // Disabled — soundscape system off
 
@@ -259,14 +261,39 @@ export default function App() {
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState(null)
 
-  // Handle Discogs OAuth callback redirect (/auth/callback?session_token=...)
+  // Without 3D there is no map, but every genre is also a plain page.
+  const [no3d, setNo3d] = useState(() => (canDraw() ? null : 'missing'))
   useEffect(() => {
-    if (window.location.pathname === '/auth/callback') {
-      const params = new URLSearchParams(window.location.search)
-      handleCallback(params)
-      // Replace URL so refresh doesn't re-trigger
-      window.history.replaceState({}, '', '/')
+    // Heard on the window: for the canvas of every view, not for one that was just closed.
+    const heard = {
+      webglcontextcreationerror: () => setNo3d('missing'),
+      webglcontextlost: () => setNo3d('stopped'),
+      webglcontextrestored: () => setNo3d(null),
     }
+    for (const [name, listener] of Object.entries(heard)) window.addEventListener(name, listener, true)
+    return () => {
+      for (const [name, listener] of Object.entries(heard)) window.removeEventListener(name, listener, true)
+    }
+  }, [])
+
+  // Who is signed in, how the last sign-in ended, and the hearts that go with it
+  useEffect(() => {
+    let current = null
+    const stop = subscribeSession(() => {
+      const name = getSession().user?.discogs_username ?? null
+      if (name === current) return
+      current = name
+      useStore.setState({ wantlistIds: {}, wantlistLoaded: false })
+      if (!name) return
+      fetchWantlistIds().then(ids => {
+        if (ids && current === name) useStore.getState().setWantlistIds(ids)
+      })
+    })
+    finishLogin().then(async problem => {
+      const { available } = await checkSession()
+      if (problem && available) useStore.getState().setShowYoyakuLogin(true)
+    })
+    return stop
   }, [])
   const setGenres = useStore(s => s.setGenres)
   const setReleases = useStore(s => s.setReleases)
@@ -406,6 +433,15 @@ export default function App() {
     return () => window.removeEventListener('keydown', handler)
   }, [])
 
+  if (no3d === 'missing') return (
+    <div className="loading-screen">
+      <h1 className="title">DiscoWorld</h1>
+      <p>This browser cannot draw the 3D world.</p>
+      <a className="without-map" href="/genres">See all genres without the map</a>
+      <SiteLinks />
+    </div>
+  )
+
   if (error) return (
     <div className="loading-screen">
       <div className="title">DiscoWorld</div>
@@ -418,6 +454,7 @@ export default function App() {
       >
         Retry
       </button>
+      <SiteLinks />
     </div>
   )
 
@@ -484,8 +521,17 @@ export default function App() {
         </Suspense>
       </ViewTransition>
 
+      {no3d === 'stopped' && (
+        <div className="map-stopped" role="alert">
+          <p>The 3D world stopped on this device.</p>
+          <button onClick={() => window.location.reload()}>Start it again</button>
+          <a className="without-map" href="/genres">See all genres without the map</a>
+        </div>
+      )}
+
       {/* Always visible */}
       <Header />
+      <SiteLinks />
       {/* SR landmark — non-visual. Persistent h1 so heading hierarchy is
           satisfied after onboarding completes (the Welcome h1 disappears). */}
       <main id="discoworld-main" tabIndex={-1} style={{ position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: -1, width: 1, height: 1, overflow: 'hidden' }} aria-label="3D music explorer">

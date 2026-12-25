@@ -114,7 +114,6 @@ def extract_shops() -> list[dict]:
             "record" in name.lower() or
             second_hand == "yes"
         )
-        phone = tags.get("phone", tags.get("contact:phone", ""))
         street = tags.get("addr:street", "")
         housenumber = tags.get("addr:housenumber", "")
 
@@ -128,8 +127,6 @@ def extract_shops() -> list[dict]:
             shop["opening_hours"] = opening_hours
         if vinyl:
             shop["vinyl"] = True
-        if phone:
-            shop["phone"] = phone
         if street:
             addr = f"{street} {housenumber}".strip()
             shop["address"] = addr
@@ -158,6 +155,8 @@ def main():
         "meta": {
             "source": "OpenStreetMap via Overpass API",
             "license": "ODbL",
+            "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+            "attribution": "© OpenStreetMap contributors",
             "total": len(shops),
             "vinyl_flagged": vinyl_count,
         },
@@ -165,7 +164,7 @@ def main():
     }
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(OUTPUT_PATH, "w") as f:
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False)
 
     print(f"  Saved to {OUTPUT_PATH}")

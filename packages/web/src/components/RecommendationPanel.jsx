@@ -1,20 +1,32 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useSyncExternalStore } from 'react'
 import useStore from '../stores/useStore'
+import { fetchPersonalRecommendations, getSession, subscribeSession } from '../lib/discogsApi'
 
-const MOCK_RECOMMENDATIONS = [
-  { id: 1, title: 'Substrata', artist: 'Biosphere', label: 'All Saints', year: 1997, similarity: 0.94, youtube_id: 'xL1DRq3GrKc', genre: 'Ambient' },
-  { id: 2, title: 'Radio', artist: 'Robert Hood', label: 'Tresor', year: 1994, similarity: 0.91, youtube_id: null, genre: 'Minimal Techno' },
-  { id: 3, title: 'Replica', artist: 'Oneohtrix Point Never', label: 'Software', year: 2011, similarity: 0.88, youtube_id: 'hIGjXLmqxEI', genre: 'Experimental' },
-  { id: 4, title: 'Selected Ambient Works 85-92', artist: 'Aphex Twin', label: 'Apollo', year: 1992, similarity: 0.87, youtube_id: 'Xw5AiRVqfqk', genre: 'Ambient Techno' },
-  { id: 5, title: 'Incunabula', artist: 'Autechre', label: 'Warp', year: 1993, similarity: 0.85, youtube_id: null, genre: 'IDM' },
-  { id: 6, title: 'Drexciya 2', artist: 'Drexciya', label: 'Underground Resistance', year: 1994, similarity: 0.83, youtube_id: null, genre: 'Electro' },
-  { id: 7, title: 'Versions', artist: 'Vladislav Delay', label: 'Chain Reaction', year: 2000, similarity: 0.81, youtube_id: null, genre: 'Dub Techno' },
-  { id: 8, title: 'Quaristice', artist: 'Autechre', label: 'Warp', year: 2008, similarity: 0.79, youtube_id: null, genre: 'IDM' },
-  { id: 9, title: 'LP5', artist: 'Autechre', label: 'Warp', year: 1998, similarity: 0.78, youtube_id: null, genre: 'IDM' },
-  { id: 10, title: 'Ravedeath, 1972', artist: 'Tim Hecker', label: 'Kranky', year: 2011, similarity: 0.76, youtube_id: null, genre: 'Ambient' },
-  { id: 11, title: 'Scintilli', artist: 'Monolake', label: 'Imbalance', year: 2003, similarity: 0.74, youtube_id: null, genre: 'Techno' },
-  { id: 12, title: 'Transient Random-Noise Bursts', artist: 'Stereolab', label: 'Duophonic', year: 1993, similarity: 0.72, youtube_id: null, genre: 'Krautrock' },
-]
+/** A release as the API gives it, in the words of the cards. The best match is 100%. */
+function toCard(release, bestScore) {
+  let styles = []
+  try {
+    styles = JSON.parse(release.styles || '[]')
+  } catch {
+    // no styles
+  }
+  return {
+    id: release.discogs_id ?? release.id,
+    title: release.title,
+    artist: release.artist,
+    label: release.label,
+    year: release.year,
+    similarity: bestScore > 0 ? release.score / bestScore : 0,
+    youtube_id: release.youtube_url?.match(/[?&]v=([\w-]{11})/)?.[1] ?? null,
+    genre: styles[0] || 'Electronic',
+  }
+}
+
+const PROBLEMS = {
+  401: 'Your session has ended. Please sign in again.',
+  409: 'Discogs no longer accepts the connection of your account. Please connect it again.',
+  429: 'Too many requests at the moment. Please try again in a minute.',
+}
 
 function ReleaseCard({ release, onPlay, onLabelClick, onArtistClick }) {
   const color = release.similarity >= 0.9 ? '#88eebb' : release.similarity >= 0.8 ? '#66ccff' : 'rgba(255,255,255,0.5)'
@@ -128,39 +140,43 @@ function ReleaseCard({ release, onPlay, onLabelClick, onArtistClick }) {
 export default function RecommendationPanel() {
   const recommendationsOpen = useStore(s => s.recommendationsOpen)
   const setRecommendationsOpen = useStore(s => s.setRecommendationsOpen)
-  const discogsUsername = useStore(s => s.discogsUsername)
+  const setShowYoyakuLogin = useStore(s => s.setShowYoyakuLogin)
+  const { available, user, reconnect } = useSyncExternalStore(subscribeSession, getSession)
+  const username = user?.discogs_username
   const setCurrentTrack = useStore(s => s.setCurrentTrack)
   const setActiveLabel = useStore(s => s.setActiveLabel)
   const setActiveArtist = useStore(s => s.setActiveArtist)
 
   const [recommendations, setRecommendations] = useState([])
   const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState(null)
   const [hiddenGemsOnly, setHiddenGemsOnly] = useState(false)
 
   useEffect(() => {
-    if (!recommendationsOpen || !discogsUsername) return
+    if (!recommendationsOpen || !username) return
 
     let cancelled = false
     // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the loading state for the request started just below
     setLoading(true)
 
-    fetch(`/api/recommendations/personal?discogs_username=${encodeURIComponent(discogsUsername)}`)
-      .then(res => {
-        if (res.ok) return res.json()
-        throw new Error('API not ready')
-      })
+    fetchPersonalRecommendations()
       .then(data => {
-        if (!cancelled) setRecommendations(data.recommendations || data)
+        if (cancelled) return
+        const found = data.recommendations || []
+        setRecommendations(found.map(r => toCard(r, found[0].score)))
+        setMessage(data.message || null)
       })
-      .catch(() => {
-        if (!cancelled) setRecommendations(MOCK_RECOMMENDATIONS)
+      .catch(err => {
+        if (cancelled) return
+        setRecommendations([])
+        setMessage(PROBLEMS[err.status] || 'Recommendations are not available at the moment.')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
       })
 
     return () => { cancelled = true }
-  }, [recommendationsOpen, discogsUsername])
+  }, [recommendationsOpen, username])
 
   const handlePlay = useCallback((release) => {
     if (release.youtube_id) {
@@ -174,9 +190,15 @@ export default function RecommendationPanel() {
 
   if (!recommendationsOpen) return null
 
-  const filtered = hiddenGemsOnly
-    ? recommendations.filter(r => r.similarity < 0.85)
-    : recommendations
+  const connectButton = available && (
+    <button className="account-button" style={{ display: 'block', margin: '16px auto 0' }}
+      onClick={() => { setRecommendationsOpen(false); setShowYoyakuLogin(true) }}>
+      Continue with Discogs
+    </button>
+  )
+
+  const own = username ? recommendations : []
+  const filtered = hiddenGemsOnly ? own.filter(r => r.similarity < 0.85) : own
 
   return (
     <div
@@ -239,14 +261,14 @@ export default function RecommendationPanel() {
         </div>
 
         {/* Loading state */}
-        {loading && (
+        {loading && username && (
           <div style={{ textAlign: 'center', padding: '40px 0', color: 'rgba(255,255,255,0.3)', fontSize: 13 }}>
             Analyzing collection...
           </div>
         )}
 
         {/* Grid */}
-        {!loading && (
+        {!(loading && username) && (
           <div style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
@@ -258,9 +280,19 @@ export default function RecommendationPanel() {
           </div>
         )}
 
-        {!loading && filtered.length === 0 && (
-          <div style={{ textAlign: 'center', padding: '40px 0', color: 'rgba(255,255,255,0.3)', fontSize: 13 }}>
-            No recommendations found. Try adjusting filters.
+        {username && !loading && filtered.length === 0 && (
+          <div role="status" style={{ textAlign: 'center', padding: '40px 0', color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>
+            {message || 'No recommendations found. Try adjusting filters.'}
+            {reconnect && connectButton}
+          </div>
+        )}
+
+        {!username && (
+          <div style={{ textAlign: 'center', padding: '40px 0', color: 'rgba(255,255,255,0.6)', fontSize: 13 }}>
+            {available
+              ? 'Sign in with Discogs to see recommendations from your own collection.'
+              : 'Personal recommendations are not available at the moment.'}
+            {connectButton}
           </div>
         )}
       </div>

@@ -1,0 +1,220 @@
+genre,order,artist,title,label,year,discogs_id,video,why,evidence
+harbour,1,Lars Saltmarsh,Paper Shadow,Tin & Sons,1985,900000001,example0001,A plain and lovely place to start,https://example.org/records/1
+harbour,2,Falk Ember,Quiet Shadow,Pier 9,1984,900000002,example0002,The bass line that others copied,https://example.org/records/2
+harbour,3,Runa Inkwell,Golden Engine,Tin & Sons,1978,900000003,example0003,"Made in one night, and it shows",https://example.org/records/3
+harbour,4,Isla Osprey,Heavy Engine,Kiln,1984,900000004,,"Slow to start, hard to stop",https://example.org/records/4
+quayshuffle,1,Jorn Caldera,Northern Signal,Tin & Sons,1984,900000005,example0005,A plain and lovely place to start,https://example.org/records/5
+quayshuffle,2,Isla Saltmarsh,Heavy Corridor,Étage,1986,900000006,example0006,The bass line that others copied,https://example.org/records/6
+quayshuffle,3,Ysolde Brine,Quiet Summer,Tin & Sons,1986,900000007,example0007,"Made in one night, and it shows",https://example.org/records/7
+quayshuffle,4,Pim Osprey,Little Signal,Night Ferry,1990,900000008,,"Slow to start, hard to stop",https://example.org/records/8
+quayshuffle,5,Falk Fathom,Distant Garden,Étage,1988,900000009,,The one that every shop keeps in stock,https://example.org/records/9
+deepquay,1,Bram Fathom,Hidden River,Night Ferry,1994,900000010,example0010,A plain and lovely place to start,https://example.org/records/10
+deepquay,2,Edda Ashgrove,Quiet Mirror,Étage,1989,900000011,example0011,The bass line that others copied,https://example.org/records/11
+deepquay,3,Sol Inkwell,Hidden Shadow,Brackwater Sound,1987,900000012,example0012,"Made in one night, and it shows",https://example.org/records/12
+deepquay,4,Isla Thistle,Second Orchard,Night Ferry,1987,900000013,,"Slow to start, hard to stop",https://example.org/records/13
+deepquay,5,Vera Hollis,Empty Corridor,Kiln,1993,900000014,,The one that every shop keeps in stock,https://example.org/records/14
+deepquay,6,Isla Kestrel,Early River,Kiln,1992,900000015,,Its B-side is the better half,https://example.org/records/15
+saltdisco,1,Ulf Juniper,Golden Harbour,Étage,1980,900000016,example0016,A plain and lovely place to start,https://example.org/records/16
+saltdisco,2,Zeno Ashgrove,Distant Mirror,Second Floor,1980,900000017,example0017,The bass line that others copied,https://example.org/records/17
+saltdisco,3,Vera Juniper,Paper Summer,Night Ferry,1983,900000018,example0018,"Made in one night, and it shows",https://example.org/records/18
+saltdisco,4,Tove Gale,Sudden Machine,Low Lamp,1980,900000019,,"Slow to start, hard to stop",https://example.org/records/19
+latetide,1,Jorn Juniper,Silver Window,Kiln,1998,900000020,example0020,A plain and lovely place to start,https://example.org/records/20
+latetide,2,Falk Juniper,Distant Letter,Pier 9,1996,900000021,example0021,The bass line that others copied,https://example.org/records/21
+latetide,3,Orla Pewter,Hidden Harbour,Cold Room,1998,900000022,example0022,"Made in one night, and it shows",https://example.org/records/22
+latetide,4,Ulf Lowtide,Silver Machine,Second Floor,1998,900000023,,"Slow to start, hard to stop",https://example.org/records/23
+latetide,5,Greta Juniper,Golden Corridor,Étage,2000,900000024,,The one that every shop keeps in stock,https://example.org/records/24
+lantern,1,Sol Juniper,Broken Window,Low Lamp,1977,900000025,example0025,A plain and lovely place to start,https://example.org/records/25
+lantern,2,Ulf Dunmore,Broken Letter,Tin & Sons,1976,900000026,example0026,The bass line that others copied,https://example.org/records/26
+lantern,3,Ulf Ember,Northern Summer,Brackwater Sound,1974,900000027,example0027,"Made in one night, and it shows",https://example.org/records/27
+lantern,4,Greta Juniper,Quiet Garden,Tin & Sons,1976,900000028,,"Slow to start, hard to stop",https://example.org/records/28
+lantern,5,Tove Hollis,Paper Signal,Pier 9,1974,900000029,,The one that every shop keeps in stock,https://example.org/records/29
+lantern,6,Jorn Nettle,Distant Engine,Kiln,1974,900000030,,Its B-side is the better half,https://example.org/records/30
+echolantern,1,Isla Osprey,Broken Summer,Pier 9,1981,900000031,example0031,A plain and lovely place to start,https://example.org/records/31
+echolantern,2,Runa Inkwell,Open Window,Night Ferry,1985,900000032,example0032,The bass line that others copied,https://example.org/records/32
+echolantern,3,Jorn Saltmarsh,Hidden Window,Second Floor,1986,900000033,example0033,"Made in one night, and it shows",https://example.org/records/33
+echolantern,4,Lars Saltmarsh,Quiet Letter,Étage,1980,900000034,,"Slow to start, hard to stop",https://example.org/records/34
+wickstep,1,Zeno Nettle,Early Shadow,Meadowsweet,1994,900000035,example0035,A plain and lovely place to start,https://example.org/records/35
+wickstep,2,Jorn Caldera,Empty Machine,Night Ferry,1997,900000036,example0036,The bass line that others copied,https://example.org/records/36
+wickstep,3,Ysolde Thistle,Northern Window,Low Lamp,1996,900000037,example0037,"Made in one night, and it shows",https://example.org/records/37
+wickstep,4,Söderström Trio,Distant Summer,Cold Room,1997,900000038,,"Slow to start, hard to stop",https://example.org/records/38
+wickstep,5,Lars Saltmarsh,Hidden Station,Brackwater Sound,1991,900000039,,The one that every shop keeps in stock,https://example.org/records/39
+glasslamp,1,Tove Hollis,Little Machine,Kiln,1998,900000040,example0040,A plain and lovely place to start,https://example.org/records/40
+glasslamp,2,Ulf Fathom,Little River,Tin & Sons,1999,900000041,example0041,The bass line that others copied,https://example.org/records/41
+glasslamp,3,Vera Saltmarsh,Empty Ladder,Low Lamp,2000,900000042,example0042,"Made in one night, and it shows",https://example.org/records/42
+glasslamp,4,Tove Gale,Sudden Ladder,Pier 9,2000,900000043,,"Slow to start, hard to stop",https://example.org/records/43
+glasslamp,5,Jorn Rook,Open River,Low Lamp,1998,900000044,,The one that every shop keeps in stock,https://example.org/records/44
+glasslamp,6,Falk Fathom,Quiet Harbour,Cold Room,1999,900000045,,Its B-side is the better half,https://example.org/records/45
+copper,1,Falk Juniper,Heavy Machine,Brackwater Sound,1987,900000046,example0046,A plain and lovely place to start,https://example.org/records/46
+copper,2,Sol Inkwell,Painted Room,Low Lamp,1984,900000047,example0047,The bass line that others copied,https://example.org/records/47
+copper,3,Isla Kestrel,Paper Letter,Kiln,1982,900000048,example0048,"Made in one night, and it shows",https://example.org/records/48
+copper,4,Vera Juniper,Painted Engine,Night Ferry,1986,900000049,,"Slow to start, hard to stop",https://example.org/records/49
+coldcopper,1,Sol Inkwell,Early Ladder,Low Lamp,1990,900000050,example0050,A plain and lovely place to start,https://example.org/records/50
+coldcopper,2,Runa Inkwell,Painted Harbour,Kiln,1992,900000051,example0051,The bass line that others copied,https://example.org/records/51
+coldcopper,3,Falk Brine,Little Room,Kiln,1989,900000052,example0052,"Made in one night, and it shows",https://example.org/records/52
+coldcopper,4,Wim Juniper,Distant Machine,Tin & Sons,1992,900000053,,"Slow to start, hard to stop",https://example.org/records/53
+coldcopper,5,Nils Pewter,Distant Ladder,Low Lamp,1993,900000054,,The one that every shop keeps in stock,https://example.org/records/54
+copperacid,1,Sol Inkwell,Second Letter,Second Floor,1994,900000055,example0055,A plain and lovely place to start,https://example.org/records/55
+copperacid,2,Jorn Nettle,Heavy Summer,Low Lamp,1991,900000056,example0056,The bass line that others copied,https://example.org/records/56
+copperacid,3,Isla Saltmarsh,Golden Machine,Étage,1988,900000057,example0057,"Made in one night, and it shows",https://example.org/records/57
+copperacid,4,Vera Thistle,Second Station,Pier 9,1993,900000058,,"Slow to start, hard to stop",https://example.org/records/58
+copperacid,5,Tove Quill,Open Station,Brackwater Sound,1995,900000059,,The one that every shop keeps in stock,https://example.org/records/59
+copperacid,6,Tove Gale,Open Room,Tin & Sons,1991,900000060,,Its B-side is the better half,https://example.org/records/60
+hardcopper,1,Pim Inkwell,Northern Ladder,Pier 9,1994,900000061,example0061,A plain and lovely place to start,https://example.org/records/61
+hardcopper,2,Bram Dunmore,Little Ladder,Kiln,1994,900000062,example0062,The bass line that others copied,https://example.org/records/62
+hardcopper,3,Edda Inkwell,Sudden River,Low Lamp,1994,900000063,example0063,"Made in one night, and it shows",https://example.org/records/63
+hardcopper,4,Edda Dunmore,Silver Signal,Étage,1996,900000064,,"Slow to start, hard to stop",https://example.org/records/64
+softsolder,1,Bram Caldera,Little Summer,Brackwater Sound,2004,900000065,example0065,A plain and lovely place to start,https://example.org/records/65
+softsolder,2,Jorn Nettle,Broken Room,Étage,2001,900000066,example0066,The bass line that others copied,https://example.org/records/66
+softsolder,3,Ysolde Quill,Painted Station,Night Ferry,2004,900000067,example0067,"Made in one night, and it shows",https://example.org/records/67
+softsolder,4,Isla Kestrel,Distant Signal,Second Floor,2001,900000068,,"Slow to start, hard to stop",https://example.org/records/68
+softsolder,5,Isla Saltmarsh,Broken Ladder,Brackwater Sound,2002,900000069,,The one that every shop keeps in stock,https://example.org/records/69
+rise&drift,1,Ulf Juniper,Paper Ladder,Étage,1990,900000070,example0070,A plain and lovely place to start,https://example.org/records/70
+rise&drift,2,Dov Thistle,Sudden Shadow,Night Ferry,1997,900000071,example0071,The bass line that others copied,https://example.org/records/71
+rise&drift,3,Hugo Pewter,Second Engine,Meadowsweet,1990,900000072,example0072,"Made in one night, and it shows",https://example.org/records/72
+rise&drift,4,"DJ Ferrous, Ann O.",Quiet River,Brackwater Sound,1996,900000073,,"Slow to start, hard to stop",https://example.org/records/73
+rise&drift,5,Edda Ashgrove,Early Signal,Night Ferry,1991,900000074,,The one that every shop keeps in stock,https://example.org/records/74
+rise&drift,6,Pim Inkwell,Painted Garden,Cold Room,1996,900000075,,Its B-side is the better half,https://example.org/records/75
+highdrift,1,Falk Inkwell,Hidden Letter,Étage,1995,900000076,example0076,A plain and lovely place to start,https://example.org/records/76
+highdrift,2,Ulf Osprey,Open Machine,Low Lamp,1999,900000077,example0077,The bass line that others copied,https://example.org/records/77
+highdrift,3,Ysolde Juniper,Little Harbour,Night Ferry,2000,900000078,example0078,"Made in one night, and it shows",https://example.org/records/78
+highdrift,4,Nils Lowtide,Hidden Room,Night Ferry,1999,900000079,,"Slow to start, hard to stop",https://example.org/records/79
+morningrise,1,Bram Osprey,Hidden Signal,Low Lamp,1998,900000080,example0080,A plain and lovely place to start,https://example.org/records/80
+morningrise,2,Lars Saltmarsh,Silver Shadow,Pier 9,1999,900000081,example0081,The bass line that others copied,https://example.org/records/81
+morningrise,3,Pim Osprey,Paper Window,Second Floor,2000,900000082,example0082,"Made in one night, and it shows",https://example.org/records/82
+morningrise,4,Falk Kestrel,Distant Orchard,Étage,2004,900000083,,"Slow to start, hard to stop",https://example.org/records/83
+morningrise,5,Ulf Lowtide,Painted Window,Night Ferry,2000,900000084,,The one that every shop keeps in stock,https://example.org/records/84
+slowdrift,1,Pim Osprey,Second Ladder,Meadowsweet,2004,900000085,example0085,A plain and lovely place to start,https://example.org/records/85
+slowdrift,2,Jorn Juniper,Hidden Mirror,Night Ferry,2010,900000086,example0086,The bass line that others copied,https://example.org/records/86
+slowdrift,3,Hugo Pewter,Northern Mirror,Second Floor,2011,900000087,example0087,"Made in one night, and it shows",https://example.org/records/87
+slowdrift,4,Sol Juniper,Golden Signal,Meadowsweet,2006,900000088,,"Slow to start, hard to stop",https://example.org/records/88
+slowdrift,5,Isla Kestrel,Second River,Cold Room,2011,900000089,,The one that every shop keeps in stock,https://example.org/records/89
+slowdrift,6,Pim Caldera,Northern Engine,Pier 9,2005,900000090,,Its B-side is the better half,https://example.org/records/90
+tunnel,1,Pim Caldera,Early Summer,Brackwater Sound,1991,900000091,example0091,A plain and lovely place to start,https://example.org/records/91
+tunnel,2,Bram Osprey,Distant Window,Second Floor,1996,900000092,example0092,The bass line that others copied,https://example.org/records/92
+tunnel,3,Ysolde Fathom,Sudden Summer,Pier 9,1997,900000093,example0093,"Made in one night, and it shows",https://example.org/records/93
+tunnel,4,Dov Thistle,Northern Shadow,Night Ferry,1994,900000094,,"Slow to start, hard to stop",https://example.org/records/94
+2-steptunnel,1,Isla Thistle,Hidden Engine,Pier 9,2002,900000095,example0095,A plain and lovely place to start,https://example.org/records/95
+2-steptunnel,2,Vera Hollis,Sudden Mirror,Cold Room,2004,900000096,example0096,The bass line that others copied,https://example.org/records/96
+2-steptunnel,3,Bram Caldera,Open Garden,Étage,2003,900000097,example0097,"Made in one night, and it shows",https://example.org/records/97
+2-steptunnel,4,Mira Rook,Heavy Mirror,Low Lamp,1997,900000098,,"Slow to start, hard to stop",https://example.org/records/98
+2-steptunnel,5,Ulf Fathom,Early Window,Cold Room,1999,900000099,,The one that every shop keeps in stock,https://example.org/records/99
+darktunnel,1,Sol Thistle,Paper Mirror,Kiln,1994,900000100,example0100,A plain and lovely place to start,https://example.org/records/100
+darktunnel,2,Ysolde Quill,Paper Harbour,Pier 9,1998,900000101,example0101,The bass line that others copied,https://example.org/records/101
+darktunnel,3,Edda Ashgrove,Empty Room,Second Floor,2000,900000102,example0102,"Made in one night, and it shows",https://example.org/records/102
+darktunnel,4,Hugo Ashgrove,Open Mirror,Meadowsweet,1999,900000103,,"Slow to start, hard to stop",https://example.org/records/103
+darktunnel,5,Vera Hollis,Second Mirror,Étage,1998,900000104,,The one that every shop keeps in stock,https://example.org/records/104
+darktunnel,6,Jorn Nettle,Heavy Harbour,Cold Room,1997,900000105,,Its B-side is the better half,https://example.org/records/105
+liquidtunnel,1,Söderström Trio,Second Room,Pier 9,2000,900000106,example0106,A plain and lovely place to start,https://example.org/records/106
+liquidtunnel,2,Cleo Kestrel,Second Window,Low Lamp,2003,900000107,example0107,The bass line that others copied,https://example.org/records/107
+liquidtunnel,3,Ysolde Quill,Sudden Corridor,Meadowsweet,2002,900000108,example0108,"Made in one night, and it shows",https://example.org/records/108
+liquidtunnel,4,Jorn Juniper,Paper River,Night Ferry,2004,900000109,,"Slow to start, hard to stop",https://example.org/records/109
+halfspeed,1,Orla Hollis,Broken River,Cold Room,2007,900000110,example0110,A plain and lovely place to start,https://example.org/records/110
+halfspeed,2,Jorn Juniper,Distant Station,Brackwater Sound,2013,900000111,example0111,The bass line that others copied,https://example.org/records/111
+halfspeed,3,Tove Gale,Early Orchard,Tin & Sons,2007,900000112,example0112,"Made in one night, and it shows",https://example.org/records/112
+halfspeed,4,Runa Kestrel,Empty Garden,Second Floor,2012,900000113,,"Slow to start, hard to stop",https://example.org/records/113
+halfspeed,5,Ulf Fathom,Sudden Harbour,Meadowsweet,2012,900000114,,The one that every shop keeps in stock,https://example.org/records/114
+underpass,1,Wim Kestrel,Heavy Room,Second Floor,2010,900000115,example0115,A plain and lovely place to start,https://example.org/records/115
+underpass,2,Isla Saltmarsh,Open Harbour,Pier 9,2010,900000116,example0116,The bass line that others copied,https://example.org/records/116
+underpass,3,Ulf Dunmore,Hidden Orchard,Brackwater Sound,2013,900000117,example0117,"Made in one night, and it shows",https://example.org/records/117
+underpass,4,Sol Thistle,Paper Machine,Night Ferry,2017,900000118,,"Slow to start, hard to stop",https://example.org/records/118
+underpass,5,Edda Ashgrove,Northern Garden,Second Floor,2016,900000119,,The one that every shop keeps in stock,https://example.org/records/119
+underpass,6,Falk Fathom,Painted Corridor,Low Lamp,2013,900000120,,Its B-side is the better half,https://example.org/records/120
+meadow,1,Zeno Ashgrove,Quiet Window,Cold Room,1974,900000121,example0121,A plain and lovely place to start,https://example.org/records/121
+meadow,2,Tove Pewter,Golden Room,Night Ferry,1979,900000122,example0122,The bass line that others copied,https://example.org/records/122
+meadow,3,Wim Juniper,Heavy Shadow,Étage,1979,900000123,example0123,"Made in one night, and it shows",https://example.org/records/123
+meadow,4,Edda Dunmore,Hidden Corridor,Cold Room,1973,900000124,,"Slow to start, hard to stop",https://example.org/records/124
+openmeadow,1,Tove Juniper,Northern Corridor,Tin & Sons,1981,900000125,example0125,A plain and lovely place to start,https://example.org/records/125
+openmeadow,2,Pim Juniper,Golden Mirror,Étage,1986,900000126,example0126,The bass line that others copied,https://example.org/records/126
+openmeadow,3,Jorn Caldera,Northern Room,Kiln,1988,900000127,example0127,"Made in one night, and it shows",https://example.org/records/127
+openmeadow,4,Nils Inkwell,Open Corridor,Cold Room,1987,900000128,,"Slow to start, hard to stop",https://example.org/records/128
+openmeadow,5,Sol Thistle,Empty Letter,Étage,1988,900000129,,The one that every shop keeps in stock,https://example.org/records/129
+birdtape,1,Falk Rook,Early Letter,Tin & Sons,1992,900000130,example0130,A plain and lovely place to start,https://example.org/records/130
+birdtape,2,Zeno Ashgrove,Heavy Orchard,Étage,1989,900000131,example0131,The bass line that others copied,https://example.org/records/131
+birdtape,3,Tove Juniper,Broken Signal,Night Ferry,1990,900000132,example0132,"Made in one night, and it shows",https://example.org/records/132
+birdtape,4,Pim Inkwell,Little Garden,Brackwater Sound,1992,900000133,,"Slow to start, hard to stop",https://example.org/records/133
+birdtape,5,Ysolde Brine,Heavy Signal,Meadowsweet,1989,900000134,,The one that every shop keeps in stock,https://example.org/records/134
+birdtape,6,Wim Kestrel,Broken Mirror,Kiln,1996,900000135,,Its B-side is the better half,https://example.org/records/135
+winterfield,1,Tove Hollis,Northern Orchard,Brackwater Sound,2002,900000136,example0136,A plain and lovely place to start,https://example.org/records/136
+winterfield,2,Greta Osprey,Open Engine,Kiln,2009,900000137,example0137,The bass line that others copied,https://example.org/records/137
+winterfield,3,Ysolde Fathom,Hidden Ladder,Second Floor,2005,900000138,example0138,"Made in one night, and it shows",https://example.org/records/138
+winterfield,4,Lars Marrow,Early Room,Second Floor,2002,900000139,,"Slow to start, hard to stop",https://example.org/records/139
+signal,1,Nils Juniper,Golden Window,Low Lamp,1984,900000140,example0140,A plain and lovely place to start,https://example.org/records/140
+signal,2,Vera Thistle,Silver Mirror,Kiln,1988,900000141,example0141,The bass line that others copied,https://example.org/records/141
+signal,3,Vera Saltmarsh,Hidden Garden,Brackwater Sound,1990,900000142,example0142,"Made in one night, and it shows",https://example.org/records/142
+signal,4,Edda Dunmore,Silver Engine,Cold Room,1986,900000143,,"Slow to start, hard to stop",https://example.org/records/143
+signal,5,Zeno Gale,Empty Station,Meadowsweet,1984,900000144,,The one that every shop keeps in stock,https://example.org/records/144
+brokensignal,1,Bram Caldera,Open Orchard,Second Floor,1999,900000145,example0145,A plain and lovely place to start,https://example.org/records/145
+brokensignal,2,Lars Ashgrove,Painted Summer,Brackwater Sound,1992,900000146,example0146,The bass line that others copied,https://example.org/records/146
+brokensignal,3,Bram Dunmore,Empty Summer,Étage,1998,900000147,example0147,"Made in one night, and it shows",https://example.org/records/147
+brokensignal,4,Dov Thistle,Painted Orchard,Brackwater Sound,1992,900000148,,"Slow to start, hard to stop",https://example.org/records/148
+brokensignal,5,Mira Kestrel,Painted Shadow,Cold Room,1992,900000149,,The one that every shop keeps in stock,https://example.org/records/149
+brokensignal,6,Orla Pewter,Empty Harbour,Brackwater Sound,1996,900000150,,Its B-side is the better half,https://example.org/records/150
+cafésignal,1,Vera Juniper,Paper Engine,Cold Room,2002,900000151,example0151,A plain and lovely place to start,https://example.org/records/151
+cafésignal,2,Dov Thistle,Little Station,Kiln,1999,900000152,example0152,The bass line that others copied,https://example.org/records/152
+cafésignal,3,Greta Dunmore,Northern Machine,Pier 9,2002,900000153,example0153,"Made in one night, and it shows",https://example.org/records/153
+cafésignal,4,Ulf Osprey,Northern Harbour,Kiln,1999,900000154,,"Slow to start, hard to stop",https://example.org/records/154
+tinysignal,1,Tove Rook,Heavy Letter,Night Ferry,2006,900000155,example0155,A plain and lovely place to start,https://example.org/records/155
+tinysignal,2,Zeno Gale,Early Harbour,Tin & Sons,2005,900000156,example0156,The bass line that others copied,https://example.org/records/156
+tinysignal,3,Vera Juniper,Empty Signal,Pier 9,2005,900000157,example0157,"Made in one night, and it shows",https://example.org/records/157
+tinysignal,4,Bram Fathom,Open Letter,Pier 9,2002,900000158,,"Slow to start, hard to stop",https://example.org/records/158
+tinysignal,5,Falk Inkwell,Silver Summer,Pier 9,2003,900000159,,The one that every shop keeps in stock,https://example.org/records/159
+carnival,1,Ada Ashgrove,Empty Mirror,Low Lamp,1977,900000160,example0160,A plain and lovely place to start,https://example.org/records/160
+carnival,2,Ulf Fathom,Paper Orchard,Pier 9,1982,900000161,example0161,The bass line that others copied,https://example.org/records/161
+carnival,3,Edda Inkwell,Painted Machine,Low Lamp,1978,900000162,example0162,"Made in one night, and it shows",https://example.org/records/162
+carnival,4,Bram Dunmore,Quiet Orchard,Night Ferry,1980,900000163,,"Slow to start, hard to stop",https://example.org/records/163
+carnival,5,Edda Brine,Broken Orchard,Brackwater Sound,1977,900000164,,The one that every shop keeps in stock,https://example.org/records/164
+carnival,6,Pim Caldera,Little Letter,Low Lamp,1983,900000165,,Its B-side is the better half,https://example.org/records/165
+nightparade,1,"DJ Ferrous, Ann O.",Heavy River,Étage,1992,900000166,example0166,A plain and lovely place to start,https://example.org/records/166
+nightparade,2,Kaia Dunmore,Silver Harbour,Kiln,1991,900000167,example0167,The bass line that others copied,https://example.org/records/167
+nightparade,3,Zeno Nettle,Sudden Letter,Kiln,1985,900000168,example0168,"Made in one night, and it shows",https://example.org/records/168
+nightparade,4,Tove Juniper,Painted Mirror,Tin & Sons,1986,900000169,,"Slow to start, hard to stop",https://example.org/records/169
+steelparade,1,Pim Osprey,Sudden Signal,Tin & Sons,1992,900000170,example0170,A plain and lovely place to start,https://example.org/records/170
+steelparade,2,Ulf Lowtide,Second Signal,Kiln,1993,900000171,example0171,The bass line that others copied,https://example.org/records/171
+steelparade,3,Tove Rook,Second Harbour,Tin & Sons,1996,900000172,example0172,"Made in one night, and it shows",https://example.org/records/172
+steelparade,4,Ysolde Fathom,Heavy Station,Kiln,1990,900000173,,"Slow to start, hard to stop",https://example.org/records/173
+steelparade,5,The Night Ferry,Distant River,Meadowsweet,1996,900000174,,The one that every shop keeps in stock,https://example.org/records/174
+newcarnival,1,Pim Inkwell,Heavy Garden,Night Ferry,2009,900000175,example0175,A plain and lovely place to start,https://example.org/records/175
+newcarnival,2,Falk Fathom,Silver Letter,Kiln,2008,900000176,example0176,The bass line that others copied,https://example.org/records/176
+newcarnival,3,Edda Inkwell,Northern Letter,Tin & Sons,2010,900000177,example0177,"Made in one night, and it shows",https://example.org/records/177
+newcarnival,4,Zeno Gale,Golden Summer,Étage,2015,900000178,,"Slow to start, hard to stop",https://example.org/records/178
+newcarnival,5,Falk Ember,Distant Shadow,Étage,2015,900000179,,The one that every shop keeps in stock,https://example.org/records/179
+newcarnival,6,Orla Juniper,Painted Letter,Second Floor,2015,900000180,,Its B-side is the better half,https://example.org/records/180
+frost,1,Jorn Caldera,Heavy Window,Kiln,1979,900000181,example0181,A plain and lovely place to start,https://example.org/records/181
+frost,2,Ulf Ember,Golden River,Night Ferry,1979,900000182,example0182,The bass line that others copied,https://example.org/records/182
+frost,3,Runa Kestrel,Little Mirror,Étage,1984,900000183,example0183,"Made in one night, and it shows",https://example.org/records/183
+frost,4,Falk Rook,Little Corridor,Meadowsweet,1984,900000184,,"Slow to start, hard to stop",https://example.org/records/184
+blackfrost,1,Orla Juniper,Open Signal,Cold Room,1990,900000185,example0185,A plain and lovely place to start,https://example.org/records/185
+blackfrost,2,Pim Kestrel,Sudden Room,Cold Room,1984,900000186,example0186,The bass line that others copied,https://example.org/records/186
+blackfrost,3,Ulf Lowtide,Empty Window,Étage,1984,900000187,example0187,"Made in one night, and it shows",https://example.org/records/187
+blackfrost,4,Pim Caldera,Second Corridor,Low Lamp,1988,900000188,,"Slow to start, hard to stop",https://example.org/records/188
+blackfrost,5,Mira Rook,Little Window,Pier 9,1988,900000189,,The one that every shop keeps in stock,https://example.org/records/189
+frostpop,1,Edda Brine,Little Engine,Night Ferry,1982,900000190,example0190,A plain and lovely place to start,https://example.org/records/190
+frostpop,2,Falk Brine,Northern Station,Cold Room,1988,900000191,example0191,The bass line that others copied,https://example.org/records/191
+frostpop,3,Hugo Ashgrove,Painted Ladder,Kiln,1984,900000192,example0192,"Made in one night, and it shows",https://example.org/records/192
+frostpop,4,Lars Marrow,Silver Garden,Pier 9,1987,900000193,,"Slow to start, hard to stop",https://example.org/records/193
+frostpop,5,"DJ Ferrous, Ann O.",Silver Station,Tin & Sons,1982,900000194,,The one that every shop keeps in stock,https://example.org/records/194
+frostpop,6,Edda Dunmore,Paper Station,Étage,1985,900000195,,Its B-side is the better half,https://example.org/records/195
+thaw,1,Orla Pewter,Early Garden,Kiln,2003,900000196,example0196,A plain and lovely place to start,https://example.org/records/196
+thaw,2,Ada Ashgrove,Quiet Ladder,Meadowsweet,2008,900000197,example0197,The bass line that others copied,https://example.org/records/197
+thaw,3,Runa Inkwell,Golden Letter,Tin & Sons,2008,900000198,example0198,"Made in one night, and it shows",https://example.org/records/198
+thaw,4,Sol Juniper,Empty Shadow,Kiln,2004,900000199,,"Slow to start, hard to stop",https://example.org/records/199
+velvet,1,Sol Thistle,Golden Station,Tin & Sons,1983,900000200,example0200,A plain and lovely place to start,https://example.org/records/200
+velvet,2,Hugo Ashgrove,Quiet Room,Night Ferry,1977,900000201,example0201,The bass line that others copied,https://example.org/records/201
+velvet,3,Jorn Inkwell,Silver Corridor,Pier 9,1979,900000202,example0202,"Made in one night, and it shows",https://example.org/records/202
+velvet,4,Jorn Gale,Quiet Corridor,Second Floor,1983,900000203,,"Slow to start, hard to stop",https://example.org/records/203
+velvet,5,Pim Juniper,Northern River,Brackwater Sound,1979,900000204,,The one that every shop keeps in stock,https://example.org/records/204
+velvethour,1,Söderström Trio,Sudden Orchard,Low Lamp,1995,900000205,example0205,A plain and lovely place to start,https://example.org/records/205
+velvethour,2,Ulf Juniper,Heavy Ladder,Kiln,1990,900000206,example0206,The bass line that others copied,https://example.org/records/206
+velvethour,3,Ulf Dunmore,Sudden Engine,Pier 9,1988,900000207,example0207,"Made in one night, and it shows",https://example.org/records/207
+velvethour,4,Falk Brine,Distant Corridor,Second Floor,1989,900000208,,"Slow to start, hard to stop",https://example.org/records/208
+velvethour,5,Hugo Pewter,Sudden Window,Brackwater Sound,1994,900000209,,The one that every shop keeps in stock,https://example.org/records/209
+velvethour,6,Sol Juniper,Quiet Machine,Brackwater Sound,1991,900000210,,Its B-side is the better half,https://example.org/records/210
+slowvelvet,1,Tove Rook,Early Mirror,Tin & Sons,2001,900000211,example0211,A plain and lovely place to start,https://example.org/records/211
+slowvelvet,2,Isla Juniper,Early Corridor,Cold Room,1996,900000212,example0212,The bass line that others copied,https://example.org/records/212
+slowvelvet,3,Vera Thistle,Open Shadow,Étage,2001,900000213,example0213,"Made in one night, and it shows",https://example.org/records/213
+slowvelvet,4,Nils Pewter,Distant Room,Night Ferry,1994,900000214,,"Slow to start, hard to stop",https://example.org/records/214
+newvelvet,1,Wim Kestrel,Paper Room,Tin & Sons,2010,900000215,example0215,A plain and lovely place to start,https://example.org/records/215
+newvelvet,2,Bram Caldera,Paper Garden,Étage,2012,900000216,example0216,The bass line that others copied,https://example.org/records/216
+newvelvet,3,Lars Osprey,Silver Orchard,Brackwater Sound,2009,900000217,example0217,"Made in one night, and it shows",https://example.org/records/217
+newvelvet,4,Lars Marrow,Broken Station,Tin & Sons,2006,900000218,,"Slow to start, hard to stop",https://example.org/records/218
+newvelvet,5,Nils Lowtide,Second Shadow,Pier 9,2010,900000219,,The one that every shop keeps in stock,https://example.org/records/219

@@ -1,0 +1,67 @@
+.account { position: relative; }
+
+.account-button {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.account-button:hover { background: rgba(0, 255, 255, 0.08); color: #0ff; }
+
+.account-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 200;
+  box-sizing: border-box;
+  width: 240px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(10, 11, 20, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.account-menu strong { overflow-wrap: anywhere; color: #fff; }
+.account-menu p { margin: 0; }
+.account-menu button {
+  min-height: 36px;
+  padding: 7px 10px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.account-menu button:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.account-menu button:disabled { opacity: 0.5; cursor: wait; }
+.account-menu .account-confirm { margin-top: 24px; }
+.account-menu .account-danger { color: #ff8f8f; border-color: rgba(255, 107, 107, 0.35); }
+
+/* The header is wider than a phone: there, the account goes just below it,
+   where it can always be reached. */
+@media (max-width: 768px) {
+  .account { position: fixed; top: 54px; right: 8px; }
+  .account-button { min-height: 36px; background: rgba(10, 11, 20, 0.85); }
+  .account-menu { width: min(280px, calc(100vw - 16px)); }
+  .account-menu button { min-height: 44px; }
+}

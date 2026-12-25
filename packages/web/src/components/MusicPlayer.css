@@ -232,6 +232,18 @@
   gap: 8px;
 }
 
+/* YouTube: the answer, and the way to change it */
+.music-player-youtube { color: rgba(255, 255, 255, 0.85); }
+.music-player-youtube button {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* Genre badge */
 .music-player-genre-badge {
   display: inline-block;

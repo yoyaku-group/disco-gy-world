@@ -1,6 +1,6 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useSyncExternalStore } from 'react'
 import useStore from '../stores/useStore'
-import { importCollection, clearCachedProfile } from '../lib/discogsApi'
+import { importCollection, clearCachedProfile, getSession, subscribeSession } from '../lib/discogsApi'
 
 const GENRE_COLORS = {
   Electronic: '#66ccff',
@@ -275,6 +275,7 @@ export default function CollectionPassport() {
   const tasteProfile = useStore(s => s.tasteProfile)
   const setTasteProfile = useStore(s => s.setTasteProfile)
   const setRecommendationsOpen = useStore(s => s.setRecommendationsOpen)
+  const { available } = useSyncExternalStore(subscribeSession, getSession)
   const setShowCollectionOverlay = useStore(s => s.setShowCollectionOverlay)
 
   const [inputValue, setInputValue] = useState('')
@@ -577,7 +578,7 @@ export default function CollectionPassport() {
               >
                 Show on Map
               </button>
-              <button
+              {available && <button
                 onClick={() => { setPassportOpen(false); setRecommendationsOpen(true) }}
                 style={{
                   flex: 1, padding: '10px 16px', borderRadius: 8,
@@ -590,7 +591,7 @@ export default function CollectionPassport() {
                 onMouseLeave={e => { e.target.style.background = 'rgba(102,204,255,0.1)' }}
               >
                 Recommendations
-              </button>
+              </button>}
             </div>
           </>
         )}
