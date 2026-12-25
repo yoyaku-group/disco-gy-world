@@ -27,6 +27,7 @@ export class RecordStoreAdapter {
    * @param {Object} options — {limit, format, inStockOnly}
    * @returns {Promise<Array<{title, artist, price, currency, url, format, inStock}>>}
    */
+  // eslint-disable-next-line no-unused-vars -- signature every adapter implements
   async search(query, options = {}) {
     throw new Error('RecordStoreAdapter: search not implemented')
   }
@@ -36,6 +37,7 @@ export class RecordStoreAdapter {
    * @param {string} storeId
    * @returns {Promise<{title, artist, price, currency, url, format, inStock, tracks}|null>}
    */
+  // eslint-disable-next-line no-unused-vars -- signature every adapter implements
   async getRelease(storeId) {
     throw new Error('RecordStoreAdapter: getRelease not implemented')
   }
@@ -45,6 +47,7 @@ export class RecordStoreAdapter {
    * @param {{title, artist, discogsId, catno}} release
    * @returns {Promise<{available: boolean, url: string, price: number|null}>}
    */
+  // eslint-disable-next-line no-unused-vars -- signature every adapter implements
   async checkAvailability(release) {
     return { available: false, url: this.url, price: null }
   }
@@ -54,6 +57,7 @@ export class RecordStoreAdapter {
    * @param {number} limit
    * @returns {Promise<Array>}
    */
+  // eslint-disable-next-line no-unused-vars -- signature every adapter implements
   async getFeatured(limit = 20) { return [] }
 
   /**

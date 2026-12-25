@@ -82,6 +82,7 @@ export default function GenrePanel() {
   const setActiveGenre = useStore(s => s.setActiveGenre)
   const setCameraTarget = useStore(s => s.setCameraTarget)
   const setPlayerQueue = useStore(s => s.setPlayerQueue)
+  const autoPlayGenre = useStore(s => s.autoPlayGenre)
   const currentTrack = useStore(s => s.currentTrack)
   const playing = useStore(s => s.playing)
   const setActiveLabel = useStore(s => s.setActiveLabel)
@@ -140,31 +141,31 @@ export default function GenrePanel() {
       const top10 = matches.slice(0, 10)
       setDiscogsReleases(top10)
 
-      // Auto-play first track with a YouTube link (only on genre change, not on track change)
-      const playable = top10.find(r => r.youtube)
-      if (playable) {
-        const queue = top10
-          .filter(r => r.youtube)
-          .map(r => ({ artist: r.artist, title: r.title, year: r.year, genre: activeGenre.name, youtube: r.youtube, discogsId: r.id || null }))
-        if (queue.length > 0) {
-          setPlayerQueue(queue, 0)
-        }
+      // Auto-play the tracks with a YouTube link (only on genre change, not on track change)
+      const queue = top10
+        .filter(r => r.youtube)
+        .map(r => ({ artist: r.artist, title: r.title, year: r.year, genre: activeGenre.name, youtube: r.youtube, discogsId: r.id || null }))
+      if (queue.length > 0) {
+        autoPlayGenre(2, queue)
       }
     }
 
     if (releasesCache) {
       filterReleases(releasesCache)
-    } else {
-      fetch('/data/releases_preview.json')
-        .then(r => r.json())
-        .then(data => {
-          releasesCache = data
-          filterReleases(data)
-        })
-        .catch(() => setDiscogsReleases([]))
+      return
     }
+    // The visitor may have closed this genre or opened another one meanwhile.
+    let cancelled = false
+    fetch('/data/releases_preview.json')
+      .then(r => r.json())
+      .then(data => {
+        releasesCache = data
+        if (!cancelled) filterReleases(data)
+      })
+      .catch(() => { if (!cancelled) setDiscogsReleases([]) })
+    return () => { cancelled = true }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeGenre, setPlayerQueue])
+  }, [activeGenre, autoPlayGenre])
 
   // Cover art for the visible releases.
   //
@@ -196,10 +197,10 @@ export default function GenrePanel() {
     const tracks = releases[activeGenre.slug] || []
     const playable = tracks.filter(t => t.youtube)
     if (playable.length > 0 && discogsReleases.length === 0) {
-      setPlayerQueue(playable, 0)
+      autoPlayGenre(1, playable)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeGenre, releases, discogsReleases, setPlayerQueue])
+  }, [activeGenre, releases, discogsReleases, autoPlayGenre])
 
   const isTrackPlaying = (track) => {
     if (!currentTrack || !playing) return false

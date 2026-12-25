@@ -141,6 +141,7 @@ export default function RecommendationPanel() {
     if (!recommendationsOpen || !discogsUsername) return
 
     let cancelled = false
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the loading state for the request started just below
     setLoading(true)
 
     fetch(`/api/recommendations/personal?discogs_username=${encodeURIComponent(discogsUsername)}`)

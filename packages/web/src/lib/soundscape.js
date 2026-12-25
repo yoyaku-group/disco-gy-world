@@ -248,7 +248,7 @@ export function setBiome(biomeName) {
   crossfadeTimer = setTimeout(() => {
     // Stop old layers
     activeNodes.forEach(layer => {
-      try { layer.stop() } catch {}
+      try { layer.stop() } catch { /* already stopped */ }
     })
     activeNodes = []
 
@@ -291,7 +291,7 @@ export function stopSoundscape() {
 
   setTimeout(() => {
     activeNodes.forEach(layer => {
-      try { layer.stop() } catch {}
+      try { layer.stop() } catch { /* already stopped */ }
     })
     activeNodes = []
     currentBiome = null

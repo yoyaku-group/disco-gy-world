@@ -48,9 +48,6 @@ function parseDescriptions(md) {
 const genreDescriptions = parseDescriptions(guideMD)
 console.log(`Parsed ${Object.keys(genreDescriptions).length} genre descriptions from guide`)
 
-// Load our taxonomy
-const taxonomy = JSON.parse(readFileSync(join(ROOT, 'docs/electronic-music-taxonomy.json'), 'utf-8'))
-
 // Parse CSV
 function parseCSV(csv) {
   const lines = csv.trim().split('\n')

@@ -104,7 +104,7 @@ describe('Strudel Pattern Generator', () => {
 
   describe('data constants', () => {
     it('SCENE_BPM has valid ranges', () => {
-      for (const [scene, range] of Object.entries(SCENE_BPM)) {
+      for (const range of Object.values(SCENE_BPM)) {
         expect(range).toHaveLength(2)
         expect(range[0]).toBeLessThan(range[1])
         expect(range[0]).toBeGreaterThan(60)

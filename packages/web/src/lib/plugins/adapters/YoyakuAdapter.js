@@ -9,8 +9,7 @@ export class YoyakuAdapter extends RecordStoreAdapter {
   get url() { return 'https://example-store.com' }
   get description() { return 'Independent record store in Paris — techno, house, electro, ambient' }
 
-  async search(query, options = {}) {
-    const limit = options.limit || 20
+  async search(query) {
     const url = `https://example-store.com/?s=${encodeURIComponent(query)}&post_type=product`
     return [{ title: query, artist: '', price: null, currency: 'EUR', url, format: 'Vinyl', inStock: true }]
   }
@@ -28,7 +27,7 @@ export class YoyakuAdapter extends RecordStoreAdapter {
     }
   }
 
-  async getFeatured(limit = 20) {
+  async getFeatured() {
     return []
   }
 

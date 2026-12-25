@@ -20,17 +20,27 @@ import ShortcutHelp from './components/ShortcutHelp'
 import Onboarding from './components/Onboarding'
 const EarthGlobe = lazy(() => import('./components/EarthGlobe'))
 const GenrePlanet = lazy(() => import('./components/GenrePlanet'))
+
+// The site works without the parts below. One that cannot be downloaded (weak
+// network, or Safari when the visitor leaves the page) is left out: its error
+// would replace the whole site by the error message. Broken code still does.
+const optional = load => lazy(() => load().catch((error) => {
+  if (!/dynamically imported module|module script failed/i.test(error?.message)) throw error
+  console.warn('[DiscoWorld] Left out, could not be downloaded:', error)
+  return { default: () => null }
+}))
+
 // Bloom + postprocessing stack — desktop-only, lazy-loaded to keep the
 // 397 KB gzip chunk out of mobile first-paint (audit AGENT-E).
-const AudioReactiveBloom = lazy(() => import('./components/AudioReactiveBloom'))
+const AudioReactiveBloom = optional(() => import('./components/AudioReactiveBloom'))
 // Phase 3 components — lazy-loaded. None of these are needed until the user
 // has interacted for 2min or completes onboarding → saves ~250KB off the
 // initial index chunk (pulls d3/maath/icon helpers). See perf audit.
-const CollectionPassport = lazy(() => import('./components/CollectionPassport'))
-const TasteTopology = lazy(() => import('./components/TasteTopology'))
-const RecommendationPanel = lazy(() => import('./components/RecommendationPanel'))
-const DriftMode = lazy(() => import('./components/DriftMode'))
-const DigPathPanel = lazy(() => import('./components/DigPathPanel'))
+const CollectionPassport = optional(() => import('./components/CollectionPassport'))
+const TasteTopology = optional(() => import('./components/TasteTopology'))
+const RecommendationPanel = optional(() => import('./components/RecommendationPanel'))
+const DriftMode = optional(() => import('./components/DriftMode'))
+const DigPathPanel = optional(() => import('./components/DigPathPanel'))
 // LabelConstellationOverlay + ArtistThreadPanel are statically imported by
 // GenreWorld.jsx so lazy() in App has no effect — they're already in the
 // r3f chunk. Regular import.
@@ -199,12 +209,11 @@ function useProgressiveUI() {
   }
 
   // Phase 2: show mid-tier UI after 30s or 3 interactions
+  if (step !== 'vibe' && interactions >= 3 && !midUIVisible) {
+    setMidUIVisible(true)
+  }
   useEffect(() => {
     if (midUIVisible || step === 'vibe') return
-    if (interactions >= 3) {
-      setMidUIVisible(true)
-      return
-    }
     const timer = setTimeout(() => setMidUIVisible(true), 30 * 1000)
     return () => clearTimeout(timer)
   }, [step, interactions, midUIVisible])

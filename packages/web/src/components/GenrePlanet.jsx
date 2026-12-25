@@ -358,7 +358,7 @@ function buildOceanMesh() {
 }
 
 // ---- City lights (emissive dots at territory centers on dark side) ----
-function buildCityLights(terrData, sunDir) {
+function buildCityLights(terrData) {
   const count = terrData.length
   const positions = new Float32Array(count * 3)
   const colors = new Float32Array(count * 3)
@@ -490,7 +490,7 @@ function buildNebula() {
 }
 
 // ---- Territory border lines (tectonic plate effect) ----
-function buildTerritoryBorders(terrData, worldRadius) {
+function buildTerritoryBorders(terrData) {
   const borderPoints = []
   const borderColors = []
   const tmpColor = new THREE.Color()
@@ -874,7 +874,7 @@ export default function GenrePlanet({ paused = false }) {
         extraMeshes.push(cityLights)
 
         // Territory border lines
-        const borders = buildTerritoryBorders(terrData, data.meta.world_radius)
+        const borders = buildTerritoryBorders(terrData)
         if (borders) {
           scene.add(borders)
           extraMeshes.push(borders)
@@ -1016,8 +1016,7 @@ export default function GenrePlanet({ paused = false }) {
             <span>elevation {(activeTerritory.elevation * 100).toFixed(0)}%</span>
           </div>
           {(() => {
-            const slug = activeTerritory.slug || activeTerritory.name?.toLowerCase().replace(/\s+/g, '-')
-            const tracks = releases.filter(t => t.youtube && (t.genre === slug || t.genre === activeTerritory.name || t.genres?.includes(slug)))
+            const tracks = (releases[activeTerritory.slug] || []).filter(t => t.youtube)
             if (!tracks.length) return null
             return (
               <button

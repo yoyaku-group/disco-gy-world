@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
+import { createPortal } from 'react-dom'
 import useStore from '../stores/useStore'
 import { startDrift, stopDrift } from '../lib/driftEngine'
 
@@ -82,12 +83,13 @@ export default function DriftMode() {
   }, [active, handleStart, handleStop])
 
   const viewMode = useStore(s => s.viewMode)
+  const buttonRow = useStore(s => s.buttonRow)
   if (viewMode !== 'genre') return null
 
   return (
     <>
       {/* Drift toggle button — always visible in genre view */}
-      {!panelVisible && (
+      {!panelVisible && buttonRow && createPortal(
         <button
           onClick={() => { setPanelVisible(true); handleStart() }}
           className="drift-btn"
@@ -98,7 +100,8 @@ export default function DriftMode() {
             <path d="M8 1v3M8 12v3M1 8h3M12 8h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
           </svg>
           Drift
-        </button>
+        </button>,
+        buttonRow,
       )}
 
       {/* Drift control panel */}

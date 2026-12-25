@@ -31,7 +31,7 @@ export default function Header() {
         ta.select()
         document.execCommand('copy')
         document.body.removeChild(ta)
-      } catch (_) { /* last resort failed */ }
+      } catch { /* last resort failed */ }
       setToast(true)
       setTimeout(() => setToast(false), 2000)
     })

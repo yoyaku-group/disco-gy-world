@@ -156,6 +156,7 @@ export default function MusicPlayer() {
         playerRef.current = null
       }
       if (progressInterval.current) clearInterval(progressInterval.current)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resets the display together with the YouTube player destroyed above
       setIsPlaying(false)
       setShowSearchButton(false)
       setProgress(0)
@@ -248,7 +249,7 @@ export default function MusicPlayer() {
               iframe.setAttribute('allow', 'autoplay; encrypted-media')
             }
             e.target.playVideo()
-          } catch (_err) { /* ignore */ }
+          } catch { /* ignore */ }
           const d = e.target.getDuration()
           setDuration(d)
           setIsPlaying(true)

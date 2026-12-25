@@ -29,7 +29,7 @@ function resetStore() {
     autoTour: false,
     discogsReleases: [],
     genres: [],
-    releases: [],
+    releases: {},
     links: [],
     selectedCity: null,
     globeCenter: { lat: 30, lng: 0 },
@@ -79,7 +79,7 @@ describe('useStore — Initial state', () => {
   it('has empty genres, releases, links', () => {
     const s = useStore.getState()
     expect(s.genres).toEqual([])
-    expect(s.releases).toEqual([])
+    expect(s.releases).toEqual({}) // keyed by genre slug, like world.json "tracks"
     expect(s.links).toEqual([])
   })
 

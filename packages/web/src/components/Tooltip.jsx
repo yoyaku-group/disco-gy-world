@@ -63,6 +63,7 @@ export default function Tooltip({
 
   useEffect(() => {
     if (visible) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the position is measured from the DOM, so it is only known after render
       updatePosition()
       setShow(true)
     } else {

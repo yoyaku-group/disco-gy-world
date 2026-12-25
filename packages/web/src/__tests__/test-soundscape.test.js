@@ -16,7 +16,7 @@ describe('Soundscape', () => {
     })
 
     it('each biome has at least 2 layers', () => {
-      for (const [biome, config] of Object.entries(BIOME_CONFIGS)) {
+      for (const config of Object.values(BIOME_CONFIGS)) {
         expect(config.layers.length).toBeGreaterThanOrEqual(2)
       }
     })

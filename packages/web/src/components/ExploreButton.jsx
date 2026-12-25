@@ -9,6 +9,7 @@ export default function ExploreButton() {
   const year = useStore(s => s.year)
   const autoTourRef = useRef(null)
   const autoTourActive = useStore(s => s.autoTour)
+  const setButtonRow = useStore(s => s.setButtonRow)
 
   const explore = useCallback(() => {
     if (!genres.length) return
@@ -32,7 +33,7 @@ export default function ExploreButton() {
   }, [autoTourActive, explore])
 
   return (
-    <div style={{
+    <div ref={setButtonRow} style={{
       position: 'fixed',
       bottom: 80,
       left: 24,

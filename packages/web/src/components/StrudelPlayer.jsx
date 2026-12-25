@@ -44,6 +44,7 @@ export default function StrudelPlayer() {
   useEffect(() => {
     if (activeGenre && isOpen) {
       const newPattern = generatePattern(activeGenre)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- a new genre replaces the pattern, which the user can then edit
       setPattern(newPattern)
     }
   }, [activeGenre, isOpen])
@@ -65,6 +66,7 @@ export default function StrudelPlayer() {
   // Load Strudel when opening
   useEffect(() => {
     if (isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- loads the external player script on first open
       loadStrudel()
       if (activeGenre && !pattern) {
         setPattern(generatePattern(activeGenre))

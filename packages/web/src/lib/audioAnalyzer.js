@@ -37,7 +37,7 @@ function ensureContext() {
 
 function disconnectSource() {
   if (source) {
-    try { source.disconnect() } catch (_) { /* ignore */ }
+    try { source.disconnect() } catch { /* ignore */ }
     source = null
   }
   if (micStream) {
