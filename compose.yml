@@ -6,6 +6,10 @@ services:
     env_file: .env
     environment:
       DISCOWORLD_ORIGIN: http://localhost:5173
+      WORLD_DEV: "1"         # local use only, see .env.example
+      # The web container is the proxy: believe the visitor's address it gives.
+      # Docker takes the addresses of its networks from this range by default.
+      FORWARDED_ALLOW_IPS: 172.16.0.0/12
     volumes:
       # Persist the auto-created users DB. Drop a pipeline-built
       # discoworld.db here to enable search / recommendations / releases.

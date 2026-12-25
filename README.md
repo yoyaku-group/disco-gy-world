@@ -41,7 +41,6 @@ DiscoWorld maps millions of music releases into an explorable 3D world where spa
 - **Collection Passport** — shareable card showing your musical DNA
 - **Crate Neighbors** — find collectors with similar taste
 - **Recommendations** — hybrid collaborative + content-based filtering
-- **Community genre editing** — propose changes, vote on edits, earn contributor points
 - **8 curated dig paths** — preset journeys like "Detroit to Berlin" and "Birth of House"
 - **Social sharing** — generate OG images, share discoveries via Web Share API
 - **Plugin API** — any record store can integrate via RecordStoreAdapter ([docs](docs/PLUGINS.md))
@@ -67,8 +66,8 @@ source .venv/bin/activate
 python -m pip install -r packages/api/requirements.txt
 python -m uvicorn packages.api.main:app --port 8787   # the port the web app expects
 
-# Optional: set env vars for Discogs features (see packages/api/main.py for required variables)
-# DISCOGS_CONSUMER_KEY, DISCOGS_CONSUMER_SECRET, DISCOGS_TOKEN
+# Optional variables are described in .env.example: WORLD_DEV=1 for the API
+# documentation (/api/docs), DISCOGS_TOKEN for covers, and what the sign-in needs
 ```
 
 ### Run with Docker (one command)
@@ -144,10 +143,10 @@ packages/
 │   │       ├── buildingSystem.js  Procedural genre architecture
 │   │       └── driftEngine.js     Serendipity auto-navigation
 │   └── e2e/           Playwright browser tests
-├── api/           FastAPI Python backend (16 routers)
-│   ├── routes/        genres, releases, search, auth, collection, recommendations,
-│   │                  artists, cities, labels, shops, paths, taste_profile,
-│   │                  personal_reco, crate_neighbors, contributors, genre_edits
+├── api/           FastAPI Python backend
+│   ├── routes/        releases, search, artwork, artists, labels, cities, shops,
+│   │                  recommendations, crate_neighbors, auth, wantlist, collection,
+│   │                  personal_reco, taste_profile
 │   └── tests/         API tests
 └── pipeline/      Python data processing (15+ scripts)
     ├── build_db.py                 Orchestrator (XML → SQLite)

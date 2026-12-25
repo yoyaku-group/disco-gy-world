@@ -96,17 +96,18 @@ packages/
 ├── api/          FastAPI Python backend
 │   ├── main.py           App entry + inline endpoints (/genres, /search, /stats)
 │   ├── db.py             SQLite connection helper (discoworld.db)
+│   ├── settings.py       Settings read from the environment (see .env.example)
 │   ├── user_db.py        User SQLite (discoworld_users.db)
-│   ├── discogs_client.py Discogs API client (rate-limited)
-│   └── routes/           16 API routers
+│   ├── sessions.py       Sign-in sessions, accounts, checks the routes ask for
+│   ├── limits.py         Limits per visitor and work at the same time
+│   ├── discogs_client.py Discogs API client, shares of its call allowance
+│   └── routes/           API routers
 │       ├── releases.py       Release search + community stats
 │       ├── recommendations.py Content-based neighbors
 │       ├── search.py         Fuzzy unified search (genres, artists, labels)
-│       ├── auth.py           Discogs OAuth 1.0a + token fallback
-│       ├── collection.py     User collection sync + browse
-│       ├── genre_edits.py    Community genre editing + voting
-│       ├── contributors.py   Contributor leaderboard + profiles
-│       └── ...               artists, cities, labels, shops, paths, taste_profile
+│       ├── auth.py           Sign-in with Discogs (OAuth 1.0a), sign-out
+│       ├── collection.py     The visitor's own collection
+│       └── ...               artists, artwork, cities, labels, shops, taste_profile, wantlist
 ├── web/          React + Three.js frontend
 │   ├── src/
 │   │   ├── App.jsx           Main app (3 views, progressive disclosure)
