@@ -45,7 +45,7 @@ def list_cities(
     """Return city list with coordinates and genre associations.
 
     Optional filters:
-    - country: ISO country code or name
+    - country: country name as in cities.json (Germany, UK...), in any case
     - genre: filter cities that have this genre
     - min_releases: minimum release count threshold
     """

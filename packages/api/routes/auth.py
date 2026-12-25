@@ -32,23 +32,6 @@ def _generate_session_token() -> str:
     return secrets.token_urlsafe(32)
 
 
-def _ensure_session_token_column() -> None:
-    """Add session_token column to users table if missing."""
-    try:
-        with get_user_db() as conn:
-            cursor = conn.execute("PRAGMA table_info(users)")
-            columns = {row["name"] for row in cursor.fetchall()}
-            if columns and "session_token" not in columns:
-                conn.execute("ALTER TABLE users ADD COLUMN session_token TEXT")
-                conn.commit()
-    except Exception:
-        pass  # Table may not exist yet — init_user_db() will create it
-
-
-# Run migration on import (safe — handles missing table)
-_ensure_session_token_column()
-
-
 def _create_session(user_id: int, username: str, avatar_url: str) -> str:
     """Create a DB-backed session token for a user."""
     session_token = _generate_session_token()
