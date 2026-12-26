@@ -34,6 +34,25 @@ async function pick(page, seen) {
   return null
 }
 
+test('the dots of the cities are painted where a finger finds them', async ({ page }) => {
+  await page.goto('/?view=earth&city=kessel')
+  await ready(page, 'earth')
+  await toMap(page)
+  await settled(page)
+  // Drawn again after a picture was on screen: that is when an engine may scale twice.
+  await page.getByRole('button', { name: 'Zoom out' }).click()
+  const { hits } = await settled(page)
+  const painted = await overlay(page).evaluate((canvas, dots) => {
+    const ratio = canvas.width / canvas.clientWidth
+    const context = canvas.getContext('2d')
+    return dots
+      .filter(({ x, y }) => x > 0 && y > 0 && x < canvas.clientWidth && y < canvas.clientHeight)
+      .map(({ id, x, y }) => ({ id, ink: context.getImageData(Math.round(x * ratio), Math.round(y * ratio), 1, 1).data[3] > 0 }))
+  }, hits)
+  expect(painted.length).toBeGreaterThan(1)
+  expect(painted.filter((dot) => !dot.ink)).toEqual([])
+})
+
 test('the map shows what can be bought, and only that', async ({ page, request }) => {
   await page.goto('/')
   await ready(page)
