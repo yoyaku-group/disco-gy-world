@@ -363,7 +363,8 @@ label.row { min-height: 50px; cursor: pointer; }
 .app[data-layout='small'] .stop-head { min-height: 0; background: none; }
 .app[data-layout='small'] .stop-head > div { max-width: 100%; }
 .app[data-layout='small'] .stop-row { background: none; }
-.app[data-layout='small'] .stop > .sheet > .dock, .app[data-layout='small'] .stop > .dock, .app[data-layout='small'] .search-form { position: static; }
+.app[data-layout='small'] .stop > .sheet > .dock, .app[data-layout='small'] .stop > .dock { position: static; }
+.app[data-layout='small'] .search-form { position: relative; top: auto; } /* its clear button stands in it */
 .app[data-layout='small'] .stop > .sheet > .dock { order: 0; }
 .app[data-layout='small'] .home-page { padding-bottom: var(--s4); }
 

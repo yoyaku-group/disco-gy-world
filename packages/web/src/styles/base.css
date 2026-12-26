@@ -85,6 +85,6 @@ h1:focus, h2:focus, h3:focus, main:focus, [role='region']:focus:not(:focus-visib
 @media (forced-colors: active) {
   .btn, [data-part='PlayButton'] { border: 1.5px solid ButtonText; }
   .view-switch button[aria-current], .seg button[aria-pressed='true'], .bar button[aria-current] {
-    forced-color-adjust: none; background: Highlight; color: HighlightText;
+    forced-color-adjust: none; background: Highlight; color: HighlightText !important;
   }
 }

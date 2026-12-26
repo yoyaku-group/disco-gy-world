@@ -12,9 +12,11 @@ import { addressFor } from './links'
 const COPIED = 'Link copied'
 const NOT_COPIED = 'The link was not copied.'
 
+let leaves
 function say(text) {
   note(text)
-  setTimeout(() => { if (useNote.getState().note?.text === text) clearNote() }, 3000)
+  clearTimeout(leaves)
+  leaves = setTimeout(() => { if (useNote.getState().note?.text === text) clearNote() }, 3000)
 }
 
 export default function ShareButton({ target }) {

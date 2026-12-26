@@ -38,7 +38,6 @@ These are kept in your browser, only to do what you asked. We do not receive the
 - **The shop preview key:** if you were given one, until you choose “Leave” in the menu. It goes to yoyaku.io with your basket
 - **Single-letter keys turned off:** until you turn them on again
 - **Your walk and the records you heard:** until you close the tab
-- **Install note closed:** until you close the tab
 
 The site also keeps a copy of the map and of its own files, so that it opens faster and offline: map data up to 7 days, the site’s files until the next version.
 

@@ -32,7 +32,7 @@ function freshen(records, asked) {
     && (offers[r.sku].state !== r.state || offers[r.sku].price?.amount_minor !== r.price?.amount_minor))
   if (!old.length) return
   const next = { ...offers }
-  for (const r of old) next[r.sku] = { state: r.state, price: r.price, reason: null, at: Date.now(), turn: asked }
+  for (const r of old) next[r.sku] = { state: r.state, price: r.price, reason: null, at: performance.now(), turn: asked }
   useShopStore.setState({ offers: next })
 }
 

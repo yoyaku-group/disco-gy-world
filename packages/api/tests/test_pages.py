@@ -735,12 +735,10 @@ class TestTexts:
     @pytest.mark.parametrize("name, kept", [
         ("privacy", ["Your basket", "What you sent to the shop, and when", "Your kept records",
                      "Your YouTube choice", "Your language for buying", "The shop preview key",
-                     "Single-letter keys turned off", "Your walk and the records you heard",
-                     "Install note closed"]),
+                     "Single-letter keys turned off", "Your walk and the records you heard"]),
         ("privacy.fr", ["Votre panier", "Ce que vous avez envoyé à la boutique, et quand", "Vos favoris",
                         "Votre choix YouTube", "Votre langue pour acheter", "La clé d’aperçu de la boutique",
-                        "Les raccourcis à une lettre désactivés", "Votre parcours et les disques écoutés",
-                        "Message d’installation fermé"]),
+                        "Les raccourcis à une lettre désactivés", "Votre parcours et les disques écoutés"]),
     ])
     def test_what_is_kept_on_the_device(self, name, kept):
         """What the design names as stored in the browser, and nothing else; no microphone."""

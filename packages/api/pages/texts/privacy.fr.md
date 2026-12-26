@@ -38,7 +38,6 @@ Ces éléments sont gardés dans votre navigateur, seulement pour faire ce que v
 - **La clé d’aperçu de la boutique :** si on vous en a donné une, jusqu’à ce que vous choisissiez « Leave » dans le menu. Elle part vers yoyaku.io avec votre panier
 - **Les raccourcis à une lettre désactivés :** jusqu’à ce que vous les réactiviez
 - **Votre parcours et les disques écoutés :** jusqu’à ce que vous fermiez l’onglet
-- **Message d’installation fermé :** jusqu’à ce que vous fermiez l’onglet
 
 Le site garde aussi une copie de la carte et de ses propres fichiers, pour s’ouvrir plus vite et hors ligne : les données de la carte 7 jours au plus, les fichiers du site jusqu’à la version suivante.
 

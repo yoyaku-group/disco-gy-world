@@ -196,10 +196,10 @@ export default function Stop() {
     const front = record ?? track
     const name = front && [front.title, record ? record.artists.join(', ') : track.artist, record && inShort(record)].filter(Boolean).join(', ')
     if (held.arrived.current) announce([stop.title, name].filter(Boolean).join(', '))
-    else if (name && (waited.current || (said.current && said.current !== front))) announce(name)
+    else if (name && (waited.current || (said.current && said.current !== name))) announce(name)
     held.arrived.current = false
     waited.current = false
-    if (name) said.current = front
+    if (name) said.current = name
   }, [record, track, loading, waiting]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Held sideways the places to go on to take the whole width: no room for the text.
