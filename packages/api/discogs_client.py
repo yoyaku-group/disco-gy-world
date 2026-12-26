@@ -5,7 +5,6 @@ import secrets as _secrets
 import time
 from collections import deque
 from dataclasses import dataclass, field
-from pathlib import Path
 from threading import Lock
 from typing import NamedTuple
 from urllib.parse import parse_qsl, quote
@@ -18,34 +17,11 @@ from . import limits
 # Credentials
 # ---------------------------------------------------------------------------
 
-_ENV_FILE = Path.home() / ".credentials" / "yoyaku" / "api-keys" / "discogs.env"
-
-
-def _load_env() -> dict[str, str]:
-    """Parse key=value from discogs.env."""
-    env: dict[str, str] = {}
-    if _ENV_FILE.exists():
-        for line in _ENV_FILE.read_text().splitlines():
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            if "=" in line:
-                k, v = line.split("=", 1)
-                env[k.strip()] = v.strip()
-    return env
-
-
-_env = _load_env()
-
-DISCOGS_CONSUMER_KEY = os.environ.get("DISCOGS_CONSUMER_KEY") or _env.get(
-    "DISCOGS_CONSUMER_KEY", ""
-)
-DISCOGS_CONSUMER_SECRET = os.environ.get("DISCOGS_CONSUMER_SECRET") or _env.get(
-    "DISCOGS_CONSUMER_SECRET", ""
-)
+DISCOGS_CONSUMER_KEY = os.environ.get("DISCOGS_CONSUMER_KEY", "")
+DISCOGS_CONSUMER_SECRET = os.environ.get("DISCOGS_CONSUMER_SECRET", "")
 DISCOGS_USER_AGENT = (
     os.environ.get("DISCOGS_USER_AGENT")
-    or _env.get("DISCOGS_USER_AGENT", "DiscoWorld/2.0 +https://github.com/yoyaku-group/disco-gy-world")
+    or "DiscoWorld/2.0 +https://github.com/yoyaku-group/disco-gy-world"
 )
 DISCOGS_API_URL = "https://api.discogs.com"
 

@@ -95,7 +95,7 @@ class ShopSettings:
     min_ratio: float = 0.6
     live_memory: float = 10
     live_timeout: float = 4
-    live_gap: float = 0.25
+    live_gap: float = 0.5
     breaker_failures: int = 5
     breaker_pause: float = 30
     tracks_memory: float = 3600
@@ -122,7 +122,7 @@ class ShopSettings:
             min_ratio=_number("SHOP_MIN_RATIO", 0.6, 0, 1),
             live_memory=_number("SHOP_LIVE_MEMORY", 10, 0, 300),
             live_timeout=_number("SHOP_LIVE_TIMEOUT", 4, 0.1, 30),
-            live_gap=_number("SHOP_LIVE_GAP", 0.25, 0, 10),
+            live_gap=_number("SHOP_LIVE_GAP", 0.5, 0, 10),
             breaker_failures=int(_number("SHOP_BREAKER_FAILURES", 5, 1, 100)),
             breaker_pause=_number("SHOP_BREAKER_PAUSE", 30, 0, 3600),
             tracks_memory=_number("SHOP_TRACKS_MEMORY", 3600, 0, 86400),

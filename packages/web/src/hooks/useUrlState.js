@@ -132,6 +132,10 @@ const decoded = (text) => {
 /** Start following the store; returns the stop function. */
 export function startHistory(win = window) {
   const { history, location } = win
+  // "//x" is another site to the History API, which refuses it: the address is put right first.
+  if (location.pathname.startsWith('//')) {
+    history.replaceState(history.state, '', `${location.origin}${location.pathname.replace(/^\/+/, '/')}${location.search}${location.hash}`)
+  }
   let pending = null // { timer, state }: a replace that waits
   let goingHome = false
 

@@ -32,6 +32,13 @@ def use_up(browser, path, limit):
 
 
 class TestPerVisitor:
+    def test_the_lists_of_the_shop_are_counted_even_while_it_starts(self, new_browser, monkeypatch):
+        monkeypatch.setitem(limits.LIMITS, "search", limits.Limit(3, 60))
+        browser = new_browser()
+        for _ in range(3):
+            assert browser.get("/api/shop/in-stock?q=house").status_code == 503
+        assert refused(browser.get("/api/shop/in-stock?q=house"))
+
     @pytest.mark.parametrize("path,limit", [
         ("/api/search/unified?q=house", "search"),
         ("/api/search?q=house", "search"),

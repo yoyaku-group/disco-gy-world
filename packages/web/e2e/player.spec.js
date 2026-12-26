@@ -232,4 +232,18 @@ test.describe('the player', () => {
     await expect.poll(() => page.evaluate(() => window.playingVideo ?? null)).toBeNull()
     await expect(strip(page)).toHaveCount(0)
   })
+
+  test('says so when YouTube does not play a video here, and the next record can still be heard', async ({ page, hasTouch }) => {
+    const press = pressing(hasTouch)
+    await page.addInitScript(() => { window.refusesVideos = true })
+    await selection(page, 'meadow')
+    await press(page.getByRole('button', { name: /^Play on YouTube/ }))
+    await press(page.getByRole('button', { name: 'Allow and play' }))
+    await expect(inFront(page, 'SelectionSleeve').getByText('YouTube does not play this video here.')).toBeVisible()
+    await expect(page.locator('.youtube-frame')).toHaveCount(0)
+    await page.evaluate(() => { window.refusesVideos = false })
+    await press(page.getByRole('button', { name: /^Next/ }))
+    await press(page.getByRole('button', { name: /^Play on YouTube/ }))
+    await expect.poll(() => page.evaluate(() => window.playingVideo)).toBeTruthy()
+  })
 })
