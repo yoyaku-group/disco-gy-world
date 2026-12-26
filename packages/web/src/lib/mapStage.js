@@ -113,7 +113,10 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
 
   function paint() {
     const ratio = Math.min(window.devicePixelRatio || 1, 2)
-    context.setTransform(ratio, 0, 0, ratio, 0, 0)
+    // Saved, and restored at the end: once a picture is on screen, WebKit on Linux multiplies
+    // a scale left on the context by the next one, and the names leave their places.
+    context.save()
+    context.scale(ratio, ratio)
     context.clearRect(0, 0, size.width, size.height)
     const scene = view.overlay(cam, focus, info)
     scene.under?.(context)
@@ -139,6 +142,7 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
     for (const sleeve of placed.sleeves) paintSleeve(context, sleeve, colours)
     for (const label of placed.names) paintName(context, label, colours)
     if (keyed) paintAim(context, focus, colours.ink)
+    context.restore()
     painted = {
       boxes: placed.boxes,
       hits: scene.hits,
