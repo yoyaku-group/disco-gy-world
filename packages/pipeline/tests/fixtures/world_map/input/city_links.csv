@@ -1,0 +1,43 @@
+from,to,year,genre,reason,evidence
+portamber,lanternhead,1979,echolantern,"Warmer, louder, hand drums join in",https://example.org/routes/portamber-lanternhead
+lanternhead,portamber,1980,saltdisco,"Colder, louder, fewer drums",https://example.org/routes/lanternhead-portamber
+norrskog,tinmouth,1981,frostpop,"Warmer, darker, the bass leads",https://example.org/routes/norrskog-tinmouth
+tinmouth,norrskog,1984,blackfrost,"Lighter, rounder, more echo",https://example.org/routes/tinmouth-norrskog
+norrskog,saintelan,1985,nightparade,"Louder, drier, room for strings",https://example.org/routes/norrskog-saintelan
+portamber,saintelan,1985,nightparade,"Slower, warmer, longer chords",https://example.org/routes/portamber-saintelan
+lanternhead,brackwater,1990,steelparade,"Warmer, drier, a heavier kick",https://example.org/routes/lanternhead-brackwater
+norrskog,brackwater,1990,steelparade,"Slower, lighter, less melody",https://example.org/routes/norrskog-brackwater
+norrskog,kessel,1990,rise&drift,"Louder, darker, hand drums join in",https://example.org/routes/norrskog-kessel
+saintelan,brackwater,1990,steelparade,"Colder, rougher, a broken beat",https://example.org/routes/saintelan-brackwater
+lanternhead,orrin,1991,wickstep,"Slower, darker, more tape noise",https://example.org/routes/lanternhead-orrin
+tinmouth,kessel,1992,hardcopper,"Rounder, stranger, room for strings",https://example.org/routes/tinmouth-kessel
+fernhollow,brackwater,1993,darktunnel,"Drier, darker, more voice",https://example.org/routes/fernhollow-brackwater
+brackwater,kessel,1994,highdrift,"Stranger, darker, fewer drums",https://example.org/routes/brackwater-kessel
+norrskog,lanternhead,1994,slowvelvet,"Colder, lighter, hand drums join in",https://example.org/routes/norrskog-lanternhead
+vesselbay,lanternhead,1994,slowvelvet,"Drier, louder, longer chords",https://example.org/routes/vesselbay-lanternhead
+brackwater,saintelan,1995,cafésignal,"Colder, darker, no voice at all",https://example.org/routes/brackwater-saintelan
+lanternhead,saintelan,1995,cafésignal,"Brighter, rounder, less melody",https://example.org/routes/lanternhead-saintelan
+tinmouth,saintelan,1995,cafésignal,"Rounder, darker, no voice at all",https://example.org/routes/tinmouth-saintelan
+kessel,vesselbay,1996,latetide,"Rounder, softer, the bass leads",https://example.org/routes/kessel-vesselbay
+lanternhead,vesselbay,1996,latetide,"Colder, lighter, a broken beat",https://example.org/routes/lanternhead-vesselbay
+portamber,vesselbay,1996,latetide,"Brighter, louder, no voice at all",https://example.org/routes/portamber-vesselbay
+brackwater,vesselbay,1997,morningrise,"Lighter, darker, fewer drums",https://example.org/routes/brackwater-vesselbay
+kessel,brackwater,1997,2-steptunnel,"Brighter, lighter, fewer drums",https://example.org/routes/kessel-brackwater
+vesselbay,orrin,1998,glasslamp,"Lighter, drier, a heavier kick",https://example.org/routes/vesselbay-orrin
+brackwater,portamber,1999,liquidtunnel,"Warmer, softer, a broken beat",https://example.org/routes/brackwater-portamber
+fernhollow,kessel,1999,tinysignal,"Lighter, rounder, a broken beat",https://example.org/routes/fernhollow-kessel
+portamber,kessel,1999,tinysignal,"Rougher, slower, more tape noise",https://example.org/routes/portamber-kessel
+vesselbay,kessel,1999,tinysignal,"Darker, rougher, room for strings",https://example.org/routes/vesselbay-kessel
+orrin,kessel,2001,softsolder,"Lighter, softer, no voice at all",https://example.org/routes/orrin-kessel
+fernhollow,norrskog,2002,winterfield,"Rougher, softer, no voice at all",https://example.org/routes/fernhollow-norrskog
+vesselbay,norrskog,2002,winterfield,"Brighter, rougher, hand drums join in",https://example.org/routes/vesselbay-norrskog
+kessel,orrin,2003,thaw,"Softer, lighter, more echo",https://example.org/routes/kessel-orrin
+norrskog,orrin,2003,thaw,"Rounder, softer, more voice",https://example.org/routes/norrskog-orrin
+tinmouth,orrin,2003,thaw,"Rougher, rounder, a broken beat",https://example.org/routes/tinmouth-orrin
+orrin,portamber,2005,newvelvet,"Rounder, drier, a heavier kick",https://example.org/routes/orrin-portamber
+vesselbay,portamber,2005,newvelvet,"Softer, rounder, no voice at all",https://example.org/routes/vesselbay-portamber
+portamber,brackwater,2006,halfspeed,"Louder, softer, more tape noise",https://example.org/routes/portamber-brackwater
+tinmouth,brackwater,2006,halfspeed,"Softer, colder, room for strings",https://example.org/routes/tinmouth-brackwater
+orrin,vesselbay,2008,newcarnival,"Softer, rounder, more voice",https://example.org/routes/orrin-vesselbay
+saintelan,vesselbay,2008,newcarnival,"Slower, darker, more echo",https://example.org/routes/saintelan-vesselbay
+brackwater,orrin,2010,underpass,"Stranger, darker, more tape noise",https://example.org/routes/brackwater-orrin

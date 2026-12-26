@@ -14,7 +14,7 @@ from .check import World, read_world
 from .counts import STORE, CountsMissing, count_releases, kept_counts, kept_total
 from .geometry import distance
 from .layout import CannotPlace
-from .output import VERSION, alike, cities_file, covered, genres_file, map_file, style_map_file, without_route
+from .output import VERSION, alike, cities_file, covered, genres_file, map_file, style_map_file
 from .places import NOTICED, moves, places_file, read_places
 from .places import STORE as PLACES
 
@@ -237,13 +237,8 @@ def _tell(world: World, counts: dict, drawn: dict, files: dict, when: str) -> No
 
 
 def _tell_routes(world: World) -> None:
-    routes = cities_file(world)["routes"]
-    linked = {route[end] for route in routes for end in ("from", "to")}
-    print(f"Earth view: {len(routes)} routes between {len(linked)} of the {len(world.cities)} cities.")
-    lost = without_route(world)
-    if lost:
-        print("Birthplaces that are no city of cities.csv, so without a route: "
-              + ", ".join(f"{place} ({times})" for place, times in lost))
+    linked = {city for route in world.routes for city in (route.start, route.end)}
+    print(f"Earth view: {len(world.routes)} routes between {len(linked)} of the {len(world.cities)} cities.")
 
 
 def _tell_moves(known: dict, drawn: dict) -> None:

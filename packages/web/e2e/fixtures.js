@@ -1,5 +1,5 @@
 import { Buffer } from 'node:buffer'
-import { readFileSync } from 'node:fs'
+import process from 'node:process'
 import { test as base, expect } from '@playwright/test'
 
 const PIXEL = Buffer.from(
@@ -12,6 +12,28 @@ const EMPTY_BORDERS = {
   arcs: [],
 }
 const CORS = { 'access-control-allow-origin': '*' }
+
+/** The pretend yoyaku.io of playwright.config.js. Its records and switches: see fake_shop.py. */
+export const SHOP = `http://localhost:${process.env.E2E_SHOP_PORT || 8788}`
+
+// Takes the place of an excerpt: a quarter of a second of silence.
+function silence() {
+  const samples = 2000
+  const wav = Buffer.alloc(44 + samples, 128)
+  wav.write('RIFF', 0)
+  wav.writeUInt32LE(36 + samples, 4)
+  wav.write('WAVEfmt ', 8)
+  wav.writeUInt32LE(16, 16)
+  wav.writeUInt16LE(1, 20) // PCM
+  wav.writeUInt16LE(1, 22) // mono
+  wav.writeUInt32LE(8000, 24)
+  wav.writeUInt32LE(8000, 28)
+  wav.writeUInt16LE(1, 32)
+  wav.writeUInt16LE(8, 34)
+  wav.write('data', 36)
+  wav.writeUInt32LE(samples, 40)
+  return wav
+}
 
 // Takes the place of YouTube's player: `window.playingVideo` is the id of the video that plays now.
 const YOUTUBE_PLAYER = `
@@ -53,16 +75,17 @@ async function stubOutsideWorld(context) {
     if (request.url() === 'https://www.youtube.com/iframe_api') {
       return route.fulfill({ body: YOUTUBE_PLAYER, contentType: 'text/javascript' })
     }
+    if (new URL(request.url()).hostname === 'shop-audio.invalid') {
+      return route.fulfill({ body: silence(), contentType: 'audio/wav', headers: CORS })
+    }
     return route.abort()
   })
-  // Our API asks Discogs for the covers it has not cached yet.
-  await context.route('**/api/artwork?*', route => route.fulfill({ json: { artwork: {} } }))
 }
 
 // Without a graphics card the browser draws the 3D scenes on the processor, and
 // draws them as often as it can: a button then answers after many seconds. One
 // picture a second is enough for a test. The app itself is not changed.
-function drawLessOften() {
+export function drawLessOften() {
   const draw = window.requestAnimationFrame.bind(window)
   const forget = window.cancelAnimationFrame.bind(window)
   const waiting = new Map()
@@ -83,34 +106,55 @@ function drawLessOften() {
 }
 
 /**
- * Every test fails on an uncaught error and on a crashed part of the page,
- * including one that was replaced by the "Something went wrong" message.
- *
- * `returning` (default true): the visitor has already passed the welcome screen.
- * `youtube` (default 'yes'): the answer about YouTube kept on the device, or null.
+ * Playwright's WebKit sometimes never sends the first requests of a new page (2 % of the
+ * loads on a busy machine; the server hears nothing of them). A second try works.
+ */
+export function tryTwice(page) {
+  const twice = (load) => load({ timeout: 20_000 }).catch((error) => {
+    if (error.name !== 'TimeoutError') throw error
+    return load({})
+  })
+  const goto = page.goto.bind(page)
+  const reload = page.reload.bind(page)
+  page.goto = (url, options) => twice((limit) => goto(url, { ...limit, ...options }))
+  page.reload = (options) => twice((limit) => reload({ ...limit, ...options }))
+}
+
+/**
+ * Every test starts with the pretend shop back at its start, and fails on an uncaught
+ * error and on a crashed part of the page ("This screen stopped working.").
  */
 export const test = base.extend({
-  returning: [true, { option: true }],
-  youtube: ['yes', { option: true }],
-
-  context: async ({ context, returning, youtube }, run) => {
+  context: async ({ context }, run) => {
     await stubOutsideWorld(context)
     await context.addInitScript(drawLessOften)
-    if (returning) {
-      await context.addInitScript(() => {
-        if (location.hostname.endsWith('localhost')) localStorage.setItem('discoworld-onboarded', '1')
-      })
-    }
-    if (youtube) {
-      await context.addInitScript((choice) => {
-        if (!location.hostname.endsWith('localhost')) return
-        localStorage.setItem('world-youtube-choice', JSON.stringify({ choice, at: new Date().toISOString(), text: 1 }))
-      }, youtube)
-    }
     await run(context)
   },
 
-  page: async ({ page }, run) => {
+  // Change what the pretend shop does: `await shop({ sell_out: 1001 })`.
+  shop: [async ({ request, baseURL }, run) => {
+    // Every order sets a state: one that gets no answer can be given again.
+    const control = async (orders) => {
+      await expect(async () => {
+        const response = await request.post(`${SHOP}/__control`, { data: orders, timeout: 5_000 })
+        expect(response.ok()).toBe(true)
+      }).toPass({ timeout: 30_000 })
+    }
+    await control({ reset: true })
+    // The API reads the shop every two seconds: no test starts on what the last one left,
+    // seen in its first record.
+    const api = `${baseURL.replace('visitor.', '')}/api/shop`
+    // A request that gets no answer is asked again, within the same half minute.
+    const read = (path) => request.get(`${api}/${path}`, { timeout: 5_000 })
+      .then((answer) => answer.json()).catch(() => null)
+    await expect.poll(async () => {
+      const [status, first] = await Promise.all([read('status'), read('record/ZZT001')])
+      return `${status?.mode} ${status?.catalogue?.stale} ${first?.record?.state} ${first?.record?.price?.amount_minor}`
+    }, { timeout: 30_000 }).toBe('on false buy 1000')
+    await run(control)
+  }, { auto: true }],
+
+  page: async ({ page, baseURL }, run) => {
     const problems = []
     // Leaving a page cuts its downloads and workers. WebKit reports that as errors
     // of the page, but nobody sees them.
@@ -119,122 +163,32 @@ export const test = base.extend({
       if (request.isNavigationRequest() && request.frame() === page.mainFrame()) leaving = true
     })
     page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) leaving = false })
+    // Its report of a download that was cut can come once the next page is there, as a
+    // refusal of access. An address of our own site is never refused for that reason.
+    const ours = `/${new URL(baseURL).host}/`
+    const cut = (message) => message.endsWith('due to access control checks.') && message.startsWith(ours)
+    // Not an error of the code: the browser put off its report of a size to the next frame.
+    const putOff = (message) => message.startsWith('ResizeObserver loop')
     page.on('pageerror', (error) => {
-      // WebKit also reports a font that cannot be downloaded. The site does without it.
-      if (leaving || error.message.includes('/fonts.googleapis.com/')) return
-      problems.push(`uncaught: ${error.message}`)
+      if (!leaving && !cut(error.message) && !putOff(error.message)) problems.push(`uncaught: ${error.message}`)
     })
     page.on('console', (message) => {
       if (message.type() === 'error' && message.text().startsWith('[ErrorBoundary]')) {
         problems.push(message.text().slice(0, 300))
       }
     })
-    // Playwright's WebKit sometimes never sends the first requests of a new page (2 % of the
-    // loads on a busy machine; the server hears nothing of them). A second try works.
-    const goto = page.goto.bind(page)
-    page.goto = (url, options) => goto(url, { timeout: 20_000, ...options }).catch((error) => {
-      if (error.name !== 'TimeoutError') throw error
-      return goto(url, options)
-    })
+    tryTwice(page)
     await run(page)
     expect(problems, 'errors raised by the page during the test').toEqual([])
-    await expect(page.getByText('Something went wrong')).toHaveCount(0)
+    await expect(page.getByText('This screen stopped working.')).toHaveCount(0)
   },
 })
 
+/** Leaves the open place: the back button on a phone, "Close" on a computer. */
+export const leavePlace = (page) => page.locator('[data-part="TopBar"] .back')
+  .or(page.locator('[data-part="Stop"]').getByRole('button', { name: 'Close', exact: true }))
+
+/** A part of the sleeve that stands in front: its neighbours are drawn too. */
+export const inFront = (page, part) => page.locator(`.slot[data-front] [data-part="${part}"]`)
+
 export { expect }
-
-export const viewTab = (page, name) => page.getByRole('tab', { name: new RegExp(`^${name} view`) })
-export const genrePanel = page => page.getByRole('complementary', { name: /^Genre details/ })
-export const records = page => genrePanel(page).getByRole('button', { name: /^(Play|Now playing:) / })
-// A genre has two lists of records: 'Discogs releases' and 'Classic tracks'.
-export const recordList = (page, name) => genrePanel(page).getByRole('list', { name })
-export const searchBox = page => page.getByRole('combobox', { name: 'Search DiscoWorld' })
-export const crash = page => page.getByText('Something went wrong')
-export const player = (page, record) => page.getByRole('region', {
-  name: record ? `Music player: ${record.artist} — ${record.title}` : /^Music player/,
-})
-
-/** Open a page of the site and wait until the world replaced the loading screen. */
-export async function openSite(page, path = '/') {
-  await page.goto(path)
-  await expect(searchBox(page)).toBeVisible()
-}
-
-/** A record in a list of Detroit Techno that does not play yet: its row, its names and the id of its video. */
-export async function idleRecord(page, list) {
-  const row = recordList(page, list).getByRole('button', { name: /^Play / }).nth(1)
-  const name = await row.getAttribute('aria-label')
-  const load = file => JSON.parse(readFileSync(new URL(`../public/data/${file}`, import.meta.url), 'utf-8'))
-  const known = [...load('world.json').tracks.detroittechno, ...load('releases_preview.json').releases]
-  const { artist, title, youtube } = known
-    .find(record => name === `Play ${record.artist} — ${record.title}, ${record.year}`)
-  return { row, artist, title, video: new URL(youtube).searchParams.get('v') }
-}
-
-/** The player names this record, and YouTube plays its video. */
-export async function expectPlaying(page, record) {
-  await expect(player(page, record)).toBeVisible()
-  await expect.poll(() => page.evaluate(() => window.playingVideo)).toBe(record.video)
-}
-
-/** One press on a button or a text: a finger on a phone, the mouse elsewhere. */
-export const press = (locator, hasTouch) => hasTouch ? locator.tap() : locator.click()
-
-/** The same at a point of the page. */
-export async function pressAt(page, x, y, hasTouch) {
-  if (hasTouch) await page.touchscreen.tap(x, y)
-  else await page.mouse.click(x, y)
-}
-
-/**
- * Press the 3D scene at several points, given as shares of the screen, until `outcome` or a crash message is on screen.
- */
-export async function pressSceneUntil(page, outcome, points, hasTouch) {
-  const settled = outcome.or(crash(page)).first()
-  const { width, height } = page.viewportSize()
-  await expect(async () => {
-    for (const [x, y] of points) {
-      await pressAt(page, width * x, height * y, hasTouch)
-      if (await settled.waitFor({ timeout: 2500 }).then(() => true, () => false)) return
-    }
-    throw new Error('nothing in the 3D scene answered')
-  }).toPass({ timeout: 120_000 })
-}
-
-/**
- * What is drawn in the 3D scene, without the texts and buttons that lie on it:
- * the number of its colours, and the share of its middle that is very bright.
- */
-export async function scenePicture(page) {
-  // The map stays in the page, hidden, behind the other views.
-  const picture = await page.locator('canvas:visible').first().screenshot({
-    scale: 'css',
-    style: `body * { visibility: hidden !important; transition: none !important }
-      canvas { visibility: visible !important }`,
-  })
-  return page.evaluate(async (data) => {
-    const image = new Image()
-    image.src = `data:image/png;base64,${data}`
-    await image.decode()
-    const { width, height } = image
-    const paper = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d')
-    paper.drawImage(image, 0, 0)
-    const pixels = paper.getImageData(0, 0, width, height).data
-    const colours = new Set()
-    const side = Math.min(width, height) / 2
-    let middle = 0
-    let bright = 0
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4
-        const [red, green, blue] = [pixels[i], pixels[i + 1], pixels[i + 2]]
-        colours.add(red << 16 | green << 8 | blue)
-        if (Math.abs(x - width / 2) > side / 2 || Math.abs(y - height / 2) > side / 2) continue
-        middle++
-        if (red + green + blue > 450) bright++
-      }
-    }
-    return { colours: colours.size, bright: bright / middle }
-  }, picture.toString('base64'))
-}

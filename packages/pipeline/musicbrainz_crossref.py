@@ -22,7 +22,7 @@ import requests
 
 BASE_URL = 'https://musicbrainz.org/ws/2'
 COVER_ART_URL = 'https://coverartarchive.org/release'
-USER_AGENT = 'DiscoWorld/2.0 (https://github.com/benjaminbelaga/discoworld)'
+USER_AGENT = 'DiscoWorld/2.0 (https://github.com/yoyaku-group/disco-gy-world)'
 RATE_LIMIT = 1.1  # seconds between requests (MusicBrainz allows 1/sec)
 
 HEADERS = {

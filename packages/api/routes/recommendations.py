@@ -12,6 +12,12 @@ router = APIRouter(
 )
 
 
+@router.get("/personal", include_in_schema=False)
+def not_served():
+    """No longer served: answered as any unknown address, not read as a release id."""
+    raise HTTPException(404, "Not Found")
+
+
 @router.get("/{release_id}")
 def get_recommendations(release_id: ReleaseId, limit: int = Query(10, ge=1, le=50)):
     """Get similar releases based on pre-computed content similarity."""

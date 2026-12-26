@@ -9,7 +9,7 @@ const SERVICE_WORKER = [
   'workbox-cacheable-response', 'workbox-core', 'workbox-expiration', 'workbox-precaching',
   'workbox-routing', 'workbox-strategies', 'idb',
 ]
-const FONTS = ['SpaceGrotesk', 'JetBrainsMono']
+const FONTS = ['SpaceGrotesk']
 
 /** The text of a file; of the first one that has such a name, for a pattern. */
 function read(folder, name) {
@@ -21,7 +21,8 @@ function read(folder, name) {
 /**
  * Completes the list that the `build.license` option writes. That one holds the packages
  * of the JavaScript, not their NOTICE files, nor the libraries of the service worker, nor
- * the fonts. The site links to this list: when a text is missing, the build stops.
+ * the fonts and the borders of the Cities view. The site links to this list: when a text
+ * is missing, the build stops.
  */
 export default function completeLicenses(fileName) {
   return {
@@ -47,6 +48,7 @@ export default function completeLicenses(fileName) {
       for (const font of FONTS) {
         parts.push([`${font}, font`, read(join(HERE, 'public', 'fonts'), `OFL-${font}.txt`)])
       }
+      parts.push(['world-atlas, the country borders', read(join(HERE, 'public', 'geo'), 'LICENSE-world-atlas.txt')])
       const more = parts.map(([title, text]) => `## ${title}\n\n${text}\n`)
       writeFileSync(join(dir, fileName), [list, ...more].join('\n'))
     },

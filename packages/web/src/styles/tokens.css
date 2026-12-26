@@ -1,0 +1,18 @@
+/* Design tokens of DiscoWorld. Read them everywhere, define them only here. */
+:root {
+  --ink: #15201E; --copy: #2C3936; --soft: #4C5A57; --edge: #76837F; --line: #C9D2CE; --hair: #E3E9E6;
+  --paper: #FCFDFC; --air: #EEF2F0; --way: #C2321C; --way-press: #A32814; --way-ink: #8E2210;
+  --warn: #F6E3DE; --warn-ink: #5C1609; --done: #E3EBE7; --sky-1: #F3F6F5; --sky-2: #E4EAE7; --name: #33423F;
+  --sea: #CBD9DD; --land: #EFF1EA; --border: #B9C2B8;
+  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+  --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+  --t-home: 1.875rem; --t-place: 1.5625rem; --t-price: 1.5rem; --t-title: 1.375rem;
+  --t-buy: 1.0625rem; --t-body: 1rem; --t-second: .9375rem; --t-small: .875rem;
+  --s1: 4px; --s2: 8px; --s3: 14px; --s4: 20px; --s5: 28px; --m: var(--s4);
+  --tap: 44px; --control: 52px; --buy: 54px; --radius: 3px;
+  --ease: cubic-bezier(.2, .8, .2, 1); --rise: .34s; --slide: .32s; --fly: .8s;
+}
+
+@media (max-width: 359px) {
+  :root { --m: 14px; }
+}

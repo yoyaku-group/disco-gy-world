@@ -9,7 +9,7 @@ from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from packages.api import artwork, db, limits
+from packages.api import discogs_client, limits
 
 
 @pytest.fixture(autouse=True)
@@ -21,39 +21,6 @@ def clock(monkeypatch):
 
 def refused(answer):
     return answer.status_code == 429 and int(answer.headers["retry-after"]) >= 1
-
-
-def cover_path(ids):
-    return "/api/artwork?ids=" + ",".join(str(n) for n in ids)
-
-
-@pytest.fixture()
-def covers(discogs, shelf):
-    """Add releases of our catalogue that have a cover on Discogs; gives their ids."""
-
-    def add(first, amount):
-        ids = range(first, first + amount)
-        discogs.releases.update({n: {"thumb": f"https://i.discogs.com/{n}.jpg"} for n in ids})
-        shelf(*ids)
-        return ids
-
-    return add
-
-
-@pytest.fixture()
-def cached_covers(covers):
-    """The same, already in our cache."""
-
-    def add(first, amount):
-        ids = covers(first, amount)
-        with artwork._cache() as conn:
-            conn.executemany(
-                "INSERT OR REPLACE INTO artwork (release_id, thumb, status, fetched_at) "
-                "VALUES (?, 'https://i.discogs.com/a.jpg', 'ok', ?)", [(n, time.time()) for n in ids])
-            conn.commit()
-        return ids
-
-    return add
 
 
 def use_up(browser, path, limit):
@@ -68,7 +35,6 @@ class TestPerVisitor:
     @pytest.mark.parametrize("path,limit", [
         ("/api/search/unified?q=house", "search"),
         ("/api/search?q=house", "search"),
-        ("/api/artwork?ids=1&cached_only=true", "artwork"),
         ("/api/labels/Svek/genres", "catalogue"),
         ("/api/artists/The Persuader/timeline", "catalogue"),
         ("/api/shops?lat=52.5&lng=13.4", "catalogue"),
@@ -84,62 +50,23 @@ class TestPerVisitor:
         clock[0] += int(answer.headers["retry-after"])
         assert new_browser("203.0.113.1").get(path).status_code == 200
 
-    def test_wantlist_changes(self, discogs, new_browser, clock):
-        browser = new_browser()
-        browser.sign_in(discogs, "digger")
-        for n in range(limits.LIMITS["wantlist"].calls):
-            assert browser.put(f"/api/wantlist/{1000 + n}").status_code == 200
-        assert refused(browser.put("/api/wantlist/1011"))
-        # The limit follows the account, not the address.
-        elsewhere = new_browser("203.0.113.99")
-        elsewhere.sign_in(discogs, "digger")
-        assert refused(elsewhere.put("/api/wantlist/1011"))
-
-    def test_personal_recommendations(self, discogs, new_browser):
-        browser = new_browser()
-        browser.sign_in(discogs, "digger")
-        use_up(browser, "/api/recommendations/personal", "personal")
-
-    def test_a_lively_visit_passes(self, discogs, new_browser, clock, covers, cached_covers):
-        """Two minutes of a quick visitor: every call the site makes for it.
-
-        A genre every five seconds. Twice, ten covers that nobody has seen before;
-        the others are in our cache, as almost all are after a few hours online.
-        """
-        covers(5000, 10), cached_covers(5010, 110), covers(5120, 10), cached_covers(5130, 110)
+    def test_a_lively_visit_passes(self, discogs, new_browser, clock):
+        """Two minutes of a quick visitor: every limited call the site makes for it."""
         browser = new_browser()
         for path in ("/api/auth/config", "/api/auth/me"):
             assert browser.get(path).status_code == 200
         browser.sign_in(discogs, "digger")
-        assert browser.get("/api/recommendations/personal").status_code == 200
         for step in range(24):  # every five seconds
             clock[0] += 5
-            first = 5000 + 10 * step
-            panel = browser.get(cover_path(range(first, first + 10)))
-            assert panel.status_code == 200 and panel.json()["resolved"] == 10, (step, panel.text)
             for path in (
                 "/api/search/unified?q=ho&limit=6", "/api/search/unified?q=house&limit=6",
                 "/api/labels/Svek/genres", "/api/artists/The Persuader/timeline",
             ):
                 answer = browser.get(path)
                 assert answer.status_code == 200, (step, path, answer.text)
-            if step % 4 == 0:
-                assert browser.put(f"/api/wantlist/{1000 + step // 4}").status_code == 200
 
-    # The numbers of the next two are visits, not limits: they stay as they are
+    # The numbers of the next one are visits, not limits: they stay as they are
     # when a limit changes.
-
-    def test_ten_people_behind_one_address_open_thirty_genres_each(
-        self, new_browser, clock, cached_covers
-    ):
-        cached_covers(10_000, 300)
-        browser = new_browser()
-        for call in range(300):  # in two minutes
-            first = 10_000 + 10 * (call % 30)
-            answer = browser.get(cover_path(range(first, first + 10)))
-            assert answer.status_code == 200, call
-            assert answer.json()["resolved"] == 10
-            clock[0] += 0.4
 
     def test_ten_people_behind_one_address_search_three_times_each(self, new_browser, clock):
         browser = new_browser()
@@ -273,32 +200,6 @@ class TestAtTheSameTime:
         for path in readers:
             assert client.get(path).status_code == 200, path
 
-    def test_a_cover_is_stored_while_others_are_read(self, new_browser, covers):
-        covers(6400, 1)
-        with artwork._cache() as reader:
-            reader.execute("BEGIN")
-            reader.execute("SELECT * FROM artwork").fetchall()
-            assert new_browser().get(cover_path([6400])).json()["resolved"] == 1
-        assert new_browser().get(cover_path([6400])).json()["artwork"]["6400"]["source"] == "cache"
-
-    def test_the_first_covers_are_stored_together(self, monkeypatch, tmp_path):
-        monkeypatch.setattr(artwork, "_CACHE_PATHS", [tmp_path / "new.db"])
-        together, stored = threading.Barrier(8), []
-
-        def store(n):
-            together.wait(30)
-            with artwork._cache() as conn:
-                conn.execute("INSERT INTO artwork VALUES (?, NULL, NULL, 'missing', 0)", (n,))
-                conn.commit()
-            stored.append(n)
-
-        threads = [threading.Thread(target=store, args=(n,)) for n in range(8)]
-        for thread in threads:
-            thread.start()
-        for thread in threads:
-            thread.join(60)
-        assert sorted(stored) == list(range(8))
-
     def test_searches_take_turns(self, client, monkeypatch):
         turns = limits.Turns(working=1, waiting=0, each=1)
         monkeypatch.setitem(limits.TURNS, "search", turns)
@@ -309,127 +210,34 @@ class TestAtTheSameTime:
 
 
 class TestDiscogsAllowance:
-    def test_each_visitor_has_a_share_of_the_new_covers(self, discogs, new_browser, clock, covers):
-        covers(6000, 60)
-        first, second = new_browser("203.0.113.1"), new_browser("203.0.113.2")
-        answers = [first.get(cover_path(range(n, n + 25))) for n in (6000, 6025)]
-        assert answers[0].json()["resolved"] == len(discogs.requests) == 15
-        assert refused(answers[1])
-        # What is there is shown, with the time to ask for the rest.
-        assert 1 <= answers[0].json()["retry_after"] <= 60
-        assert first.get(cover_path(range(6000, 6015))).json()["resolved"] == 15
+    """Sign-ins cost calls to Discogs, which grants sixty a minute to the whole site."""
 
-        # Another visitor of the same minute has all the rest of the site.
-        assert second.get(cover_path(range(6050, 6060))).json()["resolved"] == 10
-        discogs.collections["digger"] = [{"id": 1}]
-        second.sign_in(discogs, "digger")
-        assert second.get("/api/recommendations/personal").json()["collection_matched"] == 1
-        assert second.put("/api/wantlist/1005").status_code == 200
+    LOGIN = "/api/auth/discogs/login"
 
-        clock[0] += answers[0].json()["retry_after"]
-        assert first.get(cover_path(range(6015, 6025))).json()["resolved"] == 10
+    @pytest.fixture(autouse=True)
+    def many_sign_ins(self, monkeypatch):
+        """Out of the way, so that the allowance is what stops."""
+        monkeypatch.setitem(limits.LIMITS, "sign_in", limits.Limit(100, 60))
 
-    def test_only_releases_of_our_catalogue_are_asked_for(self, discogs, new_browser, covers):
-        [known] = covers(6100, 1)
-        discogs.releases[6101] = {"thumb": "https://i.discogs.com/a.jpg"}
-        answer = new_browser().get(cover_path([known, 6101])).json()
-        assert answer["artwork"]["6100"]["status"] == "ok"
-        assert answer["artwork"]["6101"]["status"] == "missing"
-        assert "retry_after" not in answer
-        assert discogs.paths() == ["GET /releases/6100"]
-
-    def test_the_releases_the_pages_bring_are_in_our_catalogue(self, discogs, new_browser):
-        """GenrePanel takes them from the preview, which is not a part of the corpus."""
-        with db.get_db() as conn:
-            corpus = {row[0] for row in conn.execute("SELECT discogs_id FROM releases")}
-        preview = sorted(db._preview_ids() - corpus)[0]
-        new_browser().get(cover_path([preview]))
-        assert discogs.paths() == [f"GET /releases/{preview}"]
-
-    def test_one_visitor_leaves_enough_for_another(self, discogs, new_browser, covers):
-        """The first one takes all there is to take, in the same minute."""
-        covers(6200, 60)
-        discogs.collections["archivist"] = [{"id": n} for n in range(1, 2000)]
-        discogs.collections["digger"] = [{"id": 1}]
-        first, second = new_browser("203.0.113.1"), new_browser("203.0.113.2")
-        first.sign_in(discogs, "archivist")
-        for n in range(6200, 6250, 10):
-            first.get(cover_path(range(n, n + 10)))
-        for n in range(40):
-            first.put(f"/api/wantlist/{1000 + n % 12}")
-        first.get("/api/recommendations/personal")
-        for _ in range(40):
-            first.get("/api/auth/discogs/login")
-        taken = len(discogs.requests)
-        assert taken == 30
-
-        assert second.get(cover_path(range(6250, 6260))).json()["resolved"] == 10
+    def test_one_visitor_leaves_enough_for_another(self, discogs, new_browser, clock):
+        first = new_browser("203.0.113.1")
+        for _ in range(30):
+            assert first.get(self.LOGIN).status_code == 200
+        answer = first.get(self.LOGIN)
+        assert refused(answer)
+        second = new_browser("203.0.113.2")
         assert second.sign_in(discogs, "digger").headers["location"] == "https://world.example/"
-        found = second.get("/api/recommendations/personal").json()
-        assert (found["username"], found["collection_matched"]) == ("digger", 1)
-        assert second.put("/api/wantlist/1005").status_code == 200
-        assert len(discogs.requests) == taken + 10 + 4 + 2 + 1
+        clock[0] += int(answer.headers["retry-after"])
+        assert first.get(self.LOGIN).status_code == 200
 
-    def test_covers_then_collections_stop_before_sign_in(self, discogs, new_browser, clock, covers):
-        covers(6300, 60)
-        discogs.collections["archivist"] = [{"id": n} for n in range(1, 2000)]
-        discogs.wants["archivist"] = [{"id": n} for n in range(2000, 3000)]
-        people = [new_browser(f"203.0.113.{n}") for n in range(4)]
-        # Covers: twenty-five for the whole site.
-        assert people[0].get(cover_path(range(6300, 6315))).json()["resolved"] == 15
-        assert people[1].get(cover_path(range(6315, 6330))).json()["resolved"] == 10
-        assert refused(people[2].get(cover_path([6350])))
-        people[2].sign_in(discogs, "archivist")
-        assert people[2].get("/api/recommendations/personal").status_code == 200
-        assert len(discogs.requests) == 25 + 4 + 15
-        # What is left is for sign-ins and hearts: no other collection now.
-        assert people[3].sign_in(discogs, "digger").headers["location"] == "https://world.example/"
-        assert refused(people[3].get("/api/recommendations/personal"))
-        assert people[3].put("/api/wantlist/1005").status_code == 200
-        assert people[2].put("/api/wantlist/1006").status_code == 200
-        assert refused(people[3].put("/api/wantlist/1007"))
-        assert len(discogs.requests) == 50  # Discogs grants sixty
-        clock[0] += 61
-        again = people[1].get(cover_path(range(6315, 6330))).json()
-        assert again["resolved"] == 15 and again["artwork"]["6327"]["status"] == "ok"
-
-    def test_the_whole_site_stays_under_the_ceiling(self, discogs, new_browser, covers):
-        covers(7000, 500)
-        for visitor in range(20):
-            first = 7000 + visitor * 25
-            new_browser(f"203.0.113.{visitor}").get(cover_path(range(first, first + 25)))
-        assert len(discogs.requests) == 25
-
-    def test_a_refusal_is_not_remembered_as_a_missing_cover(self, discogs, new_browser, covers):
-        [release] = covers(8123, 1)
-        discogs.fail["/releases/8123"] = 429
-        browser = new_browser()
-        assert refused(browser.get(cover_path([release])))
-        discogs.fail.clear()
-        assert browser.get(cover_path([release])).json()["artwork"]["8123"]["status"] == "ok"
-
-    def test_an_unknown_release_is_remembered(self, discogs, new_browser, shelf):
-        shelf(8124)
-        browser = new_browser()
-        for _ in range(2):
-            assert browser.get(cover_path([8124])).json()["artwork"]["8124"]["status"] == "missing"
-        assert len(discogs.requests) == 1
-
-    def test_covers_do_not_hold_the_cache_while_discogs_answers(
-        self, new_browser, monkeypatch, covers
-    ):
-        covers(8125, 2)
-        fetch = artwork._fetch_one
-
-        def fetch_and_write_elsewhere(*asked):
-            with artwork._cache() as other:
-                other.execute("PRAGMA busy_timeout = 0")
-                other.execute("DELETE FROM artwork WHERE release_id = -1")
-                other.commit()
-            return fetch(*asked)
-
-        monkeypatch.setattr(artwork, "_fetch_one", fetch_and_write_elsewhere)
-        assert new_browser().get(cover_path([8125, 8126])).json()["resolved"] == 2
+    def test_the_whole_site_stays_under_the_ceiling(self, discogs, new_browser, clock):
+        for n in range(discogs_client.CEILING):
+            assert new_browser(f"203.0.113.{n}").get(self.LOGIN).status_code == 200
+        answer = new_browser("198.51.100.1").get(self.LOGIN)
+        assert refused(answer)
+        assert len(discogs.requests) == discogs_client.CEILING == 50
+        clock[0] += int(answer.headers["retry-after"])
+        assert new_browser("198.51.100.1").get(self.LOGIN).status_code == 200
 
 
 class TestVisitorAddress:

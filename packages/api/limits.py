@@ -3,8 +3,7 @@
 Counted in memory, per process: run the API with one worker, or divide.
 
 What a visit asks for: two calls when the page opens, one search call per pause
-of 200 ms while typing, one artwork call per genre opened (ten covers), one call
-per label or artist opened. An office or a mobile network shows many visitors
+of 200 ms while typing, one call per label or artist opened. An office or a mobile network shows many visitors
 under one address: the limits leave room for ten of them.
 """
 
@@ -28,16 +27,13 @@ class Limit:
 LIMITS = {
     "search": Limit(240, 60),
     "catalogue": Limit(120, 60),
-    "artwork": Limit(600, 60),
     # Questions that no index of the release table answers. The site sends whole
     # names, which have one.
     "whole_table": Limit(20, 60),
-    # The next ones also cost calls to Discogs: discogs_client counts these, for
-    # each visitor and for the whole site.
+    # These also cost calls to Discogs: discogs_client counts them, for each
+    # visitor and for the whole site.
     "sign_in": Limit(5, 60),
     "sign_in_answer": Limit(10, 60),
-    "wantlist": Limit(10, 60),
-    "personal": Limit(30, 600),
 }
 
 

@@ -16,6 +16,7 @@ COLUMNS = {
     "records.csv": ("genre", "order", "artist", "title", "label", "year", "discogs_id", "video", "why", "evidence"),
     "walks.csv": ("walk_id", "walk_title", "walk_text", "order", "genre", "note"),
     "cities.csv": ("id", "name", "country", "lat", "lng", "genres", "period", "text", "sources"),
+    "city_links.csv": ("from", "to", "year", "genre", "reason", "evidence"),
 }
 # What the CSV files answer to: the addresses the site had before, the styles the shop uses.
 REFERENCE = {

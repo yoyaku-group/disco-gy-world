@@ -16,7 +16,7 @@ assignees: ''
 <!-- What should it be instead? -->
 
 ## Source
-<!-- Cite your reference: Ishkur's Guide, Resident Advisor, Wikipedia, Discogs, academic paper, etc. -->
+<!-- A page that shows the fact: Wikipedia, MusicBrainz, Wikidata, Discogs, a label or press page, etc. -->
 
 ## Additional Context
 <!-- Optional: links, screenshots, or further explanation -->

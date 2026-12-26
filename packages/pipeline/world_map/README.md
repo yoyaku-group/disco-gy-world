@@ -12,15 +12,15 @@ Turns our own CSV files into the data of world.yoyaku.io. Standard library only,
 
 Never edit the files it writes: correct the CSV files and build again.
 
-| Written | For | Weight, 128 to 140 genres |
+| Written | For | Weight, about 140 genres |
 |---|---|---|
-| `map.json` | the first screen, all three 3D views, the pages | 34 to 37 KB, 7 compressed (25 at most, or the build is refused) |
-| `genres.json` | an opened genre, the walks. Loaded after the first screen | 215 to 233 KB, 67 to 73 compressed |
-| `cities.json` | the Earth view: cities and routes | 18 KB, 6 compressed |
+| `map.json` | the first screen, all three 3D views, the pages | 37 KB, 7 compressed (25 at most, or the build is refused) |
+| `genres.json` | an opened genre, the walks. Loaded after the first screen | 257 KB, 88 compressed |
+| `cities.json` | the Earth view: cities and routes | 22 KB, 8 compressed |
 | `packages/api/shop/style_map.json` | the genres of the shop's records | |
 | `reference/places.json`, here | the next build: where visitors know each genre. Commit it with the others | 7 KB |
 
-Weights come from two trial maps of full size. With another output folder, `style_map.json` is written next to the other files and `places.json` is read but not written: a trial shows what the site would become, and touches neither the shop nor the site.
+With another output folder, `style_map.json` is written next to the other files and `places.json` is read but not written: a trial shows what the site would become, and touches neither the shop nor the site.
 
 | Option | |
 |---|---|
@@ -70,51 +70,19 @@ A reason speaks of the newer genre: "Slower, warmer, more jazz". Next to an `aft
 
 **Order.** Families, walks and records keep the order of the CSV files. The home screen starts with the first walk: put the best one first. `map.json` holds its stops under `start`, so that the button of the first screen does not wait for `genres.json`.
 
-**Routes.** A link between two genres that were born in two cities of `cities.csv` is a route. Between the same two cities, only the first in time is kept. A birthplace that is a country, two cities, or a city that `cities.csv` does not have gives no route: `build` and `check` print them, with the number of routes.
+**Routes.** `city_links.csv` (`from,to,year,genre,reason,evidence`) lists the routes of the Earth view: two cities of `cities.csv`, a genre and a year no earlier than its birth, a reason of 80 characters at most. A route from one city to another is written once; the way back is another route. `build` and `check` say how many there are.
 
-## The 3D views
+## Who reads the files
 
-Of the map, they need `map.json` and `cities.json`, nothing else.
-
-| Goes away | KB | Instead |
-|---|---|---|
-| `world.json` | 298 | `map.json`, then `genres.json` |
-| `release_particles.json` | 10,301 | nothing: the daylight look has no particles |
-| `genre_planet.json` | 49 | computed from `map.json`, below |
-| `genre_heightmap_meta.json` | 2 | nothing: no code of the site reads it. `genre_heightmap.png` is only there where its program was run |
-| `arcs.json` | 7 | `routes` in `cities.json` |
-| `curated_paths.json` | 8 | `walks` in `genres.json` |
-
-The program neither opens nor deletes them. It names those that are left. The other files of that folder are not part of the map.
+The web app and the API read the same files, so that the code and its map always go online together. The 3D views need `map.json` and `cities.json`, nothing else. The walks come from `genres.json`, the routes from `cities.json`.
 
 **Planet.** Turn the map a quarter and wrap it with equal areas: `lng = 165° * z / max|z|`, `lat = asin(sin 68° * x / max|x|)`. The land of a genre is what is nearest to its hill, up to `2.4 / sqrt(number of genres)` radians. The rest is sea. Tried on maps of 44, 128 and 140 genres: every family is one land, a fifth to a quarter is sea, no genre has less than half of the average land.
 
-## From version 1 to version 2
+## The tables of the site
 
-| Version 1 | Version 2 |
-|---|---|
-| `world.json` `meta.version`, a text | `map.json` `meta.version`, the number 2 |
-| `genres[].slug`, `name`, `year`, `x`, `z` | the same in `map.json`. An old slug leads to the new one through `moved` |
-| `genres[].scene` | `family`: the id of an entry of `families` (`id`, `name`, `hue`, `text`, and `x`, `z` for its name). They are listed in the order to show them, there is no `order` field |
-| `genres[].color` | `families[].hue`, 0 to 359 |
-| `genres[].biome`, `biomes` | gone |
-| `genres[].y` | gone: all hills stand on the same ground |
-| `genres[].size` | `size`, 1 to 5 |
-| `genres[].trackCount`, `release_count` | `releases`. 0 means "not counted" |
-| `genres[].emerged` | `period` |
-| `genres[].aka`, a text with commas | `genres.json` `genres[slug].also`, a list |
-| `genres[].description` | `genres.json` `genres[slug].text` |
-| | new in `genres.json`: `birthplace` (empty when not known) and `next` |
-| `links[].source`, `target`, `startYear` | `links[].from`, `to`, `year`. No end year |
-| `tracks[slug][]` | `genres.json` `genres[slug].records[]` |
-| `artist`, `title`, `year` | the same. New: `label`, `discogsId`, `why` |
-| `youtube`, an address or nothing | `video`, the 11 characters of the id, or `null` |
-| `cities.json` `cities[].id`, `name`, `country`, `lat`, `lng`, `genres` | the same, with the new slugs |
-| `description`, `scene_peak` | `text`, `period` |
-| `release_count`, `top_labels`, `label_count`, `meta` | gone |
-| `arcs.json` `genre_flows[].from`, `to`, `genre`, `decade` | `cities.json` `routes[].from`, `to`, `genre`, `year`, and `reason` |
-| `arcs.json` `label_arcs` | gone |
-| `curated_paths.json` `[].id`, `title`, `description`, `waypoints[].slug`, `note` | `genres.json` `walks[].id`, `title`, `text`, `stops[].genre`, `note` |
+`tables/` holds the CSV files of the map that is online, and `tables/SOURCES.md` says where their facts come from. To correct the map, change a table, then build:
+
+    python -m packages.pipeline.world_map build --input packages/pipeline/world_map/tables --output packages/web/public/data
 
 ## Tests
 

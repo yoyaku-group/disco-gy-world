@@ -1,0 +1,815 @@
+genre,order,artist,title,label,year,discogs_id,video,why,evidence
+house,1,"Steve ""Silk"" Hurley",Jack Your Body,Underground,1986,1138447,cDy-qRIqIqI,From Chicago to number one in Britain in January 1987,https://en.wikipedia.org/wiki/Jack_Your_Body
+house,2,Inner City,Good Life,Virgin,1988,27746,mL4Al4Ax1og,"Detroit at its happiest, sung by Paris Grey",https://en.wikipedia.org/wiki/Good_Life_(Inner_City_song)
+house,3,Robin S.,Show Me Love,Atlantic,1993,1112536,LWDQxZE4dBs,Made famous by a Swedish remix of 1992: an organ bass and a huge voice,https://en.wikipedia.org/wiki/Show_Me_Love_(Robin_S._song)
+house,4,Crystal Waters,100% Pure Love,Mercury,1994,113076,HDT6-f1XMAo,"A dry, cool voice and a bouncing bass from Baltimore",https://en.wikipedia.org/wiki/100%25_Pure_Love
+house,5,House Of House,Rushing To Paradise,Whatever We Want Records,2009,1610358,QoI4bxgA3Nw,"A long, patient New York track in love with old house",discogs:House
+house,6,DJ Koze,Knock Knock,Pampa Records,2018,11945169,JE63vMzb3UE,"Listen to Pick Up: one disco loop, one sad voice, pure house",https://ra.co/reviews/22464
+chicagohouse,1,Jesse Saunders,On And On,Jes Say Records,1984,176575,43XSmSu_8Mk,Often called the first house record,https://en.wikipedia.org/wiki/House_music
+chicagohouse,2,Jamie Principle,Your Love,Persona Records,1986,123717,LOLE1YE_oFQ,"A love song made with machines, linked for ever to Frankie Knuckles",https://en.wikipedia.org/wiki/Chicago_house
+chicagohouse,3,Virgo Four,Virgo,Radical Records,1989,63420,u4ciJlcUbqA,"The dreamy, lonely side of the Chicago sound",https://ra.co/reviews/7218
+chicagohouse,4,Cajmere,Brighter Days,Cajual Records,1992,15192,8Lr5O9nCW-c,Chicago house finds a second wind; the video is the mix without Dajae's voice,https://en.wikipedia.org/wiki/Green_Velvet
+chicagohouse,5,Boo Williams,Technical E.P.,Formaldehyd,1997,6491,JS3lcqlqhyc,"Deep, hypnotic Chicago house, first released by a German label",https://daily.bandcamp.com/lists/exploring-the-catalog-of-overlooked-chicago-house-pioneer-boo-williams|discogs:Chicago House
+deephouse,1,Mr. Fingers,Washing Machine / Can You Feel It,Trax Records,1986,1948,cNvf0zlwe7k,"Can You Feel It, on the B-side, is the model for deep house",https://en.wikipedia.org/wiki/Deep_house
+deephouse,2,Chez Damier,Can You Feel It,KMS,1992,1296065,4-VChzurHjU,"Detroit and Chicago meet in a warm, patient groove",discogs:Deep House
+deephouse,3,Kerri Chandler,Atmosphere E.P. Vol. 1,Shelter Records,1993,7345,lV5to7pyN-w,New Jersey deep house: heavy drums under soft chords,discogs:Deep House
+deephouse,4,Pépé Bradock,Burning,Kif Recordings,1999,204,cv2YnJYCo88,A French favourite: the EP that holds Deep Burnt; the video plays Burning Hot,discogs:Deep House
+deephouse,5,DJ Sprinkles,"Grand Central, Pt. I",Mule Musiq,2008,1552214,_OqQSfdC0Zo,"Slow, thoughtful deep house by Terre Thaemlitz",discogs:Deep House
+deephouse,6,Soichi Terada,Sounds From The Far East,Rush Hour,2015,7211527,ohyrxEnk0hM,"Tokyo house of the early 1990s, gathered on a 2015 collection",discogs:Deep House
+garage,1,Visual,The Music Got Me,Prelude Records,1983,80290,_96HrfsMWgY,Boyd Jarvis's record leads from late disco to garage house,https://en.wikipedia.org/wiki/Garage_house
+garage,2,The Basement Boys,Love Don't Live Here No More,Jump Street Records,1988,63212,x_lUfFUMWZY,"Soulful and deep, from the Baltimore production team",discogs:Garage House
+garage,3,Adeva,Respect,Cooltempo,1989,136475,_a2id6OicDk,A New Jersey singer turns a soul standard into a club song,discogs:Garage House
+garage,4,Joi Cardwell,Trouble,Eightball Records,1994,17637,urp0l41m_l0,"A cool, close voice on the New York label Eightball",discogs:Garage House
+garage,5,Romanthony,In The Mix (A Tribute To Tony Humphries),Azuli Records,1994,54380,SCMbLKVVKpc,A loose New Jersey salute to the DJ Tony Humphries,discogs:Garage House
+acidhouse,1,Sleezy D.,I've Lost Control,Trax Records,1986,2237,lJnqRCwPeSw,Often named as the first acid house record on vinyl,https://en.wikipedia.org/wiki/Acid_house
+acidhouse,2,Bam Bam,Spend The Night!,Westbrook Records,1988,2035,2FOoCdmRHRU,"Chicago acid in a darker mood, from the Westbrook label",discogs:Acid House
+acidhouse,3,808 State,Newbuild,Creed Records,1988,3551,SqiBQwF3BCY,Manchester answers Chicago with a whole album of acid,discogs:Acid House
+acidhouse,4,Paranoid London,Eating Glue,Paranoid London Records,2012,3541106,iUQjXUsgZ5E,"London brings back the old machines, still raw and simple",discogs:Acid House
+acidhouse,5,Tin Man,Neo Neo Acid,Absurd Recordings,2012,3670939,2TZWqDX2pDo,Acid slowed down and made melancholy,discogs:Acid House
+hiphouse,1,Tyree Cooper,Turn Up The Bass,D.J. International Records,1988,2614,NnJihhWs_m4,Kool Rock Steady raps; it claimed to be the first hip house on vinyl,https://en.wikipedia.org/wiki/Hip_house
+hiphouse,2,KC Flightt,She's Sexxxy,RCA,1988,59745,zrhHAQtoD-0,"A rapper over a house beat, on a major label by 1988",discogs:Hip-House
+hiphouse,3,Merlin,Born Free,Rhythm King,1988,227036,sHNDax-3lZ8,A young London rapper on the British side of the story,discogs:Hip-House
+hiphouse,4,Doug Lazy,Let The Rhythm Pump,Atlantic,1989,6275,f4cj-9itQEw,Deep-voiced rap over a hard house beat,discogs:Hip-House
+hiphouse,5,Deskee,"Dance, Dance",Black Out,1990,56433,kNWQCl84Bqs,Hip house reaches Germany,discogs:Hip-House
+hiphouse,6,Azealia Banks,1991,Interscope Records,2012,3673164,0oM_9ca8hxE,The style returns in Harlem; the same record holds 212,discogs:Hip-House
+latinhouse,1,Jesse Velez,Girls Out On The Floor,Trax Records,1985,2233,t_3iVeDxqbU,"One of the earliest records in the style, from Chicago",https://en.wikipedia.org/wiki/Latin_house
+latinhouse,2,House Of Gypsies,Sume Sigh Say,Freeze Records,1993,43969,MbXr7Ea-kK0,Todd Terry under another name; the Masters at Work mix is the one,https://en.wikipedia.org/wiki/Latin_house
+latinhouse,3,Ralphi Rosario,Da-Me-Lo,Wheel Records,1993,82772,Rwdte63wyn4,"A Chicago producer's record, counted among the classics of the style",https://en.wikipedia.org/wiki/Latin_house
+latinhouse,4,Sancocho,Tumba La Casa,Cutting Records,1996,531988,b3yBZCEtp3A,Party house in Spanish from the New York label Cutting,https://en.wikipedia.org/wiki/Latin_house
+latinhouse,5,Afro Medusa,Pasilda,Reverb Records,1999,780736,Ja0qaJTwuYU,A London trio with a Spanish singer; number one in America's clubs in 2000,https://en.wikipedia.org/wiki/Afro_Medusa
+latinhouse,6,Michel Cleis,La Mezcla,Cadenza,2009,1697863,jVw8hdhDDOo,A Swiss producer builds on recordings by Colombia's Totó la Momposina,https://en.wikipedia.org/wiki/Tot%C3%B3_la_Momposina
+tribalhouse,1,E-Culture,Tribal Confusion / Unification,Strictly Rhythm,1990,91191,eKuUClBf9Jk,"Josh Wink and King Britt start out, on New York's Strictly Rhythm",discogs:Tribal House
+tribalhouse,2,House Of Gypsies,Samba / Kool Life,Freeze Records,1992,42324,UdlUAjcNBJE,Todd Terry with hand drums and a carnival feel,discogs:Tribal House
+tribalhouse,3,Progetto Tribale,Volume 1,UMM,1992,46837,04sZqkQ16Ew,"The Italian take, on the Naples label UMM",discogs:Tribal House
+tribalhouse,4,Danny Tenaglia,Bottom Heavy,TRIBAL America,1994,43672,D2oV5C4Wj8U,"Low, heavy and hypnotic, by one of New York's leading DJs",discogs:Tribal House
+tribalhouse,5,Underground Sound Of Lisbon,So Get Up,TRIBAL America,1994,4150,h4yrBAz8DPo,"Lisbon takes the drums to the world, with a spoken voice nobody forgets",discogs:Tribal House
+tribalhouse,6,Chus & Ceballos,Echoes From Doruma,Stereo Productions,2003,190650,AUlNIt0LNPk,"Layer upon layer of percussion, by a duo from Madrid",discogs:Tribal House
+detroithouse,1,Rick Wilhite,Soul Edge,KDJ,1996,20958,q306-PZTaRs,A Detroit record shop owner turns old loops into slow-burning house,https://ra.co/reviews/6973
+detroithouse,2,Moodymann,Silentintroduction,Planet E,1997,1025,HN-VLcK3N_Y,"His first album, built from early singles: disco loops, jazz and talk",https://articles.roland.com/cant-kick-this-feeling-a-history-of-moodymann-and-kdj-records/
+detroithouse,3,Theo Parrish,Moonlight Music & You,Sound Signature,1997,4296,95W2Tu0F8cY,"Long, jazzy tracks with a restless beat, on his own new label",https://en.wikipedia.org/wiki/Theo_Parrish
+detroithouse,4,Omar-S,Thank You For Letting Me Be Myself,FXHE Records,2013,4402935,dT6GI8GlDNk,"Home-made Detroit house: raw drums, warm keys",https://factmag.com/2013/04/18/omar-s-thank-you-for-letting-me-be-myself-fact-review
+detroithouse,5,Kyle Hall,From Joy,Wild Oats,2015,7873378,zVgb6Ej7mOs,Recorded as a teenager in his father's basement on Joy Street,https://ra.co/reviews/18648
+italohouse,1,Black Box,Ride On Time,Out,1989,2025151,93QFmOFChpc,Piano and a giant voice: the best-known Italian house record,https://en.wikipedia.org/wiki/Italo_house
+italohouse,2,Key Tronics Ensemble,House Of Calypso,Irma CasaDiPrimordine,1989,390809,QsIfTfoWYxQ,"The soft, dreamy side of Italian house",discogs:Italo House
+italohouse,3,FPI Project,Rich In Paradise,No label,1989,184637,8PH4Ramd0yg,Piano house built on the song Going Back To My Roots,discogs:Italo House
+italohouse,4,MBG,This Is Paradise,Flying Records,1989,421213,wxs1ar3co0M,Floating house for the end of the night,discogs:Italo House
+italohouse,5,Jinny,Keep Warm,Italian Style Production,1991,105011,aLce9rH3LX8,Happy vocal house from the peak years of the Italian sound in Britain,https://en.wikipedia.org/wiki/Italo_house
+italohouse,6,Nexy Lanton,You Too,Line Music,1991,222113,c33-emke0VY,Less known: the deeper side of the same years,discogs:Italo House
+frenchhouse,1,Motorbass,Transphunk EP,Motorbass,1993,170448,Kz3nXB2bTEc,Filtered loops in Paris before the style had a name,discogs:French House
+frenchhouse,2,Le Knight Club,Santa Claus / Holiday On Ice,Crydamoure,1997,7677,T1Mk_7n9viE,Short disco loops from Guy-Manuel of Daft Punk and Eric Chedeville,discogs:French House
+frenchhouse,3,Stardust,Music Sounds Better With You,Roulé,1998,4087,FQlAEiCb8m0,"One filtered disco loop, one voice, one worldwide hit",discogs:French House
+frenchhouse,4,Cassius,1999,Virgin,1999,3455,RrU2DThhsZI,"The Paris sound as an album, full of funk samples",discogs:French House
+frenchhouse,5,Alan Braxe & Fred Falke,Running,Vulture Music,2000,2927,0nS0accElcA,Live bass and filters: French house at its most joyful,discogs:French House
+progressivehouse,1,Leftfield,Not Forgotten,Outer Rhythm,1990,4806,Sg_XIkx5Y30,Dub bass under house drums: often named as the starting point,https://en.wikipedia.org/wiki/Progressive_house
+progressivehouse,2,Supereal,Body Medusa,Guerilla,1991,199134,2TW45T8NVlo,An early single on Guerilla; hear the Leftfield remix,discogs:Progressive House
+progressivehouse,3,Spooky,Gargantuan,Guerilla,1993,194366,Y6LaweY7WCo,"A full album from Guerilla's best-known duo, deep and patient",discogs:Progressive House
+progressivehouse,4,Bedrock,For What You Dream Of...,Stress Records,1993,46258,vCW9c-M7sPw,"John Digweed and Nick Muir's first single as Bedrock, with a big vocal",discogs:Progressive House
+progressivehouse,5,Hernán Cattáneo,Deep Funk / Alone,Perfecto,2001,28019,0oTFTgFkPY4,"By a DJ from Buenos Aires: long, dark and smooth",discogs:Progressive House
+progressivehouse,6,Guy J,Esperanza,Bedrock Records,2008,1463664,1XvaE7LZmjA,"The slow build brought up to date, by a DJ from Israel",discogs:Progressive House
+electrohouse,1,Benny Benassi,Satisfaction,D:vision Records,2002,111415,4hFJW9Lc518,The buzzing bass that gave electro house its shape,https://en.wikipedia.org/wiki/Electro_house
+electrohouse,2,Tiga,You Gonna Want Me,Different,2005,533753,ylplzaKFmAI,Montreal brings a cool voice and a sense of pop,discogs:Electro House
+electrohouse,3,Tiefschwarz,Wait & See (Vinyl I),Fine.,2005,481734,iqGlrJUx9Xk,A German duo between club songs and rougher machines,discogs:Electro House
+electrohouse,4,Tocadisco,Music Loud / Crazy Cursor,Superstar Recordings,2006,723593,X2RY37yZ-YA,"German club electro house, loud and simple",discogs:Electro House
+electrohouse,5,Wolfgang Gartner,Fire Power / Latin Fever,Kindergarten,2009,17022978,6Np5RsGe-WU,Fast-cut synth riffs from the American side,discogs:Electro House
+electrohouse,6,Afrojack,Take Over Control,Wall Recordings,2010,2394885,TUoOcDGMgT4,Dutch house with the pop voice of Eva Simons,discogs:Electro House
+lofihouse,1,Delroy Edwards,4 Club Use Only,L.I.E.S. Records,2012,3830989,IJrg_uXAV3c,"Rust, hiss and a banging kick: New York roughness that led the way",https://en.wikipedia.org/wiki/Delroy_Edwards
+lofihouse,2,Mall Grab,Alone,Shall Not Fade,2015,7735165,G_KsII-FNNY,Dusty chords and a slow burn; the first release on Bristol's Shall Not Fade,https://conemagazine.com/review/review-mall-grab-alone-ep
+lofihouse,3,DJ Boring,Winona EP,E-Beamz,2016,9230648,ar9qA3WJInk,A film star's voice over hazy pads: the track the style is known by,https://www.stereofox.com/articles/everything-you-need-to-know-about-lo-fi-house/
+lofihouse,4,Ross From Friends,The Outsiders,Magicwire,2017,10628195,zKJdW07BR7U,Six tracks from London that go from crunchy house to something dreamier,https://fourfourmag.com/listen-brand-new-music-ross-friends-forthcoming-ep/
+lofihouse,5,DJ Seinfeld,Time Spent Away From U,Lobster Fury,2017,11092856,,His first album: diva samples and drums that sound dubbed off an old cassette,https://ra.co/reviews/21715
+minimal,1,Marc Houle,Restore,M_nus,2004,359978,U7qb-JoHbPc,"Dry, bouncing machine funk on Richie Hawtin's label",discogs:Minimal
+minimal,2,Mathew Jonson,Marionette,Wagon Repair,2005,407552,iWgXVbI5ZRw,A small melody winds and unwinds for minutes on end; from Canada,discogs:Minimal
+minimal,3,Bruno Pronsato,There's Galaxies Better,Hello? Repeat,2006,852386,nIHtg6aXzBc,"An American in the Berlin orbit: clicks, creaks and swing",discogs:Minimal
+minimal,4,Melchior Productions,Different Places,Perlon,2006,789128,0PYnRWl91eo,"Thomas Melchior on Perlon: warm, hushed and unhurried",discogs:Minimal
+minimal,5,Barem,Never Better Than Late,M_nus,2007,1144041,rHeTTgYebHA,"Buenos Aires meets Berlin: tight, light and precise",discogs:Minimal
+minimal,6,Margaret Dygas,Margaret Dygas,Perlon,2011,2958942,V6gCDYfFT5A,A whole album of small sounds and long shadows,discogs:Minimal
+microhouse,1,Matthew Herbert,Around The House,Phonography,1998,66555,H7YJD5NQ4K4,"Kitchen noises become grooves, with Dani Siciliano's voice",discogs:Microhouse
+microhouse,2,Isolée,Rest,Playhouse,2000,41840,qyIQKGViAus,"His first album: soft clicks, warm chords and small melodies that wander",https://en.wikipedia.org/wiki/Isol%C3%A9e
+microhouse,3,Luomo,Vocalcity,Force Tracks,2000,1356,OHeLZNZSbOs,Six long songs of chopped voices from Finland's Vladislav Delay,https://en.wikipedia.org/wiki/Microhouse
+microhouse,4,LoSoul,Belong,Playhouse,2000,19208,_OBAj38lxTk,Loops that hardly move and never let go,https://en.wikipedia.org/wiki/Microhouse
+microhouse,5,Jan Jelinek,Loop-Finding-Jazz-Records,~scape,2001,57942,6hIgBEXuQD8,Tiny fragments of old jazz records turned into warm haze,https://en.wikipedia.org/wiki/Microhouse
+microhouse,6,Akufen,Psychometry Vol. 3,Trapez,2002,32845,SqDxrBHx77M,Montreal's cut-up master: split-second samples made to dance,https://en.wikipedia.org/wiki/Microhouse
+minimaltechno,1,Robert Hood,Minimal Nation,Axis,1994,2386,wu3dSwwlsGc,The record that set the rules: a few sounds and no ornament,https://en.wikipedia.org/wiki/Minimal_techno
+minimaltechno,2,Ø,Metri,Sähkö Recordings,1994,41862,Gc4o6yiGlOk,"Finland's Mika Vainio works with pure tones, a pulse and silence",https://andrewryce.substack.com/p/futureproofing-4-then-and-now-the
+minimaltechno,3,DBX,Losing Control,Accelerate,1994,1592329,6Ek3H31xnbE,"One bouncing bassline and a murmured voice, and almost nothing else",https://ra.co/reviews/24402
+minimaltechno,4,Studio 1,Grün,Studio 1,1995,7443,FRJ6eOkqXgw,Cologne's series named after colours; this is the green one,discogs:Minimal Techno
+minimaltechno,5,Terrence Dixon,Minimalism II,Background,2000,8024,ert_RrKij88,"Detroit again, looser and stranger",discogs:Minimal Techno
+minimaltechno,6,Marcel Dettmann,MDR 02,Marcel Dettmann Records,2006,863794,7f10YiuZg-U,"Berlin's harder side: grey and stripped, on Dettmann's own label",discogs:Minimal Techno
+rominimal,1,Various artists,Taram EP,[a:rpia:r],2007,1055409,oeuKh3ITe-o,"An early [a:rpia:r] record, from the label at the heart of the scene",https://soundshelter.net/vinyl/dan-andrei-pete-inspirescu-rhadoo-tarem-ep
+rominimal,2,Petre Inspirescu,Tips,Cadenza,2007,1075691,283KGwfvzb4,Four tracks of eleven minutes or so that took the sound abroad,https://ra.co/reviews/4781
+rominimal,3,Cristi Cons,Traversa EP,Amphia,2011,3142303,9aPSnN3Shpw,"The first number on Amphia, by a cellist turned producer",https://xlr8r.com/features/cristi-cons-a-man-of-two-worlds/
+rominimal,4,Nu Zau,Pason / Deja Vu,Fear Of Flying,2012,3732416,Yee7sJ-50_8,"Bucharest's second wave: percussive, dry and funky",https://meoko.net/interviews/nu-zau-growing-up-in-bucharest-music-production-and-2014-exclusive-music
+rominimal,5,Ada Kaleh,Palatul de Cleștar,R & S Records,2017,10568436,ac4nb5g-aQc,"Organic layers over a rolling pulse, from Galați to Bucharest",https://xlr8r.com/news/ada-kaleh-next-on-rs-records/
+rominimal,6,Lizz,Endz025,Eastenderz,2018,12952046,zRhEMBA919U,"A later voice of the scene, on a London label",https://xlr8r.com/features/a-deep-dive-into-the-present-and-history-of-romanian-house-and-techno/
+techhouse,1,Animus Amor,And On,Plink Plonk,1994,54831,YbBVjqZc0Ww,"Mr. C's label, Detroit pads at a house pace: the style takes shape",https://www.beatportal.com/articles/60692-beatports-definitive-history-of-tech-house
+techhouse,2,Swag,Drum Hydraulics EP,Junior Boy's Own,1995,22518,3y3yWm8KM3o,Mid-1990s England: swinging drums and little else needed,discogs:Tech House
+techhouse,3,Terry Francis,Dubtown,Pagan,1997,7771,g0UL639Qnpg,"A resident of the Wiggle parties, deep and rolling",discogs:Tech House
+techhouse,4,Halo,Three To Tango,Tango Recordings,2000,7244,DuFXp3PGMd8,A darker American take with tribal drums; hear Primitive,https://www.beatportal.com/articles/60692-beatports-definitive-history-of-tech-house
+techhouse,5,Loco Dice,Carthago,Cocoon Recordings,2006,588227,ap-Tls3P2D0,"Germany stretches the style: long, dry and hypnotic",discogs:Tech House
+techhouse,6,Fisher,You Little Beauty,Catch & Release,2019,13612698,X4xF5ymdQG8,"The festival side, from Australia: one hook and a huge bassline",discogs:Tech House
+techno,1,Speedy J,Rise,Plus 8 Records,1991,5647,fFPtd8t2WdY,Rotterdam hears Detroit and answers on a Canadian label,discogs:Techno
+techno,2,Ken Ishii,Pneuma,R & S Records,1993,13863,NlNIJNwTTn8,"Strange, bright and playful machines from Japan",discogs:Techno
+techno,3,Jeff Mills,Very EP,Axis,1996,110,xEkPtVgSPAo,"Fast, bare and hypnotic, from a master of the drum machine",discogs:Techno
+techno,4,Laurent Garnier,The Man With The Red Face,F Communications,2000,694,4p_WxAA-OcQ,"France, a saxophone and a long climb that never lets go",discogs:Techno
+techno,5,Oscar Mulero,Learning To Be A Machine,Warm Up Recordings,2002,28616,TTyJ38Lic2U,"Madrid techno: dark, precise and made for long nights",discogs:Techno
+techno,6,Helena Hauff,Shatter Cone,Lux Rec,2014,6302049,yTDP7wF1bcA,"Hamburg, analogue machines and a rough acid edge",discogs:Techno
+detroittechno,1,Suburban Knight,The Groove,Transmat,1987,5974,i1xZPy6CldI,"Dark and sparse, on the label run by Derrick May",https://www.thirdbridgecreative.com/blog/the-best-detroit-techno
+detroittechno,2,Underground Resistance,Nation 2 Nation,Underground Resistance,1991,2113,fxlDn0uBLLs,"Jazz chords over drum machines, from Mike Banks and friends",https://en.wikipedia.org/wiki/Techno
+detroittechno,3,Kelli Hand,On A Journey,!K7 Records,1995,8160,kIbMA_I5zg8,"The first album by K-Hand, called the First Lady of Detroit Techno",https://radioamor.substack.com/p/high-tech-soul-15-songs-that-define
+detroittechno,4,Paperclip People,Floor,Planet E,1996,12865,kfxKZqoeg8A,"Carl Craig under another name, riding one long bassline",https://radioamor.substack.com/p/high-tech-soul-15-songs-that-define
+detroittechno,5,Octave One,Black Water,430 West,2000,3043,vTWvnK6lmMw,"The Burden brothers' biggest record; the video plays its other track, Untold",https://en.wikipedia.org/wiki/Octave_One
+detroittechno,6,Juan Atkins,Borderland,Tresor,2013,4674784,7Vt5QY9gfbg,"Juan Atkins, often called the originator of techno, with Moritz von Oswald",https://en.wikipedia.org/wiki/Juan_Atkins
+acid,1,Hardfloor,TB Resuscitation,Harthouse,1993,27172,DVcBOtct8eo,Several 303s woven together: Germany's great acid album,discogs:Acid
+acid,2,Emmanuel Top,Ecsta - Deal,Attack Records,1994,2159,Iuiov5cBFwM,A French record that builds for minutes around one 303 line,discogs:Acid
+acid,3,Woody McBride,Rattlesnake,Magnetic North,1994,1105336,PYVL8UMh-Pg,Raw acid from one of the American Midwest's rave producers,discogs:Acid
+acid,4,D.O.M.,Acid War,Stay Up Forever,1994,31663,PgzmydKU9Go,"London's squat-party sound, on the Stay Up Forever label",discogs:Acid
+acid,5,Roy Of The Ravers,2 Late 4 Love,Acid Waxa,2015,7010790,Db4Otx2ykCo,British acid with a tender side,discogs:Acid
+acid,6,Boston 168,Acid Morning,Enemy Records,2015,6956645,XDXNJpZsHEA,A Turin duo bring back the early 1990s spirit,discogs:Acid
+bleeptechno,1,Unique 3,Jus' Unique,10 Records,1990,358771,_Qn4tBPnhbY,"The Bradford group behind an early bleep landmark, on a full album",https://www.factmag.com/2013/07/22/the-20-best-bleep-records-ever-made/
+bleeptechno,2,LFO,LFO,Outer Rhythm,1990,20977,C3VTlaOZu00,"Leeds teenagers, a talking machine and bass that shakes the room",https://en.wikipedia.org/wiki/Bleep_techno
+bleeptechno,3,Ital Rockers,Ital's Anthem,Bassic,1990,24625,yfq2cmwI71Q,"Leeds again, with the weight of a reggae sound system",https://www.factmag.com/2013/07/22/the-20-best-bleep-records-ever-made/
+bleeptechno,4,Sweet Exorcist,Clonk,Warp Records,1990,20831,,Sheffield: Cabaret Voltaire's Richard H. Kirk and DJ Parrot,discogs:Bleep
+bleeptechno,5,Neal Howard,Indulge,Network Records,1990,49580,HzYhn0b6T04,"An American cousin, picked up by Birmingham's Network label",discogs:Bleep
+bleeptechno,6,Rhythmatic,Nu-Groove,Network Records,1991,294901,KRMkNstTZk8,"Network's own bleep act, lighter on its feet",discogs:Bleep
+belgiantechno,1,Frank De Wulf,The B-Sides Volume One,Music Man Records,1990,2472,ss0Yyg0jJzI,"In Ghent, new beat's producers turn up the speed",https://en.wikipedia.org/wiki/Frank_De_Wulf
+belgiantechno,2,CJ Bolland,Ravesignal III,R & S Records,1991,32793,_GV6kz9GXPA,Hear Horsepower: hard drums and a riff that charges ahead,https://en.wikipedia.org/wiki/CJ_Bolland
+belgiantechno,3,T99,Nocturne,Who's That Beat?,1991,18214,xyFfySRBj6Y,"The follow-up to Anasthasia: big stabs, a singer and a rap",https://en.wikipedia.org/wiki/T99
+belgiantechno,4,Second Phase,Mentasm,R & S Records,1991,8905,1nW_rPGHTI8,"Two Americans on R&S, and a swarming synth that became a rave signature",https://en.wikipedia.org/wiki/Belgian_hardcore_techno
+belgiantechno,5,Digital Orgasm,Startouchers,Trance Mission,1992,34720,lO-uZH221Rg,"From Praga Khan and Maurice Engelen's circle, more playful",https://en.wikipedia.org/wiki/Digital_Orgasm
+ambienttechno,1,Aphex Twin,Selected Ambient Works 85-92,Apollo,1992,1545313,Xw5AiRVqfqk,"The album that opened the door for many: soft, hazy, still rhythmic",https://en.wikipedia.org/wiki/Ambient_techno
+ambienttechno,2,B12,Electro-Soma,Warp Records,1993,8703767,jTh-cYrVIcI,London duo on Warp: Detroit melancholy for the living room,https://en.wikipedia.org/wiki/Ambient_techno
+ambienttechno,3,The Higher Intelligence Agency,Reform,Beyond,1994,635,8Ajaj-m442Y,"Birmingham's gentle machines, with a mix by The Irresistible Force",https://en.wikipedia.org/wiki/Ambient_techno
+ambienttechno,4,Biosphere,Seti Project,Apollo,1994,51606,UeU-aNIybIE,Cold Norwegian air and a steady pulse; also on the album Patashnik,https://en.debaser.it/biosphere/patashnik/review
+ambienttechno,5,Tournesol,Kokotsu,Apollo,1994,116928,HNvM8mnPy44,"A Danish duo's long, dark drift, on Apollo",https://en.debaser.it/tournesol/moonfunk/review
+ambienttechno,6,Voices From The Lake,Voices From The Lake,Prologue,2012,3391790,ktchdWjwVMM,Italy's Donato Dozzy and Neel make an album that flows as one,https://ra.co/reviews/10529
+dubtechno,1,Basic Channel,Q 1.1,Basic Channel,1993,2164,PqefjKZpSr0,"Chords dissolve in echo, and in Berlin a style is born",discogs:Dub Techno
+dubtechno,2,Vainqueur,Elevation,Chain Reaction,1996,7501,Sa2dNWDYiYU,"One chord, endlessly moving, from the Chain Reaction label",discogs:Dub Techno
+dubtechno,3,Monolake,Hongkong,Chain Reaction,1997,652,s6-ZXdiyk6I,Field recordings from Hong Kong folded into slow pulses,discogs:Dub Techno
+dubtechno,4,Andy Stott,Hostile,Modern Love,2007,1132643,sDFakg-rjW4,Manchester adds weight and grit to the Berlin echo,discogs:Dub Techno
+dubtechno,5,Yagya,Rigning,Sending Orbs,2009,1611805,YrXdF2BrBqA,"From Iceland: the title means rain, and it sounds like it",discogs:Dub Techno
+dubtechno,6,Topdown Dialectic,Vol. 2,Peak Oil,2019,14164572,JnXd-3Xdhlk,"An unnamed producer, blurred and restless, on a US label",discogs:Dub Techno
+deeptechno,1,Dave Angel,In Flight Entertainment,Blunted,1994,28357,mdKDqjDSU_E,"Early depth from a London DJ, still made for dancing",discogs:Deep Techno
+deeptechno,2,Future Beat Alliance,Mode 2,Void Records,1996,119217,zPtjMEEAb5o,"British techno turned inward, close to electro and ambient",discogs:Deep Techno
+deeptechno,3,Theorem,Recoil,M_nus,2000,2149,eEYsFdFv4Zg,Dub space and small sounds from the Minus label in Canada,discogs:Deep Techno
+deeptechno,4,HVL,Across The Sun EP,Housewax,2013,4761727,utFP5IGHeD8,"From Tbilisi, Georgia: soft pads over a patient, rolling beat",discogs:Deep Techno
+deeptechno,5,Luigi Tozzi,Deep Blue: Volume 2,Hypnus Records,2016,8621349,FGHO3GGe7DM,"Slow, watery and patient, from Rome to a Swedish label",discogs:Deep Techno
+deeptechno,6,Primal Code,2099 Saga,Hypnus Records,2021,20999962,cZeOI4yx2H0,"A later Italian duo on Hypnus, all pulse and atmosphere",discogs:Deep Techno
+hardtechno,1,D.A.V.E. The Drummer,Hydraulix 1,Hydraulix,1999,11999,tMHqxD4v2f8,"London acid techno energy, first record on his own label",discogs:Hard Techno
+hardtechno,2,Chris Liebing,The Real Schranz (Part 3),CLAU,2000,14592,i3k_apljKIg,The German sound that took the name Schranz,discogs:Schranz
+hardtechno,3,DJ Rush,My Palazzo,Beatdisaster Records,2003,179333,6IkGQr3Q-2A,A Chicago DJ at home in the German hard scene,discogs:Schranz
+hardtechno,4,PET Duo,Hammer Sweet Hammer EP,Combat Skill,2005,452153,qQg0m4BYMFA,"Two Brazilians, fast loops and no pause for breath",discogs:Hard Techno
+hardtechno,5,Sven Wittekind,Seven Deadly Sins,T:Classixx,2007,1061992,U9Dla3KdXzU,Schranz at its densest: grim themes and relentless loops,discogs:Hard Techno
+hardtechno,6,Klangkuenstler,Weltschmerz,Outworld,2021,18104350,S8E3azKj-Yo,The recent revival: huge kicks and a melancholy mood,discogs:Hard Techno
+industrialtechno,1,Final Cut,Deep In 2 The Cut,Full Effect Records,1989,64844,3Qg823J_szw,Jeff Mills and Anthony Srock bring industrial noise to Detroit,https://en.wikipedia.org/wiki/Industrial_techno
+industrialtechno,2,British Murder Boys,Learn Your Lesson,Counterbalance,2003,141768,-oEqbtgfpfo,"Surgeon and Regis together: broken, heavy and very loud",https://xlr8r.com/news/surgeon-and-regis-to-release-debut-british-murder-boys-album/
+industrialtechno,3,Ancient Methods,First Method,Ancient Methods,2007,994951,f2TOQVhuYHo,"Four untitled tracks from Berlin, dark and grinding",https://xlr8r.com/podcasts/podcast-539-ancient-methods/
+industrialtechno,4,Orphx,Traces EP,Sonic Groove,2011,2897593,2XGIu168HlA,A Canadian duo brings its noise past to the dance floor,https://orphx.bandcamp.com/track/density-current
+industrialtechno,5,Paula Temple,Colonized,R & S Records,2013,4568639,PuriyWZt9uM,"A siren-like bass and slamming drums, on the label R&S",https://ra.co/reviews/12950
+melodictechno,1,Recondite,Hinterland,Ghostly International,2013,5090676,O-LEt25uWFY,"A quiet Bavarian album: small melodies, muted beats",https://magneticmag.com/2020/01/album-review-recondite-dwell/
+melodictechno,2,Mind Against,Strange Days,Life And Death,2014,6584777,JDplc6-VwXs,"Two brothers from Milan, moody synths over a steady kick",https://dancingastronaut.com/2017/12/mind-against-announces-new-afterlife-ep-days-gone/
+melodictechno,3,Agents Of Time,Magma,Ellum Audio,2016,8169717,QakP-h-JrNs,By one of the Italian groups that set the style going,https://www.6amgroup.com/sit-back-relax-this-is-your-guide-to-melodic-techno/
+melodictechno,4,Tale Of Us,Monument,Afterlife,2017,10857229,n0AL2h0DWzg,"Made with the producer Vaal, by the pair who founded Afterlife",https://en.wikipedia.org/wiki/Tale_of_Us
+melodictechno,5,Stephan Bodzin,Boavista,Afterlife,2021,19936486,vzq4mUiX24k,"Bremen synth player, one tune that keeps opening up",https://www.whenwedip.com/2021/10/review-stephan-bodzin-boavista/
+freetekno,1,Spiral Tribe,Tecno Terra,Butterfly Records,1993,34018,7nmlk7wDfXg,The London crew whose exile carried free parties to France,discogs:Freetekno
+freetekno,2,Ixindamix,Sequencer Fuk'd Up,Self-released,1997,462490,T2s6smgNECk,Self-released acid by a woman from the Spiral Tribe family,discogs:Freetekno
+freetekno,3,69db,Herb & Technology,Perce~Oreille,1997,136310,lxmtsudiv0I,"A live machine player from Spiral Tribe, loose and raw",discogs:Freetekno
+freetekno,4,Crystal Distortion,Enima Tekno,Labrat Audiochemicals,1999,151199,GgFKkDcIs0c,"Another Spiral Tribe member: quick, bright and hypnotic",discogs:Freetekno
+freetekno,5,Suburbass,La Revanche Des Machines,Kronic Records,2001,29413,BNWXrsGmaqU,"The harder French side, with kicks close to hardcore",discogs:Freetekno
+freetekno,6,Guigoo,Tu Tiens A La Vie?,Undergroundtekno,2018,12276771,r5_-nzuPu-E,"The French scene two decades on, still rough and joyful",discogs:Freetekno
+trance,1,The Visions Of Shiva,Perfect Day,MFS,1992,56355,V6sCSWfLzp0,"Paul van Dyk with Cosmic Baby in Berlin, near the start of it all",discogs:Trance
+trance,2,Sven Väth,L'Esperanza,Eye Q Records,1993,129278,S7tJWuZBfnU,"Frankfurt DJ Sven Väth in a gentle, sunlit mood",discogs:Trance
+trance,3,Robert Miles,Children...,DBX Records,1995,57844,7d2byrOnyP4,The Italian piano tune that took trance into the charts,https://en.wikipedia.org/wiki/Trance_music
+trance,4,Art Of Trance,Easter Island,Platipus,1999,24821,MM_f6r22DQc,"British trance named after a far-off place, melodic and steady",discogs:Trance
+trance,5,Rank 1,Such Is Life,ID&T,2001,15233,0GiWRk_i9s4,The Dutch sound: a big melody built for big rooms,discogs:Trance
+trance,6,Aly & Fila,Khepera,FSOE Recordings,2009,3421222,lqCaOMH8idg,An Egyptian duo at the uplifting end of the style,discogs:Trance
+goatrance,1,Transwave,Datura,Trans'Pact Productions,1994,163008,YQfb72_mY5I,From France: acid lines that twist for minutes on end,discogs:Goa Trance
+goatrance,2,Hallucinogen,Twisted,Dragonfly Records,1995,41400,XbwPB5umEz4,"Simon Posford's first album under this name, dense and playful",discogs:Goa Trance
+goatrance,3,Astral Projection,Trust In Trance,TIP Records,1996,41508,kRCAlKQ4Gd8,"Israel makes the style its own, with soaring melodies",discogs:Goa Trance
+goatrance,4,Etnica,Alien Protein,Blue Room Released,1996,33088,a8amJHRj8Jw,"Italian group, many melodies woven at full speed",discogs:Goa Trance
+goatrance,5,Prana,Primal Orbit E.P.,Matsuri Productions,1996,58794,6Pmlcei1-TE,Japanese DJ Tsuyoshi Suzuki links Tokyo and London,discogs:Goa Trance
+goatrance,6,Khetzal,Corolle,Suntrip Records,2005,551261,F3i9LCfE0LU,"The 2000s revival, faithful to the old melodies",discogs:Goa Trance
+psychedelictrance,1,X-Dream,Radio,Blue Room Released,1998,33693,yS256e8aZcI,"Dry and hypnotic, from Hamburg; it shaped much of what followed",discogs:Psy-Trance
+psychedelictrance,2,Infected Mushroom,B.P.Empire,YoYo Records,2001,212534,QJSZiJBm2yY,The Israeli duo at their most intricate and restless,discogs:Psy-Trance
+psychedelictrance,3,1200 Mics,1200 Micrograms,TIP.World,2002,59154,5kom6v1jNkM,Each track is named after a mind-altering substance,discogs:Psy-Trance
+psychedelictrance,4,Kindzadza,13 Dimension Connection,Insomnia Records,2005,392935,AMaXYVk1z4o,"Dark and very fast, from the Moscow scene",discogs:Psy-Trance
+psychedelictrance,5,Burn In Noise,Passing Clouds,Alchemy Records,2008,1366875,d8Q8lani0BM,Brazilian full-on: a rolling bassline under squelching leads,discogs:Psy-Trance
+psychedelictrance,6,Astrix,He.art,HOM-Mega Productions,2016,8335524,PgjmrA0_MOc,"Modern Israeli psytrance, wide, clear and tuneful",discogs:Psy-Trance
+progressivetrance,1,Union Jack,Cactus / Morning Glory,Platipus,1994,15311,PumCinkGdMI,"An early Platipus record, from the label that helped shape the style",discogs:Progressive Trance
+progressivetrance,2,Blue Amazon,The Javelin,S3,1997,46757,z1T_2ZIrVbw,"A British album of long, patient pieces that shift by degrees",discogs:Progressive Trance
+progressivetrance,3,Bedrock,Heaven Scent / Life Line,Bedrock Records,1999,14070,keKPJhnegjY,"The first record on John Digweed's own label, made with Nick Muir",discogs:Progressive Trance
+progressivetrance,4,Deepsky,Stargazer EP,City Of Angels,1999,54094,Lpgdz2JWAns,"An American take on the style, on the label that launched The Crystal Method",https://en.wikipedia.org/wiki/The_Crystal_Method|discogs:Progressive Trance
+progressivetrance,5,Airwave,Trilogique,Bonzai Trance Progressive,2007,1261041,RlAm4yO9cqE,"A long, unhurried Belgian journey for late in the night",discogs:Progressive Trance
+progressivetrance,6,Markus Schulz,Perfect,Coldharbour Recordings,2008,2784948,k6pFWMcPCzI,"Deeper and darker, with a voice, from the Coldharbour label",discogs:Progressive Trance
+hardtrance,1,Spicelab,Quicksand EP,Harthouse,1992,17601,UWcH_6AVBmw,"Acid lines and heavy kicks from Frankfurt, by Oliver Lieb",discogs:Hard Trance
+hardtrance,2,Yves Deruyter,III,Bonzai Records,1993,104841,tZYuoHZ2-jk,"Holds Rave City, a Belgian favourite on the Bonzai label",https://en.wikipedia.org/wiki/Hard_trance|https://en.wikipedia.org/wiki/Yves_Deruyter
+hardtrance,3,Committee,Trance Line,MD Records,1994,304394,9q0nC-MKtQo,A Spanish chart hit: number three there in January 1995,https://en.wikipedia.org/wiki/Hard_trance
+hardtrance,4,DJ Scot Project,U,Overdose,1995,55399,SDBTP9D0zAs,A German DJ pares hard trance down to one big riff,discogs:Hard Trance
+hardtrance,5,Trance Generators,The Temple Of Trance,Anthem,2000,136280,T4pAvYy1A9A,Italy joins in: a stern melody over a galloping kick,discogs:Hard Trance
+hardtrance,6,Yoji Biomehanika,Never End,Headline,2003,128797,BWOchFuMufw,"A Japanese producer at the fast, bright end of the style",discogs:Hard Trance
+vocaltrance,1,Chakra,Home,WEA,1997,60851,I2qXsOJ8Rnk,"A British landmark of 1997, with the voice of Kate Cameron",https://www.armadamusic.com/news/the-100-best-vocal-trance-classics-1997-2011
+vocaltrance,2,OceanLab,Clear Blue Water,Captivating Sounds,2001,14509,t_OTVdVFpGU,"Justine Suissa's voice over an unhurried, wide-open build",https://www.armadamusic.com/news/the-100-best-vocal-trance-classics-1997-2011
+vocaltrance,3,Conjure One,Tears From The Moon,Nettwerk America,2002,117966,j4HHdDWmkoc,Sinéad O'Connor sings; Tiësto's remix carried it to dance floors,https://www.armadamusic.com/news/the-100-best-vocal-trance-classics-1997-2011
+vocaltrance,4,Andain,Beautiful Things,Black Hole Recordings,2003,250036,pup8VFriH1g,"From San Francisco, sung by Mavie Marcos; hear the Gabriel & Dresden mix",https://www.armadamusic.com/news/the-100-best-vocal-trance-classics-1997-2011|https://en.wikipedia.org/wiki/Andain
+vocaltrance,5,Armin van Buuren,Burned With Desire,United Recordings,2004,586688,HahwZ2g2ndo,"Justine Suissa again, on one of the best-known songs of the style",https://www.armadamusic.com/news/the-100-best-vocal-trance-classics-1997-2011
+vocaltrance,6,"Cerf, Mitiska & Jaren",You Never Said,Soundpiercing,2008,1467740,FtWmQKaI1po,"American singer Jaren over a clean, driving melody",https://www.armadamusic.com/news/the-100-best-vocal-trance-classics-1997-2011
+neotrance,1,Kaito,Hundred Million Light Years,Kompakt,2006,642417,5u39pIVew44,"A Japanese producer brings open, glowing trance chords to Kompakt",https://ra.co/reviews/3664
+neotrance,2,James Holden,The Idiots Are Winning,Border Community,2006,809602,ozFOR2g7yIA,"The build-ups of trance, cut into tiny broken pieces",https://ra.co/reviews/4135
+neotrance,3,The Field,From Here We Go Sublime,Kompakt,2007,936428,-jfRsIoTC4c,"Tiny loops, some cut from old pop songs, blurred until they glow",https://en.wikipedia.org/wiki/From_Here_We_Go_Sublime
+neotrance,4,Lorenzo Senni,Persona,Warp Records,2016,9339653,M2AEex59eVM,Trance with the drums taken out: only the leads and the tension,discogs:Neo Trance
+neotrance,5,Dovs,Acid Test 014,Acid Test,2019,13533732,6R6YOdm07Rw,A soft acid line that turns slowly under wide chords,discogs:Neo Trance
+neotrance,6,Kölsch,The Great Consumer,Kompakt Exklusiv,2020,15405107,CaWFvt9Qvus,"A Danish producer with a slow, melancholy build",discogs:Neo Trance
+hardcore,1,Mescalinum United,Planet Core Productions Special Double AA Side,Industrial Strength Records,1991,18055,RY-EqW-TnfE,"Holds We Have Arrived, often called the first hardcore techno track",https://en.wikipedia.org/wiki/Hardcore_(electronic_dance_music_genre)
+hardcore,2,Manga Corps,War Dancer,IST Records,1995,97339,r-4hHOUMavc,"French hardcore by Manu Le Malin and Dr Macabre, on a New York label",https://industrialstrengthrecords.bandcamp.com/album/manga-corps
+hardcore,3,Nasenbluten,The Brick Shithouse E.P.,Industrial Strength Records,1996,20606,MBq5Bova8lU,"Newcastle, Australia: fast, rough and full of ironic samples",discogs:Speedcore
+hardcore,4,Hellfish & Producer,No More Rock N Roll,Deathchant,1998,57801,-onASXyccHk,British hardcore that borrows its breaks and cuts from hip hop,https://planet.mu/releases/constant-mutation-mixed/
+hardcore,5,Dr. Peacock,Trip Around The World,Peacock Records,2016,13736919,ype6UfGujQo,"The Dutch face of frenchcore: very fast, yet full of melody",https://nl.wikipedia.org/wiki/Dr._Peacock
+gabber,1,Euromasters,Amsterdam Waar Lech Dat Dan?,Rotterdam Records,1992,75153,,Rotterdam mocks Amsterdam on the first Rotterdam Records 12-inch,discogs:Gabber
+gabber,2,Chosen Few,Freedom,Mokum Records,1993,21104,gDhoj05fdcA,"An early record on Mokum, the Amsterdam label",discogs:Gabber
+gabber,3,Wedlock,Acid Rain,Ruffneck Records,1994,21904,0GgTrNWUPaY,"DJ Ruffneck under another name, dark and dramatic",discogs:Gabber
+gabber,4,The Stunned Guys,Element 1,Traxtorm Records,1998,24368,OuupMHYavLQ,"Italy answers the Dutch with its own label, Traxtorm",discogs:Gabber
+gabber,5,Neophyte,Number One Fan,Neophyte Records,1999,21155,S7ZlxIAt0Ww,The first record on the Rotterdam group's own label,discogs:Gabber
+gabber,6,Angerfist,Mutilate,Masters Of Hardcore,2008,1291095,ZXDgRmhKfi4,"The next generation: cleaner sound, even harder kicks",discogs:Gabber
+happyhardcore,1,SMD,#1,SMD,1993,40662,0W9iy7znuNc,The first of Slipmatt's own series: breakbeats and pianos,discogs:Happy Hardcore
+happyhardcore,2,Ultra-Sonic,Arpeggio,Clubscene Records,1993,81877,JhjuiOwE1Cw,Scotland liked its raves fast and bouncy; the video is the other side,discogs:Happy Hardcore
+happyhardcore,3,Hixxy,Toy Town,Essential Platinum,1995,97695,_C45hxT4yv4,Toy sounds and a singalong: the style in one record,discogs:Happy Hardcore
+happyhardcore,4,Critical Mass,Dancing Together,Pengo Records,1995,209203,HQ-S8hkwvjU,"The Dutch version, all smiles over a straight kick",discogs:Happy Hardcore
+happyhardcore,5,Force & Styles,Heart Of Gold,United Dance Recordings,1996,148615,YBQmV2zZK5o,The duo that gave the scene its big vocal anthems,discogs:Happy Hardcore
+happyhardcore,6,S3RL,Weekend / Into Overdrive / Pretty Rave Girl,Relentless Vinyl,2008,1398220,hQEL8FVlfQY,An Australian keeps the style alive for a new generation,discogs:Happy Hardcore
+hardstyle,1,DJ Zany,Be On Your Way,Fusion Records,2002,119590,5rTLt4iaRZ4,"Early Dutch hardstyle, still close to hard trance",discogs:Hardstyle
+hardstyle,2,Tatanka,Kick It Hard,DJ's United Records,2003,389123,0grvWrAWfb0,"The Italian side of the early years, blunt and bouncing",discogs:Hardstyle
+hardstyle,3,Blutonium Boy,Hardstyle Instructor,Blutonium Records,2003,149645,v7Rj-v3adYw,"From Germany, the off-beat bass that marked the first wave",discogs:Hardstyle
+hardstyle,4,Headhunterz,The Sacrifice / D-Tuned,Scantraxx Special,2006,747723,90pC9-y_Jvw,The Dutch sound turns darker and more detailed,discogs:Hardstyle
+hardstyle,5,DJ Coone,Traveling,Dirty Workz,2011,2970022,66cew4e5JFw,"Big melodies over a pitched, distorted kick, from Belgium",discogs:Hardstyle
+hardstyle,6,Wildstylez,Run With The Wolves,Art Of Creation,2019,13114004,ftRTkqq8XKU,Festival hardstyle with a sung hook,discogs:Hardstyle
+ukhardhouse,1,Tony De Vit,Don't Ever Stop / Bring The Beat Back,TdV Records,1998,91541,WyvskGZJDP8,By the Trade resident who shaped the whole sound,discogs:Hard House
+ukhardhouse,2,Ian M,Dreamer,Tidy Trax,1999,32444,sMCL4kmWNP8,"Dreamy but tough, on Tidy Trax, a pillar of the scene",discogs:Hard House
+ukhardhouse,3,OD404,9 Bar,Kaktai Records,1999,74918,jSSMRXnLHXM,"Heavy bass and no frills, from the harder end of the scene",discogs:Hard House
+ukhardhouse,4,Rachel Auburn,Bass Keeps Pumpin',Rachel Auburn Records,2000,92541,l1ISwLuRuN4,"A fashion designer turned DJ, on her own label",discogs:Hard House
+ukhardhouse,5,BK,Revolution,Nukleuz,2002,66287,SZRsuvWxFzQ,"A Nukleuz anthem, halfway to hard trance",discogs:Hard House
+ukhardhouse,6,Blackout Crew,BBBBounce,All Around The World,2007,1109554,ZwUmj03Yy2w,"The northern cousin, donk, with rapping and a grin",discogs:Donk
+breaks,1,Frankie Bones,Volume 3 (Dope Breaks For D.J.'s),Underworld Records,1989,116506,KNcTPAtRccY,Cut-up breaks from Brooklyn that British ravers took to heart,discogs:Breaks
+breaks,2,Rabbit In The Moon,Phases Of An Out-Of-Body Experience,Hardkiss,1994,43113,r-1K4iY4XIs,"Florida group with long, trippy breakbeats on a San Francisco label",discogs:Breakbeat
+breaks,3,DJ Icey,Beats-A-Rockin,Zone Records,1995,158429,8IFhJnBw5rg,"Orlando breaks: electro bass under quick, funky drums",discogs:Breakbeat
+breaks,4,DJ Baby Anne,Trippin On The Bass / Kitten,Zone Records,1996,248139,b4Spg-WNCiA,"More from Orlando, by one of the scene's best-known women DJs",discogs:Breaks
+breaks,5,Hybrid,Symphony,Distinct'ive Records,1996,105655,A4E70tK1GLQ,A Welsh group sets breakbeats under sweeping strings,discogs:Breakbeat
+breaks,6,Bicep,Glue,Ninja Tune,2017,11079518,1ZapePrpX64,A Belfast duo look back at rave through a broken beat,discogs:Breaks
+breakbeathardcore,1,Genaside II,Narra Mine,Hardcore Urban Music,1991,60561,5w63kym-45E,"Brixton crew: soul vocal, rap energy and heavy bass at rave speed",https://www.factmag.com/2012/06/03/20-best-hardcore/|https://en.wikipedia.org/wiki/Genaside_II
+breakbeathardcore,2,Urban Shakedown,Some Justice / Ruff Justice,Urban Shakedown,1991,37547,zOAjAPdKlzY,"Made on two Amiga home computers, then a British top 40 hit in 1992",https://en.wikipedia.org/wiki/Urban_Shakedown
+breakbeathardcore,3,Acen,Trip II The Moon Part.. 2,Production House,1992,13349,ED8Wnxx5kZY,"Film strings, sped-up voices and huge breaks from Production House",https://www.factmag.com/2012/06/03/20-best-hardcore/|https://en.wikipedia.org/wiki/Trip_II_the_Moon
+breakbeathardcore,4,Phuture Assassins,Future Sound E.P,Suburban Base Records,1992,79790,2koaW18Vm1I,Reggae touches and buzzing synths on Suburban Base,https://www.factmag.com/2012/06/03/20-best-hardcore/
+breakbeathardcore,5,The Criminal Minds,Baptised By Dub,World Beat Corporation,1992,32035,q1EVT2c7RVU,Milton Keynes hip hop crew bring their cuts and samples to the rave,https://en.wikipedia.org/wiki/The_Criminal_Minds
+breakbeathardcore,6,Foul Play,Finest Illusion / Screwface,Section 5,1993,33017,w6AGtmItJVU,"Melodic hardcore with a soul heart, on the edge of jungle",https://www.factmag.com/2012/06/03/20-best-hardcore/
+jungle,1,Leviticus,Burial,Philly Blunt Records,1994,186014,wCXjWG44i8g,Rolling breaks and deep bass under a soulful voice,discogs:Jungle|https://en.wikipedia.org/wiki/Jungle_music
+jungle,2,Dead Dred,Dred Bass,Moving Shadow,1994,6341,pEbqmsrIKvs,One warped bassline that many producers went on to copy,discogs:Jungle|https://en.wikipedia.org/wiki/Jungle_music
+jungle,3,Remarc,R.I.P.,Suburban Base Records,1995,27286,-LTTlqHncco,Drum breaks cut to ribbons by a master of the edit,discogs:Jungle|https://en.wikipedia.org/wiki/Jungle_music
+jungle,4,Splash,Babylon / Heaven,Dee Jay Recordings,1995,72427,QHoTS1YJu3s,"A reggae voice riding hard, tightly chopped breaks",discogs:Jungle
+jungle,5,Coco Bryce,Night On Earth,Fresh 86,2019,13536199,Rf7_PsjkYPs,A Dutch producer shows the old sound still has new stories,discogs:Jungle
+jungle,6,Tim Reaper,Cityscapes EP,Lobster Theremin,2020,15965451,kXZOp5dQdZ8,London producer who carries the mid-1990s sound into 2020,discogs:Jungle
+drumandbass,1,Goldie,Timeless,Metalheadz,1995,3182540,Usqwy2-E4SE,"A whole album on a grand scale, with strings and voices",discogs:Drum n Bass
+drumandbass,2,Photek,The Hidden Camera,Science,1996,6299,jlhZzhkPVOg,"Hushed and exact: jazz bass, ride cymbals and drums cut like glass",discogs:Drum n Bass
+drumandbass,3,Krust,Soul In Motion,Full Cycle Records,1997,834,M-tJ6ZbH3xI,"Bristol at its deepest: one long, slowly shifting groove",discogs:Drum n Bass
+drumandbass,4,Shapeshifter,Real Time,Kog Transmissions,2001,176841,UMZ10s2lNP4,"A New Zealand band out of jazz school, with keys, dub and soul",https://en.wikipedia.org/wiki/Shapeshifter_(band)|discogs:Drum n Bass
+drumandbass,5,Seba & Paradox,Last Goodbye / Stone Cold,Paradox Music,2005,482996,oUccAcydh0E,Swedish and British producers: live-sounding breaks and a sad song,discogs:Drum n Bass
+drumandbass,6,Instra:mental,Watching You / Tramma,Nonplus Records,2009,1892244,vWFN8iaMwK0,"Slow-feeling, spacious and tender: the genre stripped back",discogs:Drum n Bass
+atmosphericjungle,1,LTJ Bukem,Demon's Theme / A Couple Of Beats,Good Looking Records,1992,1462,EFUZ5xe3HCk,"Where Bukem began: rough breaks under soft, drifting strings",https://www.thevinylfactory.com/features/an-introduction-to-ltj-bukem-in-10-records
+atmosphericjungle,2,Omni Trio,Vol 3 - Renegade Snares,Moving Shadow,1993,29755,wKPlj4PkQZw,"Piano and rushing breaks from Robert Haigh, working alone",https://en.wikipedia.org/wiki/Omni_Trio
+atmosphericjungle,3,A Guy Called Gerald,Black Secret Technology,Juice Box,1995,22168,BD-0hScHwc8,A Manchester producer turns jungle into a humid dream world,https://en.wikipedia.org/wiki/Black_Secret_Technology
+atmosphericjungle,4,PFM,One & Only,Looking Good Records,1995,9659,FPZ7zYHxoHM,"A scrap of voice and a hypnotic bassline, on a Bukem label",https://resonantfutures.substack.com/p/bukem-and-conrad-essential-mix-30
+atmosphericjungle,5,Big Bud,Infinity + Infinity,Good Looking Records,1999,9646,PUITLgGMAjA,"A warm, jazz-tinted album from the Good Looking label",https://ink19.com/1999/11/magazine/music-reviews/lhjgrm-big-bud
+atmosphericjungle,6,ASC,Ideasthesia,Veil,2021,17457034,_AmuJACtmsg,"The mid-1990s sound taken up again, a generation later",https://ultimae.com/asc-ideasthesia-veil/
+neurofunk,1,Nasty Habits,Shadow Boxing (The Remix) / March,31 Records,1997,1124,oK4lyLPo1uk,"Doc Scott's cold, stiff groove: neurofunk taking shape",https://www.thewire.co.uk/in-writing/essays/the-wire-300_simon-reynolds-on-the-hardcore-continuum_5_neurofunk-drum_n_bass-versus-speed
+neurofunk,2,Ed Rush & Optical,Funktion / Naked Lunch,V Recordings,1998,1758,8i8-M1jH1Os,"The duo who set the pattern: clean sound, twisting bass",https://www.thewire.co.uk/in-writing/essays/the-wire-300_simon-reynolds-on-the-hardcore-continuum_5_neurofunk-drum_n_bass-versus-speed|https://en.wikipedia.org/wiki/Neurofunk
+neurofunk,3,Konflict,Messiah / Beckoning,Renegade Hardware,2000,391800,HK5j6nv3Ujg,"A dark hit by a Glasgow duo; first out in 2000, pressed again in 2005",https://en.wikipedia.org/wiki/Konflict
+neurofunk,4,Black Sun Empire,Driving Insane (Album Sampler),Black Sun Empire Recordings,2004,226864,YjELswK0xHQ,Dutch trio: big riffs and machine-like drums,https://en.wikipedia.org/wiki/Black_Sun_Empire
+neurofunk,5,Noisia,Stigma / Crank,Vision Recordings,2009,1603540,P-79K8nMkHY,Dutch trio known for bass sounds sculpted in fine detail,https://en.wikipedia.org/wiki/Noisia|https://en.wikipedia.org/wiki/Neurofunk
+neurofunk,6,Mefjus,Manifest,Vision Recordings,2018,11968511,voP04JcsqpA,An Austrian producer's album of razor-sharp modern neurofunk,https://en.wikipedia.org/wiki/Mefjus
+liquidfunk,1,Marcus Intalex & ST Files,How You Make Me Feel / Neptune,31 Records,1999,1129,e4imUOY-wZw,"Warm vocal loop over rolling drums, from Manchester",https://mixmag.net/feature/best-late-90s-drum-n-bass-andy-c-metalheadz-ram-records-jungle
+liquidfunk,2,Calibre,Mystic / Feelin,Creative Source,2000,3712,q5CnwMfCFPA,"Belfast producer, Fabio's label: the soft touch of early liquid",https://mixmag.net/feature/best-late-90s-drum-n-bass-andy-c-metalheadz-ram-records-jungle|https://en.wikipedia.org/wiki/Calibre_(musician)
+liquidfunk,3,London Elektricity,My Dreams,Hospital Records,2001,6337,BfOIOfDs_qY,Chicago house singer Robert Owens over Hospital Records drums,https://en.wikipedia.org/wiki/London_Elektricity
+liquidfunk,4,DJ Marky & XRS,LK 'Carolina Carol Bela',V Recordings,2002,3124941,VgyLQYDqzVI,Two Brazilians turn a Jorge Ben and Toquinho song into a drum and bass hit,https://mixmag.net/feature/best-vocal-liquid-dnb-calibre-high-contrast-hospital-records-metalheadz|https://en.wikipedia.org/wiki/LK_(song)
+liquidfunk,5,Lenzman,Caught Up / The Blues,Spearhead Records,2007,1100955,WdOXcb6rllI,"Early record by a Dutch producer: jazzy, light and deep",https://mixmag.net/feature/the-15-best-late-00s-liquid-drum-bass-tracks
+liquidfunk,6,Netsky,Moving With You,Hospital Records,2010,2370772,-xAw_ZR5YkI,"Young Belgian producer with bright, song-like liquid",https://mixmag.net/feature/best-vocal-liquid-dnb-calibre-high-contrast-hospital-records-metalheadz
+breakcore,1,Christoph De Babalon,"If You're Into It, I'm Out Of It",Digital Hardcore Recordings (DHR),1997,25243,H3-_4Vo2KDc,"A bleak German album: slow dread, then drums at full tilt",discogs:Breakcore
+breakcore,2,DJ Scud,Ambush!,Rephlex,2003,125550,7eb4Qnb_5ZU,Ragga voices and breaks pushed into full distortion,discogs:Breakcore
+breakcore,3,Bong-Ra,Old-Skool Armageddon,Death$ucker Records,2004,257838,i8UqE-oJoIk,Dutch producer who ties breakcore to old rave and jungle,discogs:Breakcore
+breakcore,4,Shitmat,Full English Breakfest,Planet Mu,2004,330807,J6zqld6-rzU,"Comic, frantic cut-ups of rave and jungle on Planet Mu",discogs:Breakcore
+breakcore,5,Venetian Snares,Rossz Csillag Alatt Született,Planet Mu,2005,408024,H28YlOrnTaA,"Classical strings against racing drums, from a Canadian producer",discogs:Breakcore
+breakcore,6,Machine Girl,Gemini,Orange Milk Records,2015,7250286,ix4-4UEEdF8,American act mixing old rave breaks with footwork speed,discogs:Breakcore
+bigbeat,1,Monkey Mafia,Blow The Whole Joint Up,Heavenly,1995,106941,UrR9X84nWWs,Dub bass and heavy drums on an early big beat single,discogs:Big Beat
+bigbeat,2,Death In Vegas,Dirt,Concrete,1996,596918,owdzR7LwQOU,"Rock guitar, dub bass and a slow, dirty drum loop",discogs:Big Beat
+bigbeat,3,The Chemical Brothers,Dig Your Own Hole,Virgin,1997,9131,iTxOKsyZ0Lw,The album that opens with Block Rockin' Beats,discogs:Big Beat
+bigbeat,4,Bentley Rhythm Ace,Bentleys Gonna Sort You Out! / Run On The Spot,Parlophone,1997,128686,UMBg6xQKOms,The playful side: junk-shop samples over a fat drum loop,discogs:Big Beat
+bigbeat,5,The Crystal Method,Vegas,Outpost Recordings,1997,2742,0hJZR_hinI0,A Las Vegas duo gives the sound an American accent,discogs:Big Beat
+bigbeat,6,Boom Boom Satellites,7 Ignitions,R & S Records,1998,50556,f6aWYVvzfpY,A Tokyo group pushes big beat towards rock and noise,discogs:Big Beat
+nuskoolbreaks,1,Freq Nasty,Move Back,Botchit & Scarper,1999,107990,ykH6xOWaI70,Ragga and hip hop flavours on the Botchit & Scarper label,https://en.wikipedia.org/wiki/FreQ_Nasty|https://en.wikipedia.org/wiki/Nu_skool_breaks
+nuskoolbreaks,2,Uberzone & Rennie Pilgrem,Black Widow,Thursday Club Recordings (TCR),2000,26274,HOtTPpiUjT0,"California meets London on a deep, rolling groove",https://ukf.com/read/top-10-breaks-classics/|https://en.wikipedia.org/wiki/Nu_skool_breaks
+nuskoolbreaks,3,NuBreed,Welcome,Zero Tolerance Recordings,2000,113913,2--73U3u9Gw,"An Australian trio's slower-burning, club-minded breaks",https://en.wikipedia.org/wiki/Nu_skool_breaks
+nuskoolbreaks,4,Ils,No Soul,Marine Parade,2002,43061,UmPKyRi3K4k,"Dark, detailed breaks on Adam Freeland's Marine Parade label",https://en.wikipedia.org/wiki/Nu_skool_breaks|https://en.wikipedia.org/wiki/Ils_(producer)
+nuskoolbreaks,5,Adam Freeland,We Want Your Soul,Maximise Profit,2003,197654,qBEc7PMt8JE,A robot voice mocks consumer life over a fat electro beat,https://en.wikipedia.org/wiki/Adam_Freeland|https://en.wikipedia.org/wiki/Nu_skool_breaks
+ukgarage,1,Tuff Jam,The Experience EP,Fifty First Recordings,1995,127392,H7sD-p3Z4f8,By two early promoters of the London sound,discogs:UK Garage
+ukgarage,2,24Hour Experience,Part Three: Deep Dub Essentials,Nice 'N' Ripe,1996,26130,u_35dTRGSF8,The producer Grant Nelson gives American garage a British push,discogs:UK Garage
+ukgarage,3,Nu-Birth,Anytime,Nu Jak Recordings,1996,69140,NXgpXwSH2Mg,A sung garage favourite with a bouncing bass,discogs:UK Garage
+ukgarage,4,Smokin Beats,Dreams,Smokin Beats,1996,26913,MajYjjzTHec,"Warm, soulful and close to its New York roots",discogs:UK Garage
+ukgarage,5,Todd Edwards,Full On (Volume 1),i! Records,2001,40999,HDXkrS8zud0,A New Jersey producer whose cut-up voices shaped the UK sound,discogs:UK Garage
+ukgarage,6,H Two O,What's It Gonna Be,Hard2Beat Records,2008,1225282,SVcS_LtOzqo,"Bassline, the northern English branch, reaches the pop charts",discogs:Bassline
+speedgarage,1,CJ Bolland,Sugar Is Sweeter,Internal,1996,231330,Hf_qo5JoJrw,"Armand Van Helden's New York remix, an early model for the sound",https://en.wikipedia.org/wiki/Speed_garage
+speedgarage,2,Double 99,Ripgroove,Ice Cream Records,1997,214975,7woM3Xs28u8,"The British hit that fixed the sound, with the voice of Top Cat",https://en.wikipedia.org/wiki/Speed_garage
+speedgarage,3,Gant,All Night Long / Sound Bwoy Burial,Nu Jak Recordings,1997,69190,zxd0IUbTdaM,"The duo 187 Lockdown under another name, with a dub mix",discogs:Speed Garage
+speedgarage,4,Serious Danger,Deeper (ISB/Wildcat Remixes),Fresh,1997,53624,NYxua67c-ks,One of the tunes that took the sound into the UK charts in 1997,https://en.wikipedia.org/wiki/Speed_garage
+speedgarage,5,Big Ang,Episode 1,Reflective Records,2002,323245,fiLlner_5mw,"The sound lives on in 2002, five years after its chart peak",discogs:Speed Garage
+2-stepgarage,1,Dem 2,Destiny (Sleepless),Locked On,1997,174720,tsN92IKElBI,An Essex duo turn a chopped voice into rhythm; an early blueprint,https://www.thewire.co.uk/in-writing/essays/the-wire-300_simon-reynolds-on-the-hardcore-continuum-series_6_two-step-garage_1999_|https://en.wikipedia.org/wiki/2-step_garage
+2-stepgarage,2,Shanks & Bigfoot,Sweet Like Chocolate,Chocolate Boy Recordings,1998,26129,QQhjRHDVFo8,The sweet pop side: a UK number one in 1999,https://www.thewire.co.uk/in-writing/essays/the-wire-300_simon-reynolds-on-the-hardcore-continuum-series_6_two-step-garage_1999_|https://en.wikipedia.org/wiki/Sweet_like_Chocolate
+2-stepgarage,3,MJ Cole,Crazy Love,Talkin' Loud,2000,147677,4QMA2WGvtmQ,"Skipping drums, soft keys and Elisabeth Troy's voice: elegant London garage",https://en.wikipedia.org/wiki/Crazy_Love_(MJ_Cole_song)|discogs:UK Garage
+2-stepgarage,4,Wookie,Wookie,S2S Recordings,2000,716491,zAH8h3BaEKY,"A first album of heavy, broken basslines, with Lain's soulful voice",https://en.wikipedia.org/wiki/Battle_(song)|discogs:UK Garage
+2-stepgarage,5,Sweet Female Attitude,Flowers,WEA,2000,4362416,NqQHhJLcuhU,Sunship's mix turned a ballad into a 2-step favourite,https://ra.co/reviews/24457
+grime,1,Wiley,Eskimo,Wiley Kat Records,2002,320262,,Icy synths and hollow bass: the blueprint for grime,discogs:Grime|https://en.wikipedia.org/wiki/Grime_music
+grime,2,Danny Weed,Creeper,Roll Deep Recordings,2002,1301651,C33Yxir3ylY,"A lean, creeping riff on Roll Deep's own label",discogs:Grime|https://en.wikipedia.org/wiki/Grime_music
+grime,3,Dizzee Rascal,Boy In Da Corner,XL Recordings,2003,178341,YH0KWX2a8zY,"A teenager from Bow, a Mercury Prize and no compromise",discogs:Grime
+grime,4,Lady Sovereign,Ch Ching (Cheque 1 2),Casual Records,2004,312482,-PtRzqKjCDw,"A quick, cheeky MC from north-west London",discogs:Grime
+grime,5,Terror Danjah,Gremlinz (The Instrumentals 2003-2009),Planet Mu,2009,1950991,uboKTWbQdmo,Instrumentals from 2003 to 2009: grime for listening closely,discogs:Grime
+grime,6,Kahn,Chevy / Thief In The Law,Bandulu Records,2013,4589641,Mp-oMsZ9iBE,Bristol grime with a dub sound system behind it,discogs:Grime
+dubstep,1,Skream,Midnight Request Line / I,Tempa,2005,561478,lcMAbnZy8l8,The tune that carried dubstep out of South London,discogs:Dubstep|https://en.wikipedia.org/wiki/Dubstep
+dubstep,2,Loefah,Root / The Goat Stare,DMZ,2005,583469,kfjOHHB4Pi8,"Half-speed drums and almost nothing but bass, on DMZ",discogs:Dubstep
+dubstep,3,Pinch,Qawwali,Planet Mu,2006,634060,rc85cGTlKLY,"Deep bass and a South Asian mood, from Bristol",discogs:Dubstep
+dubstep,4,Goth-Trad,Cut End,Deep Medi Musik,2007,962700,sa-zbXQZQ40,Japanese producer on Mala's Deep Medi label: weight and space,discogs:Dubstep
+dubstep,5,Joker,Purple City,Kapsize,2009,1791894,SGkcB6-ZzdU,Bright synths and G-funk colours from Bristol,discogs:Dubstep
+dubstep,6,Gantz,Witch Blues EP,Deep Medi Musik,2015,6799299,272PgMYQTuc,A Turkish producer bends the beat into strange new shapes,discogs:Dubstep
+ukfunky,1,Apple,De Siegalizer / Dutty Dance,Slimting Recordings,2008,1409644,TNEDfnnRetU,"Two very simple, very catchy tunes from the first days of the scene",https://djmag.com/longreads/uk-funky-isn-t-back-it-never-left
+ukfunky,2,Crazy Cousinz,Bongo Jam (I Love To Play My Bongos),Self-released,2008,1550356,HY9olcN1Plk,"The pop side: congas, a singalong and a big club hit",https://djmag.com/longreads/uk-funky-isn-t-back-it-never-left
+ukfunky,3,Lil Silva,Seasons / Funky Flex,Self-released,2008,1576376,ckizoS_V_8Y,"Tough, empty and all about the drums",https://djmag.com/longreads/uk-funky-isn-t-back-it-never-left
+ukfunky,4,Donae'o,Party Hard,My-ish,2009,14937740,CHH81CCFcH8,A singer and producer turns the beat into a party song,https://djmag.com/longreads/uk-funky-isn-t-back-it-never-left
+ukfunky,5,Cooly G,Narst / Love Dub,Hyperdub,2009,1819366,mm-ASfM7Dd8,"Deeper and dreamier, close to broken beat and dub",discogs:UK Funky
+ukfunky,6,Funkystepz,Trouble EP,Hyperdub,2012,3424574,RAI3fAgnoow,"Later and heavier, with the bass turned up",discogs:UK Funky
+futuregarage,1,Burial,Ghost Hardware,Hyperdub,2007,993736,FmHz9V_fTOE,"Broken voices, crackle and shuffling drums: the mood that began it",https://en.wikipedia.org/wiki/Burial_(musician)
+futuregarage,2,Whistla,Heaven / Rollerball,Ox Rider Records,2008,1293730,gjZ55A75sD4,By the DJ who gave future garage its name,https://en.wikipedia.org/wiki/Future_garage|https://ra.co/reviews/9509
+futuregarage,3,Clubroot,Clubroot,LoDubs,2009,1820416,ZAdffSXrgYI,"Slow, misty bass music by a producer from St Albans",https://en.wikipedia.org/wiki/Clubroot_(musician)
+futuregarage,4,Phaeleh,Fallen Light,Afterglo,2010,2530295,J2OCSWF7sAw,"A Bristol producer's warm, wide album with guest voices",https://en.wikipedia.org/wiki/Phaeleh
+futuregarage,5,Sully,Carrier,Keysound Recordings,2011,3149779,O0ylkzDFwwU,Garage shuffle with some Chicago footwork in the mix,https://thequietus.com/quietus-reviews/sully-carrier-review/
+futuregarage,6,Sepalcure,Pencil Pimp,Hotflush Recordings,2011,3211076,dA91Hu0lkF8,Two New York producers with their own view of the London sound,https://en.wikipedia.org/wiki/Sepalcure
+bassmusic,1,Ramadanman,Glut / Tempest,Hemlock Recordings,2010,2255570,cUrYMxhZo30,"Sparse drums and deep bass, between dubstep and techno",discogs:Bass Music
+bassmusic,2,Cooly G,Up In My Head / Phat Si,Hyperdub,2010,2405240,bIaGkwq2xGQ,"South London singer and producer: soft voice, UK funky swing",discogs:Bass Music
+bassmusic,3,James Blake,Order / Pan,Hemlock Recordings,2011,2975302,cnnGVs7vBnw,"James Blake before the songs: low, slow and nearly empty",discogs:Bass Music|https://en.wikipedia.org/wiki/UK_bass
+bassmusic,4,Objekt,Objekt #2,Objekt,2011,2901211,L4ADk7_-0x4,"Berlin producer with precise, playful drum programming",discogs:Bass Music
+bassmusic,5,Dengue Dengue Dengue!,Siete Raíces,Enchufada,2016,8755528,fXnK4AE0v1Q,A duo from Lima joins Latin rhythm and heavy bass,discogs:Bass Music
+bassmusic,6,Flore,Rituals,POLAAR,2021,19652503,WjpPx9Jq3-4,French producer: drums and bass with a ritual mood,discogs:Bass Music
+ska,1,Folkes Brothers,Oh Carolina / I Met A Man,Buster Wild Bells,1960,4123270,nUAwTln7HtI,Rasta hand drums on a landmark early single; the video is its B-side,https://en.wikipedia.org/wiki/Oh_Carolina
+ska,2,Prince Buster,Madness Is Gladness / Toothache,Prince Buster Voice Of The People,1963,14105444,EZC6Ot1MLP0,The song that gave the band Madness its name,discogs:Ska
+ska,3,Don Drummond,Man In The Street / You Are My One Love,Studio One,1964,3601786,jsrsZxv36aw,"The Skatalites' trombonist, brooding and brilliant",discogs:Ska
+ska,4,Millie Small,My Boy Lollipop,Fontana,1964,5336191,HKP7nDaj-Wo,The cheerful single that took ska around the world,discogs:Ska
+ska,5,The Selecter,On My Radio,Two-Tone Records,1979,381858,MJ7ifuDVHl0,Ska returns from Coventry with the speed of punk; the video is the B-side,discogs:Ska
+ska,6,Hepcat,Right On Time,Hellcat Records,1997,1451748,pZYxTwgg1X0,California goes back to the easy swing of the 1960s,discogs:Ska
+rocksteady,1,Alton Ellis & The Flames,Rock Steady / Wall Street Shuffle,Treasure Isle,1967,3602080,jOMXP30hpBo,The song that carries the name of the dance and the style,https://en.wikipedia.org/wiki/Rocksteady
+rocksteady,2,The Techniques,Queen Majesty,Treasure Isle,1967,3675355,mwPcpcJ_eVM,"High, tender harmonies on a song by the Impressions",https://en.wikipedia.org/wiki/Rocksteady
+rocksteady,3,Phyllis Dillon,Don't Stay Away / Lara's Theme,Treasure Isle,1967,3510620,5rRLUWh6XBk,"One of the style's great women, light and clear",discogs:Rocksteady
+rocksteady,4,The Paragons,On The Beach / Sweet And Gentle,Treasure Isle,1967,5342989,j6fzc221bzY,"An invitation to a party by the sea, in close harmony",discogs:Rocksteady
+rocksteady,5,Dandy Livingstone,Rudy A Message To You / Till Death Do Us Part,Ska Beat,1967,1614030,D_zsgEqOOFk,Made in London; the Specials sang it again in 1979,discogs:Rocksteady
+rocksteady,6,Ken Boothe,Mr Rock Steady,Studio One,1967,5398095,hnG8N1EO1FA,A rich soul voice at Studio One,discogs:Rocksteady
+reggae,1,Toots & The Maytals,Funky Kingston,Dragon,1973,1078894,FB-DgI7wM1Y,"Gospel fire and soul from Toots Hibbert, a great early voice",https://en.wikipedia.org/wiki/Funky_Kingston
+reggae,2,Burning Spear,Old Marcus Garvey,Island Records,1975,1353114,eOFGJkOT3_w,"Roots reggae: horns, a deep chant and a lesson in history",discogs:Roots Reggae
+reggae,3,Janet Kay,I Do Love You,D-Roy Records,1978,2160490,2Cd3whO0VUw,"Lovers rock, the romantic style that London named",discogs:Lovers Rock
+reggae,4,Steel Pulse,Handsworth Revolution,Island Records,1978,515207,A3LFvaAD2-Y,"Roots reggae from Birmingham, named after a local district",https://en.wikipedia.org/wiki/Handsworth_Revolution
+reggae,5,Gregory Isaacs,Night Nurse,Island Records,1982,455030,FE7lgCGQ48I,"A cool, pleading voice over a silky band",discogs:Lovers Rock
+reggae,6,Lucky Dube,Prisoner / War And Crime,Gallo GRC,1989,10595472,1Z3sVa9SJkI,South Africa sings its own reggae in the last years of apartheid,discogs:Reggae
+dub,1,Keith Hudson,Pick A Dub,Mamba,1974,2585873,2yeUNutuc14,One of the first dub albums: drums and bass to the front,https://en.wikipedia.org/wiki/Pick_a_Dub
+dub,2,Augustus Pablo,King Tubbys Meets Rockers Uptown,Yard Music,1976,1789565,XlUuCMqbS6c,Pablo's melodica floats through King Tubby's mix,discogs:Dub
+dub,3,Creation Rebel,Starship Africa,4D Rhythms,1980,1834972,tTImFv98qUI,Dub sent into space by the London producer Adrian Sherwood,discogs:Dub
+dub,4,Scientist,Scientist Rids The World Of The Evil Curse Of The Vampires,Greensleeves Records,1981,59828,937GFSXbcb0,"King Tubby's pupil in a playful mood, with a horror-film theme",discogs:Dub
+dub,5,Mad Professor,Dub Me Crazy !!,Ariwa,1982,183256,t6JuVxfabYg,"South London studio play, the start of a long series",discogs:Dub
+dub,6,Iration Steppas,Kilimanjaro,Iration Steppa,1995,487624,_8DcEi_8hlA,"Leeds sound system dub, digital and thunderous",discogs:Dub
+dancehall,1,Sister Nancy,"One, Two",Techniques,1982,1166807,wA8LkEqVOj0,The first lady of the deejays; the album that holds Bam Bam,discogs:Dancehall
+dancehall,2,Yellowman,Zungguzungguguzungguzeng,Arrival,1983,576817,XOTsFRzHdIM,"A star of the early 1980s, playful and sharp",discogs:Dancehall
+dancehall,3,Tenor Saw,Ring The Alarm,Techniques,1985,1366392,CDEGGuoDTfI,A haunting voice over the old Stalag rhythm,discogs:Dancehall
+dancehall,4,Cutty Ranks,The Stopper,Fashion Records,1990,604994,TNuxYVDYFnI,"A commanding voice, released by the London label Fashion",discogs:Ragga
+dancehall,5,Lady Saw,Darnest Things,Digital-B,1995,3290006,35dTJU-_4K0,"Blunt and funny, from the singer known as the Queen of Dancehall",discogs:Dancehall|https://en.wikipedia.org/wiki/Lady_Saw
+dancehall,6,Sean Paul,Get Busy,Atlantic,2003,736480,oPQ3o14ksaM,Handclap rhythm Diwali takes the genre around the world,discogs:Ragga
+minimalism,1,Terry Riley,In C,Columbia Masterworks,1968,6776471,XRaa34E8tXQ,Short phrases over one steady pulse: the piece that opened the door,https://en.wikipedia.org/wiki/In_C
+minimalism,2,Charlemagne Palestine,Strumming Music,Shandar,1974,724980,TGN21a5T9oY,"One piano, two notes to begin with, and the overtones take over",https://blogthehum.com/2017/04/05/on-the-long-awaited-reissue-of-charlemagne-palestines-strumming-music/
+minimalism,3,Steve Reich,Octet ∙ Music For A Large Ensemble ∙ Violin Phase,ECM Records,1980,285074,6xEMBmS36f8,"Three bright, pulsing pieces: a fine way into Reich's patterns",discogs:Minimalism
+minimalism,4,Mkwaju Ensemble,Mkwaju,Better Days,1981,1575726,I0RmNKkwkGo,Tokyo percussionists bring marimbas and African rhythm to the idea,https://www.soundohm.com/product/mkwaju-lp-1
+minimalism,5,Philip Glass,Glassworks,CBS,1982,7441037,6Stu7h7Qup8,Six short pieces written with the record listener in mind,https://en.wikipedia.org/wiki/Glassworks_(composition)
+minimalism,6,Simeon ten Holt,Canto Ostinato,Donemus,1984,1958176,SOZEZc_OGM4,"The Dutch classic for four pianos, in its 1984 concert recording",https://en.wikipedia.org/wiki/Canto_Ostinato
+drone,1,Tony Conrad,Outside The Dream Syndicate,Caroline Records,1973,521825,zLydr_pd5yg,"One violin drone and one beat for each long side, with Faust",https://en.wikipedia.org/wiki/Outside_the_Dream_Syndicate
+drone,2,Pauline Oliveros,Accordion & Voice,"Lovely Music, Ltd.",1982,946820,5j-1sIPInQY,"Two long pieces made of breath, reeds and her own voice",https://hhv-mag.com/review/pauline-oliveros-accordion-voice/?lang=en
+drone,3,Éliane Radigue,Jetsun Mila,"Lovely Music, Ltd.",1987,608957,DtB3bFQ0u_0,A Tibetan yogi's life told by one slowly changing synthesizer,discogs:Drone
+drone,4,Phill Niblock,Four Full Flutes,Experimental Intermedia Foundation,1990,415670,4RsbAlFOXfw,Layered flutes held so close together that the air seems to beat,discogs:Drone
+drone,5,Sunn O))),Black One,Southern Lord,2005,535757,LXWy5RpQ1Rs,"The same idea with guitars and amplifiers, black as metal gets",discogs:Drone
+drone,6,Sarah Davachi,Vergers,Important Records,2016,9430824,f98UDbZ8uYw,A Canadian composer sets synthesizer beside violin and voice,discogs:Drone
+berlinschool,1,Klaus Schulze,Moondawn,Brain,1976,515988,Xp2xpfWV6IM,"Two long journeys: sequencer, synthesizers and live drums",https://en.wikipedia.org/wiki/Moondawn
+berlinschool,2,Tangerine Dream,Stratosfear,Virgin,1976,13738444,f3hueHdzYSI,A clear way in: sequencers with tunes and guitar,discogs:Berlin-School
+berlinschool,3,Michael Hoenig,Departure From The Northern Wasteland,Warner Bros. Records,1978,6493058,N2w2PXkr1ws,"Bright, patient patterns that slowly change shape",discogs:Berlin-School
+berlinschool,4,Baffo Banfi,Hearth,Innovative Communication,1981,403465,Frt88-3diHE,An Italian keyboard player on Klaus Schulze's label,discogs:Berlin-School
+berlinschool,5,Bernd Kistenmacher,Head-Visions,Cosmic Sound Production,1986,792786,MN97gyULr7E,A younger Berlin player keeps the style alive in the 1980s,discogs:Berlin-School
+berlinschool,6,Node,Node,Deviant Records,1995,15617,N34dt0gTexM,A British quartet returns to giant modular synthesizers,discogs:Berlin-School
+newage,1,Steven Halpern,Spectrum Suite,SRI Records,1976,3099532,3LAbqHbArvU,Soft electric keyboard tones made for rest: a founding record,discogs:New Age
+newage,2,Edward Larry Gordon,Celestial Vibration,SWN,1978,1532957,RiRaIhrju4g,Shimmering electric zither by the man later known as Laraaji,discogs:New Age
+newage,3,Kitaro,Oasis,Canyon,1979,7838956,iryVZaHcdWE,"Gentle synthesizer melodies from Japan, before The Silk Road",discogs:New Age
+newage,4,Pauline Anna Strom,Trans-Millenia Consort,Ether Ship Records,1982,1933657,FPxC7VHpD5w,"A blind Californian synthesist's first record, strange and tender",discogs:New Age
+newage,5,Joanna Brouk,The Healing Touch,Hummingbird Productions,1986,2539360,eDU9Fy7JCk0,"A home-released cassette, two long pieces for complete calm",discogs:New Age
+newage,6,Enya,Orinoco Flow (Sail Away),WEA,1988,1763735,LTrk4X9ACtw,Stacked voices take the sound to the top of the British chart,discogs:New Age
+ambient,1,Brian Eno,Ambient 1 (Music For Airports),Polydor,1979,125776,LKZ3fGR2SDY,The album that gave the music its name,https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports
+ambient,2,Steve Roach,Structures From Silence,Fortuna Records,1984,1788453,AsIjyJvhR9A,"Long, breathing synthesizer chords from the United States",discogs:Ambient
+ambient,3,Hiroshi Yoshimura,Green,AIR Records Inc.,1986,596555,Jx7CyMZVhHY,"Small, clear melodies from Japan, fresh as a garden",discogs:Ambient
+ambient,4,Biosphere,Substrata,Origo Sound,1997,48519,SeYwURO5Bu8,"Cold air, distant sounds and wide spaces from Norway",discogs:Ambient
+ambient,5,Stars Of The Lid,The Tired Sounds Of Stars Of The Lid,Kranky,2001,53252,-bc37fU36Vk,"Strings and guitars stretched into slow, glowing waves",discogs:Ambient
+ambient,6,Grouper,Ruins,Kranky,2014,6238494,iplcc2GepEM,"A piano, a quiet voice and the sounds of the room",discogs:Ambient
+darkambient,1,Nocturnal Emissions,Spiritflesh,Earthly Delights,1988,215700,RXmQEgSPZAE,"Harmonium, chimes and animal sounds, an early landmark of the style",https://www.rushhour.nl/record/vinyl/spiritflesh
+darkambient,2,Thomas Köner,Permafrost,Barooni,1993,173056,rQ5Vl0UeKjM,"Low, frozen sound from a German artist, almost without movement",discogs:Dark Ambient
+darkambient,3,Lustmord,The Place Where The Black Stars Hang,Side Effects,1994,91283,nwgIvVCuAKg,"Deep space as a single vast echo, by a Welsh pioneer",discogs:Dark Ambient
+darkambient,4,Lull,Cold Summer,Sentrax,1994,155999,u0cJ_Nb36yM,Napalm Death's former drummer turns to near silence,discogs:Dark Ambient
+darkambient,5,raison d'être,Enthraled By The Wind Of Lonelienes,Cold Meat Industry,1994,126095,PXW7xysL6xg,Sweden's Cold Meat Industry label at its most solemn,discogs:Dark Ambient
+darkambient,6,Kammarheit,The Starwheel,Cyclic Law,2005,445623,JwH89uyzXCU,"A softer, more melancholy Swedish record from the next generation",discogs:Dark Ambient
+balearic,1,Elkin & Nelson,Jíbaro,CBS,1974,3661769,4yimy9-6HTU,"Latin drums and funk from 1974, later played by DJ Alfredo at Amnesia",https://i-d.co/article/the-birth-of-balearic/
+balearic,2,Tullio De Piscopo,Stop Bajon,Bagaria,1984,212778,l6oN9mLpp1w,"Sunny Italian pop from a drummer, on many Balearic lists",https://thevinylfactory.com/features/way-of-the-sun-an-introduction-to-the-true-balearic-sound-in-20-records
+balearic,3,Wally Badarou,Chief Inspector,Island Visual Arts,1985,1129667,JaHAp2C4-YA,"Breezy and light-footed, by a keyboard player of the Compass Point All Stars",https://thevinylfactory.com/features/way-of-the-sun-an-introduction-to-the-true-balearic-sound-in-20-records
+balearic,4,The Art Of Noise,Moments In Love,ZTT,1985,34597,vScoKuG3tw0,Slow and dreamlike; Alfredo played it at Amnesia,https://testpressing.org/magazine/alfredo-an-interview
+balearic,5,A Man Called Adam,Barefoot In The Head,Big Life,1990,33985,aLCz7OhUy0M,British house made for the sunset,https://thevinylfactory.com/features/way-of-the-sun-an-introduction-to-the-true-balearic-sound-in-20-records
+balearic,6,Mark Barrott,Sketches From An Island,International Feel Recordings,2014,5870076,Rz44DkW7uxo,"The same unhurried spirit, thirty years later",discogs:Balearic
+ambienthouse,1,The Orb,A Huge Ever Growing Pulsating Brain That Rules From The Centre Of The Ultraworld,WAU! Mr. Modo Records,1989,90312,Buli7T1e5JQ,A twenty-minute single from the chill-out room that began it all,https://en.wikipedia.org/wiki/Ambient_house
+ambienthouse,2,Quadrophenia,Paradise,New Age,1989,110323,E68WUFP6VzA,"The Italian version: warm, sung and dreamy",https://en.wikipedia.org/wiki/Ambient_house
+ambienthouse,3,808 State,Pacific,ZTT,1989,3493,Tv0UiQ5n7SM,Manchester house with a drifting saxophone,https://en.wikipedia.org/wiki/Ambient_house
+ambienthouse,4,Space,Space,KLF Communications,1990,147123,06Bt3SUeEUo,A slow tour of the planets by Jimmy Cauty of the KLF,discogs:Ambient House
+ambienthouse,5,Sun Electric,O'locco,WAU! Mr. Modo Recordings,1990,70956,TyjC8I8lqLk,A Berlin group on the Orb's own label,discogs:Ambient House
+ambienthouse,6,The Irresistible Force,Flying High,Rising High Records,1992,116868,iV1Ig3MWqq4,"Mixmaster Morris, a chill-out pioneer, on his first album",https://en.wikipedia.org/wiki/Ambient_house
+downtempo,1,Kruder & Dorfmeister,G-Stoned,G-Stone Recordings,1993,12832087,Q9gH0QyqhE0,"The Vienna duo's first EP, all smoke, dub and slow breaks",discogs:Downtempo
+downtempo,2,Fila Brazillia,Maim That Tune,Pork Recordings,1995,7839,DiTm8E-boeo,"Warm, playful grooves from Hull, on the Pork label",discogs:Downtempo
+downtempo,3,Thievery Corporation,Sounds From The Thievery Hi-Fi,Eighteenth Street Lounge Music,1996,43454,5kic0J_qOl8,"Washington, D.C. mixes dub and bossa nova for the lounge",discogs:Downtempo
+downtempo,4,Nightmares On Wax,Carboot Soul,Warp Records,1999,24557,eW8VxB7hFsw,"Leeds soul and hip hop at walking pace, on Warp",discogs:Downtempo
+downtempo,5,Bonobo,Animal Magic,Tru Thoughts,2000,9436,-LJYLyOzOeo,"Bonobo's first album: small loops, hand-played feel, jazz colours",discogs:Downtempo
+downtempo,6,Carbon Based Lifeforms,Hydroponic Garden,Ultimae Records,2003,161576,ft5kLO43jnI,The Swedish duo adds acid lines and wide ambient space,discogs:Downtempo
+triphop,1,Massive Attack,Massive Attack E.P.,Wild Bunch Records,1992,72613,kGPHmhix738,"Bristol's founding group, the year after its first album, Blue Lines",discogs:Trip Hop
+triphop,2,Portishead,Dummy,Go! Beat,1994,13239116,Z7If6GODLFc,"Scratches, spy-film gloom and Beth Gibbons: the one to begin with",discogs:Trip Hop
+triphop,3,Hooverphonic,A New Stereophonic Sound Spectacular,Epic,1996,27872,9c5kNUj2GLA,"Belgium's cinematic take on the sound; here, the 1997 American issue",discogs:Trip Hop
+triphop,4,Sub Dub,Sub Dub,Instinct Ambient,1996,91644,X6-jUR0K7gk,"The New York cousin, illbient: more dub, more dirt, few words",discogs:Illbient
+triphop,5,Crustation,Bloom,Jive,1997,40573,F0UKWz5O9MA,"A lesser-known Bristol album, sad, slow and beautifully sung",discogs:Trip Hop
+triphop,6,Martina Topley-Bird,Quixotic,Independiente,2003,258330,fB3iPhpLXx0,"The voice of Tricky's first records, on her own debut album",discogs:Trip Hop
+modernclassical,1,Rachel's,Handwriting LP,Quarterstick Records,1995,288802,4q4Si-kxIN8,"Strings and piano from the rock scene of Louisville, Kentucky",discogs:Modern Classical
+modernclassical,2,Jóhann Jóhannsson,Englabörn,Touch,2002,64433,CGUChdpuX6E,Icelandic theatre music for string quartet and quiet electronics,discogs:Modern Classical
+modernclassical,3,Max Richter,The Blue Notebooks,130701,2004,245836,Nfy2fs01ZkI,"Piano, strings and a reading voice; written against the Iraq war",discogs:Modern Classical
+modernclassical,4,Hauschka,Substantial,Karaoke Kalk,2004,236130,MmObf6wm--4,"The German pianist's first album as Hauschka, small and close",discogs:Modern Classical
+modernclassical,5,Jacaszek,Treny,Miasmah,2008,1288927,QKPyzDtJSqk,"Polish record of strings, harp and wordless voice, dark and slow",discogs:Modern Classical
+modernclassical,6,Poppy Ackroyd,Escapement,Denovali Records,2012,4638864,Qah4mclx1Yw,Everything here is made from a piano and a violin,discogs:Modern Classical
+noise,1,Lou Reed,Metal Machine Music,RCA Victor,1975,6122177,,"An hour of guitar feedback by a rock star, hated in 1975, admired since",https://en.wikipedia.org/wiki/Metal_Machine_Music|discogs:Noise
+noise,2,Hijokaidan,Romance,Alchemy Records,1990,406121,9SYe5B9OIjQ,The Osaka group that made pure volume a way of life,https://en.wikipedia.org/wiki/Hijokaidan|discogs:Noise
+noise,3,Merzbow,Pulse Demon,Release Entertainment,1996,96797,x4JRiZmGVMo,"The famous wall of sound from Tokyo: intense, dense, full of detail",https://en.wikipedia.org/wiki/Pulse_Demon|discogs:Noise
+noise,4,Wolf Eyes,Burned Mind,Sub Pop,2004,336346,9XmT_KS_o6k,"Broken beats, screams and sirens from Michigan, on a well-known rock label",https://en.wikipedia.org/wiki/Burned_Mind|discogs:Noise
+noise,5,Yellow Swans,At All Ends,Load Records,2007,1105424,4DYQhnIMqeg,Guitar and electronics by a Portland duo: a more melodic storm,discogs:Noise
+noise,6,Pharmakon,Bestial Burden,Sacred Bones Records,2014,6175660,sryFDibdGzw,"One woman's screams and breath against heavy, slow electronics",discogs:Noise
+musiqueconcrete,1,Tod Dockstader,Eight Electronic Pieces,Self-released,1961,5203380,cTqNJ7w0-Z4,"An American sound engineer's tape pieces, playful and strange",https://en.wikipedia.org/wiki/Tod_Dockstader|discogs:Musique Concrète
+musiqueconcrete,2,Pierre Henry,Le Voyage (D'Après Le Livre Des Morts Tibétain),Philips,1967,332445,k3_ECCWlnlc,"A long, dark journey inspired by the Tibetan Book of the Dead",https://en.wikipedia.org/wiki/Pierre_Henry|discogs:Musique Concrète
+musiqueconcrete,3,François Bayle,Jeîta Ou Murmure Des Eaux,Philips,1971,327608,2w9_t-kbvkI,"Inspired by the Jeita cave in Lebanon: water, stone and echo transformed",https://hardwax.com/88270/francois-bayle/jeita-ou-murmure-des-eaux/|discogs:Musique Concrète
+musiqueconcrete,4,Pierre Schaeffer,Symphonie Pour Un Homme Seul / Concerto Des Ambiguïtés,Philips,1972,257563,zpOD7GQbd8Q,"1972 LP of a landmark by Schaeffer and Pierre Henry, first played in 1950",https://en.wikipedia.org/wiki/Symphonie_pour_un_homme_seul|discogs:Musique Concrète
+musiqueconcrete,5,Bernard Parmegiani,Dedans Dehors,Ina-Grm,1979,1849381,sYGzDorXowQ,"Its title means Inside Outside, and its sounds keep crossing that border",discogs:Musique Concrète
+musiqueconcrete,6,Else Marie Pade,Electronic Works 1958-1995,Important Records,2014,6447403,uyDTt6NOyJc,A Danish pioneer who got in touch with Schaeffer; works from 1958 to 1995,https://en.wikipedia.org/wiki/Else_Marie_Pade|discogs:Musique Concrète
+experimental,1,John Cage,Indeterminacy: New Aspect Of Form In Instrumental And Electronic Music,Folkways Records,1959,741855,bT3guS2QRxY,Cage reads one-minute stories while David Tudor makes noise,discogs:Experimental
+experimental,2,Annea Lockwood,Glass World Of Anna Lockwood,Tangent Records,1970,900807,oCmWxp7JCzc,"Every sound comes from glass: struck, rubbed, blown or broken",discogs:Experimental
+experimental,3,Laurie Anderson,Big Science,Warner Bros. Records,1982,489638,vTHiN6Qwdgs,Performance art that reached the pop charts with O Superman,discogs:Experimental
+experimental,4,Christian Marclay,More Encores,No Man's Land,1989,243240,Viyk4sdyINI,"Other people's records, cut, layered and replayed on turntables",discogs:Experimental
+experimental,5,Matmos,A Chance To Cut Is A Chance To Cure,Matador,2001,1381,CFQWyDctKK8,House and strange rhythms built from the sounds of surgery,discogs:Experimental
+experimental,6,Holly Herndon,Platform,4AD,2015,7015065,ybzSWlpgJOA,"Voice and laptop pulled apart, half song and half argument",discogs:Experimental
+electroacoustic,1,Karlheinz Stockhausen,Gesang Der Jünglinge / Kontakte,Deutsche Grammophon,1962,3514237,Cr2yMRMjFGc,A boy's voice melts into pure electronic tones; made in 1955-56,https://en.wikipedia.org/wiki/Electroacoustic_music
+electroacoustic,2,Iannis Xenakis,Electro-Acoustic Music,Nonesuch,1970,183127,6vrz6-eO8Ug,"Tape pieces of 1957-62, rough and dense, built like architecture",https://en.wikipedia.org/wiki/Diamorphoses
+electroacoustic,3,Michel Redolfi,Desert Tracks,Ina-Grm,1988,306927,toiHmuXp94E,"The Californian desert, recorded and then remade in the studio",discogs:Electroacoustic
+electroacoustic,4,Ákos Rózmann,Bilder Inför Drömmen Och Döden / Images Of The Dream And Death,Phono Suecia,1991,261900,fgLxiLvdr2c,"A huge struggle of good and evil, made in Stockholm's studios",discogs:Electroacoustic
+electroacoustic,5,Robert Normandeau,Tangram,Empreintes DIGITALes,1994,2225461,rsl6K2QQWR4,"The Montreal school: vivid, fast-moving, close to film",discogs:Electroacoustic
+electroacoustic,6,Beatriz Ferreyra,Huellas Entreveradas,Persistence Of Sound,2020,15216104,bToAO7TP0ow,Late pieces by an Argentine who joined the Paris studio in 1963,https://thevinylfactory.com/news/beatriz-ferreyra-new-album-huellas-entreveradas-vinyl
+fieldrecording,1,Humpback Whale,Songs Of The Humpback Whale,CRM Records,1970,1124232,b8MQTAYqa9g,Whale songs caught by hydrophone; they helped launch the fight against whaling,https://en.wikipedia.org/wiki/Songs_of_the_Humpback_Whale_(album)|discogs:Field Recording
+fieldrecording,2,Knud Viktor,Ambiances / Images,BIN,1972,9008710,iqNFj7-lCLc,"Cicadas and small creatures of Provence, up close; 2017 reissue of two 1972 LPs",https://www.rushhour.nl/node/147187|discogs:Field Recording
+fieldrecording,3,Annea Lockwood,A Sound Map Of The Hudson River,"Lovely Music, Ltd.",1989,643515,R_t3-cMyrkI,One river followed by ear: the many voices of the Hudson's water,https://en.wikipedia.org/wiki/Annea_Lockwood|discogs:Field Recording
+fieldrecording,4,Luc Ferrari,Presque Rien,Ina-Grm,1995,173057,,"His 'almost nothing' pieces; the first, from 1970, is dawn in a fishing village",https://www.factmag.com/2014/11/18/a-beginners-guide-to-field-recording/|discogs:Field Recording
+fieldrecording,5,Jana Winderen,The Noisiest Guys On The Planet,Ash International,2009,1668290,LbnCgHdjlmg,"Crackling shrimps and distant boats, caught with underwater microphones",https://www.factmag.com/2014/11/18/a-beginners-guide-to-field-recording/|discogs:Field Recording
+fieldrecording,6,Chris Watson,El Tren Fantasma,Touch,2011,3112537,dE3sKZh_QXU,A ride across Mexico on a railway line that no longer runs,https://en.wikipedia.org/wiki/El_Tren_Fantasma|https://www.factmag.com/2014/11/18/a-beginners-guide-to-field-recording/
+chiptune,1,Haruomi Hosono,Video Game Music,Yen Records,1984,1063103,aLth789ut3A,"Namco arcade sounds turned into an album, the first of its kind",discogs:Chiptune
+chiptune,2,Yuzo Koshiro,Bare Knuckle,G.M.O.Records,1991,665962,keiQ1rRLJIQ,Club music squeezed out of a Sega console: Streets of Rage,discogs:Chiptune
+chiptune,3,8-Bit Construction Set,The 8-Bit Construction Set,Beige Records,2001,7941,xi5LZIw_LQU,"A record for DJs: one side Atari, the other Commodore 64",discogs:Chiptune
+chiptune,4,Goto80,Breakfast,Bleep Street,2009,1966791,S8Im6kisj7o,"A Swedish favourite of the scene, sunny and full of odd turns",discogs:Chiptune
+chiptune,5,Anamanaguchi,Airbrushed,Self-released,2010,2511870,TCiiso-9Oac,Old console sounds with the drums and guitars of a punk band,discogs:Chiptune
+chiptune,6,Chipzel,Super Hexagon EP,Self-released,2012,4889854,Q_9QPcF980Y,"Fast, bright game music from Northern Ireland's Game Boy star",discogs:Chiptune
+electronica,1,The Future Sound Of London,Cascade,Virgin,1993,44848,WVRAPIXzb1o,"A single stretched past 35 minutes, made for deep listening",discogs:Leftfield
+electronica,2,Ultramarine,United Kingdoms,Blanco Y Negro,1993,171924,RanRSlg77y0,"English folk and soft machines, with Robert Wyatt singing",https://en.wikipedia.org/wiki/United_Kingdoms_(album)
+electronica,3,To Rococo Rot,Veiculo,City Slang,1997,2045404,cZZ6qnfSCr4,"A Berlin trio plays small, neat loops with a real rhythm section",discogs:Leftfield
+electronica,4,Manitoba,Start Breaking My Heart,Leaf,2001,8641,FLG1doZqdWw,The first album by the Canadian now known as Caribou,discogs:Leftfield
+electronica,5,Four Tet,Rounds,Domino,2003,156205,CWTAOwgTbu4,"Harps, bells and broken drums, cut up on a home computer",https://en.wikipedia.org/wiki/Folktronica
+electronica,6,The Books,The Lemon Of Pink,Tomlab,2003,196682,FC0jSezdwTU,"Found voices, cello and guitar, spliced with a sense of humour",https://en.wikipedia.org/wiki/Folktronica
+idm,1,The Black Dog,Spanners,Warp Records,1995,30194,Czqr-uCAD3I,Techno taken apart and rebuilt with odd rhythms by a British trio,https://en.wikipedia.org/wiki/Spanners_(album)|discogs:IDM
+idm,2,Autechre,Tri Repetae,Warp Records,1995,9597182,0aGCI2arpDU,Stern machine patterns that slowly reveal their melodies,https://en.wikipedia.org/wiki/Tri_Repetae|discogs:IDM
+idm,3,µ-Ziq,Lunatic Harness,Planet Mu,1997,96572,T5ut41xU2TI,"Racing, chopped-up drums under sweet, almost childlike tunes",https://en.wikipedia.org/wiki/Lunatic_Harness|discogs:IDM
+idm,4,Boards Of Canada,Peel Session,Warp Records,1999,14937,JEOEjY9Cx08,"For BBC radio: three tracks of hazy tunes and soft beats, a good first taste",discogs:IDM
+idm,5,Arovane,Tides,City Centre Offices,2000,327,GubFhTwmJQQ,"Pale, tender melodies over slow, crisp beats, made in Germany",discogs:IDM
+idm,6,Brothomstates,Claro,Warp Records,2001,13511,2XEyIDiTIX0,"Bright melodies and intricate drums from Finland, released by Warp",https://en.wikipedia.org/wiki/Brothomstates|discogs:IDM
+glitch,1,Oval,Systemisch,Mille Plateaux,1994,7395,pNygvmk7mFI,"Loops made from damaged CDs, and surprisingly gentle: the place to start",https://en.wikipedia.org/wiki/Systemisch|discogs:Glitch
+glitch,2,Ryoji Ikeda,+/-,Touch,1996,51547,A1rIDVprad4,"Pure tones and tiny clicks, best on headphones, from a Japanese sound artist",https://en.wikipedia.org/wiki/Ryoji_Ikeda|discogs:Glitch
+glitch,3,Alva Noto,Transform,Mille Plateaux,2001,44891,rHf3M_QJRbk,Clicks and hums set in strict patterns that end up grooving,discogs:Glitch
+glitch,4,Vladislav Delay,Anima,Mille Plateaux,2001,15732,oipolC-a32Q,"One hour-long piece where small sounds drift in and out, from Finland",discogs:Glitch
+glitch,5,Fennesz,Endless Summer,Mego,2001,11078,skygudx8Rrs,"Guitar chords melted by a laptop: the warm, sunlit side of the style",https://en.wikipedia.org/wiki/Endless_Summer_(Fennesz_album)|discogs:Glitch
+glitch,6,Tujiko Noriko,Solo,Editions Mego,2007,951676,1vB_hMDkVis,"Real songs, sung in Japanese over crumbling electronics",discogs:Glitch
+vaporwave,1,James Ferraro,Far Side Virtual,Hippos In Tanks,2011,3192662,DNhP6aoP6XY,"Bright, plastic tunes like ringtones and start-up chimes; a key forerunner",https://en.wikipedia.org/wiki/Far_Side_Virtual|discogs:Vaporwave
+vaporwave,2,情報デスクVirtual,札幌コンテンポラリー,Beer On The Rug,2012,4190246,iD0JpqGQY1o,Sapporo Contemporary: slowed smooth jazz by the maker of Floral Shoppe,https://en.wikipedia.org/wiki/Vektroid|discogs:Vaporwave
+vaporwave,3,Saint Pepsi,Hit Vibes,KEATS//COLLECTIVE,2013,4616031,3r2zleGxv7w,"The happy, danceable side: old disco and funk cut into new hooks",https://daily.bandcamp.com/lists/vaporwave-genres-list
+vaporwave,4,猫 シ Corp.,Palm Mall,Self-released,2014,9099545,kovd7OzcU9s,"A stroll through an empty shopping centre; first out in 2014, reissued in 2016",https://daily.bandcamp.com/lists/vaporwave-genres-list|https://en.wikipedia.org/wiki/Cat_System_Corp.
+vaporwave,5,Luxury Elite,101.7 Wave II,Self-released,2014,5624202,vK75KSr61eE,"Late-night television jazz, looped and faded",discogs:Vaporwave
+vaporwave,6,2814,新しい日の誕生,Dream Catalogue,2015,6592135,33GMhKhuPFc,"Its title means Birth of a New Day: slow, rainy, wide-screen city music",https://en.wikipedia.org/wiki/2814|discogs:Vaporwave
+krautrock,1,Amon Düül II,Yeti,Liberty,1970,408907,q-lECyje4Ts,"A Munich commune band at full stretch, heavy and dreamlike",discogs:Krautrock
+krautrock,2,Ash Ra Tempel,Ash Ra Tempel,Ohr,1971,995205,ZxUycrXb6eQ,"Two side-long pieces, one a storm and one nearly still",discogs:Krautrock
+krautrock,3,Can,Ege Bamyasi,United Artists Records,1972,1292887,RrV5bwWrAPc,"Cologne group on tight, circling grooves; contains Vitamin C and Spoon",discogs:Krautrock
+krautrock,4,Agitation Free,2nd,Vertigo,1973,1174314,2JoJPnBcm9w,"Berlin band on the gentle, melodic side of the style",discogs:Krautrock
+krautrock,5,Harmonia,Musik Von Harmonia,Brain,1974,884704,iQs07Sofu8I,"Members of Cluster and Neu! make small, bright machine pieces",discogs:Krautrock
+krautrock,6,Neu!,Neu! '75,Brain,1975,135067,oO7w90YG3Rg,"A serene first side, then a snarling second one that points to punk",discogs:Krautrock
+industrial,1,Throbbing Gristle,D.o.A. The Third And Final Report,Industrial Records,1978,70582,qn16ZXhbcZo,"Tapes, menace and cold electronics from the group that named the style",https://en.wikipedia.org/wiki/D.o.A:_The_Third_and_Final_Report_of_Throbbing_Gristle|discogs:Industrial
+industrial,2,Einstürzende Neubauten,Kollaps,Zickzack,1981,86094,xh3_cPDipbA,West Berlin songs beaten out of scrap metal and home-made machines,https://en.wikipedia.org/wiki/Kollaps|discogs:Industrial
+industrial,3,SPK,Information Overload Unit,Side Effects,1981,76580,V1DEHbZQT8k,"Harsh, pulsing electronics by a group founded in Australia",https://en.wikipedia.org/wiki/Information_Overload_Unit|discogs:Industrial
+industrial,4,Test Dept.,Beating The Retreat,Some Bizzare,1984,164181,1Ju4AzqRT2g,A London group hammering scrap metal with great discipline,https://en.wikipedia.org/wiki/Test_Dept|discogs:Industrial
+industrial,5,Esplendor Geométrico,Mekano-Turbo,Discos Esplendor Geometrico,1988,653503,vurx6OVr2zw,"Machine rhythms from Spain, bare, repetitive and hypnotic",https://en.wikipedia.org/wiki/Esplendor_Geometrico|discogs:Industrial
+industrial,6,Nine Inch Nails,Pretty Hate Machine,TVT Records,1989,75544,pIyTpWyeYy0,"The American version, with choruses: industrial to sing along to",https://en.wikipedia.org/wiki/Pretty_Hate_Machine|discogs:Industrial
+newwave,1,The B-52's,Rock Lobster / 52 Girls,DB Recs,1978,3780364,ug-iZIcxc60,"First single by the Athens, Georgia band, on a small Atlanta label",discogs:New Wave
+newwave,2,Devo,Q: Are We Not Men? A: We Are Devo!,Warner Bros. Records,1978,499732,zhJwSsUGb04,"Jerky rhythms and dry humour from Akron, Ohio",discogs:New Wave
+newwave,3,Plastics,Welcome Plastics,Invitation,1980,1721222,hmeTQqLctvg,"First album by a Japanese group who play fast, clipped pop",discogs:New Wave
+newwave,4,The Passions,I'm In Love With A German Film Star,Polydor,1981,138472,GqZ68-_hA4E,"London group with echoing guitar and a cool, quiet voice",discogs:New Wave
+newwave,5,Grauzone,Eisbær,Off Course Records,1981,2359000,2gTVul3Jxxg,"Swiss single sung in German, icy and danceable",discogs:New Wave
+newwave,6,Nena,99 Luftballons,CBS,1983,348621,2bahHbcxwz4,The German-language wave goes round the world,discogs:New Wave
+postpunk,1,Public Image Limited,Death Disco,Virgin,1979,284469,fWa-vimOmL0,"John Lydon after the Sex Pistols: disco beat, dub bass, raw grief",discogs:Post-Punk
+postpunk,2,Gang Of Four,Entertainment!,EMI,1979,2379398,HprEPwmnE7E,"Leeds band sets dry, slashing guitar against funk rhythms",discogs:Post-Punk
+postpunk,3,The Slits,Cut,Island Records,1979,1570780,5G9UoXILFpk,Punk songs opened up with reggae space by producer Dennis Bovell,discogs:Post-Punk
+postpunk,4,Bush Tetras,Too Many Creeps,99 Records,1980,350591,aVOzOnqzoj8,"New York no wave with a dance beat, on a small Manhattan label",discogs:Post-Punk
+postpunk,5,The Pin Group,Ambivalence,Flying Nun Records,1981,984760,_Tou5NPvQCg,"The first record on Flying Nun, from Christchurch, New Zealand",discogs:Post-Punk
+postpunk,6,Siekiera,Nowa Aleksandria,Tonpress,1986,783933,Y8Fu709dFqs,"A cold, driving landmark from Poland",discogs:Post-Punk
+synthpop,1,John Foxx,Metamatic,Virgin,1980,45338,3f5_RDOuPe4,"Ultravox's first singer goes solo with stark, clipped machines",discogs:Synth-pop
+synthpop,2,Yellow Magic Orchestra,Technodelic,Alfa,1981,1666757,rmh1FnSWdbg,Tokyo trio build songs from sampled sounds,discogs:Synth-pop
+synthpop,3,The Human League,Dare,Virgin,1981,27729,vPfk7ktdqo4,Sheffield experimenters turn to full-blooded pop,discogs:Synth-pop
+synthpop,4,Azul Y Negro,La Noche,Mercury,1982,417510,c9lQyNRB-qo,A Spanish duo between synth-pop and instrumental electronics,discogs:Synth-pop
+synthpop,5,Bronski Beat,Smalltown Boy,Forbidden Fruit,1984,224051,WL8W-bAlMhA,"A high, aching voice sings of a gay young man leaving home",discogs:Synth-pop
+synthpop,6,Ladytron,Light & Magic,Telstar,2002,98979,3-zwwQoW31E,Liverpool group bring the style into the 2000s,discogs:Synth-pop
+coldwave,1,Marquis De Sade,Dantzig Twist,Pathé,1979,466525,FRH2FWCeeSQ,Nervous guitars and a haunted voice: an early landmark of the French scene,https://en.wikipedia.org/wiki/Cold_wave_(music)|https://crackmagazine.net/article/long-reads/20-definitive-cold-wave-artists/
+coldwave,2,Kas Product,Try Out,RCA Victor,1982,1437846,3rClqrWO0aM,"A drum machine, harsh synths and a wild voice, by a French duo",http://www.treblezine.com/hold-on-genre-coldwave-minimal-wave/|https://en.wikipedia.org/wiki/Cold_wave_(music)
+coldwave,3,Martin Dupont,Just Because...,Facteurs d'Ambiance,1984,684460,_604hkX9shw,"Playful synth songs from Marseille, with a haunted edge",https://chicagoreader.com/music/french-coldwave-martin-dupont/|discogs:Coldwave
+coldwave,4,Trisomie 21,Chapter IV ~ Le Je-Ne-Sais-Quoi Et Le Presque Rien ~,Scarface,1986,177244,z1oCT01St9g,Two brothers from northern France: hazy synths and a weary voice,https://en.wikipedia.org/wiki/Trisomie_21|discogs:Coldwave
+coldwave,5,Asylum Party,Borderline,Lively Art,1989,832736,FlUx5cPLAM0,Dreamy guitars and distant voices from the late French scene,https://en.wikipedia.org/wiki/Asylum_Party|discogs:Coldwave
+coldwave,6,Lebanon Hanover,Let Them Be Alien,Fabrika Records,2018,11824115,F5ixNXa6Nuc,A Swiss-British duo proves that the style is still alive,https://en.wikipedia.org/wiki/Lebanon_Hanover|discogs:Coldwave
+darkwave,1,Cocteau Twins,Head Over Heels,4AD,1983,62108,gbzCUmuI-Bg,"Huge echoing guitars and a voice beyond words, from Scotland",https://en.wikipedia.org/wiki/Head_over_Heels_(Cocteau_Twins_album)|discogs:Ethereal
+darkwave,2,Clan Of Xymox,Clan Of Xymox,4AD,1985,72018,aIvF1axgAxA,"Dutch band, British label: gloomy songs with a real dance pulse",https://en.wikipedia.org/wiki/Clan_of_Xymox_(album)|discogs:Darkwave
+darkwave,3,Deine Lakaien,Dark Star,classX Records,1991,261458,AxUl49KrOWE,"A deep, solemn voice over dark synthesizers, from Germany",https://en.wikipedia.org/wiki/Dark_wave|discogs:Darkwave
+darkwave,4,Lycia,A Day In The Stark Corner,Projekt,1993,309062,K6Y7lQjwNOc,"Slow, windswept and lonely, recorded in a home studio in Arizona",https://en.wikipedia.org/wiki/A_Day_in_the_Stark_Corner|discogs:Darkwave
+darkwave,5,The Frozen Autumn,Fragments Of Memories,Eibon Records,1997,446481,mM0-VQx4Uws,Italian melancholy with 1980s synths and drum machines,https://en.wikipedia.org/wiki/The_Frozen_Autumn|discogs:Darkwave
+darkwave,6,She Past Away,Belirdi Gece,Remoov,2012,6565158,Zwi4BHMnJvg,"Deep voice, cold guitar, sung in Turkish: the 2010s revival at its best",https://en.wikipedia.org/wiki/She_Past_Away|discogs:Darkwave
+ebm,1,Deutsch Amerikanische Freundschaft,Goldenes Spielzeug / Gold Gold Gold,Virgin,1981,50170,Cfz4snx4BlQ,"One sequencer, one drummer, one shouting voice: the blueprint",https://en.wikipedia.org/wiki/Electronic_body_music|discogs:EBM
+ebm,2,Die Krupps,Wahre Arbeit - Wahrer Lohn,Zickzack,1981,85130,nD_IFZ7hBwU,"Metal percussion and a relentless synth line, from Düsseldorf",https://en.wikipedia.org/wiki/Electronic_body_music|discogs:EBM
+ebm,3,Front 242,Geography,New Dance,1982,583045,Dm7BroS7jHo,"The Belgian group's first album, still close to synth-pop",https://en.wikipedia.org/wiki/Geography_(Front_242_album)|discogs:EBM
+ebm,4,Nitzer Ebb,That Total Age,Mute,1987,98564,627XGCfxwfM,"School friends from Essex, barked slogans and huge basslines",https://en.wikipedia.org/wiki/That_Total_Age|discogs:EBM
+ebm,5,Borghesia,No Hope No Fear,Play It Again Sam Records,1987,334152,FntNprEmnKM,"From Ljubljana, born of a theatre group: dark, physical, political",https://en.wikipedia.org/wiki/Borghesia|discogs:EBM
+ebm,6,Youth Code,Youth Code,Dais Records,2013,4881147,HnEod0IozYw,A Los Angeles duo brings hardcore punk anger to the old formula,https://en.wikipedia.org/wiki/Youth_Code|discogs:EBM
+newbeat,1,A Split-Second,Flesh,Trance Records,1986,1005225,jgv1bzO6l_o,DJs slowed this 1986 song down and found a style; the video is a 1991 remix,https://en.wikipedia.org/wiki/New_beat
+newbeat,2,Nux Nemo,Hiroshima,Clip Records,1987,152917,CpzGSAR2d8U,"A 1987 single, from the year the style took shape",discogs:New Beat
+newbeat,3,Jade 4U,Rainbows,Subway,1988,55171,5o7aaf7rwB4,"Sung by Nikkie Van Lierop, a familiar voice of the Belgian scene",discogs:New Beat
+newbeat,4,T99,Invisible Sensuality,Who's That Beat?,1988,27390,luEOrs28sTY,Early record by a name later known for Belgian rave,discogs:New Beat
+newbeat,5,Tragic Error,Tanzen,Who's That Beat?,1989,39774,sMB_dyYjfxw,The title is German for dancing; the beat is firmly Belgian,discogs:New Beat
+indie,1,Stereolab,Dots And Loops,Duophonic Ultra High Frequency Disks,1997,248101,Q2kuPgS1Hi4,"Loops, vintage synths and cool voices, partly in French",https://www.stereofox.com/genres/indietronica/|https://daily.bandcamp.com/stereolab-best-albums-guide
+indie,2,Lali Puna,Tridecoder,Morr Music,1999,23286,xK9RsK5oQ1c,Soft-spoken songs on small machines: the first album of a Munich group,https://daily.bandcamp.com/lists/best-indietronica-list
+indie,3,The Notwist,Neon Golden,Virgin,2002,887683,_fvbbLljzUU,"A Bavarian rock band lets electronics into its saddest, best songs",https://en.wikipedia.org/wiki/Neon_Golden|https://factmag.com/2014/05/20/best-indietronica-tracks-songs
+indie,4,The Postal Service,The District Sleeps Alone Tonight,Sub Pop,2003,160751,xUIBnmdJJ50,A lonely city song that starts small and ends on the dance floor,https://en.wikipedia.org/wiki/The_District_Sleeps_Alone_Tonight
+indie,5,Junior Boys,Last Exit,KIN,2004,265971,v7rTBe1f57k,Canadian heartbreak pop with drums borrowed from R&B and garage,https://factmag.com/2014/05/20/best-indietronica-tracks-songs
+indie,6,Toro Y Moi,Causers Of This,Carpark Records,2010,2173102,yM44IjpN8jI,"Chillwave: faded, wobbly pop with a hip hop swing",https://en.wikipedia.org/wiki/Causers_of_This|discogs:Chillwave
+electroclash,1,Miss Kittin & The Hacker,Champagne! E.P.,International Deejay Gigolo Records,1998,10800,2NaXUEKTVoc,"Deadpan voice, cheap glamour, icy synths: the sound of the genre in one EP",https://en.wikipedia.org/wiki/Champagne_(EP)|discogs:Electroclash
+electroclash,2,Chicks On Speed,Glamour Girl,Go Records,1999,35975,-wnllBq3Mys,A Munich art-school trio plays with fashion over a rough beat,https://en.wikipedia.org/wiki/Chicks_on_Speed_Will_Save_Us_All
+electroclash,3,Peaches,Red Leather,Kitty-Yo,2000,162580,0mHPNSERwRM,"Peaches with Gonzales, a fellow Canadian, on the Berlin label Kitty-Yo",https://en.wikipedia.org/wiki/The_Teaches_of_Peaches|https://www.treblezine.com/10-essential-electroclash-tracks/
+electroclash,4,Fischerspooner,Fischerspooner,For Those Who Know Records,2000,2165772,BuSpkvEQae8,New York's part of the story: synth-pop staged as an art show,https://en.wikipedia.org/wiki/Fischerspooner
+electroclash,5,ADULT.,Hand To Phone,Clone,2001,21002,kVfuTIf0dwI,"Nervous, minimal and cool, by a duo from Detroit",https://www.vice.com/en/article/a-bullshitters-guide-to-electroclash/
+electroclash,6,Felix Da Housecat,Kittenz And Thee Glitz,City Rockers,2001,133737,GPVPrUla-s0,"A Chicago house producer falls for the 1980s, with Miss Kittin as guest",https://en.wikipedia.org/wiki/Kittenz_and_Thee_Glitz|https://www.treblezine.com/10-essential-electroclash-tracks/
+synthwave,1,Kavinsky,Nightcall,Record Makers,2010,2261705,MV_3Dpw-BRY,French single known worldwide from the film Drive,discogs:Synthwave
+synthwave,2,Mitch Murder,Current Events,Rosso Corsa Records,2011,8210551,dz7rK3Eks4s,Swedish producer in the mood of 1980s television,discogs:Synthwave
+synthwave,3,Perturbator,Nocturne City - EP,Aphasia Records,2012,4942501,3-RTw2Mgd3U,"The dark side of the style, from Paris",discogs:Synthwave
+synthwave,4,Timecop1983,Journeys,Self-released,2014,5899761,egAB2qtVWFQ,"The soft, dreamy side, from the Netherlands",discogs:Synthwave
+synthwave,5,HOME,Odyssey,Midwest Collective,2014,6674043,ZJ2RydH1EbE,Hazy instrumentals; contains Resonance,discogs:Synthwave
+synthwave,6,Kristine,Kristine,Tuffem Up! Records,2015,7283576,hGAJzraCbPQ,Sung pop songs with big 1980s choruses,discogs:Synthwave
+electro,1,Man Parrish,"Hip Hop, Be Bop (Don't Stop)",Importe/12,1982,19816,7tsfJn8YdwQ,A New York studio wizard's playful drum machine classic,discogs:Electro
+electro,2,Afrika Bambaataa & Soulsonic Force,Looking For The Perfect Beat,Tommy Boy,1983,27104,rHQ11l4uiM4,"The follow-up to Planet Rock, busier and just as bold",discogs:Electro
+electro,3,Drexciya,Aquatic Invasion,Underground Resistance,1995,1692,1H_8WoCDgMo,"Detroit duo with a deep-sea story and fierce, wiry machines",discogs:Electro
+electro,4,Anthony Rother,Sex With The Machines,Kanzleramt,1997,4647,FL2rWAhpn4M,"A German take from the late 1990s revival, cold and exact",discogs:Electro
+electro,5,Mr. Velcro Fastener,Lucky Bastards Living Up North,i220,1999,35875,8oxuqtbR9io,A Finnish duo adds robot voices and humour,discogs:Electro
+electro,6,Annie Hall,Tenured Positions,Central Processing Unit,2016,8293469,Qt3XItRQ1x4,A Spanish producer on a Sheffield label devoted to electro,discogs:Electro
+freestyle,1,Shannon,Let The Music Play,Emergency Records,1983,866959,_-0sUuGufmw,The New York single widely heard as the start of the style,https://en.wikipedia.org/wiki/Freestyle_music
+freestyle,2,Debbie Deb,Lookout Weekend,Jam Packed,1984,22277,zNcWgmBqKCM,"Miami's answer, made with Pretty Tony; the video is the instrumental",discogs:Freestyle
+freestyle,3,Trinere,I'll Be All You Ever Need,Jam Packed,1986,19833,vloIDBv5A6U,A Miami love song at dance-floor speed,discogs:Freestyle
+freestyle,4,TKA,Scars Of Love,Tommy Boy,1987,100188,Dg08OrKG_qY,New York vocal group with full harmonies over sharp beats,discogs:Freestyle
+freestyle,5,Judy Torres,Love Story,Profile Records,1989,87108,fOJPjDEL9FE,"A big, dramatic voice from New York",discogs:Freestyle
+freestyle,6,Corina,Temptation,Cutting Records,1991,87393,pw0xYxAy0-E,One of the style's last big American chart hits,discogs:Freestyle
+miamibass,1,The 2 Live Crew,2 Live Is What We Are,Luke Skyywalker Records,1986,101297,vJR4UTdfVww,The first album of the style's best-known act,discogs:Miami Bass
+miamibass,2,Anquette,Throw The P / Miami,Luke Skyywalker Records,1986,417727,ShDjepdJmHI,A women's answer to The 2 Live Crew's Throw The D,https://en.wikipedia.org/wiki/Anquette
+miamibass,3,Maggotron,Welcome To The Planet Of Bass,Jamarc Records,1987,45199,mcI_GM3iS0o,"Science fiction and very deep bass, on Miami's Jamarc label",discogs:Miami Bass
+miamibass,4,L'Trimm,Cars With The Boom,Atlantic,1988,423551,6fMERyRz498,Two young women rap about cars with big speakers,https://en.wikipedia.org/wiki/Cars_with_the_Boom
+miamibass,5,DJ Magic Mike,DJ Magic Mike And The Royal Posse,Cheetah Records,1989,525502,4Cmd73uHUVU,Orlando's bass specialist: scratching and heavy low end,discogs:Miami Bass
+miamibass,6,DJ Laz,Esa Morena,Pandisc,1996,252771,pl-s2xc9Ubg,"Miami bass meets merengue, with a Spanish title",discogs:Miami Bass
+bailefunk,1,Various artists,Marlboro D.J. Apresenta Funk Brasil 2,Polydor,1990,3860966,pw0HKNeG0xs,Second volume of the series that put Rio funk on record,discogs:Favela Funk
+bailefunk,2,MC Júnior & MC Leonardo,De Baile Em Baile,Columbia,1995,3894743,R5mr-UWzLl4,"Two brothers from Rocinha in Rio, storytellers over a hard beat",discogs:Favela Funk
+bailefunk,3,Bonde Do Tigrão,Furação 2000 Presents Thu Thuca,Scorpio Music,2001,1580780,o0Z_Ji2EBKc,French single of a Rio hit from 2001,https://djmag.com/longreads/baile-funk-criminalisation-brazils-funk-scene
+bailefunk,4,DJ Sandrinho,Rio Baile Funk Breaks,Man Recordings,2008,1378211,N7SPgPOfZNY,"A Rio DJ on a Berlin label, all beats and cuts",discogs:Favela Funk
+bailefunk,5,Anitta,Show Das Poderosas,Warner Music Brasil,2013,7366535,FGViL3CYRwg,Rio funk becomes national pop,discogs:Favela Funk
+bailefunk,6,DJ Ramon Sucesso,Sexta Dos Crias,Lugar Alto,2023,28860916,bquBr-MUlGc,"Rio DJ with long, wild mixes for today's parties",discogs:Favela Funk
+baltimoreclub,1,Frank Ski,"Yo Yo, I've Got The Hotel Money / Get Ya Guns Out",Deco Records,1993,653219,,A radio DJ's single from the first years of the style,discogs:Baltimore Club
+baltimoreclub,2,Underground Trak Team,Power Tools Vol. 1,Unruly Records,1994,151930,C2GifH1bvYw,"Club tools on Unruly, the label at the heart of the scene",discogs:Baltimore Club
+baltimoreclub,3,DJ Technics,Take It Like This! / Inside My Groove,Knucklehead Records,1997,258248,NQmMHdHJYYY,Two raw club tracks by a Baltimore DJ,discogs:Baltimore Club
+baltimoreclub,4,DukeyMan,Shake / Tutti Fruity,Baltimore Breakbeat Records,1998,622322,rsfFSc8YH5M,"Short shouts over rolling breaks, made for the dance floor",discogs:Baltimore Club
+baltimoreclub,5,DJ Rod Lee,Reggie Reg E.P.,Knucklehead/Phat Kidz Records,1999,6676009,,By one of the best-known DJs and producers of the city,discogs:Baltimore Club
+baltimoreclub,6,Blaqstarr,Supastarr,Mad Decent,2007,925195,7bxjeRs2u_A,"A stranger, sung kind of club that travelled abroad",discogs:Baltimore Club
+ghettohouse,1,DJ Deeon,Funk City,Dance Mania,1994,46380,CY3TdilqIRM,Bare drums and one-line chants by a founding name,discogs:Ghetto House
+ghettohouse,2,DJ Funk,Street Traxx II,Dance Mania,1994,1642,6MMMdVu04Rc,"Fast, rude and minimal, on the label that carried the style",discogs:Ghetto House
+ghettohouse,3,Parris Mitchell,Butter Fly,Dance Mania,1994,1576,NETV7rZuixU,"The smoother, more musical side of the style",discogs:Ghetto House
+ghettohouse,4,Paul Johnson,A Nite Life Thang,Dance Mania,1994,1641,-1GARxN9v_s,Raw tracks by a Chicago DJ later known for the hit Get Get Down,discogs:Ghetto House
+ghettohouse,5,DJ Slugo,Where The Rats,Dance Mania,1996,175070,gEFFWO7XPAc,"A chant for the whole room, by a main name of the Dance Mania label",discogs:Ghetto House
+ghettohouse,6,DJ Milton,Ghetto City,Dance Mania,1996,1857,D0T76stBI7A,"Shouted one-line hooks over hard, dry drums",discogs:Ghetto House
+ghettotech,1,Sole Tech,Jit The Anthem,Detrechno Records,1995,25665,ekMhJwo8-Lw,"A record named after the jit, the footwork dance that goes with the style",discogs:Ghettotech
+ghettotech,2,DJ Assault,Straight Up Detroit Sh*t Vol 2,Electrofunk Records,1997,458692,8ldHZ-wNOss,A fast non-stop mix: the style began in Detroit as a way of DJing,discogs:Ghettotech
+ghettotech,3,DJ Godfather,How U Do Dat?,Databass Records,1998,27101,4zhBcezqfqk,"DJ Godfather on Databass, one of the style's main labels",discogs:Ghettotech
+ghettotech,4,Disco D,Detroit Zoo,GTI Recordings,2000,161280,hMrfdURmPwY,"Disco D meets the rapper Paradime, with the city in the title",discogs:Ghettotech
+ghettotech,5,Starski And Clutch,Belle Isle Players,Databass Records,2003,139323,e_cj86jksWI,"Named after Belle Isle, the island park of Detroit",discogs:Ghettotech
+ghettotech,6,Erik Travis,Make You Rock,Clone Crown Ltd.,2011,2877620,9XD0VqfyX1Y,Released in Rotterdam by Clone: Detroit's sound travels to Europe,discogs:Ghettotech
+footwork,1,DJ Puncho,Get Down Low,Dance Mania,1999,2968,bGUtxfEtOWg,"From the late days of ghetto house, when juke took shape",discogs:Juke
+footwork,2,DJ Rashad,Just A Taste Vol. One,Ghettophiles,2011,7539665,OZuHPAbte9U,"A central figure of the style, still close to its Chicago battles",discogs:Footwork
+footwork,3,RP Boo,Legacy,Planet Mu,2013,4589000,PHbBwMZGOXg,First album by the man often named as inventor of the style,discogs:Footwork
+footwork,4,DJ Spinn,Off That Loud,Hyperdub,2015,7538952,49cQHfWzn0o,By DJ Rashad's school friend and partner; the video is their track Dubby,discogs:Footwork|https://en.wikipedia.org/wiki/DJ_Rashad
+footwork,5,Jlin,Black Origami,Planet Mu,2017,10296528,cxPBqUh3kSU,"A producer from Gary, Indiana puts intricate drums first",discogs:Footwork
+footwork,6,DJ Manny,Signals In My Head,Planet Mu,2021,19611715,4MEpEStwhLM,"Footwork at its most tender, close to R&B",discogs:Footwork
+jerseyclub,1,DJ Fade,Money On The Floor,Ciao Recs,2013,4799739,uN13AWLvHW0,A Jersey club record on an Italian label: the style reaches Europe,discogs:Jersey Club
+jerseyclub,2,Nadus,Broke City EP,Pelican Fly,2014,5769707,,"A tribute to Newark, the city where the style was born",https://www.thefader.com/2014/05/27/listen-to-jersey-club-producer-nadus-city-celebrating-anthem
+jerseyclub,3,MikeQ,Mind To Mind,Fade To Mind,2014,5618275,LVewiUIEEcc,A ballroom DJ raised in Newark; the video is his track with DJ Sliink,discogs:Jersey Club|https://en.wikipedia.org/wiki/MikeQ
+jerseyclub,4,PinkPantheress,Boy's A Liar,Warner Records,2022,26294627,U_hj-wT3biU,"A British pop hit on a Jersey beat; first out in 2022, on CD in 2023",https://en.wikipedia.org/wiki/Boy%27s_a_Liar
+jerseyclub,5,Creepy Nuts,Bling-Bang-Bang-Born / 二度寝,Onenation,2024,30786210,mLW35YMzELE,"Japanese rap over Jersey club kicks, made for an anime",https://en.wikipedia.org/wiki/Bling-Bang-Bang-Born
+jerseyclub,6,"OSSX, Tah",Turnpike Authority 3,Self-released,2024,34240762,JMKF_dx4Bg4,A New Jersey group between Jersey club and its Baltimore parent,discogs:Jersey Club
+jazz,1,Duke Ellington And His Orchestra,Ellington At Newport,Columbia,1956,14935007,Cyyud_-h-8w,"A big band at full power, from the concert that revived his career",https://en.wikipedia.org/wiki/Ellington_at_Newport
+jazz,2,Charles Mingus,Mingus Ah Um,Columbia,1959,1355742,E7hoX7golZI,"Blues, gospel and modern jazz, led from the double bass",https://en.wikipedia.org/wiki/Mingus_Ah_Um
+jazz,3,Alice Coltrane,Journey In Satchidananda,ABC Records,1971,549847,w0O9L7KXkC0,"Harp, saxophone and Indian drone: the calm of spiritual jazz",https://en.wikipedia.org/wiki/Journey_in_Satchidananda
+jazz,4,Dollar Brand,Mannenberg ~ 'Is Where It's Happening',The Sun,1974,13266530,FXfWLrLwW_4,"Cape Town's own jazz, by the pianist later called Abdullah Ibrahim",https://en.wikipedia.org/wiki/Mannenberg
+jazz,5,Ryo Fukui,Scenery,Nadja,1976,4157845,sr4vIBaumiM,The first album of a self-taught Japanese pianist,https://en.wikipedia.org/wiki/Scenery_(Ryo_Fukui_album)
+jazz,6,Sons Of Kemet,Your Queen Is A Reptile,Verve Records,2018,11770803,YEpziXD-SDk,"London today: saxophone, tuba and two drummers",https://en.wikipedia.org/wiki/Your_Queen_Is_a_Reptile
+r&b,1,Roy Brown,"Mighty, Mighty Man / Miss Fanny Brown",DeLuxe,1947,3447217,rhp8jMykAVg,"A shouted, swinging New Orleans jump blues, one step from rock and roll",discogs:Rhythm & Blues
+r&b,2,Little Willie John,Fever,King Records,1956,5741034,y27vBA68Zyk,"The first recording of Fever, in a minor key, with finger snaps",discogs:Rhythm & Blues
+r&b,3,LaVern Baker,LaVern Baker,Atlantic,1957,3030064,sE77dCYO2tM,"Early Atlantic R&B: a big, playful voice; hear Soul On Fire",discogs:Rhythm & Blues
+r&b,4,En Vogue,Born To Sing,Atlantic,1990,620484,pj9ap3-HVzE,Four voices from Oakland in close harmony over hip hop beats; hear Hold On,discogs:New Jack Swing|https://en.wikipedia.org/wiki/En_Vogue
+r&b,5,Aaliyah,One In A Million,Atlantic,1996,5171453,KKSz4NE6PwY,"Aaliyah with Timbaland and Missy Elliott: soft voice, stuttering drums",discogs:Contemporary R&B
+r&b,6,Kelela,Hallucinogen,Warp Records,2015,7579535,m4-9mYrbXVI,R&B singing in the electronic world of Warp Records,discogs:Contemporary R&B
+soul,1,Sam Cooke,Shake / A Change Is Gonna Come,RCA Victor,1964,1399087,sPY0g0NFudU,"A dance side, and the great civil rights ballad on the back",discogs:Soul
+soul,2,Gloria Jones,Come Go With Me,Uptown,1966,791830,jWNHlIdt2y0,Made in Los Angeles by the first singer of Tainted Love,discogs:Soul
+soul,3,James Carr,You Got My Mind Messed Up,Goldwax Records,1967,2997190,fvtRE0IdJPw,Deep Southern soul on the small Goldwax label of Memphis,discogs:Soul
+soul,4,Ann Peebles,I Can't Stand The Rain / I've Been There Before,Hi Records,1973,1172917,g5Rjo_imHDE,"Memphis soul on Hi Records, with rain played on electric timbales",discogs:Soul
+soul,5,Omar,There's Nothing Like This,Kongo Dance,1990,869628,7pqoQP7WlV4,"London soul from a young singer, first out on a small family label",discogs:Neo Soul
+soul,6,D'Angelo,Voodoo,Virgin,2000,268430,eo3iqsOH_54,"Slow, loose, late grooves: a high point of neo soul",discogs:Neo Soul
+funk,1,The Meters,Struttin',Josie,1970,466438,GbEnHAqmyzg,New Orleans funk: four players and a lot of space between the notes,discogs:Bayou Funk
+funk,2,Cymande,The Message,Janus Records,1972,557273,yigLMKMt_Ws,Funk made in London by musicians from the Caribbean,https://en.wikipedia.org/wiki/The_Message_(Cymande_song)
+funk,3,James Brown,The Payback,Polydor,1973,719877,1cBZcpSeiFc,"Long, circling grooves and a title song about revenge",https://en.wikipedia.org/wiki/The_Payback
+funk,4,Betty Davis,Betty Davis,Just Sunshine Records,1973,964304,W8b4hPEN05I,Raw voice and heavy guitar from a singer who wrote her own songs,discogs:Funk
+funk,5,Ohio Players,Honey,Mercury,1975,493029,XVCKwjEuOY8,"Smooth horns and slow grooves from Dayton, Ohio",https://en.wikipedia.org/wiki/Honey_(Ohio_Players_album)
+funk,6,Trouble Funk,Drop The Bomb,Jamtu Records,1981,359923,uMnGDSDzpic,"Go-go, Washington's own funk, made for parties that never stop",discogs:Go-Go
+jazzfusion,1,The Tony Williams Lifetime,Emergency! Volume One,Polydor,1969,1001032,BydBf8BM-oc,"A drummer, a guitar and an organ play jazz as loud as rock",https://en.wikipedia.org/wiki/Emergency!_(album)
+jazzfusion,2,Miles Davis,Bitches Brew,Columbia,1970,37006,WtORTuLJw7o,"Long, dark electric pieces that opened the way for the genre",https://timeline.carnegiehall.org/genres/jazz-fusion|https://en.wikipedia.org/wiki/Jazz_fusion
+jazzfusion,3,Nucleus,Elastic Rock,Vertigo,1970,465143,MndqE88vXkQ,"One of the first British fusion albums, recorded in January 1970",https://en.wikipedia.org/wiki/Elastic_Rock
+jazzfusion,4,Return To Forever,Hymn Of The Seventh Galaxy,Polydor,1973,626966,azsCa_bcoXw,Chick Corea's band at its fastest and most electric,https://en.wikipedia.org/wiki/Hymn_of_the_Seventh_Galaxy
+jazzfusion,5,Hermeto Pascoal,Slaves Mass,Warner Bros. Records,1977,424742,lLu-AHh2HLM,"Brazilian rhythms, flutes and noises around electric jazz",https://en.wikipedia.org/wiki/Slaves_Mass
+jazzfusion,6,Masayoshi Takanaka,The Rainbow Goblins,Kitty Records,1981,12836728,XLuYQ6ZzP3k,A Japanese guitarist tells a picture book in music,https://en.wikipedia.org/wiki/The_Rainbow_Goblins_(album)
+jazzfunk,1,Placebo,Placebo 1973,CBS,1973,1766572,ywiqpsrBwwg,From Belgium: electric keyboards and brass around Marc Moulin,discogs:Jazz-Funk
+jazzfunk,2,Idris Muhammad,Power Of Soul,Kudu,1974,592426,ZCVL5QqXS-0,A New Orleans drummer leads the band through a Jimi Hendrix song,https://en.wikipedia.org/wiki/Power_of_Soul_(album)
+jazzfunk,3,Donald Byrd,Places And Spaces,Blue Note,1975,435058,RO76p3m3YXA,"Trumpet, strings and a light bass line, produced by the Mizells",https://thevinylfactory.com/features/jazz-funk-family-10-essential-mizell-brothers-productions|https://en.wikipedia.org/wiki/Places_and_Spaces
+jazzfunk,4,Lonnie Liston Smith And The Cosmic Echoes,Expansions,Flying Dutchman,1975,222735,z0XeKLaqkZs,"A flying bass line, bright percussion and a song about peace",https://en.wikipedia.org/wiki/Expansions_(Lonnie_Liston_Smith_album)
+jazzfunk,5,Azymuth,Light As A Feather,Milestone,1979,969393,xva5KRkr9Z4,A trio from Rio whose Jazz Carnival became a hit in British clubs,https://en.wikipedia.org/wiki/Azymuth
+jazzfunk,6,Atmosfear,(Dancing In) Outerspace,Elite,1979,19243795,4LsY3qW50qo,"British jazz-funk, remixed for a new generation in the late 1990s",https://en.wikipedia.org/wiki/Atmosfear_(band)
+hiphop,1,Funky 4 + 1,That's The Joint,Sugar Hill Records,1980,13022313,FzuskHUux6U,"Party rap over a disco groove, with Sha-Rock among the rappers",https://en.wikipedia.org/wiki/That%27s_the_Joint
+hiphop,2,Roxanne Shanté,Roxanne's Revenge,Pop Art Records,1984,834986,0eckRNcHCKA,A 14-year-old answers UTFO and starts a long war of answer records,https://en.wikipedia.org/wiki/Roxanne%27s_Revenge
+hiphop,3,A Tribe Called Quest,The Low End Theory,Jive,1991,87291,L1Zqol7ARCk,"Rhymes over jazz bass lines, from Queens, New York",https://en.wikipedia.org/wiki/The_Low_End_Theory
+hiphop,4,MC Solaar,Qui Sème Le Vent Récolte Le Tempo,Polydor,1991,103419,wak9_3dLp0U,"A first album of nimble French rhymes, and a big success in France",https://en.wikipedia.org/wiki/Qui_s%C3%A8me_le_vent_r%C3%A9colte_le_tempo
+hiphop,5,OutKast,Aquemini,LaFace Records,1998,169325,KwhBreZic8I,"Atlanta widens the sound with live horns, funk and storytelling",https://en.wikipedia.org/wiki/Aquemini
+hiphop,6,Madvillain,Curls & All Caps,Stones Throw Records,2004,231449,eq2LrL_Tx4k,MF DOOM's rhymes over Madlib's dusty samples,https://en.wikipedia.org/wiki/Madvillainy
+acidjazz,1,Young Disciples,Road To Freedom,Talkin' Loud,1991,39336,3s5cTI2mcU4,"The London band's only album, with the singer Carleen Anderson",https://en.wikipedia.org/wiki/Young_Disciples
+acidjazz,2,Galliano,Power + Glory,Talkin' Loud,1991,525020,_mYxT4wDWMg,"Spoken word over a live groove, by the Acid Jazz label's first act",https://en.wikipedia.org/wiki/Galliano_(band)
+acidjazz,3,United Future Organization,I Love My Baby My Baby Loves Jazz,Zero Corporation,1991,38297,EABvFvfzpUE,A trio of Tokyo DJs in love with old jazz records,discogs:Acid Jazz
+acidjazz,4,Mother Earth,The People Tree,Acid Jazz,1993,259105,AnFvHR5rUh4,Hammond organ and guitar: the 1970s side of the London scene,https://en.wikipedia.org/wiki/Mother_Earth_(British_band)
+acidjazz,5,Jhelisa,Galactica Rush,Dorado,1994,11914,2iqOCg2vKk8,"A soulful singer on Dorado, another London label of the scene",discogs:Acid Jazz
+acidjazz,6,Buckshot LeFonque,"Some Cow Fonque (More Tea, Vicar?)",Columbia,1995,6876621,ItvpE5PCQk0,Saxophonist Branford Marsalis brings jazz and hip hop together,discogs:Acid Jazz
+nujazz,1,Nils Petter Molvær,Khmer,ECM Records,1997,4816629,qK590cquvg0,Norwegian trumpet over programmed beats and electric guitar,discogs:Future Jazz
+nujazz,2,Nicola Conte,Jet Sounds,Schema,2000,236371,wUOgkfqYb34,"Milan's Schema label joins hard bop, samba and club rhythm",discogs:Future Jazz
+nujazz,3,Jazzanova,In Between,Jazzanova Compost Records (JCR),2002,67701,fZGD8cze7-Q,"The Berlin collective's first album, full of guest voices",discogs:Future Jazz
+nujazz,4,Cobblestone Jazz,23 Seconds,!K7 Records,2007,1102733,HKBoCT2sP38,Canadian trio: live keyboards improvised over techno drums,discogs:Future Jazz
+nujazz,5,Skalpel,Simple,PlugAudio,2014,5700843,coExFpoj9h8,A Polish duo who build new music from old Polish jazz,discogs:Future Jazz|https://en.wikipedia.org/wiki/Skalpel
+instrumentalhiphop,1,DJ Shadow,Endtroducing.....,Mo Wax,1996,5058,em2aSt_k9eY,An album made almost entirely of samples; a landmark of the genre,https://en.wikipedia.org/wiki/Endtroducing.....
+instrumentalhiphop,2,DJ Krush,Strictly Turntablized,Mo Wax,1994,31602,Zjzc4hve6QM,"Tokyo's view of the beat: scratches, scraps of jazz and lots of space",https://magazine.waxpoetics.com/article/dj-krush-breakbeat-swordsman
+instrumentalhiphop,3,RJD2,Deadringer,Definitive Jux,2002,1672434,hY08FkhpPjk,"Soul and blues samples, cut by a producer from Ohio",https://en.wikipedia.org/wiki/Deadringer_(album)
+instrumentalhiphop,4,Nujabes,Metaphorical Music,Dimid Recordings,2003,3184176,7xZY8VJHqU4,"Jazz piano and soft drums, a model for lo-fi hip hop; some guest rappers",https://en.wikipedia.org/wiki/Metaphorical_Music
+instrumentalhiphop,5,Madlib,Vol. 1-2: Movie Scenes,Stones Throw Records,2006,648722,xvoYshBGrAM,Short beats like scenes from a film that does not exist,https://albumism.com/features/12-greatest-instrumental-hip-hop-albums-ever-made
+instrumentalhiphop,6,J Dilla,Donut Shop,Stones Throw Records,2010,2333454,cfEC6886DFs,"Six beats by the maker of Donuts, issued four years after his death",https://www.stonesthrow.com/store/donut-shop/|https://en.wikipedia.org/wiki/Donut_Shop
+brokenbeat,1,New Sector Movements,Groove Now / New Goya,People,1997,1503,ls1FRm48v8Y,Often named as the first record to be called broken beat,https://daily.bandcamp.com/2018/11/05/west-london-broken-beat-feature|https://mixmag.net/feature/broken-beat-history-dance-music-coop-ig-culture-donsurf-interview-plastic-people
+brokenbeat,2,Kaidi Tatham,Armz R Deh,Laws Of Motion,1999,24878,MLvBVsrWMTA,A keyboard player from Bugz In The Attic brings the jazz,discogs:Broken Beat
+brokenbeat,3,Afronaught,Transcend Me,Apollo,2001,8907,T2ZzE9JjDL0,"Afronaught, of Bugz In The Attic, on the Belgian label Apollo",https://factmag.com/2010/03/08/20-best-broken-beat
+brokenbeat,4,Kyoto Jazz Massive,Spirit Of The Sun,Compost Records,2002,60787,NcUCd4Sc7JY,"Two brothers from Kyoto give the London rhythm a warm, sunny sound",discogs:Broken Beat
+brokenbeat,5,Bugz In The Attic,Booty La La,V2,2005,384786,iB3v9amd6SA,"The scene's biggest hit, just outside the British top 40",https://daily.bandcamp.com/2018/11/05/west-london-broken-beat-feature|https://en.wikipedia.org/wiki/Bugz_in_the_Attic
+brokenbeat,6,K15,Sunbeams,Eglo Records,2018,11435148,gVK3e0LmzKg,A younger London producer: soft keys over drums that lean and skip,discogs:Broken Beat
+trap,1,Young Jeezy,And Then What,Def Jam Recordings,2005,3827808,_XhOKIHGH7Q,"Atlanta's Jeezy, all rough ad-libs, over a beat by Mannie Fresh",discogs:Trap
+trap,2,Gucci Mane,Gucci Time,Warner Bros. Records,2010,2593518,4VoIAzC_0zs,"One of the Atlanta founders, over a Swizz Beatz production",discogs:Trap
+trap,3,Migos,No Label II,Quality Control Music,2014,5913394,1yZd33mPRoE,Three voices trading quick triplets over dark synths,discogs:Trap
+trap,4,Baauer,ß,LuckyMe,2014,6283408,sVhNqTqJybM,"The electronic branch: trap drums without a rapper, made for clubs",discogs:Trap
+trap,5,MHD,MHD,Capitol Records,2016,8994613,4OaEf9zeyI8,Paris: MHD raps in French over West African guitars and trap drums,discogs:Trap
+trap,6,Sfera Ebbasta,Sfera Ebbasta,Def Jam Recordings,2016,9021030,qdMoktR6zoI,The Milan sound that made trap a big thing in Italy,discogs:Trap
+afrocuban,1,Perez Prado And His Orchestra,Que Rico El Mambo / Mambo No. 5,RCA Victor,1950,10808426,34P-jH0rHXM,"Big band mambo from Mexico City, with shouts and biting brass",discogs:Mambo
+afrocuban,2,Beny Moré,Yiri-Yiri-Bom / Mata Siguaraya,RCA Victor,1952,10934277,wN0i5G2cmc8,"Beny Moré, a singer at home in son, mambo and guaracha",discogs:Guaracha
+afrocuban,3,Celia Cruz,Cuba's Queen Of Rhythm,Seeco,1958,10836782,MsNPELxQnhQ,"Celia Cruz in her Havana years, before salsa",discogs:Afro-Cuban
+afrocuban,4,Arsenio Rodriguez,Cumbanchando Con Arsenio,SMC Pro-Arte,1960,10169628,JTRs3F8igOI,"The tres player who made son bands bigger, with piano and congas",discogs:Afro-Cuban
+afrocuban,5,Los Muñequitos De Matanzas,Cantar Maravilloso,Globe Style,1990,2409851,T6JWwfqBB10,"Rumba from Matanzas: only drums, sticks and voices",discogs:Rumba
+afrocuban,6,Buena Vista Social Club,Buena Vista Social Club,World Circuit,1997,401858,8TdC59g-u1U,Veterans of son back in a Havana studio in 1996,discogs:Son
+samba,1,Carmen Miranda,O Que É Que A Bahiana Tem / A Preta Do Acarajé,Odeon,1939,14303139,EdlOn2Ntvi8,A 1939 recording: Dorival Caymmi's song about the women of Bahia,https://en.wikipedia.org/wiki/Dorival_Caymmi|discogs:Samba
+samba,2,Elza Soares,Elza Pede Passagem,Odeon,1972,2019254,rPAGwB13wgY,"A rasping, playful voice that swings like a horn",discogs:Samba
+samba,3,Paulinho Da Viola,A Dança Da Solidão,Odeon,1972,4445667,8IL4g3LnVFs,"Quiet, melancholy samba from a composer of the Portela school",https://en.wikipedia.org/wiki/Portela_(samba_school)|discogs:Samba
+samba,4,Cartola,Cartola,Discos Marcus Pereira,1976,2338069,RzlbcVfgCps,"A founder of the Mangueira school, recorded in his late sixties",https://en.wikipedia.org/wiki/Cartola|discogs:Samba
+samba,5,Clara Nunes,Canto Das Três Raças,Odeon,1976,3068310,XBad9PkuJpc,"A lament for the peoples who made Brazil, in a huge, clear voice",discogs:Samba
+samba,6,Fundo de Quintal,Samba É No Fundo Do Quintal,RGE,1980,5202404,_cRe4YSdFQY,"Backyard samba, the sound that became pagode in the 1980s",discogs:Samba
+highlife,1,E. T. Mensah & His Tempos Band,E. T. Mensah And His Tempo's Band,Decca,1958,3669494,kvGYpJm58yg,"Accra's top dance band: horns, calypso swing and a ballroom floor",discogs:Highlife
+highlife,2,Dr. K. Gyasi & His Noble Kings,Sikyi-Highlife,Essiebons,1974,2319021,uszGOo5Xv2o,Kumasi guitar band music built on the older sikyi dance,discogs:Highlife
+highlife,3,Celestine Ukwu & His Philosophers National,Ndu Ka Aku,Philips,1974,5339121,RD3rb6z-bfk,"Calm, thoughtful Igbo highlife from Nigeria",discogs:Highlife
+highlife,4,Prince Nico Mbarga And Rocafil Jazz,Prince Nico Mbarga & Rocafil Jazz,RAS,1976,1474061,yVAxQKvC7yE,Nigerian-Cameroonian guitars by the singer of Sweet Mother,discogs:Highlife
+highlife,5,K. Frimpong & His Cubano Fiestas,K. Frimpong & His Cubano Fiestas,Ofo Bros,1977,2273126,0JRe9INwWhY,"Long, dark grooves from Ghana, led by horns and organ",discogs:Highlife
+highlife,6,Chief Stephen Osita Osadebe & His Nigeria Sound Makers International,Osondi Owendi,Polydor,1984,2332615,7fhE1-Y8C50,"A long, easy groove by one of the best loved Igbo highlife singers",discogs:Highlife
+bossanova,1,João Gilberto,Chega De Saudade / Bim Bom,Odeon,1958,9955282,2rDwXvH9pXE,The 1958 single that set the guitar beat and the hushed voice,discogs:Bossa Nova
+bossanova,2,Johnny Alf,Rapaz de Bem,RCA Victor,1961,12639020,rRVmVMNrP8c,A pianist whose modern chords came before the movement had a name,discogs:Bossa Nova
+bossanova,3,Tamba Trio,Tamba Trio,Philips,1962,1438201,AyEedQ7gcmc,"Piano, bass and drums: the jazz side, with sung harmonies",discogs:Bossa Nova
+bossanova,4,Wanda Sá,Wanda Vagamente,RGE,1964,3277136,ma9tVZdQcT0,"The young Rio scene of 1964, sung lightly and close to the microphone",discogs:Bossa Nova
+bossanova,5,Antonio Carlos Jobim,Wave,A&M Records,1967,9811916,ihJUdoJUEKA,"The composer plays his own tunes, with strings and flutes behind him",discogs:Bossa Nova
+bossanova,6,Bebel Gilberto,Bebel Gilberto,Ziriguiboom,2004,300727,mbl4mH7Ye40,"João Gilberto's daughter keeps the hush, forty years later",discogs:Bossa Nova
+afrobeat,1,Fela Kuti,Alagbon Close,Jofabro,1974,5083900,QcvCpKI2XaI,One long groove that answers Fela's arrest and his time in a police cell,discogs:Afrobeat
+afrobeat,2,Vincent Ahehehinnou,Ahehehinnou Vincent Orchestre-Poly-Rythmo De Cotonou Dahomey,Albarika Store,1973,2523132,dB9TJyjtqhI,A singer from Benin with the mighty Poly-Rythmo of Cotonou,discogs:Afrobeat
+afrobeat,3,Pax Nicholas And The Nettey Family,Na Teef Know De Road Of Teef,Tabansi,1973,6941824,rSwoRv0hUAQ,First out in 1973: a percussionist from Fela's band leads his own record,discogs:Afrobeat
+afrobeat,4,Orlando Julius & The Ashiko,Dance Afro-Beat,Afro-Beat Records,1984,2171870,U370RCVz-dU,"Orlando Julius, on the scene since the 1960s, with his band Ashiko",discogs:Afrobeat
+afrobeat,5,Antibalas,Talkatif,Ninja Tune,2002,98204,iPD5RHdcbkQ,A Brooklyn big band takes up the Lagos sound,discogs:Afrobeat
+afrobeat,6,Tony Allen,Lagos No Shaking,Honest Jon's Records,2006,707808,otcSHnmxE50,"The drummer who made the beat, back in Lagos with a big band",discogs:Afrobeat
+salsa,1,Willie Colón,Lo Mato Si No Compra Este LP,Fania Records,1973,552128,7T4Rq_Peffc,Growling trombones and Héctor Lavoe's streetwise New York voice,discogs:Salsa
+salsa,2,Dimension Latina,Dimension Latina '75,Top Hits,1974,5511378,HCFrglsQyB0,"Oscar D'León sings Llorarás, with a band from Caracas",https://en.wikipedia.org/wiki/Oscar_D%27Le%C3%B3n|https://en.wikipedia.org/wiki/Dimensi%C3%B3n_Latina|discogs:Salsa
+salsa,3,La Sonora Ponceña,Musical Conquest (Conquista Musical),Inca Records,1976,3454664,zhzCgDWTfFU,"Papo Lucca's piano leads a band from Ponce, Puerto Rico",https://en.wikipedia.org/wiki/La_Sonora_Ponce%C3%B1a|discogs:Salsa
+salsa,4,Joe Arroyo Y La Verdad,Me Le Fugue A La Candela,Discos Fuentes,1985,7838748,m2XmC2o4F6k,Colombia's Caribbean coast: salsa with cumbia in its step,discogs:Salsa
+salsa,5,Orquesta De La Luz,Salsa No Tiene Frontera,Ariola,1991,8150062,3teiKq2-ur0,A Japanese band singing in Spanish; the title says salsa has no border,discogs:Salsa
+worldbeat,1,King Sunny Ade & His African Beats,Synchro System,Island Records,1983,1635535,cDNkaIlASMc,"Nigerian juju: talking drums and gliding guitars, on Island Records",https://en.wikipedia.org/wiki/Worldbeat
+worldbeat,2,Dissidenten,Sahara Electric,Exil,1984,14120990,WvqJ92IrlJc,"A German rock band and Morocco's Lem Chaheb, recorded in Tangier in 1983",https://www.womex.com/virtual/dissidenten_exil/dissidenten/sahara_elektrik
+worldbeat,3,Mory Kanté,Akwaba Beach,Barclay,1987,564145,4-r32ADK4Us,"Home of Yé ké yé ké, a griot's song from Guinea turned European number one",https://en.wikipedia.org/wiki/Worldbeat
+worldbeat,4,Johnny Clegg & Savuka,Asimbonanga,EMI,1987,735682,wUX3AK6wRzM,"A song for Nelson Mandela, written while he was in prison",https://en.wikipedia.org/wiki/Asimbonanga
+worldbeat,5,David Byrne,Rei Momo,Luaka Bop,1989,704406,QBwCgUDCOKk,"Talking Heads' singer with a big Latin band: rumba, cumbia, merengue",https://en.wikipedia.org/wiki/Rei_Momo
+kuduro,1,Frederic Galliano,Kuduro Sound System,EMI Music France,2006,12071983,,First out in 2006: a French producer records the MCs of Luanda,https://xlr8r.com/features/what-is-it-kuduro/|https://musicbrainz.org/release/b63147a9-aad2-4fa7-ba93-f34e7b3b37c7
+kuduro,2,Buraka Som Sistema,Kalemba (Wegue Wegue),Greco-Roman,2008,1392412,OpYR7ilLbfo,"Lisbon group with an Angolan voice, Pongolove, at the front",discogs:Kuduro
+kuduro,3,Jess & Crabbe,African Digital Dance,Mental Groove Records,2011,3058747,DSy5PObU-cE,Two French DJs gather kuduro and house from African cities,discogs:Kuduro
+kuduro,4,DJ Marfox,Chapa Quente EP,Príncipe,2016,8477397,oSMZ2_0z7-k,"A leader of batida, the Lisbon child of kuduro",discogs:Kuduro
+kuduro,5,Nídia,"Nídia É Má, Nídia É Fudida",Príncipe,2017,10532932,l88Vx7x1qGU,"Sharp drums and short tunes, on Príncipe, home of Lisbon's batida",discogs:Kuduro
+kwaito,1,Boom Shaka,It's Our Game (No Need To Claim),Kalawa Records,1996,12237248,Y6_pTgQtuCE,"One of the first kwaito groups, with Lebo Mathosa and Thembi Seete up front",https://en.wikipedia.org/wiki/Boom_Shaka
+kwaito,2,Aba Shante,Girls,999 Music,1996,14382288,XIUO3HNgE40,"Women's voices over a slow, heavy kick, from the Arthur Mafokate circle",discogs:Kwaito
+kwaito,3,TKZEE,Shibobo,BMG Records Africa,1998,3614870,BhdxwySgEPQ,"The 1998 World Cup single, with footballer Benni McCarthy rapping on it",https://en.wikipedia.org/wiki/TKZee
+kwaito,4,M'Du,No Pas No Special,Sony Music Entertainment South Africa,2000,15357972,YufgIUg24_o,"By M'du Masilela, one of the producers who gave kwaito its shape",discogs:Kwaito
+kwaito,5,Brown Dash,Puff 'N Pass,Ghetto Ruff,2002,15358898,BJw3yqoVslc,"A smoky early-2000s single on Ghetto Ruff, the label that also had Zola",discogs:Kwaito
+reggaeton,1,El General,Te Ves Buena / Pu Tun Tun,PolyGram,1990,18142933,SKApmMcKkhk,"Panama's dancehall in Spanish, just before reggaeton; here, a Mexican pressing",discogs:Reggaeton
+reggaeton,2,Playero D.J.,37 Underground,Play Underground,1994,6439706,hqzHbp_ZfUk,"A Puerto Rican underground mixtape, from before the genre had settled its name",discogs:Reggaeton
+reggaeton,3,Tego Calderón,El Enemy De Los Guasíbiri,BMG U.S. Latin,2004,7698091,prMJE11w6yY,"Slow, dry rapping from a voice proud of its Afro-Puerto Rican roots",discogs:Reggaeton
+reggaeton,4,Don Omar,Dale Don Dale,Z Producciones,2004,16833084,GXm-sDCY394,"Hard dembow: a 2003 album track, out as a single as reggaeton reached Europe",discogs:Reggaeton
+reggaeton,5,Calle 13,"¡Atrévete Te, Te!",Norte,2006,9370942,vXtJkDHEAAc,"Clarinet, a cumbia sway and a tongue-in-cheek lyric",discogs:Reggaeton
+afrohouse,1,Masters At Work,Zabalaza,MAW Records,2002,80658,aGnwi9C6_NY,New York's Masters At Work with Johannesburg's Brothers of Peace,https://daily.bandcamp.com/lists/zepherin-saint-afro-house-list
+afrohouse,2,Oskido,Oskido's Church Grooves (The Third Commandment),House Afrika Records,2003,295833,hI2iiDDp7sE,"One of the Church Grooves mixes, a house institution in South Africa",https://en.wikipedia.org/wiki/Afro_house
+afrohouse,3,Culoe De Song,The Bright Forest,Innervisions,2009,1701838,sBQKr_1RIto,"Drums and melody from a young South African, on a Berlin label",https://daily.bandcamp.com/lists/zepherin-saint-afro-house-list
+afrohouse,4,Zakes Bantwini,Wasting My Time,Real Tone Records,2011,3362192,RHEhHCw61w0,"A Durban singer over a Black Coffee production, with French remixes",https://oye-records.com/releases/zakes-bantwini-wasting-my-time-d-ghenacia-f-roger-r
+afrohouse,5,Manoo,Kromosome X,Tribe Records,2019,13196506,sO3XfbU--EU,By a French producer; a history of the genre calls it a masterpiece,https://daily.bandcamp.com/lists/zepherin-saint-afro-house-list
+gqom,1,Various artists,Gqom Oh! The Sound Of Durban Vol. 1,Gqom Oh!,2016,8059331,IeXL-10nmKI,The compilation that introduced Durban's young producers abroad,discogs:Gqom
+gqom,2,Dominowe,Siyathakatha,Gqom Oh!,2017,9834727,ds5gZQHjAWI,"By a teenager from Newlands, a township of Durban",discogs:Gqom
+gqom,3,Emo Kid,Gqomtera EP,Gqom Oh!,2017,11359544,KwhDW2xpS9I,A raw EP on the label that carried Durban's sound to Europe,discogs:Gqom
+gqom,4,Citizen Boy,From Avoca Hills To The World,Gqom Oh!,2020,14947380,grS3iYHSJqw,"Named after his home, Avoca Hills, a suburb of Durban",discogs:Gqom
+gqom,5,Griffit Vigo,Ipani,Maloca Records,2022,23190950,gZx9PRxY_4E,"From his EP Art Is Talking, by one of the founders of the sound",https://mixmag.net/feature/gqom-classics-playlist-griffit-vigo-south-africa-durban
+amapiano,1,Teno Afrika,Amapiano Selections,Awesome Tapes From Africa,2020,17915920,vY_0ssZETqM,"By a young Gauteng producer: spare, few voices; out in 2020, on vinyl in 2021",discogs:Amapiano
+amapiano,2,DJ Black Low,Impumelelo,Awesome Tapes From Africa,2023,26428814,j4d9wO-hsHs,"Brooding and experimental, from a young Pretoria producer",discogs:Amapiano
+amapiano,3,GemValleyMusiQ,Dlala Drumo (KingsOfRoughMusiQ),PSSNGR,2023,26608175,a0dqaIvHCRU,South African producers on a French label devoted to new club music,discogs:Amapiano
+amapiano,4,Toxicated Keys,Bana Baa,PSSNGR,2024,30367388,Z3-CavfmidM,"With a young duo from Mamelodi East, a township of Pretoria",discogs:Amapiano
+amapiano,5,Tyla,Bliss,Fax Records,2025,33971244,tmX6kmVkRCg,"The pop side: Tyla, from Johannesburg, takes the style around the world",discogs:Amapiano
+disco,1,Eddie Kendricks,Girl You Need A Change Of Mind,Tamla,1973,469185,-EYoWrXTWEQ,"A former Temptation, on a soul groove that builds, drops out and builds again",discogs:Disco
+disco,2,Double Exposure,Ten Per Cent,Salsoul Records,1976,8786,tGrKcqcHHcE,Walter Gibbons' long mix was the first 12-inch single sold in shops,https://en.wikipedia.org/wiki/Ten_Percent_(song)
+disco,3,Loleatta Holloway,Hit And Run,Gold Mind Records,1977,87905,MBAz1A30jvU,Gospel fire from Chicago; later one of dance music's most sampled voices,discogs:Disco|https://en.wikipedia.org/wiki/Loleatta_Holloway
+disco,4,Asha Puthli,I'm Gonna Dance,CBS,1978,1919846,6-uH9cjp_lQ,"Bombay-born Asha Puthli, light as air on a European disco record",https://en.wikipedia.org/wiki/Asha_Puthli|discogs:Disco
+disco,5,Dinosaur,Kiss Me Again,Sire,1978,388115,6O92UBBaiI4,"Arthur Russell's first disco single: long, loose and a little strange",https://en.wikipedia.org/wiki/Arthur_Russell_(musician)|discogs:Disco
+disco,6,Candi Staton,When You Wake Up Tomorrow,Warner Bros. Records,1979,144696,k52YA4AH2Ec,"An Alabama soul voice at full stretch, on a wide, gliding arrangement",discogs:Disco
+eurodisco,1,Silver Convention,"Fly, Robin, Fly / Tiger Baby",Jupiter Records,1975,556281,Em-n9C1b5Ms,"Munich strings, a thumping kick and only six different words","https://en.wikipedia.org/wiki/Fly,_Robin,_Fly"
+eurodisco,2,Munich Machine,Munich Machine,Oasis,1977,99278,ET6aAP3kulc,Giorgio Moroder's studio group: one side is a single unbroken groove,https://factmag.com/2013/04/21/the-essential-giorgio-moroder/
+eurodisco,3,Cerrone,Cerrone's Paradise,Malligator,1977,66994,Ptdd0HjGP24,"Paris drummer Cerrone: a big kick drum, strings and side-long pieces",https://en.wikipedia.org/wiki/Eurodisco
+eurodisco,4,Alec R. Costandinos,Romeo & Juliet,Casablanca,1978,448726,slv6b9GtsRM,"Shakespeare retold as one long dance suite, with a full orchestra",https://en.wikipedia.org/wiki/Alec_R._Costandinos
+eurodisco,5,Sandra,(I'll Never Be) Maria Magdalena,Virgin,1985,215137,l1DIV8V_zwQ,The 1980s version: West German synth-pop with a grand chorus,discogs:Euro-Disco
+boogie,1,Evelyn King,I'm In Love,RCA Victor,1981,212242,p9f_4F-GZgY,"Synth bass, handclaps and an easy, confident voice; written by Kashif",discogs:Boogie
+boogie,2,Logg,I Know You Will,Salsoul Records,1981,247713,e4e1MinFpjU,"Leroy Burgess at the microphone, over warm keys and a snapping bass",discogs:Boogie
+boogie,3,Oby Onyioha,I Want To Feel Your Love,Time,1981,1493221,cfUhPWzf4Ng,Boogie from Nigeria: rubbery bass and a sweet lead voice,discogs:Boogie
+boogie,4,Aurra,Such A Feeling,Salsoul Records,1982,7472,Cp9Rx2RiQXs,Slap bass and tight harmonies from an Ohio group,https://en.wikipedia.org/wiki/Aurra|discogs:Boogie
+boogie,5,Raw Silk,Do It To The Music,West End Records,1982,67019,2HXrBUrORRk,"West End Records at its smoothest: synth bass, airy voices, all patience",discogs:Boogie
+boogie,6,Kashif,Kashif,Arista,1983,591339,L04MUOGEmG8,The debut album by one of the producers who defined the sound,https://en.wikipedia.org/wiki/Boogie_(genre)
+hinrg,1,Patrick Cowley,Megatron Man,Megatone Records,1981,149000,jiRzTUZqLhE,"San Francisco sequencers at full speed, made for gay dance floors",discogs:Hi NRG
+hinrg,2,Lime,Your Love,Matra,1981,158614,nYYblg4yN-w,"From Montreal: rough whispers, sweet replies and galloping synths",https://en.wikipedia.org/wiki/Lime_(band)|discogs:Hi NRG
+hinrg,3,Bobby Orlando,I'm So Hot For You,"""O"" Records",1982,102787,DZfrHmkJeDg,One New Yorker and his machines: a rubber-ball bassline and a deadpan voice,discogs:Hi NRG
+hinrg,4,Miquel Brown,Manpower,Carrere,1983,403889,NaETkeE5iD4,"Produced by Ian Levine in Britain, and sung with a big wink",https://en.wikipedia.org/wiki/Miquel_Brown|discogs:Hi NRG
+hinrg,5,Earlene Bentley,Stargazing,Record Shack Records,1984,295826,3qjAScP6P20,"A big voice on a London label, set to a racing beat",discogs:Hi NRG
+hinrg,6,Dave Rodgers,Wild Heaven,A.Beat-C.,1992,1063613,jCgL14A9CwQ,"Where the sound went next: Italian eurobeat, faster and shinier",discogs:Hi NRG
+italodisco,1,Kano,I'm Ready / Holly Dolly,Baby Records,1980,805251,wiLyqDIqt_A,"An early one: funk guitar, handclaps and a talking robot voice",discogs:Italo-Disco
+italodisco,2,'Lectric Workers,The Garden,Discomagic Records,1982,213478,8RLQ20uWTbI,"Hypnotic early electronic disco, made for long mixes",discogs:Italo-Disco
+italodisco,3,My Mine,Hypnotic Tango,Progress Record,1983,13321237,gHvA0QFDoVY,"A swaying synth line and a melancholy tune, easy to fall for",discogs:Italo-Disco
+italodisco,4,Valerie Dore,Get Closer,Merak Music,1984,95003,wH4557_IfRo,"Slow, misty and romantic, with a voice close to a whisper",discogs:Italo-Disco
+italodisco,5,Fred Ventura,Zeit / Hollywood Party,CGD,1984,492060,MQdj1s3cRqs,The new wave side: a moody singer among the synthesizers,discogs:Italo-Disco
+italodisco,6,Alexander Robotnick,Computer Sourire,Fuzz Dance,1985,245481,MPS_kN-tku4,"A playful oddity by a Florence musician, more art school than chart",https://en.wikipedia.org/wiki/Alexander_Robotnick|discogs:Italo-Disco
+eurodance,1,Captain Hollywood Project,More And More,Blow Up,1992,166171,V-rS174AUT0,"A low rap, a sung chorus and minor-key synths: the pattern, early on",discogs:Eurodance
+eurodance,2,Dr. Alban,Let The Beat Go On,Cheiron,1994,78520,hmylyCCa5o4,"A Nigerian-born rapper on a Stockholm label, deep-voiced and direct",https://en.wikipedia.org/wiki/Dr._Alban|discogs:Eurodance
+eurodance,3,ICE MC,Think About The Way,DWA (Dance World Attack),1994,193921,eRxUQ7w4HrE,"A Nottingham rapper in an Italian studio, half reggae toast, half rave",https://en.wikipedia.org/wiki/Ice_MC|discogs:Eurodance
+eurodance,4,Masterboy,Feel The Heat Of The Night,Polydor,1994,52714,IBnshjEceKA,A shouted rap and a chorus built for the biggest room in town,discogs:Eurodance
+eurodance,5,Alexia,Me And You,DWA (Dance World Attack),1995,607627,2vs0wN2UYuc,"Bright Italian pop at club speed, on the DWA label",discogs:Eurodance
+nudisco,1,Faze Action,In The Trees,Nuphonic,1996,29376,,"Live strings over a house beat, on London's Nuphonic label",discogs:Nu-Disco
+nudisco,2,Metro Area,Metro Area,Environ,1999,16259,pNwmDD36mCI,"New York disco stripped to handclaps, bass and empty space",discogs:Nu-Disco
+nudisco,3,Lindstrøm,There's A Drink In My Bedroom And I Need A Hot Lady EP,Feedelity,2004,256663,cnl822ZzXaQ,"Unhurried, dreamy disco from Oslo, with a very long title",discogs:Nu-Disco
+nudisco,4,Aeroplane,Aeroplane / Caramellas,Eskimo Recordings,2007,1048297,AQtoPMqWFS0,"Belgian duo at sunset pace, with a slow, swelling melody",discogs:Nu-Disco
+nudisco,5,Todd Terje,Leisure Suit Preben,Olsen,2014,5537356,nuFOG_lCGGw,Norwegian wit: a plump bassline and a tune that keeps unfolding,discogs:Nu-Disco

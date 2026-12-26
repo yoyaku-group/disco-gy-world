@@ -38,7 +38,6 @@ Ces éléments sont gardés dans votre navigateur, seulement pour faire ce que v
 - **La clé d’aperçu de la boutique :** si on vous en a donné une, jusqu’à ce que vous choisissiez « Leave » dans le menu. Elle part vers yoyaku.io avec votre panier
 - **Les raccourcis à une lettre désactivés :** jusqu’à ce que vous les réactiviez
 - **Votre parcours et les disques écoutés :** jusqu’à ce que vous fermiez l’onglet
-- **Message d’installation fermé :** jusqu’à ce que vous fermiez l’onglet
 
 Le site garde aussi une copie de la carte et de ses propres fichiers, pour s’ouvrir plus vite et hors ligne : les données de la carte 7 jours au plus, les fichiers du site jusqu’à la version suivante.
 
@@ -48,7 +47,7 @@ Pour tout effacer, supprimez les données de world.yoyaku.io dans les réglages 
 
 Une partie de la musique passe dans un lecteur YouTube, au moyen des services d’API YouTube (YouTube API Services). Avant la première vidéo, nous vous posons la question. Tant que vous n’avez pas dit oui, rien n’est chargé depuis YouTube ou Google.
 
-- **Si vous dites oui :** votre navigateur se connecte à YouTube. Google reçoit votre adresse IP, le type de votre navigateur, l’adresse de ce site, et sait quelle vidéo vous lancez. Google peut enregistrer ou lire des informations sur votre appareil. Nous utilisons le lecteur YouTube en mode de confidentialité avancé.
+- **Si vous dites oui :** votre navigateur se connecte à YouTube. Google reçoit votre adresse IP, le type de votre navigateur, l’adresse de ce site, et sait quelle vidéo vous lancez. Google peut enregistrer ou lire des informations sur votre appareil. YouTube s’en sert pour lire la vidéo, mesurer l’utilisation, empêcher la fraude et, selon vos réglages, pour la publicité. Nous utilisons le lecteur YouTube en mode de confidentialité avancé.
 - **Si vous dites non :** les vidéos YouTube ne se lancent pas ici. La carte, les disques et les extraits sonores de la boutique fonctionnent toujours.
 - **Pour changer d’avis :** utilisez « Choix YouTube », en bas de chaque écran. L’effet est immédiat.
 

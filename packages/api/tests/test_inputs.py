@@ -10,14 +10,12 @@ NAMES = ["/api/artists/{}/releases", "/api/artists/{}/timeline", "/api/labels/{}
          "/api/cities/{}/labels"]
 PAGES = ["/api/artists/The Persuader/releases", "/api/labels/Svek/releases", "/api/releases",
          "/api/cities/detroit/artists", "/api/cities/detroit/labels"]
-IDS = ["/api/recommendations/{}", "/api/crate-neighbors/{}"]
-TEXTS = [("/api/search", "q"), ("/api/search/unified", "q"), ("/api/artwork", "ids"),
-         ("/api/shops", "city"), ("/api/cities", "country"), ("/api/cities", "genre"),
-         ("/api/releases/community-rankings", "sort")] + [
+IDS = ["/api/recommendations/{}"]
+TEXTS = [("/api/search", "q"), ("/api/search/unified", "q"),
+         ("/api/shops", "city"), ("/api/cities", "country"), ("/api/cities", "genre")] + [
              ("/api/releases", name) for name in ("genre", "style", "country", "label", "q")]
 NUMBERS = [("/api/search/unified?q=a", "limit"), ("/api/shops", "limit"), ("/api/cities", "min_releases"),
-           ("/api/recommendations/1", "limit"), ("/api/crate-neighbors/1", "limit"),
-           ("/api/releases/community-rankings", "limit"), ("/api/releases", "year_min"),
+           ("/api/recommendations/1", "limit"), ("/api/releases", "year_min"),
            ("/api/releases", "year_max")] + [(p, n) for p in PAGES for n in ("limit", "offset")]
 
 
@@ -55,37 +53,6 @@ def test_numbers(client, path, name, value):
 def test_places(client, name, value):
     params = {"lat": "52.5", "lng": "13.4", name: value}
     assert client.get("/api/shops", params=params).status_code == 422
-
-
-@pytest.mark.parametrize("ids,status", [
-    ("", 400), (",,,", 400), ("abc", 400), ("-1", 400), ("0", 400), (HUGE, 400), ("²", 400),
-    (",".join(str(n) for n in range(1, 27)), 400),
-])
-def test_artwork_ids(client, ids, status):
-    assert client.get("/api/artwork", params={"ids": ids}).status_code == status
-
-
-def test_artwork_skips_what_is_not_an_id(client):
-    answer = client.get("/api/artwork", params={"ids": f"1,abc,-5,{HUGE},1", "cached_only": True})
-    assert (answer.status_code, answer.json()["requested"]) == (200, 1)
-
-
-@pytest.mark.parametrize("value", ["abc", "-1", "0", "1.5", HUGE])
-def test_wantlist_ids(discogs, new_browser, value):
-    browser = new_browser()
-    browser.sign_in(discogs, "digger")
-    before = len(discogs.requests)
-    assert browser.put(f"/api/wantlist/{value}").status_code == 422
-    assert browser.delete(f"/api/wantlist/{value}").status_code == 422
-    assert len(discogs.requests) == before
-
-
-@pytest.mark.parametrize("path", ["/api/recommendations/personal", "/api/collection", "/api/collection/wantlist"])
-@pytest.mark.parametrize("value", ["abc", "-1", "1.5", HUGE])
-def test_personal_pages(discogs, new_browser, path, value):
-    browser = new_browser()
-    browser.sign_in(discogs, "digger")
-    assert browser.get(path, params={"limit": value}).status_code == 422
 
 
 @pytest.mark.parametrize("name", ["oauth_token", "oauth_verifier", "denied"])

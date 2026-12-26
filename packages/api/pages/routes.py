@@ -23,6 +23,7 @@ PER_PAGE = 48
 SOURCE = "https://github.com/yoyaku-group/disco-gy-world"
 # "no-transform": nothing on the way may add a script or rewrite an address of these pages.
 TEN_MINUTES = "public, max-age=600, no-transform"
+ONE_MINUTE = "public, max-age=60, no-transform"  # one record: its price, or that it is sold
 NO_STORE = "no-store, no-transform"
 _HERE = Path(__file__).resolve().parent
 PREVIEWS = _HERE / "previews"
@@ -156,6 +157,10 @@ def _site() -> str:
     return settings.site_origin() or "https://world.yoyaku.io"
 
 
+def _letters(name: str) -> str:
+    return "".join(c for c in name.casefold() if c.isalnum())
+
+
 def _path(kind: str, key: str) -> str:
     return f"/{kind}/{quote(key, safe='')}"
 
@@ -178,7 +183,7 @@ def preview_file(slug: str) -> str:
 _AROUND = {
     "en": {
         "crumbs": "Breadcrumb",
-        "made": f"{NAME} is made by YOYAKU, record store, 14 boulevard de la Chapelle, 75018 Paris.",
+        "made": f"{NAME} is made by YOYAKU, record shop, 14 boulevard de la Chapelle, 75018 Paris.",
         "about": "About this site",
         "links": (
             ("/", "The map"), ("/genres", "All genres"), (f"{DEFAULT_BASE_URL}/", "yoyaku.io"),
@@ -362,6 +367,14 @@ def _offer(record: dict) -> Safe | str:
     return _said(words) if words else _price(record["price"])
 
 
+def _read_line(shop) -> Safe:
+    """When the stock was read: a page may be minutes old in a browser."""
+    read = iso(shop.catalogue.current.updated_at)
+    sentence, time, day = "Stock read at {time} UTC on {date}. You pay on yoyaku.io.", read[11:16], read[:10]
+    return _two(sentence.format(time=time, date=day),
+                FRENCH[sentence].format(time=time, date=french_date(day)))
+
+
 def _cover(record: dict, size: str, pixels: int, lazy: bool) -> Safe:
     address = record["image"][size] or record["image"]["thumb"]
     if not address:
@@ -397,10 +410,7 @@ def _records(slug: str, records: list, page: int, shop) -> Safe | str:
         heading, note = _said("Records"), _said("Stock and prices are not confirmed at the moment.")
     else:
         heading = _said("Records in stock ({n})", n=len(records))
-        read = iso(shop.catalogue.current.updated_at)
-        sentence, time, day = "Stock read at {time} UTC on {date}. You pay on yoyaku.io.", read[11:16], read[:10]
-        note = _two(sentence.format(time=time, date=day),
-                    FRENCH[sentence].format(time=time, date=french_date(day)))
+        note = _read_line(shop)
         line = fill('<p class="soft note">$t</p>',
                     t=_two(*(_delivery(s, lang) for lang, s in (("en", _PRICE_LINE), ("fr", FRENCH[_PRICE_LINE])))))
     return fill(
@@ -507,7 +517,8 @@ def genre_page(slug: str, page: str = Query("1"), later: str = Query("1")):
     trail, trail_data = _trail([(NAME, "/"), ("Genres", "/genres"), (name, path)])
     texts = [t for t in re.split(r"\n\s*\n", genre.text) if t.strip()]
     facts = {"Family": genre.family, "Period": genre.period, "Born in": genre.birthplace,
-             "Also called": ", ".join(genre.also)}
+             # "deephouse" is Deep House as the search reads it, not another name.
+             "Related names": ", ".join(a for a in genre.also if _letters(a) != _letters(name))}
     body = [
         fill('<h1 class="mark" style="--c:$c">$n</h1>', n=name, c=genre.colour),
         fill("<dl>$f</dl>", f=[fill("<dt>$k</dt><dd>$v</dd>", k=k, v=v) for k, v in facts.items() if v]),
@@ -649,6 +660,7 @@ def record_page(sku: str):
         else:
             words = _STATE_WORDS.get(record["state"], "Not available right now")
             offer = [fill('<p class="offer">$o</p>', o=_said(words))]
+        offer.append(fill('<p class="soft">$n</p>', n=_read_line(shop)))
     trail, _ = _trail([(NAME, "/"), ("Genres", "/genres"), (record["title"], "")])
     body = fill(
         '<div class="one">$cover<div><h1>$t</h1><p>$a</p><p class="soft">$d</p>$offer'
@@ -667,7 +679,7 @@ def record_page(sku: str):
         title, shorten(f"{title}. {details}"), _path("record", record["sku"]), image,
         "summary" if cover else "summary_large_image", canonical=record["url"], indexed=False,
     )
-    return _page(f"{title} | {NAME}", trail, body, head)
+    return _page(f"{title} | {NAME}", trail, body, head, cache=ONE_MINUTE)
 
 
 def _last_updated(path: str) -> str:

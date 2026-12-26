@@ -1,4 +1,6 @@
 import process from 'node:process'
+import { readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -11,6 +13,34 @@ const PAGES = {
   '^/(genre|record)/': API,
   '^/(genres|(fr/)?(legal|privacy)|credits)/?(\\?|$)': API,
   '^/sitemap\\.xml(\\?|$)': API,
+  '^/fr/(legal|privacy)/?(\\?|$)': API,
+}
+
+// The same number in the address of map.json for the preload and for the app.
+const BUILD = process.env.BUILD_ID || Date.now().toString(36)
+
+/** The page asks for the font and the map before any script runs. */
+const preload = {
+  name: 'preload-first-files',
+  transformIndexHtml: () => [
+    { tag: 'link', attrs: { rel: 'preload', href: '/fonts/SpaceGrotesk-Variable.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
+    { tag: 'link', attrs: { rel: 'preload', href: `/data/map.json?v=${BUILD}`, as: 'fetch', crossorigin: '' }, injectTo: 'head' },
+  ],
+}
+
+// MAP_DIR serves the map files of another folder than public/data, for development and
+// tests (playwright.config.js points it at the map builder's example).
+function mapFrom(folder) {
+  const serve = (server) => {
+    server.middlewares.use((request, response, next) => {
+      const name = request.url.match(/^\/data\/(map|genres|cities)\.json(\?|$)/)?.[1]
+      if (!name) return next()
+      response.setHeader('content-type', 'application/json')
+      response.setHeader('cache-control', 'no-cache')
+      response.end(readFileSync(join(folder, `${name}.json`)))
+    })
+  }
+  return { name: 'map-from', configureServer: serve, configurePreviewServer: serve }
 }
 
 // For every file the service worker keeps: the page gets it only once it is complete.
@@ -24,19 +54,24 @@ const wholeFile = {
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: { __BUILD__: JSON.stringify(BUILD) },
   plugins: [
     react(),
+    preload,
+    process.env.MAP_DIR && mapFrom(resolve(process.env.MAP_DIR)),
     VitePWA({
-      registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      registerType: 'prompt', // "A new version is ready." [Reload], see main.jsx
+      // The icons are asked by the system when somebody installs the site, never by a visit.
+      includeAssets: ['favicon.svg'],
+      includeManifestIcons: false,
       manifest: {
         id: '/',
         name: 'DiscoWorld: a map of electronic music',
         short_name: 'DiscoWorld',
         description: 'A 3D map of the genres of electronic music.',
         lang: 'en',
-        theme_color: '#0a0a0f',
-        background_color: '#0a0a0f',
+        theme_color: '#F3F6F5',
+        background_color: '#F3F6F5',
         display: 'standalone',
         orientation: 'any',
         start_url: '/',
@@ -49,20 +84,22 @@ export default defineConfig({
         ]
       },
       workbox: {
-        // ttf included — the troika label font is a .ttf and MUST be cached
-        // for offline (woff2 blanks the 3D world, see tokens/labels.js).
-        globPatterns: ['**/*.{js,css,html,svg,ttf,woff,woff2}'],
+        cacheId: 'discoworld',
+        importScripts: ['take-over.js'],
+        globPatterns: ['**/*.{js,css,html,svg,woff,woff2}'],
+        // The page has just loaded these files: the service worker takes them from the
+        // browser's own store. Their name changes with their content; a font never changes.
+        dontCacheBustURLsMatching: /^(assets|fonts)\//,
+        globIgnores: ['take-over.js'],
         // The map lives at "/" only. Without this the service worker also answers
         // with it for the plain pages, the licences and the files to download.
         navigateFallbackAllowlist: [/^\/(\?|$)/],
         cleanupOutdatedCaches: true,
-        clientsClaim: true,
-        skipWaiting: true,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
             // World data — NEVER precache these with revision:null: that froze
-            // world.json forever, so returning users got stale data the newer
+            // the map forever, so returning users got stale data the newer
             // render code choked on → black world on soft-reload while a hard
             // reload (bypassing the SW) worked. NetworkFirst keeps data fresh
             // and still falls back to cache when offline.
@@ -74,6 +111,17 @@ export default defineConfig({
               plugins: [wholeFile],
               expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 7 },
               cacheableResponse: { statuses: [0, 200] }
+            }
+          },
+          {
+            // The borders of the countries arrive when Cities is first opened, and do not change.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/geo/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'borders',
+              plugins: [wholeFile],
+              expiration: { maxEntries: 2 },
+              cacheableResponse: { statuses: [200] }
             }
           }
         ]
@@ -93,39 +141,18 @@ export default defineConfig({
   build: {
     // Every page links to this file.
     license: { fileName: 'third-party-licenses.txt' },
-    // Exclude postfx from modulepreload — it's desktop-only and lazy-loaded
-    // via React.lazy() in App.jsx, so preloading forces mobile to download
-    // ~397 KB gzip it will never execute (audit 2026-04-17 AGENT-E).
-    modulePreload: {
-      resolveDependencies: (_filename, deps) => deps.filter((d) => !d.includes('postfx-')),
-    },
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          // React core
-          if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/scheduler/')) return 'react-vendor'
-          // Globe view (earth mode) — isolates globe.gl's huge d3/topojson/three-globe deps
-          if (id.includes('globe.gl') || id.includes('three-globe') || id.includes('topojson-client')) return 'globe'
-          if (id.includes('/d3-') || id.match(/node_modules\/d3-[a-z]+/)) return 'globe'
-          // Three.js core + ecosystem — shared between earth and genre views
-          if (
-            id.includes('node_modules/three/') ||
-            id.includes('three-stdlib') ||
-            id.includes('three-mesh-bvh') ||
-            id.includes('three-conic-polygon') ||
-            id.includes('three-geojson-geometry') ||
-            id.includes('three-render-objects') ||
-            id.includes('troika-')
-          ) return 'three'
-          // R3F
-          if (id.includes('@react-three/fiber') || id.includes('@react-three/drei')) return 'r3f'
-          // Postprocessing (pmndrs) — only needed on desktop bloom
-          if (id.includes('@react-three/postprocessing') || id.includes('node_modules/postprocessing/')) return 'postfx'
-          // gsap / maath — animation helpers
-          if (id.includes('node_modules/gsap/') || id.includes('node_modules/maath/')) return 'anim'
-          // zustand — tiny, keep in main bundle
-        }
-      }
-    }
-  }
+        // A group also takes everything its modules import, unless a group with a
+        // higher priority already owns it. Shared libraries therefore come first:
+        // without this React ended up in another file, and every phone downloaded it.
+        codeSplitting: {
+          groups: [
+            { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler|zustand)[\\/]/, priority: 60 },
+            { name: 'three', test: /node_modules[\\/]three[\\/]build[\\/]three\.(core|module)\.js/, priority: 50 },
+          ],
+        },
+      },
+    },
+  },
 })

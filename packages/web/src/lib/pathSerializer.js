@@ -1,18 +1,26 @@
 /**
- * Dig Path serializer — encode/decode curated genre journeys to URL-safe strings.
+ * The code of a shared walk, as carried by /#path=.
  *
- * Format: title|desc|slug1:note1,slug2:note2,...
- * Compressed via base64 encoding for URL hash sharing.
+ * Text form: title|description|stop1:note1,stop2,...  then base64url, so that no
+ * messaging app has to escape a character of it. Codes written in plain base64 by
+ * earlier versions are still read.
+ *
+ * Whoever makes a link chooses what it holds: the site never prints a title or a
+ * note that it reads here (panels/walks.js only takes the references).
  */
 
 const SEPARATOR = '|'
 const WAYPOINT_SEP = ','
 const NOTE_SEP = ':'
+const LONGEST = 4000 // characters of a code
+const MOST_STOPS = 40
+
+const toUrl = (base64) => base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const fromUrl = (code) => code.replace(/-/g, '+').replace(/_/g, '/')
 
 /**
- * Serialize a dig path to a URL-safe base64 string.
  * @param {{ title: string, description: string, waypoints: Array<{ slug: string, note: string }> }} path
- * @returns {string} base64-encoded string
+ * @returns {string} base64url code
  */
 export function serializePath(path) {
   const waypointStr = path.waypoints
@@ -26,21 +34,20 @@ export function serializePath(path) {
   const desc = (path.description || '').replace(/\|/g, ' ').trim()
   const raw = `${title}${SEPARATOR}${desc}${SEPARATOR}${waypointStr}`
 
-  // Encode UTF-8 string to base64 without deprecated unescape()
   const bytes = new TextEncoder().encode(raw)
   const binary = Array.from(bytes, b => String.fromCharCode(b)).join('')
-  return btoa(binary)
+  return toUrl(btoa(binary))
 }
 
 /**
- * Deserialize a base64 string back into a dig path object.
- * @param {string} encoded
+ * @param {string} encoded as found after "#path=", escaped or not
  * @returns {{ title: string, description: string, waypoints: Array<{ slug: string, note: string }> } | null}
  */
 export function deserializePath(encoded) {
   try {
-    // Decode base64 to UTF-8 string without deprecated escape()
-    const binary = atob(encoded)
+    const code = decodeURIComponent(encoded)
+    if (code.length > LONGEST) return null
+    const binary = atob(fromUrl(code))
     const bytes = Uint8Array.from(binary, c => c.charCodeAt(0))
     const raw = new TextDecoder().decode(bytes)
     const [title, description, waypointStr] = raw.split(SEPARATOR)
@@ -51,7 +58,7 @@ export function deserializePath(encoded) {
       const idx = w.indexOf(NOTE_SEP)
       if (idx === -1) return { slug: w, note: '' }
       return { slug: w.substring(0, idx), note: w.substring(idx + 1) }
-    }).filter(w => w.slug)
+    }).filter(w => w.slug).slice(0, MOST_STOPS)
 
     if (waypoints.length === 0) return null
 
@@ -59,25 +66,4 @@ export function deserializePath(encoded) {
   } catch {
     return null
   }
-}
-
-/**
- * Generate a shareable URL hash from a path.
- * @param {{ title: string, description: string, waypoints: Array<{ slug: string, note: string }> }} path
- * @returns {string} URL with #path= hash
- */
-export function pathToUrl(path) {
-  const encoded = serializePath(path)
-  return `${window.location.origin}${window.location.pathname}#path=${encoded}`
-}
-
-/**
- * Try to load a path from the current URL hash.
- * @returns {{ title: string, description: string, waypoints: Array<{ slug: string, note: string }> } | null}
- */
-export function pathFromUrl() {
-  const hash = window.location.hash
-  if (!hash.startsWith('#path=')) return null
-  const encoded = hash.slice(6)
-  return deserializePath(encoded)
 }

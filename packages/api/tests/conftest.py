@@ -17,17 +17,15 @@ import pytest
 from cryptography.fernet import Fernet
 from fastapi.testclient import TestClient
 
-from packages.api import artwork, db, discogs_client, library, limits, user_db
+from packages.api import db, discogs_client, limits, user_db
 from packages.api.tests.fake_discogs import CONSUMER_KEY, CONSUMER_SECRET, FakeDiscogs
 
 _TMP = Path(tempfile.mkdtemp(prefix="discoworld-api-tests-"))
 atexit.register(shutil.rmtree, _TMP, ignore_errors=True)
 
 user_db._USER_DB_PATHS = [_TMP / "users.db"]
-artwork._CACHE_PATHS = [_TMP / "artwork_cache.db"]
 
 # A developer's own Discogs keys must not change what the tests exercise.
-discogs_client.DISCOGS_TOKEN = ""
 discogs_client.DISCOGS_CONSUMER_KEY = ""
 discogs_client.DISCOGS_CONSUMER_SECRET = ""
 for _name in ("DISCOGS_SIGN_IN", "DISCOWORLD_ORIGIN", "WORLD_DEV", "WORLD_SECRET_KEY"):
@@ -37,9 +35,9 @@ for _name in ("DISCOGS_SIGN_IN", "DISCOWORLD_ORIGIN", "WORLD_DEV", "WORLD_SECRET
 # Corpus
 # ---------------------------------------------------------------------------
 # The full corpus is built offline and is not in the repository. Without it the
-# API serves the browser preview, whose content changes each time it is
-# regenerated. The tests use this small corpus, in the real schema, so they
-# know what the answers must be. test_preview_fallback.py covers the other source.
+# API serves the records of the map, which change with it. The tests use this small
+# corpus, in the real schema, so they know what the answers must be.
+# test_map_fallback.py covers the other source.
 
 _NAMED_RELEASES = [
     # discogs_id, title, artist, label, catno, country, year, styles
@@ -63,8 +61,6 @@ def _build_corpus(path: Path) -> Path:
         [(*row[:-1], json.dumps(row[-1])) for row in _NAMED_RELEASES + _FILLER_RELEASES],
     )
     conn.execute("INSERT INTO release_neighbors VALUES (1, 2, 0.9), (1, 3, 0.4)")
-    conn.execute("INSERT INTO genres (id, name, slug) VALUES (1, 'Deep House', 'deephouse')")
-    conn.execute("INSERT INTO taxonomy_bridge (discogs_style, genre_id) VALUES ('Deep House', 1)")
     conn.commit()
     conn.close()
     return path
@@ -76,26 +72,6 @@ db.DB_PATHS = [_build_corpus(_TMP / "corpus.db")]
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
-
-
-@pytest.fixture()
-def shelf(monkeypatch, tmp_path):
-    """Put more releases in the catalogue, for one test."""
-    path = tmp_path / "corpus.db"
-    shutil.copy(db.DB_PATHS[0], path)
-    monkeypatch.setattr(db, "DB_PATHS", [path])
-
-    def add(*discogs_ids, artist="Somebody", label="Somewhere"):
-        conn = sqlite3.connect(path)
-        conn.executemany(
-            "INSERT INTO releases (discogs_id, title, artist, label, year, styles) "
-            "VALUES (?, 'Untitled', ?, ?, 2001, '[]')",
-            [(n, artist, label) for n in discogs_ids],
-        )
-        conn.commit()
-        conn.close()
-
-    return add
 
 
 @pytest.fixture(autouse=True)
@@ -157,7 +133,6 @@ def discogs(monkeypatch):
         for table in ("users", "user_collection", "sessions", "sign_ins"):
             conn.execute(f"DELETE FROM {table}")
         conn.commit()
-    library._paused_until.clear()
     return fake
 
 

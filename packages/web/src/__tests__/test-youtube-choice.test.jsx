@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 const KEY = 'world-youtube-choice'
@@ -23,7 +23,7 @@ afterEach(() => {
 })
 
 describe('the answer kept on the device', () => {
-  const remembered = async () => (await import('../lib/youtube')).default.getState().answer?.choice
+  const remembered = async () => (await import('../player/youtube')).default.getState().answer?.choice
 
   it.each(['yes', 'no'])('counts for six months: %s', async (choice) => {
     keep({ choice, at: daysAgo(175), text: 1 })
@@ -44,57 +44,70 @@ describe('the answer kept on the device', () => {
   })
 })
 
-describe('the player', () => {
+describe('the script of YouTube', () => {
+  const load = async () => (await import('../player/youtube')).default.getState().load()
+  const scripts = () => [...document.querySelectorAll('script')].map(e => e.src)
+
+  it.each([['never asked', null], ['refused', 'no']])('is not asked for when %s, whoever calls', async (_, choice) => {
+    if (choice) keep({ choice, at: daysAgo(1), text: 1 })
+    await load()
+    expect(scripts()).toEqual([])
+  })
+
+  it('is asked for after a yes', async () => {
+    keep({ choice: 'yes', at: daysAgo(1), text: 1 })
+    await load()
+    expect(scripts()).toEqual(['https://www.youtube.com/iframe_api'])
+  })
+})
+
+describe('a video of our selection', () => {
+  const track = { artist: 'Nora Plume', title: 'First Light', video: 'abcdefghijk' }
+
   async function start() {
-    const { default: useStore } = await import('../stores/useStore')
-    const { default: MusicPlayer } = await import('../components/MusicPlayer')
-    const { default: YouTubeChoice } = await import('../components/YouTubeChoice')
-    const track = { artist: 'Nora Plume', title: 'First Light', youtube: 'https://www.youtube.com/watch?v=abcdefghijk' }
-    useStore.setState({ playerQueue: [track], currentTrack: track })
-    render(<><MusicPlayer /><YouTubeChoice /></>)
-    return userEvent.setup()
+    const { default: usePlayerStore } = await import('../stores/usePlayerStore')
+    const { default: SelectionSleeve } = await import('../player/SelectionSleeve')
+    const { default: YouTubeChoice } = await import('../player/YouTubeChoice')
+    render(<><SelectionSleeve track={track} front /><YouTubeChoice /></>)
+    const play = () => act(() => usePlayerStore.getState().playVideo(track))
+    return { user: userEvent.setup(), play, player: () => usePlayerStore.getState() }
   }
   const kept = () => JSON.parse(localStorage.getItem(KEY))
+  const frame = () => document.querySelector('[data-part="YouTubeFrame"]')
 
   it('asks before the first video, and loads nothing after a no', async () => {
-    const user = await start()
+    const { user, play, player } = await start()
     expect(elsewhere()).toEqual([])
     expect(screen.queryByRole('dialog')).toBeNull()
 
-    await user.click(screen.getByRole('button', { name: 'Play' }))
+    play()
     const question = screen.getByRole('dialog', { name: 'Play this video from YouTube?' })
     expect(elsewhere()).toEqual([])
     await user.click(within(question).getByRole('button', { name: 'No thanks' }))
 
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByText(/YouTube is off here\./)).toBeTruthy()
     expect(kept()).toMatchObject({ choice: 'no', text: 1 })
     expect(new Date(kept().at).getTime()).toBeGreaterThan(Date.now() - DAY)
+    expect(player()).toMatchObject({ youtube: 'no', video: null, asking: null })
+    expect(frame()).toBeNull()
     expect(elsewhere()).toEqual([])
   })
 
   it('plays after a yes, and a no takes YouTube out of the page', async () => {
-    const user = await start()
-    await user.click(screen.getByRole('button', { name: 'Play' }))
+    const { user, play, player } = await start()
+    play()
     await user.click(screen.getByRole('button', { name: 'Allow and play' }))
     expect(kept()).toMatchObject({ choice: 'yes', text: 1 })
+    expect(player()).toMatchObject({ youtube: 'yes', video: track })
+    expect(frame().dataset.video).toBe('abcdefghijk')
     expect(elsewhere()).toContain('https://www.youtube.com/iframe_api')
 
-    // What the script of YouTube does once loaded.
-    const player = { stopVideo: vi.fn(), destroy: vi.fn() }
-    window.YT = { Player: vi.fn(function () { return player }) }
-    window.onYouTubeIframeAPIReady()
-    await vi.waitFor(() => expect(window.YT.Player).toHaveBeenCalledOnce())
-    const [, options] = window.YT.Player.mock.calls[0]
-    expect(options).toMatchObject({ host: 'https://www.youtube-nocookie.com', videoId: 'abcdefghijk' })
-
-    window.location.hash = '#youtube-choice'
+    act(() => { window.location.hash = '#youtube-choice' })
     const question = await screen.findByRole('dialog', { name: 'Play videos from YouTube?' })
     expect(question.textContent).toContain('Your choice now: allowed, ')
     await user.click(within(question).getByRole('button', { name: 'No thanks' }))
-    expect(player.destroy).toHaveBeenCalled()
+    expect(player()).toMatchObject({ youtube: 'no', video: null })
     expect(elsewhere()).toEqual([])
     expect(window.location.hash).toBe('')
-    expect(screen.getByRole('button', { name: 'Change my choice' })).toBeTruthy()
   })
 })

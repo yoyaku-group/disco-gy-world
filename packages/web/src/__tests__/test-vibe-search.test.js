@@ -1,90 +1,99 @@
-import { describe, it, expect } from 'vitest'
-import { buildSearchIndex, searchGenres } from '../utils/vibeSearch'
+// What typed words find among places, names and the tracks of our selection
+//. The family search of the former tests is
+// gone with it: a family name is not a place.
+import { describe, expect, it } from 'vitest'
+import { findNames, findPlaces, findTracks, norm, scoreName } from '../utils/vibeSearch'
 
-const mockGenres = [
-  { slug: 'techno', name: 'Techno', aka: 'tech,detroit techno', scene: 'Berlin' },
-  { slug: 'house', name: 'House', aka: 'deep house,chicago house', scene: 'Chicago' },
-  { slug: 'ambient', name: 'Ambient', aka: 'ambient music', scene: 'Global' },
-  { slug: 'drum-and-bass', name: 'Drum and Bass', aka: 'dnb,jungle', scene: 'London' },
-  { slug: 'trance', name: 'Trance', aka: 'psytrance,goa', scene: 'Goa' },
+const genre = (name, releases = 1) => ({ slug: norm(name).replace(/ /g, '-'), name, releases })
+const genres = [
+  genre('House', 900), genre('Deep House', 400), genre('Tech House', 300), genre('Detroit Techno', 200),
+  genre('Techno', 800), genre('2-Step', 40), genre('Drum & Bass', 500), genre('Atmospheric Drum & Bass', 30),
+  genre('Ambient', 100), genre('R&B', 20),
 ]
+const also = { 'drum-and-bass': ['dnb', "drum'n'bass"], 'detroit-techno': ['motor city'] }
+const details = {
+  genres: {
+    'deep-house': {
+      also: [],
+      records: [
+        { artist: 'Moodymann', title: 'Mahogany Brown', label: 'Peacefrog', video: 'abc' },
+        { artist: 'Isolée', title: 'Beau Mot Plage', label: 'Playhouse', video: null },
+        { artist: 'Larry Heard', title: 'Missing You', label: 'Alleviated' },
+      ],
+    },
+    ...Object.fromEntries(Object.entries(also).map(([slug, names]) => [slug, { also: names, records: [] }])),
+  },
+}
+const cities = [{ id: 'detroit', name: 'Detroit' }, { id: 'berlin', name: 'Berlin' }]
+const data = { genres, details, cities, counts: {} }
+const first = (query, typo) => findPlaces(query, data, typo)[0]?.name
 
-describe('vibeSearch — buildSearchIndex', () => {
-  it('creates an index from genres', () => {
-    const index = buildSearchIndex(mockGenres)
-    expect(index).toBeInstanceOf(Map)
-    expect(index.size).toBeGreaterThan(0)
+describe('places', () => {
+  it.each([
+    ['deep house', 'Deep House'],
+    ['deephouse', 'Deep House'],
+    ['Deep-House', 'Deep House'],
+    ['deep house vinyl', 'Deep House'],
+    ['house', 'House'],
+    ['2 step', '2-Step'],
+    ['2step', '2-Step'],
+    ['dnb', 'Drum & Bass'],
+    ['drum and bass', 'Drum & Bass'],
+    ['drumnbass', 'Drum & Bass'],
+    ['r&b', 'R&B'],
+    ['motor city', 'Detroit Techno'],
+    ['berlin', 'Berlin'],
+  ])('"%s" leads to %s first', (query, name) => expect(first(query)).toBe(name))
+
+  it('lists a name that holds the words before a name that was only part of them', () => {
+    expect(findPlaces('deep house', data).map((p) => p.name)).toEqual(['Deep House', 'House'])
   })
 
-  it('indexes genre names', () => {
-    const index = buildSearchIndex(mockGenres)
-    expect(index.has('techno')).toBe(true)
-    expect(index.has('house')).toBe(true)
+  it('tries a typo only when asked, one letter from four, two from seven', () => {
+    expect(findPlaces('detriot', data)).toEqual([])
+    expect(findPlaces('detriot', data, true).map((p) => p.name)).toEqual(['Detroit Techno', 'Detroit'])
+    expect(first('techmo', true)).toBe('Techno')
+    expect(first('hosue', true)).toBe('House') // two letters swapped
+    expect(findPlaces('hose', data, true).length).toBeGreaterThan(0)
+    expect(findPlaces('hoes', data, true)).toEqual([])
   })
 
-  it('indexes aka aliases', () => {
-    const index = buildSearchIndex(mockGenres)
-    expect(index.has('dnb')).toBe(true)
-    expect(index.has('jungle')).toBe(true)
-    expect(index.has('deep house')).toBe(true)
+  it('puts the fuller place first among equals', () => {
+    const counts = { techno: 1, 'tech-house': 9 }
+    expect(findPlaces('tec', { ...data, counts }).map((p) => p.name).slice(0, 2)).toEqual(['Tech House', 'Techno'])
   })
 
-  it('indexes scenes', () => {
-    const index = buildSearchIndex(mockGenres)
-    expect(index.has('berlin')).toBe(true)
-    expect(index.has('chicago')).toBe(true)
+  it('finds nothing for no words and for unknown ones', () => {
+    expect(findPlaces('', data)).toEqual([])
+    expect(findPlaces('  - ', data)).toEqual([])
+    expect(findPlaces('zzzz', data)).toEqual([])
   })
 })
 
-describe('vibeSearch — searchGenres', () => {
-  let index
-
-  // Build index once
-  index = buildSearchIndex(mockGenres)
-
-  it('returns empty for empty query', () => {
-    expect(searchGenres('', index, mockGenres)).toEqual([])
+describe('tracks of our selection', () => {
+  it('needs every word in one of the fields, accents aside', () => {
+    expect(findTracks('moodymann mahogany', details).map((t) => t.track.title)).toEqual(['Mahogany Brown'])
+    expect(findTracks('isolee beau', details).map((t) => [t.slug, t.track.artist])).toEqual([['deep-house', 'Isolée']])
+    expect(findTracks('moodymann plage', details)).toEqual([])
   })
 
-  it('returns empty for single-char query', () => {
-    expect(searchGenres('a', index, mockGenres)).toEqual([])
+  it('forgives a typo when asked', () => {
+    expect(findTracks('moodyman mahogani', details, true)).toHaveLength(1)
   })
 
-  it('finds techno by name', () => {
-    const results = searchGenres('techno', index, mockGenres)
-    expect(results.length).toBeGreaterThan(0)
-    expect(results[0].genre.slug).toBe('techno')
+  it('is empty before genres.json', () => expect(findTracks('isolee', null)).toEqual([]))
+})
+
+describe('artists and labels', () => {
+  it('leaves "Various Artists" out and keeps one of each', () => {
+    expect(findNames('various', ['Various Artists', 'Various Artists'])).toEqual([])
+    expect(findNames('moon harbour', ['Moon Harbour', 'Harbour', 'Moon Harbour'])).toEqual(['Moon Harbour', 'Harbour'])
   })
 
-  it('finds house by name', () => {
-    const results = searchGenres('house', index, mockGenres)
-    expect(results.length).toBeGreaterThan(0)
-    const slugs = results.map(r => r.genre.slug)
-    expect(slugs).toContain('house')
-  })
-
-  it('finds genre by aka alias', () => {
-    const results = searchGenres('jungle', index, mockGenres)
-    expect(results.length).toBeGreaterThan(0)
-    expect(results[0].genre.slug).toBe('drum-and-bass')
-  })
-
-  it('finds genre by scene', () => {
-    const results = searchGenres('berlin', index, mockGenres)
-    expect(results.length).toBeGreaterThan(0)
-    const slugs = results.map(r => r.genre.slug)
-    expect(slugs).toContain('techno')
-  })
-
-  it('respects limit parameter', () => {
-    const results = searchGenres('techno house ambient', index, mockGenres, 2)
-    expect(results.length).toBeLessThanOrEqual(2)
-  })
-
-  it('results are sorted by score descending', () => {
-    const results = searchGenres('techno', index, mockGenres, 10)
-    for (let i = 1; i < results.length; i++) {
-      expect(results[i - 1].score).toBeGreaterThanOrEqual(results[i].score)
-    }
+  it('answers when every word of the name was typed', () => {
+    expect(findNames('25 years moon harbour', ['Moon Harbour'])).toEqual(['Moon Harbour'])
+    expect(scoreName(['boards', 'of', 'canada', 'inferno'], 'Boards Of Canada')).toBeGreaterThan(0)
+    expect(scoreName(['moon'], 'Moon Harbour')).toBeGreaterThan(0)
+    expect(scoreName(['boards', 'inferno'], 'Boards Of Canada')).toBe(0)
   })
 })

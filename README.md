@@ -1,14 +1,13 @@
 <p align="center">
   <h1 align="center">DiscoWorld</h1>
-  <p align="center"><strong>What if you could explore all electronic music as a 3D world?</strong><br>
-  Navigate 166 genres, 4.87 million releases, and 50 years of history — on a planet made of sound.</p>
-</p>
+  <p align="center"><strong>A map of electronic music. Tap a place. Hear it.</strong><br>
+  Every hill is a genre. Where a sleeve stands on it, there is a record to hear, from the YOYAKU shop in Paris.</p>
 
 [![DiscoWorld](https://world.yoyaku.io/social-preview.png)](https://world.yoyaku.io)
 
-[![CI](https://github.com/benjaminbelaga/disco-gy-world/actions/workflows/ci.yml/badge.svg)](https://github.com/benjaminbelaga/disco-gy-world/actions)
+[![CI](https://github.com/yoyaku-group/disco-gy-world/actions/workflows/ci.yml/badge.svg)](https://github.com/yoyaku-group/disco-gy-world/actions)
 [![AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
-[![Data: CC0](https://img.shields.io/badge/data-CC0-green.svg)](DATA-LICENSE.md)
+[![Data: see DATA-LICENSE](https://img.shields.io/badge/data-see%20DATA--LICENSE-green.svg)](DATA-LICENSE.md)
 [![React](https://img.shields.io/badge/React-19-61DAFB.svg?logo=react)](https://react.dev)
 [![Three.js](https://img.shields.io/badge/Three.js-r183-black.svg?logo=three.js)](https://threejs.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688.svg?logo=fastapi)](https://fastapi.tiangolo.com)
@@ -18,57 +17,65 @@
 
 ## What is DiscoWorld?
 
-DiscoWorld maps millions of music releases into an explorable 3D world where spatial proximity reflects musical similarity. Navigate by genre, geography, and time. Click any release to listen via the inline YouTube player. Connect your Discogs collection to see your musical footprint.
+DiscoWorld shows electronic music as a 3D map you can walk through. Genres are hills grouped in families, cities stand on a globe, and walks lead from one genre to the next, with the reason each step leads there. A tap on a place plays short excerpts of the records the YOYAKU shop has in stock. A basket collects them, and one tap takes it all to yoyaku.io, where you pay. Music the shop does not sell plays from YouTube, and only after you say yes.
 
 ### Three ways to explore
 
 | View | What you see |
 |------|-------------|
-| **Genre World** | A procedural planet where genres form continents. Techno mountains, ambient oceans, house plains. Each territory has its own ambient soundscape synthesized in real-time. Buildings grow as sub-genres emerge through decades. |
-| **Earth Globe** | Real-world geography with 7K+ record shops, 30K geocoded labels, and city scenes from Detroit to Berlin to Tokyo. Distribution arcs trace how genres traveled across continents. |
-| **Genre Planet** | Orbital view of the genre universe. Zoom into clusters, see connections between genres, explore the full taxonomy at a glance. |
+| **Genres** | A landscape where every genre is a hill. A sleeve on a hill means a record of that genre is in stock today. |
+| **Cities** | The Earth, with the scenes behind the records and the threads between them. |
+| **Planet** | The same genres, as lands on one planet. |
 
-### Key features
+### What it does
 
-- **166 electronic genres** mapped to 13 biomes with unique terrain, color palettes, and synthesized ambient audio
-- **4.87M releases** from the Discogs CC0 dataset, each positioned in the world
-- **Inline music player** — click any release to play via YouTube, no tab switching. Auto-queue, shuffle, seek bar, favorites
-- **Biome soundscapes** — procedural ambient audio per territory via Web Audio API
-- **7,121 record shops** from OpenStreetMap on the Earth Globe
-- **30,188 labels** geocoded from the Discogs dump across 81 cities
-- **Discogs collection sync** — connect your account, see your musical footprint
-- **"Describe a vibe"** — natural language search lands you in the right neighborhood
-- **Collection Passport** — shareable card showing your musical DNA
-- **Crate Neighbors** — find collectors with similar taste
-- **Recommendations** — hybrid collaborative + content-based filtering
-- **8 curated dig paths** — preset journeys like "Detroit to Berlin" and "Birth of House"
-- **Social sharing** — generate OG images, share discoveries via Web Share API
-- **Plugin API** — any record store can integrate via RecordStoreAdapter ([docs](docs/PLUGINS.md))
+- **Records you can buy**, with the price and state the shop has just confirmed: buy one at once, or keep up to 20 in a basket
+- **Excerpts from the shop** in a player that stays while you walk on; the music that is not sold plays from YouTube after your consent
+- **Walks** through the history of the genres, and a "Where next?" that gives a reason for every suggestion
+- **Search** by artist, record, label or genre
+- **Record shops** near a city, from OpenStreetMap
+- **Kept records** on your device, no account
+- **Works offline**: the map and the basket stay, and it installs on a home screen
+- **Without 3D** a flat map takes over; without JavaScript the plain pages (`/genres`, `/genre/...`, `/record/...`) still work
+- Every sentence about buying or the YouTube choice is also in **French**
+
+## The map
+
+The map is written by hand in [CSV tables](packages/pipeline/world_map/tables/): families, genres, links, records, walks, cities, routes and the correspondence with the shop's styles. [SOURCES.md](packages/pipeline/world_map/tables/SOURCES.md) says where the facts come from. A program builds the files that the site and the API read; they are never edited by hand.
+
+**Rebuild it**, from the repository root (Python 3.11):
+
+```bash
+python -m packages.pipeline.world_map check --input packages/pipeline/world_map/tables
+python -m packages.pipeline.world_map build --input packages/pipeline/world_map/tables --output packages/web/public/data
+python -m pip install Pillow && python -m packages.api.pages.make_images   # the preview pictures
+```
+
+The number of records per genre and the places of the hills of a previous build are kept in `packages/pipeline/world_map/reference/`. All options: [the builder's README](packages/pipeline/world_map/README.md).
+
+**Propose a correction:** open a [genre correction](https://github.com/yoyaku-group/disco-gy-world/issues/new?template=genre-correction.md), or a pull request that changes a table, with a page that shows the fact.
 
 ---
 
 ## Quick Start
 
+With Node.js 22 and Python 3.11:
+
 ```bash
-# Clone
-git clone https://github.com/benjaminbelaga/disco-gy-world.git
+git clone https://github.com/yoyaku-group/disco-gy-world.git
 cd disco-gy-world
-
-# Frontend
-cd packages/web
-npm install
-npm run dev
-# Open http://localhost:5173
-
-# API (in another terminal, from the repository root)
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r packages/api/requirements.txt
-python -m uvicorn packages.api.main:app --port 8787   # the port the web app expects
+python -m pip install -r packages/api/requirements.txt 'pillow>=12,<14'
 
-# Optional variables are described in .env.example: WORLD_DEV=1 for the API
-# documentation (/api/docs), DISCOGS_TOKEN for covers, and what the sign-in needs
+cd packages/web
+npm ci
+npm run dev:all
+# Open the address it prints: a pretend shop, the API and the site
 ```
+
+No real shop is called and nothing can be bought. The settings are described in
+`.env.example`.
 
 ### Run with Docker (one command)
 
@@ -86,24 +93,25 @@ This builds two containers:
 | Service | Stack | Port | Notes |
 |---------|-------|------|-------|
 | `web`   | `vite build` → nginx | `5173` → 80 | Serves the SPA; proxies `/api` → the `api` service |
-| `api`   | FastAPI / uvicorn | `8787` | Bundles `world.json` + static datasets |
+| `api`   | FastAPI / uvicorn | `8787` | Bundles the map files and the record shop list |
 
 Mount a pipeline-built `data/discoworld.db` (via the `./data` volume) to enable
-search, recommendations, and collection features; without it those routes fall
-back to in-memory genre data.
+the full release search and recommendations; without it the release routes answer
+from the records of the map.
 
 > **Local development only.** This Compose setup is for running the app on your
 > machine — it is **not** the production deployment path. Production is deployed
 > with a separate tool, not Docker.
 
-> **Note:** The 3D world loads from pre-built static JSON files in `packages/web/public/data/`. No database needed for basic exploration. The SQLite DB is only needed for search, recommendations, and collection features.
+> **Note:** The map loads from the JSON files of `packages/web/public/data/`; the
+> [map builder](packages/pipeline/world_map/README.md) writes them from CSV tables. No
+> database is needed to explore it.
 
 ### Building the database (optional)
 
 ```bash
-# Download Discogs CC0 dump (~7GB compressed)
+# Download the monthly dump of releases (about 7 GB) from https://data.discogs.com/
 mkdir -p data/discogs-dump
-# See packages/pipeline/README.md for download instructions
 
 # Build the database
 cd packages/pipeline
@@ -113,73 +121,28 @@ python build_db.py
 
 ---
 
-## Technical Highlights
-
-| Metric | Value |
-|--------|-------|
-| Releases processed | 4.87 million (Discogs CC0 dump) |
-| Genre territories | 166 across 13 biomes |
-| Record shops | 7,121 from OpenStreetMap |
-| Labels geocoded | 30,188 across 81 cities |
-| MusicBrainz matches | 80% match rate with cover art |
-| Automated tests | API, pipeline, web, end to end ([how to run them](#testing)) |
-| External audio files | Zero — biome audio is procedurally synthesized |
-
----
-
 ## Architecture
 
 ```
 packages/
-├── web/           React + Three.js + globe.gl frontend
+├── web/           React app: the map, the places, the player, the basket
 │   ├── src/
-│   │   ├── components/    40+ React components (GenreWorld, EarthGlobe, GenrePlanet, ...)
-│   │   ├── stores/        Zustand state management
-│   │   └── lib/           Core libraries
-│   │       ├── plugins/       RecordStoreAdapter plugin system
-│   │       ├── strudelPatterns.js  Genre→Strudel pattern generator
-│   │       ├── soundscape.js      Procedural biome ambient audio
-│   │       ├── shareCard.js       OG image generator (canvas)
-│   │       ├── buildingSystem.js  Procedural genre architecture
-│   │       └── driftEngine.js     Serendipity auto-navigation
+│   │   ├── shell/         Screens, navigation, search, menu
+│   │   ├── components/    The 3D views (hills, Earth, planet) and their parts
+│   │   ├── player/        Excerpts, YouTube consent, kept records
+│   │   ├── shop/          Prices, states and the basket
+│   │   ├── panels/        Walks, "Where next?", record shops
+│   │   ├── stores/        Zustand state
+│   │   └── lib/           Map drawing, data loading, words in French
 │   └── e2e/           Playwright browser tests
-├── api/           FastAPI Python backend
-│   ├── routes/        releases, search, artwork, artists, labels, cities, shops,
-│   │                  recommendations, crate_neighbors, auth, wantlist, collection,
-│   │                  personal_reco, taste_profile
-│   └── tests/         API tests
-└── pipeline/      Python data processing (15+ scripts)
-    ├── build_db.py                 Orchestrator (XML → SQLite)
-    ├── taxonomy_bridge.py          Discogs ↔ Ishkur genre mapping
-    ├── similarity_index.py         Content-based recommendation engine
-    ├── extract_label_locations.py  Label geocoding from Discogs dump
-    ├── musicbrainz_crossref.py     MusicBrainz enrichment + cover art
-    ├── enrich_community_stats.py   Discogs have/want/ratings
-    └── extract_record_shops.py     OpenStreetMap vinyl shop extraction
+├── api/           FastAPI: the shop's records (shop/), plain pages (pages/),
+│                  search and music data (routes/)
+└── pipeline/      Python data processing; world_map/ builds the map of the site
 ```
 
-### Data Flow
-
 ```
-Discogs Monthly Dump (CC0, ~7GB) ──► XML stream parser
-                                          │
-                                          ▼
-                                    SQLite database
-                                          │
-                    ┌─────────────┬────────┼────────┬──────────────┐
-                    ▼             ▼        ▼        ▼              ▼
-              Genre mapping   Similarity  Heightmap  Label       Record
-              (taxonomy      (content    generation  geocoding   shop
-               bridge)        vectors)   (BPM→elev)  (30K)      extraction
-                    │             │        │          │           (7K+)
-                    └─────────────┴────────┼──────────┴───────────┘
-                                           ▼
-                                    Static JSON files
-                                    (world.json, cities.json, ...)
-                                           │
-                                           ▼
-                                    Three.js / globe.gl
-                                    (browser, zero server needed for 3D)
+CSV tables ──► world_map build ──► map.json, genres.json, cities.json ──► web app and API
+                                   style_map.json                     ──► shop styles to genres
 ```
 
 ---
@@ -188,33 +151,12 @@ Discogs Monthly Dump (CC0, ~7GB) ──► XML stream parser
 
 | Layer | Technology |
 |-------|-----------|
-| **Frontend** | Vite + React 19 + Zustand |
-| **3D (Genre World)** | Three.js + React Three Fiber + drei (InstancedMesh, custom shaders, selective bloom) |
-| **3D (Earth Globe)** | globe.gl (WebGL globe with arcs, points, HTML markers) |
-| **Live Coding** | Strudel (TidalCycles for the browser) |
-| **Audio** | Web Audio API (procedural biome soundscapes) |
-| **Backend** | FastAPI (Python 3.11+) |
-| **Database** | SQLite (main data + user data) |
+| **Frontend** | Vite + React 19 + Zustand, installable (PWA) |
+| **3D** | three.js (hills, planet and Earth) |
+| **Sound** | The shop's excerpts (HTML audio); YouTube after consent |
+| **Backend** | FastAPI (Python 3.11+), SQLite |
 | **Testing** | pytest + Vitest + Playwright |
 | **CI** | GitHub Actions (web, API, pipeline and end-to-end jobs on every PR) |
-
----
-
-## World Design
-
-The Genre World planet maps musical properties to terrain:
-
-| Musical Property | Terrain |
-|---|---|
-| BPM | Elevation (70 BPM = sea level, 170+ = volcanic summits) |
-| Energy / Darkness | Temperature + weather |
-| Harmonic complexity | Vegetation density |
-| Release volume | Territory area + building density |
-| Influence between genres | Rivers connecting territories |
-
-**13 biomes** — from the Techno Massif (basalt mountains, brutalist bunkers) to the Ambient Depths (ethereal harmonic drones) to the Disco Riviera (coastal resorts, mirror-ball lighthouses).
-
-Each biome has its own procedurally generated ambient soundscape — no audio files, just oscillators, filters, and LFOs creating an immersive atmosphere.
 
 ---
 
@@ -240,36 +182,32 @@ We welcome contributions from everyone! See [CONTRIBUTING.md](CONTRIBUTING.md) f
 | **Data Enrichers** | Improve release metadata and genre classifications |
 | **Visual Builders** | Build UI components, shaders, and 3D features |
 
-All contributions earn points on the [contributor leaderboard](docs/PLUGINS.md).
-
 ---
 
 ## Data Sources
 
-| Source | What | License |
+| Source | What | Licence |
 |--------|------|---------|
-| [Discogs Data Dumps](https://discogs-data-dumps.s3.us-west-2.amazonaws.com/index.html) | 4.87M releases, artists, labels | CC0 |
-| [Ishkur's Guide to Electronic Music](https://music.ishkur.com/) | 167 genres, 353 connections, 11K tracks | Community |
-| [OpenStreetMap](https://www.openstreetmap.org/) | 7,121 record/music shops worldwide | ODbL |
-| [MusicBrainz](https://musicbrainz.org/) | Release metadata, cover art | CC0 |
-| [Discogs API](https://www.discogs.com/developers/) | Collections, community stats | Free |
+| [MusicBrainz](https://musicbrainz.org/) | Genre names and relations; release data | CC0 |
+| [Wikidata](https://www.wikidata.org/) | Genre names, dates and places | CC0 |
+| [Wikipedia](https://www.wikipedia.org/) | Pages we checked facts against; no text copied | - |
+| [Discogs data dumps](https://data.discogs.com/) | Styles, years, countries, records | CC0 |
+| [OpenStreetMap](https://www.openstreetmap.org/) | Record shops | ODbL |
 
 ---
 
 ## License
 
 - **Code:** [AGPL-3.0](LICENSE) — use it, modify it, but share your changes
-- **Community data** (genre mappings, city coordinates, taxonomy): [CC0](DATA-LICENSE.md) — public domain
+- **Data:** several licences, see [DATA-LICENSE.md](DATA-LICENSE.md)
 
 ---
 
 ## Credits
 
-- [Ishkur's Guide to Electronic Music](https://music.ishkur.com/) — the original genre map that inspired this project
-- [Discogs](https://www.discogs.com/) — for the CC0 data dumps that make this possible
-- [Strudel](https://strudel.cc/) — live coding engine for browser-based music
-- [Every Noise at Once](https://everynoise.com/) — proof that algorithmic genre mapping works
-- [Radiooooo](https://radiooooo.com/) — pioneering geographic music discovery
+- [Ishkur's Guide to Electronic Music](https://music.ishkur.com/) — the genre map that inspired this project
+- [Discogs](https://www.discogs.com/), [MusicBrainz](https://musicbrainz.org/) and [Wikidata](https://www.wikidata.org/) — open data
+- [Every Noise at Once](https://everynoise.com/) and [Radiooooo](https://radiooooo.com/)
 
 ---
 

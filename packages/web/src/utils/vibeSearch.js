@@ -1,181 +1,129 @@
-import taxonomyData from '../../../../docs/electronic-music-taxonomy.json'
+// What typed words find among places, artists, labels and the
+// tracks of our selection. Records of the shop
+// come from /api/search and are never filtered again here.
+//
+// Accents, capitals, spaces, hyphens and apostrophes do not count. A name answers when
+// it holds every word typed, or when every word of the name was typed. Typos are tried
+// only when nothing matched: words of 4 letters or more, one letter wrong, two from 7.
+
+const LETTERS = { ø: 'o', æ: 'ae', œ: 'oe', ł: 'l', đ: 'd', ð: 'd', þ: 'th', ß: 'ss', ı: 'i' }
+
+export const norm = (text) => String(text ?? '')
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f'’‘`´ʼ]/g, '')
+  .replace(/[øæœłđðþßı]/g, (letter) => LETTERS[letter])
+  .replace(/&/g, ' and ')
+  .replace(/[^\p{L}\p{N}]+/gu, ' ')
+  .trim()
+
+export const wordsOf = (text) => norm(text).split(' ').filter(Boolean)
 
 /**
- * Build a search index mapping lowercase keywords to genre slugs (with weight).
- * Sources: world.json genres (name, aka, scene) + taxonomy.json (mood, sounds).
- * Extracted from VibeSearch.jsx for reuse in Onboarding.
+ * How many letters to change, add or remove to go from one word to the other; two
+ * neighbours swapped count as one.
  */
-export function buildSearchIndex(genres) {
-  const index = new Map()
-
-  const add = (slug, keyword, weight) => {
-    const k = keyword.toLowerCase().trim()
-    if (!k || k.length < 2) return
-    if (!index.has(k)) index.set(k, [])
-    index.get(k).push({ slug, weight })
+function distance(a, b) {
+  let before = []
+  let above = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i += 1) {
+    const row = [i]
+    for (let j = 1; j <= b.length; j += 1) {
+      row[j] = Math.min(above[j] + 1, row[j - 1] + 1, above[j - 1] + (a[i - 1] !== b[j - 1]))
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1)
+    }
+    before = above
+    above = row
   }
+  return above[b.length]
+}
 
-  for (const genre of genres) {
-    const { slug, name, aka, scene } = genre
-    name.toLowerCase().split(/[\s/&,()-]+/).filter(Boolean).forEach(t => add(slug, t, 3))
-    add(slug, name, 5)
-    if (aka) {
-      aka.split(',').forEach(a => {
-        const trimmed = a.trim()
-        add(slug, trimmed, 4)
-        trimmed.toLowerCase().split(/[\s/&()-]+/).filter(Boolean).forEach(t => add(slug, t, 2))
-      })
-    }
-    if (scene) {
-      add(slug, scene, 2)
-      scene.toLowerCase().split(/[\s/&()-]+/).filter(Boolean).forEach(t => add(slug, t, 1.5))
-    }
-  }
-
-  const slugSet = new Set(genres.map(g => g.slug))
-
-  const indexTaxonomy = (genreKey, data, parentSlug) => {
-    const candidateSlugs = [
-      genreKey,
-      genreKey.replace(/_/g, ''),
-      parentSlug
-    ].filter(Boolean)
-
-    let matchedSlug = null
-    for (const s of candidateSlugs) {
-      if (slugSet.has(s)) { matchedSlug = s; break }
-    }
-    if (!matchedSlug) {
-      const normalized = genreKey.replace(/_/g, '')
-      for (const s of slugSet) {
-        if (s.includes(normalized) || normalized.includes(s.replace(/-/g, ''))) {
-          matchedSlug = s
-          break
-        }
-      }
-    }
-
-    if (matchedSlug) {
-      if (data.mood) data.mood.forEach(m => add(matchedSlug, m, 3))
-      if (data.sounds) data.sounds.forEach(s => {
-        add(matchedSlug, s, 2)
-        s.split(/[\s/]+/).filter(t => t.length > 2).forEach(t => add(matchedSlug, t, 1))
-      })
-      if (data.origin?.city) {
-        data.origin.city.split('/').forEach(c => add(matchedSlug, c.trim(), 2.5))
-      }
-    }
-
-    if (data.sub) {
-      for (const [subKey, subData] of Object.entries(data.sub)) {
-        indexTaxonomy(subKey, subData, matchedSlug)
-      }
-    }
-  }
-
-  for (const [key, data] of Object.entries(taxonomyData.genres)) {
-    indexTaxonomy(key, data, null)
-  }
-  for (const [key, data] of Object.entries(taxonomyData.neighbor_genres || {})) {
-    indexTaxonomy(key, data, null)
-  }
-
-  for (const [city, genreKeys] of Object.entries(taxonomyData.geography_matrix || {})) {
-    for (const gk of genreKeys) {
-      const normalized = gk.replace(/_/g, '')
-      for (const s of slugSet) {
-        if (s.includes(normalized) || normalized.includes(s.replace(/-/g, ''))) {
-          add(s, city, 2)
-          break
-        }
-      }
-    }
-  }
-
-  const vibeAliases = {
-    '3am': ['dark', 'hypnotic', 'deep', 'meditative'],
-    'sunrise': ['uplifting', 'euphoric', 'melodic', 'warm'],
-    'sunset': ['warm', 'mellow', 'soulful', 'deep'],
-    'rave': ['energetic', 'intense', 'aggressive', 'euphoric'],
-    'chill': ['mellow', 'peaceful', 'contemplative', 'warm'],
-    'club': ['groovy', 'driving', 'functional', 'energetic'],
-    'festival': ['euphoric', 'energetic', 'anthemic', 'festival'],
-    'afterhours': ['dark', 'hypnotic', 'deep', 'minimal'],
-    'underground': ['dark', 'raw', 'minimal', 'deep'],
-    'dreamy': ['ethereal', 'contemplative', 'nostalgic', 'warm'],
-    'heavy': ['aggressive', 'intense', 'dark', 'heavy'],
-    'funky': ['groovy', 'funky', 'soulful', 'playful'],
-    'melodic': ['melodic', 'emotional', 'uplifting', 'soulful'],
-    'dark': ['dark', 'ominous', 'sinister', 'industrial'],
-    'fast': ['intense', 'energetic', 'manic', 'aggressive'],
-    'slow': ['mellow', 'contemplative', 'peaceful', 'downtempo'],
-    'trippy': ['psychedelic', 'trippy', 'hypnotic', 'surreal'],
-    'emotional': ['emotional', 'euphoric', 'melancholic', 'soulful'],
-    'nocturnal': ['nocturnal', 'dark', 'deep', 'cinematic'],
-    'morning': ['uplifting', 'gentle', 'warm', 'melodic'],
-    'warehouse': ['industrial', 'raw', 'dark', 'aggressive'],
-    'beach': ['warm', 'groovy', 'soulful', 'fun'],
-    'detroit': ['detroit', 'soulful', 'cosmic', 'futurist'],
-    'berlin': ['minimal', 'dark', 'hypnotic', 'deep'],
-    'london': ['slick', 'bouncy', 'raw', 'energetic'],
-  }
-
-  for (const [alias, expandedKeywords] of Object.entries(vibeAliases)) {
-    const slugScores = new Map()
-    for (const ek of expandedKeywords) {
-      const entries = index.get(ek) || []
-      for (const { slug, weight } of entries) {
-        slugScores.set(slug, (slugScores.get(slug) || 0) + weight)
-      }
-    }
-    for (const [slug, score] of slugScores) {
-      if (score >= 3) add(slug, alias, 1.5)
-    }
-  }
-
-  return index
+const near = (typed, word) => {
+  if (typed.length < 4 || word.length < 4) return false
+  const allowed = typed.length >= 7 ? 2 : 1
+  return Math.abs(typed.length - word.length) <= allowed && distance(typed, word) <= allowed
 }
 
 /**
- * Score genres against search query using keyword matching.
+ * How well a name answers the words typed: 0 not at all, 100 it is that very name.
+ * A name that holds every word typed comes before one that was only part of them
+ * ("Deep House" before "House" for "deep house").
  */
-export function searchGenres(query, index, genres, limit = 5) {
-  if (!query || query.length < 2) return []
+export function scoreName(words, name, typo = false) {
+  const own = wordsOf(name)
+  const joined = own.join('')
+  const query = words.join('')
+  if (!joined || !query) return 0
+  if (query === joined) return 100
+  // One or two letters count at the start of a word only.
+  const holds = (word) => (word.length <= 2 ? own.some((o) => o.startsWith(word)) : joined.includes(word))
+    || (typo && own.some((o) => near(word, o)))
+  if (words.every(holds)) return joined.startsWith(query) ? 80 : 60
+  const typed = (o) => words.includes(o) || (typo && words.some((word) => near(word, o)))
+  if (joined.length > 1 && (words.includes(joined) || own.every(typed))) return 40 + Math.min(own.length, 9)
+  return 0
+}
 
-  const tokens = query.toLowerCase().split(/[\s,;.]+/).filter(t => t.length >= 2)
-  if (tokens.length === 0) return []
+const best = (words, name, also, typo) => Math.max(
+  scoreName(words, name, typo),
+  // Another name of a place counts, just behind the name itself.
+  ...also.map((other) => Math.max(scoreName(words, other, typo) - 5, 0)),
+)
 
-  const slugScores = new Map()
+/**
+ * Places that answer, best first: [{ kind: 'genre'|'city', id, name, score }].
+ * Equal answers: the one with more records first, then the better known one.
+ */
+export function findPlaces(query, { genres = [], details = null, cities = [], counts = {} }, typo = false) {
+  const words = wordsOf(query)
+  const found = [
+    ...genres.map((g) => ({
+      kind: 'genre',
+      id: g.slug,
+      name: g.name,
+      score: best(words, g.name, details?.genres[g.slug]?.also ?? [], typo),
+      stock: counts[g.slug] ?? 0,
+      known: g.releases ?? 0,
+    })),
+    ...cities.map((c) => ({
+      kind: 'city', id: c.id, name: c.name, score: scoreName(words, c.name, typo), stock: 0, known: 0,
+    })),
+  ]
+  return found
+    .filter((place) => place.score > 0)
+    .sort((a, b) => b.score - a.score || b.stock - a.stock || b.known - a.known || a.name.localeCompare(b.name))
+}
 
-  for (const token of tokens) {
-    const exactMatches = index.get(token)
-    if (exactMatches) {
-      for (const { slug, weight } of exactMatches) {
-        slugScores.set(slug, (slugScores.get(slug) || 0) + weight)
-      }
-    }
-
-    for (const [keyword, entries] of index) {
-      if (keyword === token) continue
-      if (keyword.includes(token) || token.includes(keyword)) {
-        const partialWeight = 0.5
-        for (const { slug, weight } of entries) {
-          slugScores.set(slug, (slugScores.get(slug) || 0) + weight * partialWeight)
-        }
+/** Tracks of our selection: each word typed stands in one of its fields. [{ slug, track }] */
+export function findTracks(query, details, typo = false) {
+  const words = wordsOf(query)
+  if (!words.length || !details) return []
+  const found = []
+  const seen = new Set()
+  for (const [slug, genre] of Object.entries(details.genres)) {
+    for (const track of genre.records ?? []) {
+      const fields = [track.artist, track.title, track.label]
+      const answers = words.every((word) => fields.some((field) => {
+        const own = wordsOf(field)
+        return own.join('').includes(word) || (typo && own.some((o) => near(word, o)))
+      }))
+      const key = `${norm(track.artist)}|${norm(track.title)}`
+      if (answers && !seen.has(key)) {
+        seen.add(key)
+        found.push({ slug, track })
       }
     }
   }
+  return found
+}
 
-  const results = []
-  const genreMap = new Map(genres.map(g => [g.slug, g]))
-
-  for (const [slug, score] of slugScores) {
-    const genre = genreMap.get(slug)
-    if (genre) {
-      results.push({ genre, score })
-    }
-  }
-
-  results.sort((a, b) => b.score - a.score)
-  return results.slice(0, limit)
+/** The names among `names` that answer, without "Various Artists", best first. */
+export function findNames(query, names, typo = false) {
+  const words = wordsOf(query)
+  return [...new Set(names)]
+    .filter((name) => norm(name) !== 'various artists')
+    .map((name) => ({ name, score: scoreName(words, name, typo) }))
+    .filter((found) => found.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((found) => found.name)
 }

@@ -1,87 +1,184 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { addressOf, readAddress, startHistory } from '../hooks/useUrlState'
 import useStore from '../stores/useStore'
-import { buildShareUrl } from '../hooks/useUrlState'
+import usePlayerStore from '../stores/usePlayerStore'
+import useSceneStore from '../stores/useSceneStore'
+import { useNote } from '../lib/announce'
+import * as data from './fixtures'
 
-function resetStore() {
-  useStore.setState({
-    viewMode: 'genre',
-    activeGenre: null,
-    selectedCity: null,
-    autoTour: false,
-    globeCenter: { lat: 30, lng: 0 },
-    year: 2026,
-  })
-}
+const empty = useStore.getState()
+const state = () => useStore.getState()
+const stop = (kind, id, skus = []) => ({ view: 'genres', stop: { kind, id, skus }, index: 0, sku: null, year: null })
 
-describe('useUrlState — buildShareUrl', () => {
-  beforeEach(resetStore)
+describe('addressOf', () => {
+  it('is bare on the map', () => expect(addressOf({ view: 'genres', stop: null })).toBe('/'))
 
-  it('returns base URL with no params for default state', () => {
-    const url = buildShareUrl()
-    // Default genre view, year 2026, no genre selected -> no params
-    expect(url).not.toContain('?')
+  it('names the view, the place and the record in front', () => {
+    expect(addressOf(stop('genre', 'rise&drift', ['9/Z']))).toBe('/?genre=rise%26drift&record=9%2FZ')
+    expect(addressOf({ ...stop('city', 'portamber'), view: 'earth' })).toBe('/?view=earth&city=portamber')
   })
 
-  it('includes view param when not genre', () => {
-    useStore.setState({ viewMode: 'earth' })
-    const url = buildShareUrl()
-    expect(url).toContain('view=earth')
+  it('encodes a reference with spaces and signs', () => {
+    expect(addressOf(stop('list', 'record', ['A B:#+&']))).toBe('/?record=A%20B%3A%23%2B%26')
   })
 
-  it('includes genre param when genre is active', () => {
-    useStore.setState({ activeGenre: { slug: 'techno', name: 'Techno' } })
-    const url = buildShareUrl()
-    expect(url).toContain('genre=techno')
+  it('names no record on the end card', () => {
+    expect(addressOf({ ...stop('genre', 'meadow', ['a']), index: 1, sku: null })).toBe('/?genre=meadow')
   })
 
-  it('includes city param when city is selected', () => {
-    useStore.setState({ selectedCity: { name: 'Berlin', slug: 'berlin' } })
-    const url = buildShareUrl()
-    expect(url).toContain('city=berlin')
+  it('writes the Earth only after it was moved, and "walk on by itself"', () => {
+    const earth = { view: 'earth', stop: null, year: 1985 }
+    expect(addressOf(earth)).toBe('/?view=earth&year=1985')
+    expect(addressOf(earth, { earth: { lat: 1, lng: 2, zoom: 3 }, auto: true }))
+      .toBe('/?view=earth&year=1985&lat=1.00&lng=2.00&zoom=3.00&drift=1')
+  })
+})
+
+describe('readAddress', () => {
+  it('reads what it knows and ignores the rest', () => {
+    expect(readAddress({ search: '?view=moon&genre=meadow&record=9%2FZ&year=abc&drift=1&lat=4' }))
+      .toEqual({ view: 'genres', genre: 'meadow', city: null, record: '9/Z', year: null, earth: null, drift: true, path: null, preview: null })
   })
 
-  it('includes drift param when auto tour is on', () => {
-    useStore.setState({ autoTour: true })
-    const url = buildShareUrl()
-    expect(url).toContain('drift=1')
+  it('reads a shared walk and a preview key', () => {
+    expect(readAddress({ hash: '#path=abc' }).path).toBe('abc')
+    expect(readAddress({ hash: '#preview=k1' }).preview).toBe('k1')
+  })
+})
+
+describe('the history', () => {
+  let unfollow
+  const address = () => window.location.pathname + window.location.search + window.location.hash
+  const back = () => new Promise((done) => {
+    window.addEventListener('popstate', () => setTimeout(done), { once: true })
+    state().back()
+  })
+  const start = (at = '/', saved = null) => {
+    window.history.replaceState(saved, '', at)
+    unfollow = startHistory()
+  }
+
+  beforeEach(() => {
+    localStorage.clear()
+    sessionStorage.clear()
+    usePlayerStore.setState({ auto: false })
+    useSceneStore.setState({ earth: null })
+    useStore.setState({ ...empty, trail: [], map: data.map, details: data.details, cities: data.cities }, true)
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 204, json: async () => ({}) })))
+  })
+  afterEach(() => unfollow?.())
+
+  it('gives a place a step that Back closes', async () => {
+    start()
+    state().open({ kind: 'genre', id: 'meadow' })
+    state().setRow(['a', 'b'])
+    expect(address()).toBe('/?genre=meadow&record=a')
+    state().step(1)
+    expect(address()).toBe('/?genre=meadow&record=b')
+    state().openPage({ name: 'basket' })
+    expect(address()).toBe('/?genre=meadow&record=b') // a page adds nothing
+    await back()
+    expect(state()).toMatchObject({ page: null, index: 1, stop: { id: 'meadow' } })
+    await back()
+    expect(state()).toMatchObject({ stop: null, depth: 0 })
+    expect(address()).toBe('/')
   })
 
-  it('includes lat/lng when in earth view', () => {
-    useStore.setState({ viewMode: 'earth', globeCenter: { lat: 52.5, lng: 13.4 } })
-    const url = buildShareUrl()
-    expect(url).toContain('lat=52.5')
-    expect(url).toContain('lng=13.4')
+  it('goes home from several steps deep', async () => {
+    start()
+    state().open({ kind: 'genre', id: 'meadow' })
+    state().openPage({ name: 'search' })
+    const landed = new Promise((done) => window.addEventListener('popstate', () => setTimeout(done), { once: true }))
+    state().home()
+    await landed
+    expect(state()).toMatchObject({ stop: null, page: null, depth: 0 })
+    expect(address()).toBe('/')
   })
 
-  it('does NOT include lat/lng when in genre view', () => {
-    useStore.setState({ viewMode: 'genre', globeCenter: { lat: 52.5, lng: 13.4 } })
-    const url = buildShareUrl()
-    expect(url).not.toContain('lat=')
+  it('restores a reload from history.state', () => {
+    const saved = { view: 'genres', depth: 2, index: 1, sku: 'b', page: { name: 'search', q: 'dub' }, stop: null, from: 'Map', y: 40 }
+    start('/', saved)
+    expect(state()).toMatchObject({ depth: 2, page: { name: 'search', q: 'dub' }, y: 40 })
   })
 
-  it('includes year when not 2026', () => {
-    useStore.setState({ year: 1990 })
-    const url = buildShareUrl()
-    expect(url).toContain('year=1990')
+  it('keeps the year through a reload', () => {
+    start('/?view=planet&year=1985')
+    unfollow()
+    useStore.setState({ ...empty, map: data.map }, true)
+    unfollow = startHistory()
+    expect(state()).toMatchObject({ view: 'planet', year: 1985 })
+    expect(address()).toBe('/?view=planet&year=1985')
   })
 
-  it('does NOT include year when 2026', () => {
-    useStore.setState({ year: 2026 })
-    const url = buildShareUrl()
-    expect(url).not.toContain('year=')
+  it('opens the genre of an old address, under its new name', async () => {
+    start('/?genre=oldquay&record=ZZT001')
+    await vi.waitFor(() => expect(state().stop).toMatchObject({ id: 'quayshuffle' }))
+    expect(state().depth).toBe(0)
+    await vi.waitFor(() => expect(address()).toBe('/?genre=quayshuffle&record=ZZT001'))
   })
 
-  it('combines multiple params', () => {
-    useStore.setState({
-      viewMode: 'earth',
-      autoTour: true,
-      globeCenter: { lat: 40.7, lng: -74.0 },
-      year: 2000,
-    })
-    const url = buildShareUrl()
-    expect(url).toContain('view=earth')
-    expect(url).toContain('drift=1')
-    expect(url).toContain('lat=40.7')
-    expect(url).toContain('year=2000')
+  it('accepts an old city name and writes its id', async () => {
+    start('/?city=Port%20Amber')
+    await vi.waitFor(() => expect(address()).toBe('/?view=earth&city=portamber'))
+  })
+
+  it('ignores an unknown place', async () => {
+    start('/?genre=nothing-here')
+    await vi.waitFor(() => expect(address()).toBe('/'))
+    expect(state().stop).toBeNull()
+  })
+
+  it('opens the address again when the page was reloaded before the data arrived', async () => {
+    useStore.setState({ map: null })
+    const answers = []
+    vi.stubGlobal('fetch', vi.fn(() => new Promise((done) => answers.push(done))))
+    start('/?genre=meadow')
+    unfollow()
+    unfollow = startHistory()
+    expect(address()).toBe('/?genre=meadow')
+    answers.forEach((done) => done({ ok: true, status: 200, json: async () => data.map }))
+    await vi.waitFor(() => expect(state().stop).toMatchObject({ id: 'meadow' }))
+    expect(address()).toBe('/?genre=meadow')
+  })
+
+  const answering = (record, status) => vi.stubGlobal('fetch', vi.fn(async (url) => (
+    url.startsWith('/api/shop/status') ? new Response(JSON.stringify(status)) : record())))
+  const gone = () => new Response('{}', { status: 404 })
+
+  it('says when a linked record left the shop, and stays on the map', async () => {
+    answering(gone, { mode: 'on', catalogue: { updated_at: '2026-12-25T10:00:00Z' } })
+    start('/?record=ZZT404')
+    await vi.waitFor(() => expect(useNote.getState().note?.text).toBe('That record is no longer in the shop.'))
+    await vi.waitFor(() => expect(address()).toBe('/'))
+    expect(state().stop).toBeNull()
+  })
+
+  it('waits for the catalogue before it says anything about a record', async () => {
+    vi.useFakeTimers()
+    let read = false
+    answering(
+      () => (read ? new Response(JSON.stringify({ record: data.record(1) })) : gone()),
+      { mode: 'on', catalogue: { updated_at: null } },
+    )
+    start('/?record=ZZT001')
+    await vi.advanceTimersByTimeAsync(100)
+    expect(useNote.getState().note?.text).toMatch(/^The shop is not answering/)
+    expect(state().stop).toBeNull()
+    expect(address()).toBe('/?record=ZZT001')
+    read = true
+    await vi.advanceTimersByTimeAsync(6000)
+    expect(state().stop).toMatchObject({ kind: 'list', title: 'Meadow', skus: ['ZZT001'] })
+    vi.useRealTimers()
+  })
+
+  it('opens a record named alone', async () => {
+    start('/?record=9%2FZ')
+    await vi.waitFor(() => expect(state().stop).toMatchObject({ kind: 'list', skus: ['9/Z'] }))
+  })
+
+  it('takes the preview key out of the address and keeps it', () => {
+    start('/#preview=k1')
+    expect(address()).toBe('/')
+    expect(localStorage.getItem('world-preview-key')).toBe('k1')
   })
 })

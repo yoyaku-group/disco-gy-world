@@ -38,7 +38,7 @@ def get_shop() -> Shop:
     return _shop
 
 
-def search_records(q: str, limit: int = 20) -> list:
+def search_records(q: str, limit: int) -> list:
     """Records that answer a text, for the general search. Never fails."""
     shop = _shop
     return shop.show(shop.catalogue.current.search(q, limit)) if shop else []
@@ -126,6 +126,24 @@ async def record(sku: str, shop: Shop = Depends(get_shop)):
     if found is None:
         raise HTTPException(status_code=404, detail="Record not found")
     return {"mode": shop.mode, "record": shop.show([found])[0]}
+
+
+@router.get(
+    "/records",
+    response_model=models.SomeRecords,
+    responses=_UNREACHABLE,
+    dependencies=[Depends(_no_store)],
+)
+async def records(
+    sku: list[str] = Query(min_length=1, max_length=100, description="References, 100 at most"),
+    shop: Shop = Depends(get_shop),
+):
+    """Several records by their references. One that is missing is no longer in stock."""
+    catalogue = shop.catalogue.current
+    if catalogue.updated_at is None:
+        return _unreachable()  # nothing read yet: nobody knows what is in stock
+    found = [catalogue.find(one) for one in dict.fromkeys(sku)]
+    return {"mode": shop.mode, "records": shop.show([r for r in found if r])}
 
 
 @router.get(

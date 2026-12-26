@@ -49,7 +49,7 @@ def test_the_example_is_accepted(capsys):
 
 @pytest.mark.parametrize("name, column", [
     ("links.csv", "from"), ("links.csv", "to"), ("records.csv", "genre"), ("walks.csv", "genre"),
-    ("cities.csv", "genres"), ("moved.csv", "new_slug"), ("shop_styles.csv", "genres"),
+    ("cities.csv", "genres"), ("city_links.csv", "genre"), ("moved.csv", "new_slug"), ("shop_styles.csv", "genres"),
 ])
 def test_unknown_genre(folder, capsys, name, column):
     change(folder, name, 1, **{column: "harbuor"})
@@ -107,6 +107,37 @@ def test_a_value_that_line_3_has_too(folder, capsys, name, cells, said):
 def test_a_slug_twice_in_one_cell(folder, capsys):
     change(folder, "cities.csv", 0, genres="harbour|deepquay|harbour")
     assert 'cities.csv line 2: "harbour" is there twice in genres' in refused(folder, capsys)
+
+
+# --- routes between the cities ----------------------------------------------------------
+
+@pytest.mark.parametrize("cells, said", [
+    ({"from": "portambre"}, 'unknown city "portambre" in from. Is it "portamber"?'),
+    ({"to": "nowhere"}, 'unknown city "nowhere" in to'),
+    ({"from": "orrin", "to": "orrin"}, 'the route goes from "orrin" to itself'),
+    ({"year": "1900"}, "loop in time: the route is of 1900"),
+    ({"year": "soon"}, 'year is "soon", a number is needed'),
+    ({"reason": ""}, "no reason"),
+    ({"reason": "x" * 81}, "reason has 81 characters, 80 at most"),
+    ({"reason": "<b>fast</b>"}, "reason holds HTML"),
+])
+def test_a_wrong_route(folder, capsys, cells, said):
+    change(folder, "city_links.csv", 0, **cells)
+    assert f"city_links.csv line 2: {said}" in refused(folder, capsys)
+
+
+def test_the_same_route_twice(folder, capsys):
+    lines = rows(folder, "city_links.csv")
+    write(folder, "city_links.csv", [*lines, lines[0]])
+    start, end = lines[0]["from"], lines[0]["to"]
+    assert (f"city_links.csv line {len(lines) + 2}: the route {start} -> {end} is there twice, first on line 2"
+            in refused(folder, capsys))
+
+
+def test_a_route_without_evidence_is_a_remark(folder, capsys):
+    change(folder, "city_links.csv", 0, evidence="")
+    assert run("check", folder) == 0
+    assert "remark: city_links.csv line 2: no evidence" in capsys.readouterr().err
 
 
 # --- loops in time ---------------------------------------------------------------------

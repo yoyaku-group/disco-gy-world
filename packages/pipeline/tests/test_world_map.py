@@ -195,7 +195,7 @@ def test_a_wrong_map_is_refused(folder, capsys, monkeypatch):
 
 
 def test_the_names_of_the_families_do_not_cover_each_other():
-    """On a small phone, all of the map in view: DESIGN.md, section 6."""
+    """On a small phone, all of the map in view."""
     family_of, links, hills = invented_graph([18, 4, 14, 5, 9, 12, 4, 16, 8, 11, 6, 13, 10], 110)
     points = output.place(family_of, links, hills)
     names = ["A family with a name that is long"] * 13
@@ -484,35 +484,28 @@ def test_cities_and_routes(site):
     for city in file["cities"]:
         fields(city, {"id": str, "name": str, "country": str, "lat": float, "lng": float, "genres": list,
                       "period": str, "text": str})
-    name = {city["id"]: city["name"] for city in file["cities"]}
-    born_in = {row["slug"]: row["birthplace"] for row in rows(site, "genres.csv")}
-    links = {(row["to"], row["reason"]): row for row in rows(site, "links.csv")}
-    assert len(file["routes"]) > 10
     for route in file["routes"]:
         fields(route, {"from": str, "to": str, "year": int, "genre": str, "reason": str})
-        link = links[route["genre"], route["reason"]]
-        assert (born_in[link["from"]], born_in[link["to"]]) == (name[route["from"]], name[route["to"]])
-        assert route["from"] != route["to"] and route["year"] == int(link["year"])
-        earlier = [link for link in links.values() if int(link["year"]) < route["year"]
-                   and (born_in[link["from"]], born_in[link["to"]]) == (name[route["from"]], name[route["to"]])]
-        assert not earlier, "the first one in time is the one to draw"
-    ways = [(route["from"], route["to"]) for route in file["routes"]]
-    assert len(ways) == len(set(ways))
+    written = [(row["from"], row["to"], int(row["year"]), row["genre"], row["reason"])
+               for row in rows(site, "city_links.csv")]
+    drawn = [tuple(route[key] for key in ("from", "to", "year", "genre", "reason")) for route in file["routes"]]
+    assert sorted(drawn) == sorted(written) and len(drawn) > 10
+    assert [route["year"] for route in file["routes"]] == sorted(route["year"] for route in file["routes"])
 
 
-def test_what_the_earth_view_lacks_is_said(folder, capsys):
-    change = {"Port Amber": "Chicago and London", "Tinmouth": ""}
-    edit(folder, "genres.csv", lambda all_: [{**row, "birthplace": change.get(row["birthplace"], row["birthplace"])}
-                                             for row in all_])
-    born = Counter(row["birthplace"] for row in rows(folder, "genres.csv"))
-    assert run("check", folder) == 0
-    said = capsys.readouterr().out
+def test_the_routes_are_those_of_their_file_whatever_the_order_of_its_lines(folder, capsys):
     build(folder)
-    routes = read(folder / "site", "cities.json")["routes"]
+    before = (folder / "site" / "cities.json").read_bytes()
+    edit(folder, "city_links.csv", lambda all_: all_[::-1])
+    # A birthplace has nothing to do with them any more.
+    edit(folder, "genres.csv", lambda all_: [{**row, "birthplace": ""} for row in all_])
+    capsys.readouterr()
+    assert run("check", folder) == 0
+    routes = rows(folder, "city_links.csv")
     linked = {route[end] for route in routes for end in ("from", "to")}
-    for told in (said, capsys.readouterr().out):
-        assert f"Earth view: {len(routes)} routes between {len(linked)} of the 10 cities." in told
-        assert f"no city of cities.csv, so without a route: Chicago and London ({born['Chicago and London']})\n" in told
+    assert f"Earth view: {len(routes)} routes between {len(linked)} of the 10 cities." in capsys.readouterr().out
+    build(folder)
+    assert (folder / "site" / "cities.json").read_bytes() == before
 
 
 def test_styles_of_the_shop(site):

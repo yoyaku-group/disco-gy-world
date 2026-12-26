@@ -24,6 +24,7 @@ VIDEO = re.compile(r"(?:https?://(?:www\.|music\.|m\.)?(?:youtube\.com/watch\?v=
 TAG = re.compile(r"</?[a-zA-Z][^>]*>")
 CODE = re.compile(r"&#?\w+;")        # &amp; is one, the & of "house&parade" is not
 NAME = 40                           # characters: more would cover the map
+ROUTE_REASON = 80                   # characters: a route is read without the names of its two cities
 ADDRESSES = ("evidence", "text_sources", "sources", "video")
 USES = ("exact", "wide", "none")
 COMPILATIONS = ("various", "various artists")       # not one artist
@@ -72,6 +73,15 @@ class Record:
 
 
 @dataclass(frozen=True)
+class Route:
+    start: str              # ids of cities.csv
+    end: str
+    year: int
+    genre: str
+    reason: str
+
+
+@dataclass(frozen=True)
 class ShopStyle:
     slug: str
     name: str
@@ -112,6 +122,7 @@ class World:
     records: list = field(default_factory=list)
     walks: list = field(default_factory=list)
     cities: list = field(default_factory=list)
+    routes: list = field(default_factory=list)
 
 
 def read_world(folder: Path, reference: Path) -> tuple:
@@ -149,6 +160,7 @@ class _Reader:
         self.records()
         self.walks()
         self.cities()
+        self.routes()
         return self.world
 
     # --- small readers ---------------------------------------------------------------
@@ -446,6 +458,28 @@ class _Reader:
             else:
                 self.plan(row.place, f"genres for {city.name}", len(city.genres), 1, 5)
             self.world.cities.append(city)
+
+    def routes(self) -> None:
+        """The ways from one city to another that the Earth view draws."""
+        ids = {row["id"] for row in self.tables["cities.csv"]} - {""}
+        born = {genre.slug: genre.year for genre in self.world.genres}
+        seen = {}
+        for row in self.tables["city_links.csv"]:
+            route = Route(self.text(row, "from"), self.text(row, "to"), self.year(row), self.genre(row, "genre"),
+                          self.text(row, "reason", ROUTE_REASON))
+            for column, city in (("from", route.start), ("to", route.end)):
+                if city and city not in ids and self.whole("cities.csv"):
+                    self.refuse(row, f"unknown city \"{city}\" in {column}{_guess(city, ids)}")
+            if route.start and route.start == route.end:
+                self.refuse(row, f"the route goes from \"{route.start}\" to itself")
+            self.once(seen, (route.start, route.end), row, f"the route {route.start} -> {route.end}")
+            if route.genre in born and route.year < born[route.genre]:
+                self.refuse(row, f"loop in time: the route is of {route.year}, \"{route.genre}\" "
+                                 f"appeared in {born[route.genre]}")
+            if not row["evidence"]:
+                self.remark(row, "no evidence")
+            self.world.routes.append(route)
+        self.world.routes.sort(key=lambda route: (route.year, route.start, route.end))
 
 
 def _html(value: str) -> bool:

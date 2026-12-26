@@ -14,20 +14,14 @@ from .inputs import Slug
 from .limits import THREADS, limited
 from .logs import keep_logs_short
 from .routes.artists import router as artists_router
-from .routes.artwork import router as artwork_router
 from .routes.auth import router as auth_router
 from .routes.cities import router as cities_router
-from .routes.collection import router as collection_router
 from .routes.labels import router as labels_router
-from .routes.personal_reco import router as personal_reco_router
 from .routes.recommendations import router as recommendations_router
 from .routes.releases import router as releases_router
-from .routes.crate_neighbors import router as crate_neighbors_router
 from .routes.search import router as search_router
 from .routes.search import init_search_genres
 from .routes.shops import router as shops_router
-from .routes.taste_profile import router as taste_profile_router
-from .routes.wantlist import router as wantlist_router
 from .pages import init_pages, router as pages_router
 from .pulse import router as pulse_router
 from .shop import router as shop_router, search_records
@@ -92,21 +86,15 @@ def invalid_request(_request, _error):
     return JSONResponse({"detail": "Invalid request."}, status_code=422)
 
 
-# SQLite-backed routes (releases, recommendations, auth, collection)
+# SQLite-backed routes (releases, recommendations, auth)
 app.include_router(artists_router)
-app.include_router(artwork_router)
 app.include_router(auth_router)
 app.include_router(cities_router)
-app.include_router(collection_router)
 app.include_router(labels_router)
-app.include_router(personal_reco_router)
 app.include_router(recommendations_router)
 app.include_router(releases_router)
-app.include_router(crate_neighbors_router)
 app.include_router(search_router)
 app.include_router(shops_router)
-app.include_router(taste_profile_router)
-app.include_router(wantlist_router)
 app.include_router(shop_router)
 app.include_router(pages_router)
 app.include_router(pulse_router)
@@ -119,7 +107,7 @@ app.include_router(pulse_router)
 @app.get("/api/health")
 def health():
     # `releases` names the source behind every DB-backed route: "corpus" (the
-    # full offline build), "preview" (the 5k-release fallback), or "none".
+    # full offline build), "map" (the records of the map), or "none".
     # Health used to report only the genre count, which is served from
     # the map files and is therefore green even when every DB route is 503 — which
     # is exactly what happened, unnoticed, since launch.
@@ -148,6 +136,9 @@ def get_genre(slug: Slug):
     return {**genre, "tracks": _world.records.get(slug, [])}
 
 
+MOST_RECORDS = 50
+
+
 @app.get("/api/search", response_model=SearchResult, dependencies=[Depends(limited("search"))])
 def search_genres(q: Optional[str] = Query(None, min_length=1, max_length=100)):
     """Search genres by name, scene, or aka, best match first, and records in stock."""
@@ -157,24 +148,16 @@ def search_genres(q: Optional[str] = Query(None, min_length=1, max_length=100)):
     results = [g for g in _genres if genre_matches(q, g)]
     results.sort(key=lambda g: genre_score(q, g), reverse=True)
 
-    return {"query": q, "count": len(results), "genres": results, "records": search_records(q)}
+    records = search_records(q, MOST_RECORDS + 1)
+    return {
+        "query": q, "count": len(results), "genres": results,
+        "records": records[:MOST_RECORDS], "more_records": len(records) > MOST_RECORDS,
+    }
 
 
 @app.get("/api/stats")
 def stats():
     """Return meta stats about the dataset."""
-    scenes = set()
-    biomes = set()
-    for g in _genres:
-        if g.get("scene"):
-            scenes.add(g["scene"])
-        if g.get("biome"):
-            biomes.add(g["biome"])
+    scenes = sorted({g["scene"] for g in _genres})
 
-    return {
-        **_world.meta,
-        "sceneCount": len(scenes),
-        "biomeCount": len(biomes),
-        "scenes": sorted(scenes),
-        "biomes": sorted(biomes),
-    }
+    return {**_world.meta, "sceneCount": len(scenes), "scenes": scenes}

@@ -13,7 +13,7 @@ VERSION = 2
 # largest tenth is of size 5, then size 4 down to three tenths, and so on.
 RANKS = ((0.10, 5), (0.30, 4), (0.60, 3), (0.85, 2), (1.0, 1))
 CLEAR = 20          # degrees between the hues of two families that touch
-# The names of the families on the smallest phone, the whole map in view (DESIGN.md, section 6).
+# The names of the families on the smallest phone, the whole map in view.
 PHONE = (390, 664)  # pixels
 LETTER, LINE = 8.4, 20      # a wide letter of a name in bold 14 px, and its line
 
@@ -214,35 +214,13 @@ def _directions(world: World, drawn: dict) -> dict:
 
 
 def cities_file(world: World) -> dict:
-    """The cities, and the routes between them.
-
-    A route is a link of the map between two genres that were born in two of these cities.
-    Between the same two cities, only the first one in time is drawn.
-    """
-    born_in, routes = _born_in(world), {}
-    for link in world.links:                    # they are in order of time
-        start, end = born_in[link.start], born_in[link.end]
-        if start and end and start != end:
-            routes.setdefault((start, end), {"from": start, "to": end, "year": link.year,
-                                             "genre": link.end, "reason": link.reason})
+    """The cities, and the routes between them, in order of time."""
     return {
         "cities": [{"id": c.id, "name": c.name, "country": c.country, "lat": c.lat, "lng": c.lng,
                     "genres": list(c.genres), "period": c.period, "text": c.text} for c in world.cities],
-        "routes": list(routes.values()),
+        "routes": [{"from": r.start, "to": r.end, "year": r.year, "genre": r.genre, "reason": r.reason}
+                   for r in world.routes],
     }
-
-
-def _born_in(world: World) -> dict:
-    """The city of cities.csv where each genre was born, or None."""
-    home = {city.name.casefold(): city.id for city in world.cities}
-    return {genre.slug: home.get(genre.birthplace.split(",")[0].strip().casefold()) for genre in world.genres}
-
-
-def without_route(world: World) -> list:
-    """(birthplace, number of genres) for what is written as a birthplace and is no city of cities.csv."""
-    born_in = _born_in(world)
-    places = Counter(genre.birthplace for genre in world.genres if genre.birthplace and not born_in[genre.slug])
-    return sorted(places.items(), key=lambda place: (-place[1], place[0]))
 
 
 def style_map_file(world: World) -> dict:

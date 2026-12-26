@@ -1,10 +1,7 @@
-"""Release source: the `mcp` PostgreSQL corpus on yoyaku-automation.
+"""Release source: the `mcp` PostgreSQL corpus.
 
 `populate_releases()` in build_db.py was written against one source — a Discogs
-JSONL dump streamed by `style_cooccurrence.stream_releases()`. That dump has
-never existed on the server, which is the structural reason `data/discoworld.db`
-was never built and every DB-backed route fell back to the 5,000-release
-preview.
+JSONL dump streamed by `style_cooccurrence.stream_releases()`.
 
 This module is a second source for the same step, not a second pipeline: it
 yields dicts in the JSONL dump's shape, so `populate_releases()` keeps one
@@ -25,8 +22,7 @@ serves. DiscoWorld is a timeline — without a year it has nothing to draw. So t
 corpus is `masters`, and 1M rich rows beat 15M empty ones for this consumer.
 
 `main_release_id` (100% populated) is used as `discogs_id` rather than the
-master id, because it is a real Discogs *release* id — which is what the artwork
-cache keys on (`packages/api/artwork.py`) and what `by-discogs` expects on the
+master id, because it is a real Discogs *release* id — which is what `by-discogs` expects on the
 YOYAKU side. Keying on the master id would silently break both.
 
 Why the title comes from `releases`, not from `masters`

@@ -340,7 +340,9 @@ def main() -> None:
         f"SHOP_LIVE_MEMORY=0 SHOP_AUDIO_HOSTS={AUDIO_HOST} SHOP_SNAPSHOT=/tmp/shop-test.json",
         flush=True,
     )
-    uvicorn.run(FakeShop().app, host="127.0.0.1", port=port, log_level="warning")
+    # The browser tests reuse their connection. With uvicorn's 5 s it can be dropped just as
+    # it is taken again, and the next order fails with "socket hang up".
+    uvicorn.run(FakeShop().app, host="127.0.0.1", port=port, log_level="warning", timeout_keep_alive=75)
 
 
 if __name__ == "__main__":

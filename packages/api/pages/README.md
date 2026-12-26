@@ -13,12 +13,9 @@ link previews and people without 3D. No script runs on them.
 | `/fr/legal`, `/fr/privacy` | the same two in French (`texts/*.fr.md`), in a French frame, each linked with the English one |
 | `/sitemap.xml` | home, genres, each genre, the legal and privacy texts |
 
-- Genres come from `packages/api/map_data.py`, which reads `map.json` and `genres.json` when they are there. A new map
+- Genres come from `packages/api/map_data.py`, which reads `map.json` and `genres.json`. A new map
   changes nothing here: replace its files, then run the image script below. The slugs it gave up are in its `moved`: their
   addresses answer 301 with the new one.
-- Without `map.json` it reads `world.json`, for its genres and links only: the words of that file are those of the author
-  of the guide it came from, so no page shows or summarises them. A line in the log says so. The JSON routes answer
-  what that file holds, as before.
 - A reason of the map speaks of the newer genre. Next to an older one the page says "Led to {this genre}: {reason}".
 - The number of genres is not written anywhere: it changes with the map.
 - Sentences about buying stand in English, then in French in the same size. The French is in `purchase.fr.json`, the

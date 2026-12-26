@@ -1,11 +1,9 @@
-"""A small Discogs, in memory: sign-in, identity, collection, wantlist, releases.
+"""A small Discogs, in memory: sign-in, identity and profile.
 
 It answers the requests httpx would send, checks how they are signed, and
 remembers them, so a test can say what the API asked for and as whom.
 """
 
-import json
-import re
 import secrets
 from urllib.parse import parse_qsl, unquote, urlencode
 
@@ -20,9 +18,6 @@ class FakeDiscogs:
         self.request_tokens: dict[str, dict] = {}
         self.access_tokens: dict[str, dict] = {}
         self.numbers: dict[str, int] = {}  # username -> account number
-        self.collections: dict[str, list[dict]] = {}
-        self.wants: dict[str, list[dict]] = {}
-        self.releases: dict[int, dict] = {}
         self.requests: list[httpx.Request] = []
         self.fail: dict[str, int] = {}  # path fragment -> status to answer
 
@@ -57,10 +52,6 @@ class FakeDiscogs:
             return self._request_token(self._oauth(request))
         if path == "/oauth/access_token":
             return self._access_token(self._oauth(request))
-        if match := re.fullmatch(r"/releases/(\d+)", path):
-            found = self.releases.get(int(match[1]))
-            return httpx.Response(200, json=found) if found else httpx.Response(404, json={})
-
         username = self._signed_in_as(request)
         if username is None:
             return httpx.Response(401, json={"message": "You must authenticate."})
@@ -74,21 +65,7 @@ class FakeDiscogs:
         owner = unquote(owner)
         if not rest:
             return httpx.Response(200, json={"avatar_url": f"https://i.discogs.com/{owner}.jpg"})
-        if owner != username:
-            return httpx.Response(403, json={"message": "Not your account."})
-        if rest == "collection/folders/0/releases":
-            return self._page(request, "releases", self.collections.get(owner, []))
-        if rest == "wants":
-            return self._page(request, "wants", self.wants.get(owner, []))
-        release_id = int(rest.removeprefix("wants/"))
-        wants = self.wants.setdefault(owner, [])
-        if request.method == "PUT":
-            wants.append({"id": release_id})
-            return httpx.Response(201, json={"id": release_id})
-        if release_id not in [w["id"] for w in wants]:
-            return httpx.Response(404, json={})
-        self.wants[owner] = [w for w in wants if w["id"] != release_id]
-        return httpx.Response(204)
+        return httpx.Response(404, json={})
 
     # -- details ------------------------------------------------------------
 
@@ -124,11 +101,3 @@ class FakeDiscogs:
         token, secret = "access-" + secrets.token_hex(8), "access-secret-" + secrets.token_hex(8)
         self.access_tokens[token] = {"secret": secret, "username": pending["username"]}
         return httpx.Response(200, text=urlencode({"oauth_token": token, "oauth_token_secret": secret}))
-
-    def _page(self, request, name, items) -> httpx.Response:
-        page, per_page = int(request.url.params["page"]), int(request.url.params["per_page"])
-        body = {
-            "pagination": {"pages": max(1, -(-len(items) // per_page)), "items": len(items)},
-            name: items[(page - 1) * per_page: page * per_page],
-        }
-        return httpx.Response(200, text=json.dumps(body))

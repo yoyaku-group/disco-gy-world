@@ -1,17 +1,21 @@
+import { resolve } from 'node:path'
 import process from 'node:process'
 import { defineConfig, devices } from '@playwright/test'
+import { stack } from './scripts/stack.js'
 
 const WEB_PORT = Number(process.env.E2E_WEB_PORT || 4173)
 const API_PORT = Number(process.env.E2E_API_PORT || 8787)
-const PYTHON = process.env.E2E_PYTHON || 'python3'
+const SHOP_PORT = Number(process.env.E2E_SHOP_PORT || 8788)
 const CI = !!process.env.CI
 
 const phone = devices['iPhone 14 Pro']
 
-// The app skips its welcome screen on "localhost" and "127.0.0.1" to help
-// developers. "*.localhost" also resolves to this machine, but the app treats
-// it like any public address, so the tests see what a real visitor sees and no
-// product code has to know about them.
+// The tests read the invented map of the builder's example, so that a correction of
+// the real map changes none of them. Its API styles: scripts/pretend-styles.json.
+process.env.MAP_DIR ??= resolve(import.meta.dirname, '../pipeline/tests/fixtures/world_map/expected')
+
+// "*.localhost" resolves to this machine, and the app treats it like any public
+// address: the tests see what a real visitor sees.
 const ORIGIN = `http://visitor.localhost:${WEB_PORT}`
 
 export default defineConfig({
@@ -39,40 +43,39 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  webServer: [
-    {
-      command: `cd ../.. && ${PYTHON} -m uvicorn packages.api.main:app --host 127.0.0.1 --port ${API_PORT}`,
-      url: `http://127.0.0.1:${API_PORT}/api/health`,
-      timeout: 60_000,
-      // Never test a server somebody else left running on the same port.
-      reuseExistingServer: false,
-    },
-    {
-      // Serves the production build: run `npm run build` first.
-      command: `npx vite preview --config e2e/preview.config.js --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
-      url: `http://127.0.0.1:${WEB_PORT}/`,
-      timeout: 60_000,
-      reuseExistingServer: false,
-      env: { E2E_API_PORT: String(API_PORT) },
-    },
-  ],
+  // The pretend shop, the API and the production build: run `npm run build` first.
+  // A test sets the shop's behaviour with POST http://localhost:${E2E_SHOP_PORT}/__control.
+  webServer: stack({
+    web: WEB_PORT,
+    api: API_PORT,
+    shop: SHOP_PORT,
+    site: ['preview', '--config', 'e2e/preview.config.js', '--host', '127.0.0.1',
+      '--port', String(WEB_PORT), '--strictPort'],
+  }).map(({ command, args, cwd, env, url }) => ({
+    command: [command, ...args].map((part) => JSON.stringify(part)).join(' '),
+    cwd,
+    env,
+    url,
+    timeout: 60_000,
+    // Never test a server somebody else left running on the same port.
+    reuseExistingServer: false,
+  })),
   projects: [
     {
       name: 'chromium',
-      testIgnore: '**/phone.spec.js',
       use: { browserName: 'chromium', viewport: { width: 1280, height: 720 } },
     },
     {
       // Safari's engine at iPhone size. Runs in CI.
       name: 'iphone',
-      testIgnore: ['**/api.spec.js', '**/keyboard.spec.js', '**/desktop.spec.js'],
+      testIgnore: '**/api.spec.js',
       use: { ...phone, browserName: 'webkit' },
     },
     {
       // Same size and touch input, in Chromium, for machines where WebKit cannot
       // be installed. It checks the phone layout, it says nothing about Safari.
       name: 'iphone-chromium',
-      testIgnore: ['**/api.spec.js', '**/keyboard.spec.js', '**/desktop.spec.js'],
+      testIgnore: '**/api.spec.js',
       use: { ...phone, browserName: 'chromium' },
     },
   ],

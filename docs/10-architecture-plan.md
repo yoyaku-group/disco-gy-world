@@ -66,7 +66,7 @@ Streaming XML Parser (Python lxml.iterparse)
         ↓
 PostgreSQL (normalized: releases, artists, labels, genres, styles)
         ↓
-Genre Classification (Discogs styles + Ishkur mapping + our taxonomy)
+Genre Classification (Discogs styles + our taxonomy)
         ↓
 Embedding Generation:
   Option A: Metadata vectors (genre + era + country + label + credits)
@@ -90,7 +90,6 @@ Frontend loads tiles + heightmaps + plays YouTube
 |--------|------|-----------------|---------|
 | Discogs Data Dumps | Releases, artists, labels, masters | Monthly | CC0 |
 | Discogs API | Want/have counts, marketplace, collections | Real-time (60 req/min) | Free |
-| Ishkur's Guide Dataset | 167 genres, 353 connections, 11K tracks | Static (2019) | Community |
 | Our Genre Taxonomy | 17 genres, 50 sub-genres, 25 cities | Maintained by us | Proprietary |
 | cosine.club API | Audio embeddings for 1.15M electronic tracks | On-demand | Free tier |
 | Bandcamp/Beatport | Trending/charts (scraping) | Weekly | Scraping |
