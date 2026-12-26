@@ -22,7 +22,8 @@ concurrency:
 
 jobs:
   web:
-    name: Web (lint, words, unit tests, build)
+    # The branch rules of main ask for this check by its name.
+    name: Web (lint, unit tests, build)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
