@@ -5,8 +5,8 @@
 
 A name that leads nowhere stops the reading: better no start than half a map.
 
-The plain pages take the facts of `genres`. The JSON routes answer `listed` and
-`records`.
+The plain pages take the facts of `genres`, their `records` and the `stops` of the
+walks. The JSON routes answer `listed` and `records`.
 """
 
 import json
@@ -41,6 +41,17 @@ class Family:
 
 
 @dataclass(frozen=True)
+class Stop:
+    """A genre on one of the walks."""
+    walk: str          # the title of the walk
+    number: int        # 1 for the first stop
+    of: int            # how many stops it has
+    note: str
+    before: Genre | None
+    after: Genre | None
+
+
+@dataclass(frozen=True)
 class GenreMap:
     genres: dict       # slug -> Genre
     families: list     # in the order to show them
@@ -50,6 +61,7 @@ class GenreMap:
     date: str          # last change: "2026-12-25"
     listed: dict       # slug -> what the API says of the genre
     records: dict      # slug -> the records chosen for it
+    stops: dict        # slug -> [Stop], when a walk goes there
     meta: dict
     cities: dict       # cities.json as published, {} without the file
 
@@ -71,7 +83,8 @@ def current() -> GenreMap:
 
 def read_map(folder: Path) -> GenreMap:
     """The map whose files are in `folder`."""
-    world = _version_2(_read(folder / "map.json"), _read(folder / "genres.json")["genres"])
+    more = _read(folder / "genres.json")
+    world = _version_2(_read(folder / "map.json"), more["genres"], more["walks"])
     cities = folder / "cities.json"
     return replace(world, cities=_read(cities)) if cities.exists() else world
 
@@ -80,7 +93,7 @@ def _read(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _version_2(drawn: dict, told: dict) -> GenreMap:
+def _version_2(drawn: dict, told: dict, walks: list) -> GenreMap:
     if drawn["meta"]["version"] != 2:
         raise ValueError(f"map.json: version {drawn['meta']['version']} is not known here")
     families = {f["id"]: f for f in drawn["families"]}
@@ -113,8 +126,21 @@ def _version_2(drawn: dict, told: dict) -> GenreMap:
         {slug: {step["to"]: _why(genre, step) for step in told[slug]["next"]}
          for slug, genre in genres.items()},
         drawn["moved"], drawn["meta"]["generatedAt"],
-        listed=listed, records={slug: told[slug]["records"] for slug in genres}, meta=meta,
+        listed=listed, records={slug: told[slug]["records"] for slug in genres},
+        stops=_stops(genres, walks), meta=meta,
     )
+
+
+def _stops(genres: dict, walks: list) -> dict:
+    """Where the walks go, seen from each genre."""
+    found: dict = {}
+    for walk in walks:
+        way = [genres[stop["genre"]] for stop in walk["stops"]]
+        for i, stop in enumerate(walk["stops"]):
+            found.setdefault(stop["genre"], []).append(Stop(
+                walk["title"], i + 1, len(way), stop["note"],
+                way[i - 1] if i else None, way[i + 1] if i + 1 < len(way) else None))
+    return found
 
 
 def _why(genre: Genre, step: dict) -> str:

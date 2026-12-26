@@ -156,7 +156,9 @@ class TestGenre:
             page = get(client, address(slug))
             titles.add(page.title)
             also = [name for name in genre.also if letters(name) != letters(genre.name)]
-            for fact in (genre.name, genre.family, genre.period, genre.birthplace, *also, genre.text):
+            chosen = [r[field] for r in WORLD.records[slug] for field in ("artist", "title", "label", "why")]
+            notes = [stop.note for stop in WORLD.stops.get(slug, [])]
+            for fact in (genre.name, genre.family, genre.period, genre.birthplace, *also, genre.text, *chosen, *notes):
                 assert " ".join(fact.split()) in page.text
             # "deephouse" is Deep House as the search reads it, not another name.
             assert ("Related names" in page.text) == bool(also)
@@ -193,6 +195,44 @@ class TestGenre:
         assert ("Neighbours on the map Kettle/Dub Slower & warmer "
                 "Harbour House Led to Tin Techno: Harder, without the voice") in get(client, "/genre/tintechno").text
         assert "Techno Machines first. Tin Techno" in get(client, "/genres").text
+
+    def test_records_to_know(self, client, use_map):
+        """What to start with, for people who came for the genre: with or without a purchase."""
+        files = small_map.version_2()
+        files["genres.json"]["genres"]["tintechno"]["records"] = [
+            small_map.RECORD, {**small_map.RECORD, "title": "Undated", "year": None}]
+        use_map(files)
+        page = get(client, "/genre/tintechno")
+        assert re.search(r"Records to know [^:]+: [^:]+\. The Shed: Rivet & Bolt Tin Can, 1991 Hammers in four parts "
+                         "The Shed: Undated Tin Can Hammers in four parts Neighbours on the map", page.text)
+        assert page.title == "Tin Techno: what it is and records to know | DiscoWorld"
+        page = get(client, "/genre/harbourhouse")
+        assert "Records to know" not in page.text
+        assert page.title == "Harbour House on the map of electronic music | DiscoWorld"
+
+    def test_a_walk_goes_on_from_page_to_page(self, client, use_map):
+        files = small_map.version_2()
+        files["genres.json"]["walks"] = [small_map.WALK]
+        use_map(files)
+        walk = "of 3 on the walk “From Harbour to Shed”"
+        for path, said in (
+            ("/genre/harbourhouse", f"Stop 1 {walk} Boats first. Next Tin Techno Neighbours"),
+            ("/genre/tintechno", f"Stop 2 {walk} Then the shed. Previous Harbour House Next Kettle/Dub Neighbours"),
+            ("/genre/kettle%252f%26dub", f"Stop 3 {walk} Tea at the end. Previous Tin Techno Neighbours"),
+        ):
+            assert said in get(client, path).text
+
+    def test_the_description_ends_with_a_sentence(self, client, use_map):
+        first = "Slow drums by the water, again and again until the last lamp of the harbour goes out and the boats sleep."
+        use_map(small_map.version_2(text=f"{first} Then a second sentence, too long to stand beside the first one."))
+        assert get(client, "/genre/tintechno").meta["description"] == first
+        # "St." ends no sentence.
+        use_map(small_map.version_2(text=f"{first} It was heard first in the docks of St. Aubin, then further up the river."))
+        assert get(client, "/genre/tintechno").meta["description"] == first
+        # A first sentence that says little: the text goes on, cut between two words.
+        use_map(small_map.version_2(text="Slow drums. " + "Again and again until the last lamp goes out, " * 9))
+        description = get(client, "/genre/tintechno").meta["description"]
+        assert description.startswith("Slow drums. Again") and description.endswith("…") and len(description) > 140
 
     def test_without_text_the_description_gives_the_facts(self, client, use_map):
         use_map(small_map.version_2(text="", period=""))
@@ -239,7 +279,41 @@ class TestGenre:
         for path in (HOUSE, "/genres"):
             page = get(client, path)
             assert "€" not in page.text and "tock" not in page.text
-            assert "First Light" not in page.text and " record " not in page.text.split("DiscoWorld is made")[0]
+            said = page.text.split("DiscoWorld is made")[0]
+            for chosen in WORLD.records[DEEP]:  # to know, not to buy
+                said = said.replace(chosen["why"], "")
+            assert "First Light" not in said and " record " not in said
+            assert not [h for h in page.hrefs if h.startswith("/record/")]
+
+    @pytest.mark.parametrize("own", ["off", "preview", "on"])
+    def test_way_to_the_same_genre_at_the_shop(self, start, own):
+        page = get(start(SHOP_MODE=own), HOUSE)
+        assert "https://yoyaku.io/style/deep-house/" in page.hrefs
+        assert "Records at YOYAKU Disques chez YOYAKU" in page.text
+
+    def test_no_way_to_an_empty_shelf(self, start, fake):
+        for record in fake.records.values():
+            if "Deep House" in record["styles"]:
+                record.update(state="soon")
+        page = get(start(), HOUSE)
+        assert "First Light" in page.text and not [h for h in page.hrefs if "/style/" in h]
+
+    def test_no_way_to_a_shelf_that_we_do_not_know(self, client):
+        assert not [h for h in get(client, HOUSE).hrefs if "/style/" in h]
+
+    def test_the_shelf_has_the_name_of_the_genre(self, start, fake, use_map, monkeypatch):
+        def style(slug, name, records, **other):
+            return {"slug": slug, "name": name, "records": records, "use": "exact", "genres": ["tintechno"], **other}
+
+        monkeypatch.setattr(pages, "_STYLES", [
+            style("tins", "Tins", 90), style("tin-techno", "Tin techno", 7), style("tintechno", "TinTechno", 0),
+            style("harbour-house", "Harbour House", 50, use="wide", genres=["harbourhouse"])])
+        fake.records[1001]["styles"] = ["Tins", "Tin techno", "TinTechno", "Harbour House"]
+        client = start()
+        use_map(small_map.version_2())
+        assert [h for h in get(client, "/genre/tintechno").hrefs if "/style/" in h] == [
+            "https://yoyaku.io/style/tin-techno/"]
+        assert not [h for h in get(client, "/genre/harbourhouse").hrefs if "/style/" in h]
 
     def test_no_card_needs_3d(self, start, fake):
         """People come here when the map cannot be drawn: a record opens on a plain page."""
@@ -302,7 +376,8 @@ class TestGenre:
         listed = [h for p in (first, second) for h in p.hrefs if h.startswith("/record/")]
         assert len(first.images) == PER_PAGE and len(listed) == len(set(listed)) > PER_PAGE
         assert second.links["canonical"] == SITE + f"{HOUSE}?page=2"
-        assert second.title != first.title
+        assert second.title == f"{GENRES[DEEP].name}: more records, page 2 | DiscoWorld" != first.title
+        assert "Records to know" in first.text and "Records to know" not in second.text
         for wrong in ("3", "0", "-1", "x", "1e3", "99999999999"):
             get(client, f"{HOUSE}?page={wrong}", status=404)
 
@@ -582,6 +657,28 @@ class TestAlmostTheAddress:
         self.check_moved(client, asked, exact)
         assert "dockhouse" not in client.get("/sitemap.xml").text + client.get("/genres").text
 
+    def test_a_genre_by_any_of_its_names(self, client, use_map):
+        """As people write them, and as the shop does: /style/dub-techno/."""
+        for slug, genre in GENRES.items():
+            for name in (genre.name.replace(" ", "-"), genre.name.lower(), slug.replace("and", "-and-")):
+                response = client.get("/genre/" + quote(name, safe=""), follow_redirects=False)
+                assert response.headers.get("location", address(slug)) == address(slug)
+                assert response.status_code in (200, 301)
+        files = small_map.version_2()
+        files["map.json"]["moved"]["kettlestep"] = "tintechno"
+        files["genres.json"]["genres"]["tintechno"]["also"] = ["Harbour House", "?!"]
+        use_map(files)
+        for asked, exact in (
+            ("/genre/dock-house", "/genre/harbourhouse"),
+            ("/genre/D%20H/?page=2", "/genre/harbourhouse"),
+            ("/genre/dock-house/preview.png", "/genre/harbourhouse/preview.png"),
+            ("/genre/harbour-house", "/genre/harbourhouse"),  # its own name, not another name of Tin Techno
+            ("/genre/kettle-step", "/genre/kettle%252f%26dub"),
+            ("/genre/kettlestep", "/genre/tintechno"),  # an address of an earlier map keeps its meaning
+        ):
+            self.check_moved(client, asked, exact)
+        assert client.get("/genre/--", follow_redirects=False).status_code == 404
+
     def test_a_genre_of_today_never_moves(self, client, use_map):
         files = small_map.version_2()
         files["map.json"]["moved"]["harbourhouse"] = "tintechno"
@@ -653,7 +750,13 @@ class TestEscaping:
         files = small_map.version_2(name=NASTY, also=[NASTY + "2"], period=NASTY, family=NASTY, text=NASTY)
         shown = 3  # the way here, the title, the family
         if "genres.json" in files:
-            shown = 10  # and period, birthplace, other name, text, one reason, "Led to NAME: REASON"
+            # And period, birthplace, other name, text, one reason, "Led to NAME: REASON", four of a chosen
+            # record, two of a walk.
+            shown = 16
+            files["genres.json"]["genres"]["tintechno"]["records"] = [
+                {**small_map.RECORD, **dict.fromkeys(("artist", "title", "label", "why"), NASTY)}]
+            files["genres.json"]["walks"] = [{"id": "nasty", "title": NASTY, "text": NASTY, "stops": [
+                {"genre": "tintechno", "note": NASTY}]}]
             files["map.json"]["families"][0]["text"] = NASTY
             files["genres.json"]["genres"]["tintechno"].update(birthplace=NASTY)
             for step in files["genres.json"]["genres"]["tintechno"]["next"]:
@@ -860,7 +963,9 @@ class TestSitemap:
         assert len(urls) == 6 + len(GENRES) and {SITE + "/"} | texts <= urls.keys()
         for url in urls.keys() - {SITE + "/"}:
             assert get(client, url.removeprefix(SITE)).links["canonical"] == url
-        assert {day for url, day in urls.items() if url not in texts} == {WORLD.date}
+        genres = {SITE + address(slug) for slug in GENRES}
+        assert {urls[url] for url in genres} == {max(WORLD.date, pages.GENRE_PAGES_DATE)}
+        assert {day for url, day in urls.items() if url not in texts | genres} == {WORLD.date}
         for url in texts:
             said = re.search("(?m)^Last updated: (.*)$",
                              (TEXTS / f"{url.rsplit('/', 1)[1]}.md").read_text(encoding="utf-8"))[1]
@@ -869,7 +974,7 @@ class TestSitemap:
     def test_a_new_record_changes_the_date(self, start, fake):
         fake.records[1003].update(added_at="2999-01-01")  # not yet: the date is not believed
         urls = self.read(start())
-        assert urls[SITE + HOUSE] == max("2026-12-01", WORLD.date)
+        assert urls[SITE + HOUSE] == max("2026-12-01", WORLD.date, pages.GENRE_PAGES_DATE)
         assert max(urls.values()) < "2999"
 
 

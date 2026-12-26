@@ -15,7 +15,8 @@ from ..map_data import GenreMap
 from ..shop.catalogue import iso
 from ..shop.config import DEFAULT_BASE_URL, own_mode
 from ..shop.routes import get_shop
-from .markup import Safe, fill, from_markdown, json_ld, shorten
+from ..shop.styles import MAP_FILE
+from .markup import Safe, fill, first_sentences, from_markdown, json_ld, shorten
 from .words import DELIVERY_EUROS, FRENCH, PHONE, SHIPPING, french_date, money
 
 NAME = "DiscoWorld"
@@ -46,6 +47,8 @@ _TEXTS = {
         ("/fr/privacy", "privacy.fr", _FR["descriptions"]["/fr/privacy"]),
     )
 }
+# Day of the last change to what the pages of the genres say, apart from the map itself (it has its own date).
+GENRE_PAGES_DATE = "2026-12-26"
 # The texts that exist in English and in French.
 _TWINS = ("/legal", "/privacy")
 _OTHER_TONGUE = {
@@ -80,27 +83,42 @@ _STATE_WORDS = {
 # What we know: the genres of the map, and the shop
 # ---------------------------------------------------------------------------
 
+_STYLES = json.loads(MAP_FILE.read_text(encoding="utf-8"))["styles"]
 _world: GenreMap | None = None
 _in_clear: dict = {}
 _nearly: dict = {}
+_named: dict = {}
+_shelves: dict = {}
 
 
 def init_pages(world: GenreMap) -> None:
     """Take the genres of the map."""
-    global _world, _in_clear, _nearly
+    global _world, _in_clear, _nearly, _named, _shelves
     _world = world
+    genres = world.genres.values()
+    # The style of the shop that has the name of a genre. Of two, the one with more records comes last: it wins.
+    names = {genre.slug: _letters(genre.name) for genre in genres}
+    _shelves = {
+        slug: style for style in sorted(_STYLES, key=lambda s: s["records"]) if style["use"] == "exact"
+        for slug in style["genres"] if names.get(slug) == _letters(style["name"])
+    }
     # A slug may hold "%2f": the page also answers when the address was decoded on the way.
     _in_clear = {unquote(slug): slug for slug in world.genres}
     # Other spellings, and slugs of earlier maps. Those of today come last: they win.
     _nearly = {}
     for written, slug in (*world.moved.items(), *zip(world.genres, world.genres)):
         _nearly[unquote(written).casefold()] = _nearly[written.casefold()] = slug
+    # The names as people write them, "dub-techno" or "Drum and Bass". Of two genres, the one whose own name it is.
+    _named = {_letters(name): g.slug for g in genres for name in g.also}
+    _named |= {_letters(name): g.slug for g in genres for name in (g.name, unquote(g.slug))}
 
 
 def _genre_at(asked: str) -> tuple:
     """(genre, None), or (None, exact slug) when the address is old or written otherwise."""
     genre = _world.genres.get(_in_clear.get(asked, asked))
-    return genre, None if genre else _nearly.get(asked.rstrip("/").casefold())
+    if genre:
+        return genre, None
+    return None, _nearly.get(asked.rstrip("/").casefold()) or _named.get(_letters(asked) or None)
 
 
 def _shop():
@@ -145,6 +163,15 @@ def _listed(shop, genre: str | None = None) -> tuple:
         [r for r in shown if r["state"] == "buy"],
         [r for r in shown if r["state"] in _STATE_WORDS],
     )
+
+
+def _shelf(shop, slug: str) -> str:
+    """The page of the same genre on yoyaku.io, or "" when we know of nothing to buy there."""
+    style = _shelves.get(slug)
+    if shop is None or not style:
+        return ""
+    there = any(r["state"] == "buy" and style["name"] in r["styles"] for r in shop.catalogue.current.records)
+    return DEFAULT_BASE_URL + f"/style/{style['slug']}/" if there else ""
 
 
 # ---------------------------------------------------------------------------
@@ -454,6 +481,30 @@ def _turns(path: str, name: str, page: int, count: int) -> Safe | str:
     return fill('<nav class="do" aria-label="More records">$t</nav>', t=turns) if turns else ""
 
 
+def _to_know(slug: str) -> Safe | str:
+    """The records chosen for a genre. Not for sale here, so neither price nor cover."""
+    chosen = _world.records[slug]
+    if not chosen:
+        return ""
+    return fill(
+        '<section id="know"><h2>Records to know</h2>'
+        '<p class="soft note">To hear them, open the map: it plays a YouTube video of each, when there is one.</p>'
+        '<ul class="know">$l</ul></section>',
+        l=[fill('<li><b>$a: $t</b><span class="soft">$o</span><span>$w</span></li>', a=r["artist"], t=r["title"],
+                o=", ".join(str(v) for v in (r["label"], r["year"]) if v), w=r["why"]) for r in chosen],
+    )
+
+
+def _walks(slug: str) -> list:
+    """The walks that stop at a genre: what they say of it, the stop before and the next one."""
+    return [fill(
+        '<section><h2>Stop $i of $n on the walk “$w”</h2><div class="text"><p>$t</p></div><ul class="chips">$l</ul></section>',
+        i=stop.number, n=stop.of, w=stop.walk, t=stop.note, l=[
+            fill('<li><a href="$p"><span class="soft">$w</span> $n</a></li>', p=_path("genre", g.slug), n=g.name, w=word)
+            for word, g in (("Previous", stop.before), ("Next", stop.after)) if g],
+    ) for stop in _world.stops.get(slug, [])]
+
+
 def _summary(genre) -> str:
     """For search results: our text, or the facts when there is no text."""
     text = genre.text
@@ -462,7 +513,7 @@ def _summary(genre) -> str:
         text = f"{genre.name} on the map of electronic music." + (
             f" Period: {genre.period}." if genre.period else "") + (
             f" Neighbours: {near}." if near else "")
-    return shorten(text)
+    return first_sentences(text)
 
 
 # ---------------------------------------------------------------------------
@@ -511,29 +562,37 @@ def genre_page(slug: str, page: str = Query("1"), later: str = Query("1")):
     name, path = genre.name, _path("genre", slug)
     first = number == turn == 1
     here = path if first else f"{path}?page={number}" if number > 1 else f"{path}?later={turn}"
-    title = f"{name}, a genre of electronic music" + (f", page {number}" if number > 1 else "")
+    title = f"{name} on the map of electronic music"
+    if _world.records[slug]:
+        title = f"{name}: what it is and records to know"
+    if number > 1:
+        title = f"{name}: more records, page {number}"
     if turn > 1:
         title = f"{name}: {_TO_COME}, page {turn}"
     trail, trail_data = _trail([(NAME, "/"), ("Genres", "/genres"), (name, path)])
     texts = [t for t in re.split(r"\n\s*\n", genre.text) if t.strip()]
+    shelf = _shelf(shop, slug)
     facts = {"Family": genre.family, "Period": genre.period, "Born in": genre.birthplace,
              # "deephouse" is Deep House as the search reads it, not another name.
              "Related names": ", ".join(a for a in genre.also if _letters(a) != _letters(name))}
     body = [
         fill('<h1 class="mark" style="--c:$c">$n</h1>', n=name, c=genre.colour),
         fill("<dl>$f</dl>", f=[fill("<dt>$k</dt><dd>$v</dd>", k=k, v=v) for k, v in facts.items() if v]),
-        fill('<div class="do"><a class="btn main" href="$m">Open the map here</a></div>', m=_map(slug)),
+        fill('<div class="do"><a class="btn main" href="$m">Open the map here</a>$s</div>', m=_map(slug),
+             s=fill('<a class="btn" href="$u">$w</a>', u=shelf, w=_said("Records at YOYAKU")) if shelf else ""),
         fill('<div class="text">$t</div>', t=[fill("<p>$t</p>", t=t) for t in texts])
         if texts and first else "",
+        _to_know(slug) if first else "",
         _records(slug, records, number, shop) if turn == 1 else "",
         _to_come(slug, coming, turn) if number == 1 else "",
+        _walks(slug) if first else "",
         fill('<section><h2>Neighbours on the map</h2><ul class="chips">$l</ul></section>', l=[
             fill('<li><a href="$p">$n$w</a></li>', p=_path("genre", g.slug), n=g.name,
                  w=fill(' <span class="soft">$w</span>', w=why) if why else "")
             for g, why in _world.near[slug]
         ]) if _world.near[slug] else "",
     ]
-    summary = _summary(genre) if first else f"{name}: more records, page {number}." if turn == 1 else f"{title}."
+    summary = _summary(genre) if first else f"{title}."
     image = _map_image()
     if (PREVIEWS / preview_file(slug)).is_file():
         image.update(url=f"{_site()}{path}/preview.png", alt=f"{name} on the map of electronic music")
@@ -700,7 +759,7 @@ def sitemap():
                 changed[slug] = max(changed[slug], record["added_at"])
     newest = max([_world.date, *changed.values()])
     pages = [("/", _world.date), ("/genres", newest)]
-    pages += [(_path("genre", slug), day) for slug, day in changed.items()]
+    pages += [(_path("genre", slug), max(day, GENRE_PAGES_DATE)) for slug, day in changed.items()]
     pages += [(path, _last_updated(english)) for english in _TWINS for path in (english, f"/fr{english}")]
     urls = [
         fill("<url><loc>$u</loc>$d</url>\n", u=_site() + p,

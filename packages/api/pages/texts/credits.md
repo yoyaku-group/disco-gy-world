@@ -21,7 +21,7 @@ The other pages behind each fact are listed [with the source code](https://githu
 
 [Discogs monthly data dumps](https://data.discogs.com/), public domain (CC0), and the YOYAKU catalogue. This site is not affiliated with Discogs or endorsed by it.
 
-## Record shops on the Earth view
+## Record shops near a city
 
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/). [Download the list of shops](/data/record_shops.json) under the same licence.
 

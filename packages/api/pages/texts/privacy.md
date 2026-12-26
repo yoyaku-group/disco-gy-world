@@ -2,7 +2,7 @@
 
 [Lire cette page en français](/fr/privacy)
 
-Last updated: 25 December 2026
+Last updated: 26 December 2026
 
 **In short:** no account, no advertising, no tracking. YouTube loads only if you say yes. We count what happens on the site, not who does it.
 
@@ -39,7 +39,7 @@ These are kept in your browser, only to do what you asked. We do not receive the
 - **Single-letter keys turned off:** until you turn them on again
 - **Your walk and the records you heard:** until you close the tab
 
-The site also keeps a copy of the map and of its own files, so that it opens faster and offline: map data up to 7 days, the site’s files until the next version.
+The site also keeps a copy of the map and of its own files, so that it opens faster and offline: map data up to 7 days, the site’s files until the next version, the outlines of the countries until you clear your browser.
 
 To erase everything, clear the data of world.yoyaku.io in your browser settings.
 
@@ -61,7 +61,7 @@ When you buy, you go to yoyaku.io. The link carries record numbers only, nothing
 
 ## If your name is on the map
 
-The map shows names of artists, labels and record shops. They come from public sources: the [Discogs monthly data](https://data.discogs.com/) and [OpenStreetMap](https://www.openstreetmap.org/copyright). We show them to document music, which is our legitimate interest, for as long as the map is online. You can ask us to correct or remove your name.
+The map shows names of artists, labels and record shops. They come from the catalogue of our shop, and from public sources such as the [Discogs monthly data](https://data.discogs.com/) and [OpenStreetMap](https://www.openstreetmap.org/copyright). We show them to document music, which is our legitimate interest, for as long as the map is online. You can ask us to correct or remove your name.
 
 ## Who handles data for us
 

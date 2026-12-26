@@ -5,6 +5,7 @@
  {"id": "state.not_on_sale", "en": "Not available right now", "fr": "Pas disponible pour le moment"},
  {"id": "list.count", "en": "{n} in stock", "fr": "{n} en stock"},
  {"id": "list.records_silent", "en": "Records", "fr": "Disques"},
+ {"id": "list.records", "en": "Records at YOYAKU", "fr": "Disques chez YOYAKU"},
  {"id": "pages.records", "en": "Records in stock ({n})", "fr": "Disques en stock ({n})"},
  {"id": "pages.newer", "en": "Newer records", "fr": "Disques plus récents"},
  {"id": "pages.older", "en": "Older records", "fr": "Disques plus anciens"},

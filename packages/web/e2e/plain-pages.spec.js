@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import process from 'node:process'
 import { test, expect } from '@playwright/test'
 import { drawLessOften, tryTwice } from './fixtures.js'
@@ -25,6 +26,8 @@ const FILES = {
   '/third-party-licenses.txt': 'text/plain',
   '/fonts/OFL-SpaceGrotesk.txt': 'text/plain',
 }
+
+const { genres, walks } = JSON.parse(readFileSync(new URL('../../pipeline/tests/fixtures/world_map/expected/genres.json', import.meta.url)))
 
 /** Address and name of the first genre of the list: the map changes, this test does not. */
 async function aGenre(page) {
@@ -89,5 +92,17 @@ test.describe('without JavaScript', () => {
     const name = await genre.locator('b').textContent()
     await genre.click()
     await expect(page.locator('h1')).toHaveText(name)
+  })
+
+  test('a walk goes on from genre to genre, with records to know at each', async ({ page }) => {
+    const [walk] = walks
+    await page.goto(`/genre/${walk.stops[0].genre}`)
+    for (const [i, { genre, note }] of walk.stops.entries()) {
+      await expect(page).toHaveURL(`/genre/${genre}`)
+      const stop = page.locator('section', { hasText: `on the walk “${walk.title}”` })
+      await expect(stop).toContainText(note)
+      await expect(page.locator('#know li')).toHaveCount(genres[genre].records.length)
+      if (i + 1 < walk.stops.length) await stop.getByRole('link', { name: 'Next' }).click()
+    }
   })
 })
