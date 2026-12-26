@@ -67,3 +67,13 @@ def shorten(text: str, limit: int = 155) -> str:
     if len(text) <= limit:
         return text
     return text[: limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:.-") + "…"
+
+
+def first_sentences(text: str, limit: int = 155) -> str:
+    """The whole sentences that fit. When they say little, the text cut between two words."""
+    text = " ".join(text.split())
+    # Three letters before the full stop: "St." and "Dr." end no sentence.
+    ends = [m.end() for m in re.finditer(r"(?<=\w{3})[.!?](?= )", text[:limit + 1])]
+    if len(text) <= limit or not ends or ends[-1] < 90:
+        return shorten(text, limit)
+    return text[:ends[-1]]

@@ -112,8 +112,11 @@ describe('Timeline', () => {
     render(<Timeline layout="computer" />)
     const slider = screen.getByRole('slider')
     expect(slider.value).toBe(String(last))
+    // At its end the slider shows the whole map: no year of the past stands there.
+    expect(slider.closest('label').textContent).toBe('The map today')
     fireEvent.change(slider, { target: { value: String(first + 1) } })
     expect(useStore.getState().year).toBe(first + 1)
+    expect(slider.closest('label').textContent).toBe(`The map in ${first + 1}`)
     // Several steps of the thumb in a short time are written once more, at the last of them.
     fireEvent.change(slider, { target: { value: String(first + 2) } })
     fireEvent.change(slider, { target: { value: String(first + 3) } })

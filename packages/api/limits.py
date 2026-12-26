@@ -2,9 +2,9 @@
 
 Counted in memory, per process: run the API with one worker, or divide.
 
-What a visit asks for: two calls when the page opens, one search call per pause
-of 200 ms while typing, one call per label or artist opened. An office or a mobile network shows many visitors
-under one address: the limits leave room for ten of them.
+A visitor is an address, and many people can share one: a club's wifi, or a mobile network
+without IPv6. The limits leave room for sixty of them at the busiest minute of a visit,
+when it opens a few places and searches a word or two: ten "search" calls.
 """
 
 import ipaddress
@@ -25,10 +25,10 @@ class Limit:
 
 
 LIMITS = {
-    "search": Limit(240, 60),
+    "search": Limit(600, 60),
     "catalogue": Limit(120, 60),
     # Questions that no index of the release table answers. The site sends whole
-    # names, which have one.
+    # names; an index holds seven in eight of them.
     "whole_table": Limit(20, 60),
     # These also cost calls to Discogs: discogs_client counts them, for each
     # visitor and for the whole site.
@@ -179,10 +179,11 @@ class Turns:
 # An exact name takes milliseconds, except the few that thousands of releases
 # carry; reading the whole release table takes up to a second, and the site hardly
 # ever does. Five visitors who take all they may leave room for another one to
-# search and to open an artist or a label.
+# search and to open an artist or a label. Four places each: of sixty people behind one
+# address, several search at the same moment.
 TURNS = {
-    "search": Turns(working=1, waiting=15, each=2),
-    "catalogue": Turns(working=4, waiting=8, each=2),
+    "search": Turns(working=1, waiting=23, each=4),
+    "catalogue": Turns(working=4, waiting=20, each=4),
     "whole_table": Turns(working=2, waiting=4, each=2),
 }
 # Threads of the server, set when it starts. The routes that need no place keep sixteen.

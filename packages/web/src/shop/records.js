@@ -5,7 +5,10 @@ import useShopStore, { nextTurn } from '../stores/useShopStore'
 import { shopApi } from '../lib/shopApi'
 import { note } from '../lib/announce'
 import { t } from '../lib/words'
-import { recordOf, seen } from './seen'
+import { heardFirst } from './front'
+import { endsWith, goesOnAfter, recordOf, seen } from './seen'
+
+export { heardFirst }
 
 const NONE = []
 export const STOP_PAGE = 20
@@ -22,6 +25,7 @@ async function page(params, signal) {
   const asked = nextTurn()
   const data = answer(await shopApi.inStock(params, { signal }))
   seen(data.items)
+  endsWith(params.sort, data)
   if (!data.stale) freshen(data.items, asked)
   return data
 }
@@ -34,12 +38,6 @@ function freshen(records, asked) {
   const next = { ...offers }
   for (const r of old) next[r.sku] = { state: r.state, price: r.price, reason: null, at: performance.now(), turn: asked }
   useShopStore.setState({ offers: next })
-}
-
-/** The first record that can be heard stands in front. */
-export function heardFirst(records) {
-  const i = records.findIndex((r) => r.has_audio)
-  return i > 0 ? [records[i], ...records.slice(0, i), ...records.slice(i + 1)] : records
 }
 
 /** The records of each list in turn, `most` different ones. */
@@ -93,12 +91,22 @@ async function upTo(most, params, signal) {
 
 const EVERY = 1000
 
+/** What /in-stock is asked for a row that goes on past the records here; null for a whole one. */
+const listOf = (stop) => (stop?.kind === 'genre' ? { genre: stop.id, state: 'buy' }
+  : stop?.sort ? { state: 'buy', sort: stop.sort } : null)
+const pageOf = (stop) => (stop.sort ? LIST_PAGE : STOP_PAGE)
+
 /** `index`: where the visitor was in the row. A reload brings the records before that one too. */
 async function load(stop, signal, fresh, index) {
-  if (stop.kind === 'genre') {
-    const most = Math.ceil((index + 1) / STOP_PAGE) * STOP_PAGE
-    const found = await upTo(most, { genre: stop.id, state: 'buy', limit: Math.min(most, 100) }, signal)
-    return { ...found, records: heardFirst(found.records) }
+  if (stop.sort && !fresh && stop.skus.every(recordOf)) {
+    // Opened from the list, which has just brought these.
+    const rest = goesOnAfter(stop.sort, stop.skus[stop.skus.length - 1])
+    if (rest) return { records: stop.skus.map(recordOf), ...rest }
+  }
+  if (listOf(stop)) {
+    const most = Math.ceil((index + 1) / pageOf(stop)) * pageOf(stop)
+    const found = await upTo(most, { ...listOf(stop), limit: Math.min(most, 100) }, signal)
+    return stop.kind === 'genre' ? { ...found, records: heardFirst(found.records) } : found
   }
   if (stop.kind === 'city') {
     const cities = await useStore.getState().loadCities()
@@ -172,8 +180,8 @@ export function useStopRecords(stop) {
   const latest = useRef(state)
   const asking = useRef(false)
   useEffect(() => { latest.current = state }, [state])
-  // A list is made of its references; a place keeps its key while its row arrives.
-  const key = stop ? [stop.kind, stop.id, stop.kind === 'list' ? stop.skus.join() : ''].join('|') : ''
+  // A list is made of its references; a row that goes on keeps its key while it arrives.
+  const key = stop ? [stop.kind, stop.id, stop.kind === 'list' ? stop.sort ?? stop.skus.join() : ''].join('|') : ''
 
   useEffect(() => {
     if (!key) return
@@ -205,10 +213,10 @@ export function useStopRecords(stop) {
 
   const more = async () => {
     const now = latest.current
-    if (now.key !== key || !now.next || stop?.kind !== 'genre' || asking.current) return
+    if (now.key !== key || !now.next || !listOf(stop) || asking.current) return
     asking.current = true
     try {
-      const data = await page({ genre: stop.id, state: 'buy', limit: STOP_PAGE, cursor: now.next })
+      const data = await page({ ...listOf(stop), limit: pageOf(stop), cursor: now.next })
       setState((s) => {
         if (s.key !== key) return s
         const have = new Set(s.records.map((r) => r.sku))

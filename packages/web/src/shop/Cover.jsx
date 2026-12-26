@@ -3,6 +3,7 @@
 // stays when there is no cover or when it fails.
 import { useState } from 'react'
 import useStore from '../stores/useStore'
+import { pictureOf } from './front'
 
 export default function Cover({ record, large = false, eager = false, alt = '' }) {
   const slug = record.genres?.[0]
@@ -10,7 +11,7 @@ export default function Cover({ record, large = false, eager = false, alt = '' }
     const family = s.map?.genres.find((g) => g.slug === slug)?.family
     return s.map?.families.find((f) => f.id === family)?.hue
   })
-  const src = (large && record.image?.large) || record.image?.thumb
+  const src = pictureOf(record, large)
   const [failed, setFailed] = useState(null)
   return (
     <span className="cover" style={hue === undefined ? undefined : { '--tint': `hsl(${hue} 38% 68%)` }}>
@@ -19,6 +20,7 @@ export default function Cover({ record, large = false, eager = false, alt = '' }
           src={src}
           alt={alt}
           loading={eager ? 'eager' : 'lazy'}
+          fetchPriority={eager ? 'high' : undefined}
           decoding="async"
           draggable="false"
           onError={() => setFailed(src)}

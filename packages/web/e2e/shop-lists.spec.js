@@ -18,6 +18,13 @@ async function keep(page, skus) {
   await page.evaluate((list) => localStorage.setItem('world-basket', JSON.stringify(list)), lines)
 }
 
+/** Load the page again, up to the answer about what the basket holds. */
+async function arrive(page) {
+  const asked = page.waitForResponse((r) => r.url().includes('/api/shop/live'))
+  await page.reload()
+  await asked
+}
+
 const openBasket = async (page) => {
   await press(bar(page, /^Basket/))
   await expect(basket(page)).toBeVisible()
@@ -87,6 +94,40 @@ test('a long list goes on to its last record', async ({ page }) => {
     return rows.count()
   }).toBe(107)
   await expect(rows.last()).toContainText('Long 106')
+})
+
+test('a record opened from "Newest" goes on with the list, past the records that had been loaded', async ({ page }) => {
+  // Three at a time, of eight.
+  await page.route('**/api/shop/in-stock**', async (route) => {
+    const asked = new URL(route.request().url()).searchParams
+    if (asked.get('sort') !== 'new' || asked.get('genre')) return route.continue()
+    const from = Number(asked.get('cursor') ?? 0)
+    const items = Array.from({ length: Math.min(3, 8 - from) }, (_, i) => ({
+      id: 9000 + from + i, sku: `LONG${from + i}`, title: `Long ${from + i}`, artists: ['Nora Plume'], labels: ['Quiet Harbour'], genres: ['meadow'], styles: [],
+      state: 'buy', price: { amount_minor: 1000, currency: 'EUR' }, format: '12"', image: null, has_audio: false, url: 'https://shop.invalid/',
+    }))
+    await route.fulfill({ json: { total: 8, items, next: from + 3 < 8 ? String(from + 3) : null, stale: false } })
+  })
+  await page.goto('/')
+  await press(bar(page, 'In stock'))
+  await press(page.getByRole('button', { name: 'Newest' }))
+  await press(page.locator('[data-part="RecordRow"] button').first())
+  const place = page.locator('[data-part="Stop"]')
+  const sheet = place.locator('[data-part="RecordSheet"] h2')
+  await expect(sheet).toHaveText('Long 0')
+  const next = place.locator('[data-key="next"]')
+  for (let i = 1; i < 6; i += 1) {
+    await press(next)
+    await expect(sheet).toHaveText(`Long ${i}`)
+  }
+  await page.reload()
+  await expect(sheet).toHaveText('Long 5')
+  for (let i = 6; i < 8; i += 1) {
+    await press(next)
+    await expect(sheet).toHaveText(`Long ${i}`)
+  }
+  await press(next)
+  await expect(place).toContainText('Where next?')
 })
 
 /** The place Meadow with 30 records, 20 in its first page; `late` holds the others back. */
@@ -221,10 +262,10 @@ test('the basket gives no price before the shop has', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('world-basket', JSON.stringify(
     JSON.parse(localStorage.getItem('world-basket')).map((line) => ({ ...line, price: { amount_minor: 500, currency: 'EUR' } })),
   )))
-  await page.reload()
   let release
   const held = new Promise((done) => { release = done })
   await page.route('**/api/shop/live**', async (route) => { await held; await route.continue() })
+  await page.reload()
   await openBasket(page)
   await expect(basket(page).locator('li[data-sku]')).toHaveCount(2)
   await expect(basket(page).locator('button.buy')).toContainText('Checking stock')
@@ -286,7 +327,7 @@ test('one record in the basket leaves in one tap, is marked on return, and can b
 test('the basket says what has sold and what costs more before anything leaves', async ({ page, request, shop }) => {
   await page.goto('/')
   await keep(page, ['ZZT001', 'ZZT-002', 'ZZT011'])
-  await page.reload()
+  await arrive(page)
   const checked = page.waitForResponse((r) => r.url().includes('/api/shop/live'))
   await openBasket(page)
   await checked // the basket asked the shop before anything changes there
@@ -305,7 +346,7 @@ test('the basket says what has sold and what costs more before anything leaves',
 test('a new price alone is said in the basket, and only the new total leaves', async ({ page, request, shop }) => {
   await page.goto('/')
   await keep(page, ['ZZT001', 'ZZT011'])
-  await page.reload()
+  await arrive(page)
   // The basket asks the shop when it opens: the price changes only once it has its answer.
   const checked = page.waitForResponse((r) => r.url().includes('/api/shop/live'))
   await openBasket(page)
@@ -317,6 +358,16 @@ test('a new price alone is said in the basket, and only the new total leaves', a
   expect(await handoffs(request)).toHaveLength(0)
   await press(basket(page).getByRole('button', { name: /Buy at €37\.00/ }))
   await expect(page.getByTestId('handoff-ids')).toHaveText('1001,1011')
+})
+
+test('on arrival, the number beside Basket leaves out what sold since', async ({ page, shop }) => {
+  await page.goto('/')
+  await keep(page, ['ZZT001', 'ZZT-002'])
+  await shop({ sell_out: 1002 })
+  await page.reload()
+  await expect(bar(page, /^Basket/)).toHaveAccessibleName(/\b1 record$/)
+  await openBasket(page)
+  await expect(basket(page)).toContainText('One record has sold.')
 })
 
 test('a silent shop keeps the basket, shows no price and no Buy', async ({ page, shop }) => {

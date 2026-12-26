@@ -37,6 +37,7 @@ let waiting = null // { sku, turn } the record that is asked for, to play next
 let failures = 0
 let heard = null // the excerpt already counted
 let following = false
+let silent = null // the record without an excerpt on which the sound of the visitor stopped
 
 /** A note that leaves by itself; it stays while a pointer or the focus is on it. */
 function brief(text, time, action) {
@@ -118,6 +119,7 @@ const usePlayerStore = create((set, get) => {
   /** Stop whatever sounds or is about to. */
   const silence = () => {
     turn += 1
+    silent = null
     engine.stop()
   }
 
@@ -128,10 +130,13 @@ const usePlayerStore = create((set, get) => {
     lock.told('paused')
   }
 
-  /** What plays goes on until the record asked for is there. One that cannot be had is passed over. */
-  const playEntry = async (sku, k = 0, list = get().list) => {
+  /**
+   * What plays goes on until the record asked for is there. One that cannot be had is
+   * passed over. `d`: see play().
+   */
+  const playEntry = async (sku, d = 0, k = 0, list = get().list) => {
     const known = records.get(sku) ?? recordOf(sku)
-    if (known) return get().play(known, k, list)
+    if (known) return get().play(known, k, list, d)
     if (waiting?.sku === sku && waiting.turn === turn) return
     engine.unlock()
     const mine = { sku, turn }
@@ -140,30 +145,32 @@ const usePlayerStore = create((set, get) => {
     // Another tap has decided since.
     if (waiting !== mine || turn !== mine.turn) return
     waiting = null
-    if (record) return get().play(record, k, list)
+    if (record) return get().play(record, k, list, d)
 
     if (gone) set({ tracks: { ...get().tracks, [sku]: { status: 'none', list: [] } } })
     else failures += 1
     const place = (x) => list.findIndex((r) => r.sku === x)
-    const next = failures < FAILURES && navigator.onLine !== false && list.length
-      ? neighbour(place(sku) < place(get().current?.sku) ? -1 : 1, sku) : null
+    const way = place(sku) < place(get().current?.sku) ? -1 : 1
+    const next = failures < FAILURES && navigator.onLine !== false && list.length ? neighbour(way, sku) : null
     if (next) {
       brief(t(gone ? GONE : FAILED), 4000)
-      return onTo(next, sku)
+      return onTo(next, sku, way)
     }
     if (navigator.onLine === false) note(t(OFFLINE))
     else brief(t(gone ? GONE : FAILED_ALONE), 4000)
     if (get().status === 'loading' && get().current) finish() // nothing sounds any more
   }
 
-  /** On to `sku` in the queue; the row follows when it shows `from`. */
-  const onTo = (sku, from) => {
-    if (watching(from)) {
+  /** On to `sku` in the queue, going the way `d`; the row follows when it shows `from`. */
+  const onTo = (sku, from, d) => {
+    const watched = watching(from)
+    const started = playEntry(sku, d)
+    if (watched) {
       const { stop, index, step } = useStore.getState()
       const at = stop.skus.indexOf(sku)
       if (at >= 0) step(at - index)
     }
-    return playEntry(sku)
+    return started
   }
 
   const prefetch = () => {
@@ -186,7 +193,7 @@ const usePlayerStore = create((set, get) => {
     if (!nextTrack && (!nextRecord || checking || notice)) return
     brief(t(FAILED), 4000)
     if (nextTrack) get().play(record, current.k + 1)
-    else playEntry(nextRecord)
+    else playEntry(nextRecord, 1)
   }
 
   const listener = (mine) => ({
@@ -231,7 +238,7 @@ const usePlayerStore = create((set, get) => {
     const follows = watching()
     if (next && (!follows || stop.skus.indexOf(next) > index)) {
       set({ status: 'loading' })
-      return onTo(next, current.sku)
+      return onTo(next, current.sku, 1)
     }
     if (!follows) return finish()
     finish()
@@ -275,13 +282,15 @@ const usePlayerStore = create((set, get) => {
       const { video, current, status } = get()
       // A video never moves to the strip: leaving it pauses it.
       if (video && sameTrack(frontTrack(before), video) && !sameTrack(frontTrack(state), video)) leaveVideo()
-      // Next, Previous or a swipe while the record in front plays: the next one plays.
-      if (!current || (status !== 'playing' && status !== 'loading')) return
       const [now, then] = [state.stop, before.stop]
-      if (!now || !then || state.page || before.page || state.index === before.index) return
-      if (now.kind !== then.kind || now.id !== then.id || now.skus.join() !== then.skus.join()) return
+      const gone = !now || !then || state.page || before.page || now.kind !== then.kind || now.id !== then.id
+      if (gone) silent = null
+      // Next, Previous or a swipe while the record in front plays: the next one plays.
+      // So does the one after a record that had nothing to play.
+      const sounds = current ? (status === 'playing' || status === 'loading') && current.sku : silent
+      if (!sounds || gone || state.index === before.index || now.skus.join() !== then.skus.join()) return
       const sku = now.skus[state.index]
-      if (then.skus[before.index] === current.sku && sku && sku !== current.sku) playEntry(sku)
+      if (then.skus[before.index] === sounds && sku && sku !== sounds) playEntry(sku)
     })
   }
 
@@ -304,8 +313,12 @@ const usePlayerStore = create((set, get) => {
     /** The record and its excerpts, asked ahead of the tap that will want them. */
     prepare: (sku) => resolve(sku).then(({ record }) => (record ? loadTracks(sku) : null)),
 
-    /** Play excerpt `k` of `record`; `list` is the queue it belongs to. */
-    play: (record, k = 0, list = undefined) => {
+    /**
+     * Play excerpt `k` of `record`; `list` is the queue it belongs to. `d` is the way to go
+     * on, 1 or -1, when the record has nothing to play: a place that opens is there to be
+     * heard. 0: the visitor asked for this very record, and reads that it has none.
+     */
+    play: (record, k = 0, list = undefined, d = list ? 1 : 0) => {
       follow()
       const state = get()
       records.set(record.sku, record)
@@ -317,6 +330,7 @@ const usePlayerStore = create((set, get) => {
 
       const known = state.tracks[record.sku]
       turn += 1
+      silent = null
       const mine = turn
       // With the address in hand the element goes straight to it, which a locked phone
       // allows; else nothing of the record before may come back while we ask.
@@ -330,7 +344,10 @@ const usePlayerStore = create((set, get) => {
       const go = (entry) => {
         if (mine !== turn) return
         if (entry.status === 'none') {
+          const next = d && neighbour(d)
+          if (next) return onTo(next, record.sku, d)
           lock.told('none')
+          silent = record.sku
           return set({ status: 'off', current: null, record: null })
         }
         if (entry.status === 'failed') return fail()
@@ -345,7 +362,7 @@ const usePlayerStore = create((set, get) => {
     },
 
     /** play() for a reference alone, as in the list of tracks. */
-    playSku: (sku, k = 0) => playEntry(sku, k, []),
+    playSku: (sku, k = 0) => playEntry(sku, 0, k, []),
 
     playVideo: (track) => {
       follow()
@@ -443,7 +460,7 @@ const usePlayerStore = create((set, get) => {
   function move(d) {
     const sku = neighbour(d)
     if (!sku || get().video) return
-    onTo(sku, get().current.sku) // the row follows what the visitor asked for
+    onTo(sku, get().current.sku, d) // the row follows what the visitor asked for
   }
 })
 

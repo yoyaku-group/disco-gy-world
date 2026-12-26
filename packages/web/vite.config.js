@@ -28,6 +28,18 @@ const preload = {
   ],
 }
 
+/** What a shared address needs is asked for before the app has arrived: src/first.js loads by itself, first. */
+const firstQuestions = {
+  name: 'first-questions',
+  transformIndexHtml: {
+    order: 'post',
+    handler(_html, { bundle }) {
+      const file = Object.values(bundle ?? {}).find((f) => f.name === 'first')?.fileName
+      return file && [{ tag: 'script', attrs: { type: 'module', async: true, crossorigin: '', src: `/${file}` }, injectTo: 'head-prepend' }]
+    },
+  },
+}
+
 // MAP_DIR serves the map files of another folder than public/data, for development and
 // tests (playwright.config.js points it at the map builder's example).
 function mapFrom(folder) {
@@ -57,6 +69,7 @@ export default defineConfig({
   define: { __BUILD__: JSON.stringify(BUILD) },
   plugins: [
     react(),
+    firstQuestions,
     preload,
     process.env.MAP_DIR && mapFrom(resolve(process.env.MAP_DIR)),
     VitePWA({
@@ -148,6 +161,7 @@ export default defineConfig({
         // without this React ended up in another file, and every phone downloaded it.
         codeSplitting: {
           groups: [
+            { name: 'first', test: /[\\/]src[\\/](first|shop[\\/]front)\.js$/, priority: 70 },
             { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler|zustand)[\\/]/, priority: 60 },
             { name: 'three', test: /node_modules[\\/]three[\\/]build[\\/]three\.(core|module)\.js/, priority: 50 },
           ],

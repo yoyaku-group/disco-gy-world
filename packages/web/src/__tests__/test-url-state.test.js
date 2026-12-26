@@ -66,7 +66,11 @@ describe('the history', () => {
     useStore.setState({ ...empty, trail: [], map: data.map, details: data.details, cities: data.cities }, true)
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 204, json: async () => ({}) })))
   })
-  afterEach(() => unfollow?.())
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.useRealTimers()
+    unfollow?.()
+  })
 
   it('puts an address with two slashes right, which the history refuses', () => {
     start(`${window.location.origin}//genres-of?genre=meadow`)
@@ -87,6 +91,35 @@ describe('the history', () => {
     await back()
     expect(state()).toMatchObject({ stop: null, depth: 0 })
     expect(address()).toBe('/')
+  })
+
+  // Safari and Firefox refuse the writes of a visitor who goes fast.
+  it('goes on when the browser refuses to write, and writes later', () => {
+    vi.useFakeTimers()
+    start()
+    state().open({ kind: 'genre', id: 'meadow' })
+    state().setRow(['a', 'b', 'c'])
+    const refuse = () => { throw new DOMException('more than 100 times', 'SecurityError') }
+    const pushed = vi.spyOn(window.history, 'pushState').mockImplementation(refuse)
+    const replaced = vi.spyOn(window.history, 'replaceState').mockImplementation(refuse)
+    const heard = vi.fn()
+    const quiet = useStore.subscribe(heard) // after the history, as the screens are
+
+    state().step(1)
+    state().step(1)
+    expect(heard).toHaveBeenCalledTimes(2)
+    expect(address()).toBe('/?genre=meadow&record=a')
+    state().openPage({ name: 'basket' })
+    state().remember({ y: 10 })
+    pushed.mockRestore()
+    replaced.mockRestore()
+
+    const entries = window.history.length
+    vi.advanceTimersByTime(2000)
+    expect(address()).toBe('/?genre=meadow&record=c')
+    expect(window.history.state).toMatchObject({ page: { name: 'basket' }, depth: 2, y: 10 })
+    expect(window.history.length).toBe(entries + 1) // the step of the basket was still owed
+    quiet()
   })
 
   it('goes home from several steps deep', async () => {

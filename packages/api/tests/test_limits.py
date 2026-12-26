@@ -82,6 +82,14 @@ class TestPerVisitor:
             assert browser.get(f"/api/search/unified?q={word}").status_code == 200, call
             clock[0] += 0.5
 
+    def test_sixty_people_behind_one_address_at_their_busiest(self, new_browser, clock):
+        """Ten calls each in one minute: the lists of a few places and a word or two."""
+        browser = new_browser()
+        for call in range(600):
+            path = ("/api/search?q=house", "/api/search/unified?q=house")[call % 2]
+            assert browser.get(path).status_code == 200, call
+            clock[0] += 0.1
+
     def test_memory_is_bounded(self):
         window = limits.SlidingWindow(max_keys=100)
         for n in range(1000):
@@ -180,6 +188,34 @@ class TestAtTheSameTime:
             thread.join(30)
         assert ("198.51.100.1", 200) in answers
         assert {status for _, status in answers} == {200, 503}
+
+    @pytest.mark.parametrize("name,path", [
+        ("search", "/api/search/unified?q=house"),
+        ("catalogue", "/api/labels/Svek/genres"),
+    ])
+    def test_four_people_behind_one_address_at_the_same_moment(
+        self, new_browser, monkeypatch, name, path
+    ):
+        """Nobody is sent away: they wait for their turn."""
+        turns, answers = limits.TURNS[name], []
+        monkeypatch.setattr(turns, "_patience", 30)
+        threads = [threading.Thread(
+            target=lambda: answers.append(new_browser("203.0.113.1").get(path).status_code)
+        ) for _ in range(4)]
+        working = 0
+        while turns._work.acquire(blocking=False):  # for now, nobody's turn comes
+            working += 1
+        for thread in threads:
+            thread.start()
+        deadline = time.monotonic() + 30
+        while turns._held.total() + len(answers) < 4:
+            assert time.monotonic() < deadline
+            time.sleep(0.01)
+        for _ in range(working):
+            turns._work.release()
+        for thread in threads:
+            thread.join(30)
+        assert answers == [200] * 4
 
     def test_all_together_leave_threads_for_the_rest(self):
         """Whoever has a place holds a thread. The routes that need no place have others."""

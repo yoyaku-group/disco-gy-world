@@ -101,9 +101,15 @@ class ShopSettings:
     tracks_memory: float = 3600
     tracks_per_minute: int = 600
     tracks_per_visitor: int = 120
+    tracks_ahead: int = 3
     audio_hosts: frozenset = field(
         default_factory=lambda: frozenset(DEFAULT_AUDIO_HOSTS.split(","))
     )
+
+    @property
+    def silence_memory(self) -> float:
+        """How long "no excerpt" is believed: it ends only when the shop adds a file."""
+        return 3 * self.tracks_memory
 
     @classmethod
     def from_env(cls) -> "ShopSettings":
@@ -128,5 +134,6 @@ class ShopSettings:
             tracks_memory=_number("SHOP_TRACKS_MEMORY", 3600, 0, 86400),
             tracks_per_minute=int(_number("SHOP_TRACKS_PER_MINUTE", 600, 1, 6000)),
             tracks_per_visitor=int(_number("SHOP_TRACKS_PER_VISITOR", 120, 1, 6000)),
+            tracks_ahead=int(_number("SHOP_TRACKS_AHEAD", 3, 0, 100)),
             audio_hosts=frozenset(h.strip().lower() for h in hosts.split(",") if h.strip()),
         )

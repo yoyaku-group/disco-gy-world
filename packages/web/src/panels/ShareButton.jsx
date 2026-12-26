@@ -12,6 +12,25 @@ import { addressFor } from './links'
 const COPIED = 'Link copied'
 const NOT_COPIED = 'The link was not copied.'
 
+/**
+ * The browsers inside Instagram and Facebook on Android have no sheet to share with, and
+ * refuse navigator.clipboard. The older command still copies there.
+ */
+function copyBySelection(text) {
+  const focused = document.activeElement
+  const field = document.createElement('textarea')
+  field.value = text
+  field.readOnly = true // a phone opens no keyboard
+  field.style.cssText = 'position:fixed;top:0;left:0;opacity:0'
+  document.body.append(field)
+  field.focus({ preventScroll: true }) // select() alone does not everywhere
+  field.select()
+  const copied = document.execCommand?.('copy')
+  field.remove()
+  focused?.focus?.({ preventScroll: true })
+  return !!copied
+}
+
 let leaves
 function say(text) {
   note(text)
@@ -47,7 +66,7 @@ export default function ShareButton({ target }) {
         await navigator.clipboard.writeText(url)
         say(COPIED)
       } catch {
-        say(NOT_COPIED)
+        say(copyBySelection(url) ? COPIED : NOT_COPIED)
       }
     } finally {
       busy.current = false

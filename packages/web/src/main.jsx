@@ -9,6 +9,7 @@ import './player/player.css'
 import './panels/panels.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary'
+import { followAddress, opened } from './hooks/useUrlState'
 import { note } from './lib/announce'
 import { renew, takeNew } from './lib/renew'
 
@@ -48,10 +49,24 @@ registerSW({
   onNeedRefresh: isReady,
 })
 
-createRoot(document.getElementById('root')).render(
+// The first screen stands at once: there was nothing before it to rise from. The next ones
+// rise again (--rise of styles/tokens.css).
+const { style } = document.documentElement
+style.setProperty('--rise', '0s')
+for (const kind of ['pointerdown', 'keydown']) {
+  window.addEventListener(kind, () => style.removeProperty('--rise'), { once: true, capture: true })
+}
+
+const draw = () => createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary name="Root">
       <App />
     </ErrorBoundary>
   </StrictMode>,
 )
+
+// A shared address, or a reload, draws its own screen, never the home page first. What it
+// needs is nearly always here before the scripts; otherwise the home page stands meanwhile.
+const LONGEST = 1000
+followAddress()
+Promise.race([opened(), new Promise((done) => setTimeout(done, LONGEST))]).then(draw)

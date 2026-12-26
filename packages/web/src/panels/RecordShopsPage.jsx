@@ -70,7 +70,7 @@ export default function RecordShopsPage({ page }) {
   return (
     <div className="record-shops" data-part="RecordShopsPage" data-city={page.id}>
       {status === 'ok' && shops.total > 0 && (
-        <p className="soft">{count(shops.total)} on the open map, closest first. Check the hours before you go.</p>
+        <p className="soft">{count(shops.total)} on OpenStreetMap, closest first. Check the hours before you go.</p>
       )}
       <p className="osm" ref={credit}>
         <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
@@ -80,7 +80,7 @@ export default function RecordShopsPage({ page }) {
       {status === 'failed' && <Failed onRetry={retry} />}
       {status === 'unknown' && <p role="status">This city is not on the map.</p>}
       {status === 'ok' && shops.total === 0 && (
-        <p role="status">No record shop on the open map within {RADIUS} km of {city.name}.</p>
+        <p role="status">OpenStreetMap shows no record shop within {RADIUS} km of {city.name}.</p>
       )}
       {status === 'ok' && (
         <>

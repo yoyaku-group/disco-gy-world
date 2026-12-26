@@ -4,7 +4,7 @@
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import useStore from '../stores/useStore'
 import useStickyRoom from '../hooks/useStickyRoom'
-import useShopStore, { differs, watch } from '../stores/useShopStore'
+import useShopStore, { MOST, differs, watch } from '../stores/useShopStore'
 import { announce } from '../lib/announce'
 import { amount, count, langOf, t, useLanguage } from '../lib/words'
 import Cover from './Cover'
@@ -99,8 +99,8 @@ function Line({ item, silent }) {
   )
 }
 
-/** "Taken out." [Undo] stands where the line, or the notice, was. */
-function TakenOut({ as: Tag, onUndo }) {
+/** "Taken out." [Undo] stands where the line, or the notice, was; `full` says why Undo did nothing. */
+function TakenOut({ as: Tag, full, onUndo }) {
   const button = useRef(null)
   useEffect(() => {
     button.current.focus({ preventScroll: true })
@@ -108,7 +108,7 @@ function TakenOut({ as: Tag, onUndo }) {
   }, [])
   return (
     <Tag className={Tag === 'li' ? 'line taken' : 'notice done taken'}>
-      <Say english="Taken out." />
+      <span><Say english="Taken out." />{full && <> <Say english="Your basket is full." /></>}</span>
       <button type="button" className="link" ref={button} onClick={onUndo}><Say english="Undo" /></button>
     </Tag>
   )
@@ -179,6 +179,7 @@ export default function BasketPage() {
   const off = useShopStore((s) => s.health === 'ok' && s.ready && s.mode === 'off')
   const checking = useShopStore((s) => s.checking && s.target === 'basket')
   const slow = useShopStore((s) => s.slow)
+  const leaving = useShopStore((s) => s.leaving)
   const settling = useShopStore((s) => s.settling)
   const refused = useShopStore((s) => s.notice?.kind === 'changed')
   useOpeningCheck(lines.map((l) => l.line.id))
@@ -215,9 +216,10 @@ export default function BasketPage() {
 
   const list = lines.map((item) => <Line key={item.line.id} item={item} silent={silent} />)
   const atLine = taken && !taken.top ? Math.min(taken.lines[0][0], list.length) : null
-  if (atLine !== null) list.splice(atLine, 0, <TakenOut key="taken" as="li" onUndo={undo} />)
+  const full = !!taken?.full && lines.length >= MOST
+  if (atLine !== null) list.splice(atLine, 0, <TakenOut key="taken" as="li" full={full} onUndo={undo} />)
   const above = taken?.top
-    ? <TakenOut as="p" onUndo={undo} />
+    ? <TakenOut as="p" full={full} onUndo={undo} />
     : sent.length > 0 && <SentNotice sent={sent.length} all={sent.length === lines.length} />
 
   let foot = null
@@ -231,7 +233,7 @@ export default function BasketPage() {
     )
   } else if (total || waits) {
     const n = toBuy.length
-    const label = waits || checking ? (slow ? 'Still checking' : 'Checking stock')
+    const label = waits || checking ? (leaving ? 'Opening yoyaku.io' : slow ? 'Still checking' : 'Checking stock')
       : changed.length ? 'Buy at {price}' : n === 1 ? 'Buy 1 record' : 'Buy {n} records'
     foot = (
       <>

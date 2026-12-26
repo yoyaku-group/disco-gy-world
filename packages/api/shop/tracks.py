@@ -4,6 +4,7 @@ import asyncio
 import re
 import time
 from collections import deque
+from collections.abc import Callable, Coroutine
 from typing import NamedTuple
 from urllib.parse import quote, urlsplit
 
@@ -19,9 +20,10 @@ MAX_REMEMBERED = MAX_PAGES * PER_PAGE
 # A question waits at most WAIT for a turn, then the shop has CALL to answer.
 WAIT = 4.0
 CALL = 4.0
-NOT_FOUND_MEMORY = 300  # seconds
 PARALLEL = 2
 PER_VISITOR = 2  # questions under way; the visitor's next ones wait behind these
+# The shop's route takes these references for sure. To another one it may answer 404.
+_TAKEN = re.compile(r"[A-Za-z0-9_-]{2,32}")
 
 
 def _seconds(value: object) -> int | None:
@@ -77,20 +79,44 @@ def read_tracks(data: dict, hosts: frozenset) -> list:
 
 
 class _Question(NamedTuple):
-    visitor: str  # who asked first
+    visitor: str | None  # who asked first; None: the site itself
     answer: asyncio.Task
 
 
 class Tracks:
-    def __init__(self, http: ShopHTTP, settings: ShopSettings):
+    def __init__(self, http: ShopHTTP, settings: ShopSettings, hear: Callable[[str, bool], None]):
         self._http = http
         self._settings = settings
+        self._hear = hear  # told each answer of the shop: (sku, is there something to play)
         self._breaker = Breaker("audio", settings)
         self._known: dict[str, tuple] = {}  # sku -> (expires, tracks), oldest first
         self._running: dict[str, _Question] = {}
         self._calls: deque = deque()  # (when, for which visitor), last minute
         self._waiting: list[str] = []  # the visitor of each question without a turn yet
         self._turn = asyncio.Semaphore(PARALLEL)
+
+    @property
+    def busy(self) -> bool:
+        """Is a question under way?"""
+        return bool(self._running)
+
+    @property
+    def paused(self) -> bool:
+        """Has the shop failed too often to be asked now?"""
+        return self._breaker.is_open
+
+    def remembers(self, sku: str) -> bool:
+        """Would a visitor hear this record without a question to the shop?"""
+        expires, tracks = self._known.get(sku, (0.0, None))
+        return bool(tracks) and time.monotonic() < expires
+
+    async def ahead(self, sku: str) -> list:
+        """The same answer, asked by the site itself for the visitors to come.
+
+        It takes no turn of theirs, and one who asks for this record meanwhile shares it.
+        """
+        self._check(None)
+        return await asyncio.shield(self._start(sku, None, self._call(sku, None)))
 
     async def of(self, sku: str, visitor: str) -> list:
         """The excerpts, or ShopUnreachable: within WAIT + CALL in any case."""
@@ -120,18 +146,22 @@ class Tracks:
                         raise ShopUnreachable("too many questions")
                     continue
                 self._waiting.append(visitor)
-                task = asyncio.create_task(self._fetch(sku, visitor))
-                task.add_done_callback(lambda t: self._finished(sku, t))
-                self._running[sku] = _Question(visitor, task)
+                self._start(sku, visitor, self._fetch(sku, visitor))
             # shield: a visitor who leaves does not cancel the others' answer.
             return await asyncio.shield(self._running[sku].answer)
+
+    def _start(self, sku: str, visitor: str | None, question: Coroutine) -> asyncio.Task:
+        task = asyncio.create_task(question)
+        task.add_done_callback(lambda t: self._finished(sku, t))
+        self._running[sku] = _Question(visitor, task)
+        return task
 
     def _finished(self, sku: str, task: asyncio.Task) -> None:
         self._running.pop(sku, None)
         if not task.cancelled():
             task.exception()  # read it even if every visitor has left
 
-    def _check(self, visitor: str) -> None:
+    def _check(self, visitor: str | None) -> None:
         """Refuse a new question during a pause, or over the calls of one minute."""
         now = time.monotonic()
         while self._calls and self._calls[0][0] < now - 60:
@@ -146,6 +176,7 @@ class Tracks:
             raise ShopUnreachable("too many questions")
 
     async def _fetch(self, sku: str, visitor: str) -> list:
+        """The answer of the shop, once a turn is free."""
         try:
             async with asyncio.timeout(WAIT):
                 await self._turn.acquire()
@@ -155,12 +186,21 @@ class Tracks:
         finally:
             self._waiting.remove(visitor)
         try:
-            if self._breaker.is_open:  # it opened while this one was waiting
-                raise ShopUnreachable("pause")
-            self._calls.append((time.monotonic(), visitor))
-            tracks, memory = await self._ask(sku)
+            return await self._call(sku, visitor)
         finally:
             self._turn.release()
+
+    async def _call(self, sku: str, visitor: str | None) -> list:
+        if self._breaker.is_open:  # it opened while this one was waiting
+            raise ShopUnreachable("pause")
+        self._calls.append((time.monotonic(), visitor))
+        try:
+            tracks, memory = await self._ask(sku)
+        except ShopUnreachable as exc:
+            if visitor is not None:  # the site's own questions close nothing to visitors
+                self._breaker.failure(str(exc))
+            raise
+        self._breaker.success()
         self._remember(sku, tracks, memory)
         return tracks
 
@@ -177,18 +217,15 @@ class Tracks:
 
     async def _ask(self, sku: str) -> tuple:
         """(excerpts, seconds to remember them), or ShopUnreachable."""
-        memory = self._settings.tracks_memory
         try:
             data = await self._http.get_json(PATH + quote(sku, safe=""), None, CALL)
             tracks = read_tracks(data, self._settings.audio_hosts)
         except NotPublished:
-            # The shop's route refuses references with spaces or slashes: no excerpt.
-            tracks, memory = [], min(memory, NOT_FOUND_MEMORY)
-        except ShopUnreachable as exc:
-            self._breaker.failure(str(exc))
-            raise
-        self._breaker.success()
-        return tracks, memory
+            if _TAKEN.fullmatch(sku):
+                raise  # the route itself is away: this says nothing about the record
+            tracks = []
+        self._hear(sku, bool(tracks))
+        return tracks, self._settings.tracks_memory if tracks else self._settings.silence_memory
 
     async def close(self) -> None:
         tasks = [question.answer for question in self._running.values()]

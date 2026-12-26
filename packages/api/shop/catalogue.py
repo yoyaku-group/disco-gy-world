@@ -117,6 +117,16 @@ class Catalogue:
     def find(self, sku: str) -> dict | None:
         return self._by_sku.get(sku) or self._by_sku.get(sku.casefold())
 
+    @cached_property
+    def by_genre(self) -> dict:
+        """The records that can be bought now, newest first, per genre slug."""
+        found: dict = {slug: [] for slug in self.genre_counts}
+        for entry in self._sorted["new"]:
+            if entry.record["state"] == "buy":
+                for slug in entry.record["genres"]:
+                    found[slug].append(entry.record)
+        return found
+
     def _matches(self, entries: list, q: str) -> list:
         """(score, entry) of every entry that answers the text, order kept.
 
@@ -217,6 +227,19 @@ def _read_heard(saved: object, by_id: dict, now: float) -> dict:
     return heard
 
 
+def _read_silent(saved: object, catalogue: Catalogue, now: float) -> dict:
+    """The records without an excerpt of a snapshot; an entry that cannot be read is left out."""
+    silent = {}
+    for sku, asked in saved.items() if isinstance(saved, dict) else ():
+        try:
+            age = now - float(asked)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if catalogue.find(sku) and -60 <= age <= now:  # NaN too is left out
+            silent[sku] = time.monotonic() - max(0.0, age)
+    return silent
+
+
 def _scan(entries: list, folded: str) -> list:
     """(score, entry) of every entry that answers a text already folded."""
     if not folded:
@@ -275,6 +298,7 @@ class CatalogueKeeper:
         self._mode = "off"
         self._mode_at = -math.inf
         self.heard: dict[int, Heard] = {}
+        self.silent: dict[str, float] = {}  # sku: when the shop had no excerpt that we can play
         self._gaps = (0, 0)
         self._said: str | None = None
         self._disk_ok = True
@@ -319,6 +343,13 @@ class CatalogueKeeper:
         if self.current.updated_at and self._news() != self._noted:
             asyncio.get_running_loop().run_in_executor(None, self._save)
 
+    def hear_tracks(self, sku: str, playable: bool) -> None:
+        """An answer about excerpts: some records listed with audio have nothing to play."""
+        if playable:
+            self.silent.pop(sku, None)
+        elif self.current.find(sku):
+            self.silent[sku] = time.monotonic()
+
     def _differing(self) -> dict:
         """What was heard that the catalogue does not say."""
         return {
@@ -348,6 +379,7 @@ class CatalogueKeeper:
             self._mode = parse_mode(data["mode"])
             self._mode_at = time.monotonic() - max(0.0, now - mode_at)
             self.heard = _read_heard(data.get("heard"), self.current.by_id, now)
+            self.silent = _read_silent(data.get("silent"), self.current, now)
             self._noted = self._news()
         except FileNotFoundError:
             pass
@@ -374,6 +406,10 @@ class CatalogueKeeper:
                 str(i): [time.time() - (time.monotonic() - heard.asked_at),
                          heard.verdict["state"], heard.verdict["price"]]
                 for i, heard in self._differing().items()
+            },
+            "silent": {
+                sku: time.time() - (time.monotonic() - asked_at)
+                for sku, asked_at in dict(self.silent).items()
             },
         }
         try:
@@ -472,6 +508,12 @@ class CatalogueKeeper:
             self.heard = {
                 i: heard for i, heard in self.heard.items()
                 if i in fresh.by_id and heard.asked_at > reading.asked_at[i]
+            }
+            # Believed until it is asked again. When nobody does, the shop's word is back.
+            too_old = time.monotonic() - 2 * self._settings.silence_memory
+            self.silent = {
+                sku: asked_at for sku, asked_at in self.silent.items()
+                if asked_at > too_old and fresh.find(sku)
             }
             if self._said not in (None, "ok"):
                 self._say("ok", logging.WARNING, f"updated again, {len(fresh)} records")

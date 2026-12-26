@@ -6,7 +6,7 @@ link previews and people without 3D. No script runs on them.
 | Address | Content |
 |---|---|
 | `/genres` | all genres by family |
-| `/genre/{slug}` | one genre: names, period, text, records in stock and to come, neighbours. `?page=2` and `?later=2` go on in the two lists |
+| `/genre/{slug}` | one genre: names, period, text, records to know, records in stock and to come, the walks that stop there, neighbours. `?page=2` and `?later=2` go on in the two lists |
 | `/genre/{slug}/preview.png` | the image shown when that page is shared |
 | `/record/{sku}` | one record, made for sharing. Not indexed; its canonical address is its page on yoyaku.io |
 | `/legal`, `/privacy`, `/credits` | the texts of `texts/*.md`, word for word, without JavaScript |
@@ -15,14 +15,20 @@ link previews and people without 3D. No script runs on them.
 
 - Genres come from `packages/api/map_data.py`, which reads `map.json` and `genres.json`. A new map
   changes nothing here: replace its files, then run the image script below. The slugs it gave up are in its `moved`: their
-  addresses answer 301 with the new one.
+  addresses answer 301 with the new one. So does a name of the genre, however it is written: `/genre/dub-techno`.
 - A reason of the map speaks of the newer genre. Next to an older one the page says "Led to {this genre}: {reason}".
+- "Records to know" are the records chosen for the genre in `genres.json`, each with its reason. They are shown whatever
+  the purchase mode, without price, stock or cover: they are not the shop's list. The title of the page names them.
+- A walk of `genres.json` goes on from page to page: each genre it stops at has its note, the stop before and the next one.
 - The number of genres is not written anywhere: it changes with the map.
 - Sentences about buying stand in English, then in French in the same size. The French is in `purchase.fr.json`, the
   delivery price in `words.py`, the French around the two French texts in `frame.fr.json`.
 - The shop comes from `packages/api/shop`: records, stock and prices appear only when the purchase mode is `on`. When the
   shop was `on` and then went silent, its records stay listed, with no price and no word about stock.
 - A record links to `/record/{sku}`, which offers both yoyaku.io and the map: these pages also serve people without 3D.
+- "Records at YOYAKU" leads to the page of the shop for the same genre: the exact style of `shop/style_map.json` that has
+  its name, and only while the shop has a record of that style to buy. No other style is used: the visitor would land
+  among other music, or on an empty page.
 - `texts/*.md` hold what a visitor reads and nothing else: no comment, no note. What is not settled is not written there: a
   test refuses "to confirm" and the like, and a commit with a failing test does not go online. Change "Last updated" with
   the text, in both languages on the same day. `{phone}` is filled from `words.py`. The signs that work are those of
@@ -43,6 +49,6 @@ link previews and people without 3D. No script runs on them.
 - No Product data for search engines: Google accepts it only on pages where the visitor can buy, "not pages with links to
   other sites that sell the product".
 - Dates in the sitemap: `meta.generatedAt` of the map, or the newest record of the genre. Change `generatedAt` when texts
-  change.
+  change, and `GENRE_PAGES_DATE` in `routes.py` when the pages of the genres say something new.
 - Images: `python -m packages.api.pages.make_images` (needs Pillow), after a genre is added, renamed, moved or recoloured.
   A genre without its image is shared with the image of the whole map.
