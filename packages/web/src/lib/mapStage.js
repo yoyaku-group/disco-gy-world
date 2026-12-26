@@ -8,7 +8,7 @@ import useSceneStore from '../stores/useSceneStore'
 import afterResize from './afterResize'
 import { announce, useNote } from './announce'
 import { nextPlaces, start } from './mapData'
-import { easeOut, focusPoint, hitTest, middleOf, mix } from './mapMath'
+import { clearPoint, easeOut, focusPoint, hitTest, middleOf, mix } from './mapMath'
 import { pixelRatio } from './mapRenderer'
 import { readColours } from '../tokens/labels'
 import { layoutNames, paintName } from '../components/Names'
@@ -16,6 +16,7 @@ import { paintSleeve } from '../components/Sleeves'
 import { paintAim, paintDot, paintRing, paintThread } from '../components/Thread'
 
 export const FLIGHT = 800 // ms, --fly of styles/tokens.css
+const CHOICE = 250 // ms between two choices of names while the map moves
 const DRAG = 8 // pixels a finger may move and still have tapped
 const STEP = 80 // pixels one press of an arrow moves the map
 /** What covers the map: no name and no sleeve is drawn under it. */
@@ -24,11 +25,12 @@ const BLOCKERS = [
   '.zoom', '[data-part="Note"]', '[data-part="PlayerStrip"]', '.world-year', '.world-credit',
   // On a computer the home is a card and the bar stands on the map, not under it.
   '.app[data-layout="computer"] .home-side', '[data-part="BottomBar"]',
-  // Over an open place (not on a computer) the whole top bar is paper, not only its buttons.
-  '.app[data-layer="stop"]:not([data-layout="computer"]) .app-top',
-  // The bar fades into the map: a name under it could not be read.
-  '.app:is([data-layout="computer"], [data-layout="sideways"]) .app-top',
+  // The whole top bar, not only its buttons: it fades into the map, a name under it could not be read.
+  '.app-top',
 ].join()
+/** What stands over the map of a phone from the start. */
+const FURNITURE = '.app-top, [data-part="ViewSwitch"], .zoom, [data-covers="bottom"]'
+const FADE = 20 // pixels above a panel at the bottom where it already hides what is under it
 
 const remembered = new Map() // view -> camera, kept while another view is open
 
@@ -83,6 +85,11 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
   let flight = null
   let info = readInfo(name)
   let painted = { boxes: [], hits: [], words: [], sleeves: 0 }
+  let kept = new Map() // the names and sleeves on screen, and where each stands on its hill
+  let walls = [] // what covers the map
+  let chosen = 0 // when room was last given
+  let moving = false // the last picture was one of a map that moves
+  let stale = true // something outside changed: room is given in the next picture
   let request = 0
   let aimedAt = '' // the open place the camera has already flown to
   let touched = false // the visitor moved the map: nothing moves it for them afterwards
@@ -103,15 +110,30 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
     return widths.get(key)
   }
 
-  function blocked() {
+  function blocked(what = BLOCKERS) {
     const origin = canvas.getBoundingClientRect()
-    return [...document.querySelectorAll(BLOCKERS)].map((element) => {
+    return [...document.querySelectorAll(what)].map((element) => {
       const box = element.getBoundingClientRect()
-      return { x: box.left - origin.left - 4, y: box.top - origin.top - 4, w: box.width && box.width + 8, h: box.height && box.height + 8 }
+      const above = element.dataset.covers === 'bottom' ? FADE : 4
+      return { x: box.left - origin.left - 4, y: box.top - origin.top - above, w: box.width && box.width + 8, h: box.height && box.height + above + 4 }
     }).filter((box) => box.w && box.h)
   }
 
-  function paint() {
+  /**
+   * Under a finger and in flight the names stay where they stand on their hills: choosing again
+   * in every picture is slow, and they would jump. Now and then those that came into view get
+   * what room there is. At rest all are chosen again.
+   */
+  function room(now) {
+    const moves = !!flight || !!turning || (gesture && pointers.size > 0)
+    const choose = !moves || stale || (moving && now - chosen > CHOICE)
+    if (choose) walls = blocked()
+    if (choose || !moving) chosen = now
+    ;[moving, stale] = [moves, false]
+    return { blocked: walls, kept, moving, choose }
+  }
+
+  function paint(now) {
     const ratio = Math.min(window.devicePixelRatio || 1, 2)
     // Saved, and restored at the end: once a picture is on screen, WebKit on Linux multiplies
     // a scale left on the context by the next one, and the names leave their places.
@@ -138,7 +160,8 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
       { x: aimed.x, y: aimed.y, under: aimed.y, spots: undefined, count: '', ...scene.items.find(same), kind: aimed.kind, id: aimed.id, name: view.describe(aimed, { ...info, live: false }), strong: true, priority: Infinity },
       ...scene.items.filter((item) => !same(item)),
     ] : scene.items
-    const placed = layoutNames(items, { ...size, blocked: blocked(), measure })
+    const placed = layoutNames(items, { ...size, ...room(now), measure })
+    kept = placed.kept
     for (const sleeve of placed.sleeves) paintSleeve(context, sleeve, colours)
     for (const label of placed.names) paintName(context, label, colours)
     if (keyed) paintAim(context, focus, colours.ink)
@@ -168,7 +191,7 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
       if (t >= 1) [landed, flight] = [flight, null]
     }
     view.draw(cam, focus)
-    paint()
+    paint(now)
     if (flight) draw()
     else settled()
     landed?.then?.()
@@ -209,9 +232,10 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
     const { layout, free } = device
     const { stop, page } = useStore.getState()
     const layer = page ? 'page' : stop ? 'stop' : 'map'
+    const focus = focusPoint({ ...size, layer, layout, free })
     return {
       layout,
-      focus: focusPoint({ ...size, layer, layout, free }),
+      focus: layer === 'map' && layout === 'portrait' ? clearPoint(focus, blocked(FURNITURE), size) : focus,
       start: start(info.counts)?.slug,
       from: useSceneStore.getState().earth,
     }
@@ -221,6 +245,7 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
   function sync({ resized = false } = {}) {
     if (dead || !size.width || (hidden() && !resized)) return
     info = readInfo(name)
+    stale = true
     view.update(info)
     const { stop } = useStore.getState()
     const key = stop ? `${stop.kind}:${stop.id}` : ''
@@ -363,7 +388,9 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
   function up(event) {
     if (!pointers.delete(event.pointerId)) return
     pinch = 0
-    if (!pointers.size && gesture) moveEnded()
+    if (pointers.size || !gesture) return
+    moveEnded()
+    draw()
   }
 
   function tap(event) {
@@ -382,7 +409,11 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
     ;[cam, flight] = [view.zoom(cam, Math.exp(-event.deltaY * 0.0015)), null]
     draw()
     clearTimeout(turning)
-    turning = later(moveEnded, 250)
+    turning = later(() => {
+      turning = 0
+      moveEnded()
+      draw()
+    }, 250)
   }
 
   const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
@@ -427,6 +458,7 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
   const fonts = () => {
     if (dead) return
     widths.clear()
+    kept = new Map()
     colours = readColours()
     draw()
   }

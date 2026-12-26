@@ -51,10 +51,12 @@ export default function Timeline({ layout }) {
     if (!pending.current.timer) write()
   }
 
+  // Since the youngest genre was born the map is what it is today.
+  const label = shown === last ? t('The map today') : t('The map in {year}', { year: shown })
   return (
     <label className="world-year world-year-slider" data-part="Timeline">
-      <span>{t('The map in {year}', { year: shown })}</span>
-      <input type="range" min={first} max={last} value={shown} onChange={(e) => change(Number(e.target.value))} />
+      <span>{label}</span>
+      <input type="range" min={first} max={last} value={shown} aria-valuetext={label} onChange={(e) => change(Number(e.target.value))} />
     </label>
   )
 }

@@ -206,8 +206,32 @@ export function focusPoint({ width, height, layer, layout, free }) {
     // Only the band behind the header of the place shows the map, right of its name.
     return { x: width * 0.78, y: top + (height <= 720 ? 80 : 104) * 0.55 }
   }
-  const bottom = free.bottom > 0 && free.bottom < height * 0.75 ? free.bottom : 0
+  const bottom = free.bottom > 0 && free.bottom < height - top - 40 ? free.bottom : 0
   return { x: width / 2, y: top + (height - top - bottom) * 0.52 }
+}
+
+/** What the start hill takes around the point of the camera: with its record, or its name alone. */
+const NEEDS = [{ side: 44, up: 44, down: 10 }, { side: 44, up: 8, down: 16 }]
+
+/**
+ * With large text the panel is high and the buttons stand where the camera looks: then it looks
+ * at the nearest point where a hill is clear of these boxes.
+ */
+export function clearPoint(point, boxes, { width, height }) {
+  for (const { side, up, down } of NEEDS) {
+    const clear = (x, y) => x >= side && x <= width - side && y >= up && y <= height - down
+      && !boxes.some((b) => x + side > b.x && x - side < b.x + b.w && y + down > b.y && y - up < b.y + b.h)
+    if (clear(point.x, point.y)) return point
+    let best = null
+    for (let y = up; y <= height - down; y += 4) {
+      for (let x = side; x <= width - side; x += 4) {
+        const far = Math.hypot(x - point.x, y - point.y)
+        if ((!best || far < best.far) && clear(x, y)) best = { x, y, far }
+      }
+    }
+    if (best) return { x: best.x, y: best.y }
+  }
+  return point
 }
 
 // ---- taps ----

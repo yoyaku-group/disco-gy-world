@@ -1,7 +1,7 @@
 // Where things stand on the screen, and what a tap there means.
 import { describe, expect, it } from 'vitest'
 import {
-  FOCAL, TAP, arc, boundsOf, coastline, familyMode, farthest, focusPoint, globeAt, hitTest, landAt, landLimit,
+  FOCAL, TAP, arc, boundsOf, clearPoint, coastline, familyMode, farthest, focusPoint, globeAt, hitTest, landAt, landLimit,
   middleOf, mix, panGlobe, panMap, planetPlaces, projectGlobe, projectMap, wrapLng,
 } from '../lib/mapMath'
 import * as data from './fixtures'
@@ -106,8 +106,37 @@ describe('the middle of what the panels leave free', () => {
     expect(at('sideways', 'map', { width: 844, height: 390 }).x).toBeGreaterThan(422)
   })
 
+  it('stands above a panel that large text makes four fifths of a phone high', () => {
+    const point = focusPoint({ width: 390, height: 664, layout: 'portrait', layer: 'map', free: { top: 56, bottom: 498 } })
+    expect(point.y).toBeLessThan(166)
+  })
+
   it('ignores a side that would leave nothing', () => {
     expect(at('portrait', 'map', { free: { top: 844, bottom: 844 } }).y).toBeGreaterThan(300)
+  })
+})
+
+describe('the start hill, with the buttons of the map over it', () => {
+  const size = { width: 390, height: 664 }
+  const box = (left, top, right, bottom) => ({ x: left, y: top, w: right - left, h: bottom - top })
+  const hill = ({ x, y }, up, down) => box(x - 40, y - up, x + 40, y + down)
+  const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+
+  it('stays in the middle when nothing stands there', () => {
+    const point = { x: 195, y: 204 }
+    expect(clearPoint(point, [box(0, 0, 390, 60), box(16, 281, 374, 335), box(0, 321, 390, 664)], size)).toBe(point)
+  })
+
+  it('stands beside the buttons with text at 125 %, with its record', () => {
+    const walls = [box(0, 0, 390, 60), box(16, 83, 283, 137), box(16, 137, 116, 191), box(0, 177, 390, 664)]
+    const point = clearPoint({ x: 195, y: 129 }, walls, size)
+    for (const wall of walls) expect(overlap(hill(point, 40, 8), wall)).toBe(false)
+  })
+
+  it('has at least room for its name at 200 %', () => {
+    const walls = [box(0, 0, 390, 60), box(16, 52, 374, 150), box(16, 150, 116, 204), box(0, 190, 390, 664)]
+    const point = clearPoint({ x: 195, y: 136 }, walls, size)
+    for (const wall of walls) expect(overlap(hill(point, 6, 14), wall)).toBe(false)
   })
 })
 

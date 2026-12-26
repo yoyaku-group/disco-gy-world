@@ -113,7 +113,7 @@ export default function createGenreView({ host, data }) {
           const point = projectMap(cam, focus, family.x, 0, family.z)
           if (!point) continue
           hits.push({ kind: 'family', id: family.id, x: point.x, y: point.y, r: 40 })
-          items.push({ kind: 'family', id: family.id, name: family.name, count: '', strong: true, size: 16, inside: true, x: point.x, y: point.y, priority: members(family.id) })
+          items.push({ kind: 'family', id: family.id, name: family.name, count: '', strong: true, size: 16, inside: true, x: point.x, y: point.y, s: point.k, priority: members(family.id) })
         }
         return { items, hits }
       }
@@ -130,11 +130,12 @@ export default function createGenreView({ host, data }) {
         const later = info.year !== null && genre.year > info.year
         const fog = clamp((foot.depth / cam.d - 1.22) * 1.5, 0, 0.72)
         const n = info.counts[genre.slug] ?? 0
-        hills.push({ genre, family: genre.family, x: foot.x, y: middle, r: reach, foot, top, later, fog, n })
+        const box = boxOf({ x: foot.x, y: middle, r: reach })
+        hills.push({ genre, family: genre.family, x: foot.x, y: middle, r: reach, box, top, later, fog, n })
       }
       // No name may cover a hill with records.
-      const stocked = hills.filter((h) => h.n > 0 && !h.later).map(boxOf)
-      const all = hills.map(boxOf)
+      const stocked = hills.filter((h) => h.n > 0 && !h.later).map((h) => h.box)
+      const all = hills.map((h) => h.box)
       // Where the names of the hills would like to stand: a family name goes around them.
       const wished = hills.filter((h) => !h.later && h.fog <= 0.6)
         .map((h) => ({ x: h.top.x - h.genre.name.length * 3.8, y: h.top.y - 8, w: h.genre.name.length * 7.6, h: 20 }))
@@ -153,14 +154,14 @@ export default function createGenreView({ host, data }) {
           strong: n > 0,
           x: top.x,
           y: top.y + (n > 0 ? 11 + hill.r * 0.3 : 2),
-          under: top.y + 15,
+          s: hill.r,
+          under: top.y + 14,
           sleeve,
-          ...(!n && {
-            avoid: stocked,
-            later: hillSpots(hill, hills),
-            soft: all,
-            small: genre.size <= 3 ? TYPE.small : undefined,
-          }),
+          soft: all,
+          ground: hill.box,
+          // Worked out when it is read: not while the map moves.
+          get later() { return hillSpots(hill, hills) },
+          ...(!n && { avoid: stocked, small: genre.size <= 3 ? TYPE.small : undefined }),
           priority: (open.has(genre.slug) ? 1e6 : 0) + (info.planned.includes(genre.slug) ? 1e4 : 0)
             + (n > 0 ? 1e3 + Math.min(900, n) : 0) + genre.size - fog * 2e3,
         })
@@ -169,8 +170,9 @@ export default function createGenreView({ host, data }) {
       if (cam.d >= CLOSE && !info.open.length) {
         const seen = hills.filter((h) => !h.later && h.x > 0 && h.x < width && h.y > 0 && h.y < height)
         for (const family of families) {
-          const spots = regionSpots(family.id, seen)
-          if (!spots.length) continue
+          const middle = projectMap(cam, focus, family.x, 0, family.z)
+          const own = seen.filter((h) => h.family === family.id).length
+          if (!own || !middle) continue
           items.push({
             kind: 'family',
             id: family.id,
@@ -180,12 +182,15 @@ export default function createGenreView({ host, data }) {
             strong: true,
             size: width < 600 ? TYPE.areaSmall : TYPE.area,
             spacing: TYPE.areaSpacing,
-            small: TYPE.areaSmall - 2,
+            small: TYPE.small,
             colour: css(regionColour(family.hue)),
-            spots,
+            x: middle.x,
+            y: middle.y,
+            s: middle.k,
+            get spots() { return regionSpots(family.id, seen) },
             avoid: [...stocked, { x: 0, y: 0, w: width, h: TOP }],
             soft: [...all, ...wished],
-            priority: 900 + seen.filter((h) => h.family === family.id).length,
+            priority: 900 + own,
           })
         }
       }
