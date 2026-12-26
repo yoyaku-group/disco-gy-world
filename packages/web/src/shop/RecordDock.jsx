@@ -27,7 +27,7 @@ function rowOf(record, view, online) {
     ? { small: '{price}, French VAT included', values: { price: amount(view.price) } }
     : { small: 'No price yet' })
   switch (view.kind) {
-    case 'off': return { bold: 'Listening here', small: 'Price and stock are on yoyaku.io', ...see }
+    case 'off': return { bold: record.has_audio ? 'Listening here' : null, small: 'Price and stock are on yoyaku.io', ...see }
     case 'silent': return { bold: 'No price right now', small: online ? 'The shop is not answering' : 'You are offline', ...see }
     case 'reserve': return { bold: 'To reserve', ...later(), link: 'Reserve on yoyaku.io', href: record.url }
     case 'preorder': return { bold: 'Pre-order', ...later(), link: 'Pre-order on yoyaku.io', href: record.url }
@@ -155,7 +155,7 @@ export default function RecordDock({ record }) {
       {row && (
         <div className="deal deal-state">
           <div>
-            <Say as="b" english={row.bold} />
+            {row.bold && <Say as="b" english={row.bold} />}
             <Say as="small" english={row.small} values={row.values} />
           </div>
           <a className="shop-link" href={row.href}>
