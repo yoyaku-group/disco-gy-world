@@ -36,6 +36,7 @@ function silence() {
 }
 
 // Takes the place of YouTube's player: `window.playingVideo` is the id of the video that plays now.
+// With `window.refusesVideos` it answers as YouTube does when it does not play a video outside its own site.
 const YOUTUBE_PLAYER = `
   window.playingVideo = null
   window.YT = {
@@ -45,7 +46,10 @@ const YOUTUBE_PLAYER = `
         this.events = events
         setTimeout(() => events.onReady({ target: this }))
       }
-      playVideo() { window.playingVideo = this.videoId; this.events.onStateChange({ data: 1 }) }
+      playVideo() {
+        if (window.refusesVideos) { this.events.onError({ data: 150 }); return }
+        window.playingVideo = this.videoId; this.events.onStateChange({ data: 1 })
+      }
       pauseVideo() { window.playingVideo = null; this.events.onStateChange({ data: 2 }) }
       stopVideo() { window.playingVideo = null }
       destroy() { window.playingVideo = null }

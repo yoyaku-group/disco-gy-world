@@ -25,7 +25,7 @@ export default function SelectionSleeve({ track, front = false }) {
 
   let act = null
   if (!track.video) act = <p className="sel-note soft">{say('No video for this record.')}</p>
-  else if (gone) act = <p className="sel-note soft">{say('This video is gone from YouTube.')}</p>
+  else if (gone) act = <p className="sel-note soft">{say('YouTube does not play this video here.')}</p>
   else if (off) {
     act = (
       <div className="sel-off">

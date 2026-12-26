@@ -299,7 +299,7 @@ const usePlayerStore = create((set, get) => {
     youtube: useYouTube.getState().answer?.choice ?? '', // '' | 'yes' | 'no'
     auto: false, // "Walk on by itself when a record ends"
     tracks: {}, // { sku: { status: 'ok'|'none'|'failed', list: [{ title, url, duration }] } }
-    gone: {}, // { video id: true } videos that YouTube no longer plays
+    gone: {}, // { video id: true } videos that YouTube refused to play here
 
     /** The record and its excerpts, asked ahead of the tap that will want them. */
     prepare: (sku) => resolve(sku).then(({ record }) => (record ? loadTracks(sku) : null)),
