@@ -13,9 +13,9 @@ download on YouTube; one request a second at most to any site.
 | [MusicBrainz](https://musicbrainz.org/genres): genres, their other names, the relations between them | CC0 1.0 | names, other names, links | 25 December 2026 |
 | [Wikidata](https://www.wikidata.org): items for genres of music | CC0 1.0 | names, other names, dates, places, links | 25 December 2026 |
 | [Discogs](https://data.discogs.com): monthly data; our copy holds 969,064 records | CC0 1.0 | styles, dates, countries, the records and the addresses of their videos | data of 1 March 2026 |
-| [Wikipedia](https://www.wikipedia.org) | text under CC BY-SA 4.0; facts only, no text taken | facts, each with the address of its page | 25 December 2026 |
+| [Wikipedia](https://www.wikipedia.org) | text under CC BY-SA 4.0; facts only, no text taken | facts, each with the address of its page | 25 and 26 December 2026 |
 | Magazines, radio stations, museums, labels, shops, festivals: the 154 other sites listed below | all rights theirs; facts only, no text taken | facts, each with the address of its page | 25 December 2026 |
-| yoyaku.io: the styles and the records in stock | ours | the styles of the shop and where they lead | 25 December 2026 |
+| yoyaku.io: the styles and the records in stock | ours | the styles of the shop and where they lead | 25 and 26 December 2026 |
 | world.yoyaku.io: the 49 cities and their positions, the old addresses of the genres | ours | cities, old addresses | 25 December 2026 |
 | YouTube: the public oEmbed address, asked once for each video | YouTube's terms of service | whether a video still plays on other sites, its title and its channel | 25 December 2026 |
 
@@ -54,11 +54,11 @@ or a wrong one:
 
 ## Every site cited
 
-1094 addresses on 158 sites.
+1096 addresses on 158 sites.
 
 | Site | Addresses | In |
 |---|---|---|
-| `en.wikipedia.org` | 472 | cities, city_links, genres, links, records, walks |
+| `en.wikipedia.org` | 474 | cities, city_links, genres, links, records, walks |
 | `wikidata.org` | 149 | genres, links |
 | `musicbrainz.org` | 143 | genres, links, records |
 | `daily.redbullmusicacademy.com` | 22 | cities, city_links, genres, links, walks |

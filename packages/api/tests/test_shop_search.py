@@ -11,7 +11,7 @@ from packages.api.shop.catalogue import Catalogue, _Entry
 from packages.api.shop.config import ShopSettings
 from packages.api.shop.records import clean_record
 from packages.api.shop import text
-from packages.api.shop.styles import MAP_FILE, StyleMap, genres_of
+from packages.api.shop.styles import MAP_FILE, StyleMap, genres_of, neighbours
 from packages.api.shop.text import compact, fold, genre_score
 
 GENRES = list(map_data.current().listed.values())
@@ -246,11 +246,48 @@ class TestGenreChoice:
             assert mixed.genres_of(chance.sample(styles, 5)) == expected
 
 
+class TestGenresThatAgree:
+    """A style that means two things, and a record with many styles: the neighbours on the map decide."""
+
+    # An invented map: the stones of one colour are neighbours.
+    COLOURS = {"ruby": "red", "garnet": "red", "coral": "red", "spinel": "red",
+               "jade": "green", "emerald": "green", "topaz": "yellow"}
+    STYLES = [
+        style("Ruby", 900, ["ruby"]), style("Coral", 800, ["coral"]), style("Spinel", 700, ["spinel"]),
+        style("Jade", 600, ["jade"]), style("Garnet", 500, ["garnet"]), style("Topaz", 5, ["topaz"]),
+        style("Birthstone", 20, ["garnet", "emerald"]),
+    ]
+
+    @pytest.mark.parametrize("styles,genres", [
+        # Alone, the style leads to both.
+        (["Birthstone"], ["garnet", "emerald"]),
+        (["Birthstone", "Ruby"], ["garnet", "ruby"]), (["Birthstone", "Jade"], ["emerald", "jade"]),
+        (["Birthstone", "Topaz"], ["topaz"]),
+        # Up to five genres the rarest style speaks first, whatever its place on the map.
+        (["Ruby", "Coral", "Spinel", "Garnet", "Topaz"], ["topaz", "garnet", "spinel"]),
+        # Beyond, one without a neighbour says the least.
+        (["Ruby", "Coral", "Spinel", "Garnet", "Topaz", "Jade"], ["garnet", "spinel", "coral"]),
+    ])
+    def test_choice(self, styles, genres):
+        near = StyleMap(self.STYLES, lambda a, b: self.COLOURS[a] == self.COLOURS[b])
+        assert near.genres_of(styles) == near.genres_of(styles[::-1]) == genres
+
+    def test_neighbours(self):
+        """One genre, one region of the map, or a line from a region to another."""
+        region = {slug: genre.family for slug, genre in map_data.current().genres.items()}
+        lines = {frozenset(line) for line in map_data.current().links}
+        pairs = [(a, b, region[a] == region[b], frozenset((a, b)) in lines) for a in region for b in region if a != b]
+        for a, b, together, joined in pairs:
+            assert neighbours(a, b) == (together or joined), (a, b)
+        assert {(together, joined) for *_, together, joined in pairs} == {(x, y) for x in (0, 1) for y in (0, 1)}
+        assert all(neighbours(slug, slug) for slug in region)
+
+
 class TestStyleMap:
     STYLES = json.loads(MAP_FILE.read_text())["styles"]
 
     def test_shape(self):
-        assert len(self.STYLES) == len({s["slug"] for s in self.STYLES}) == 385
+        assert len(self.STYLES) == len({s["slug"] for s in self.STYLES}) == 396
         for s in self.STYLES:
             assert set(s) == {"slug", "name", "records", "use", "genres"}
             assert s["use"] in ("exact", "wide", "none") and type(s["records"]) is int
@@ -280,7 +317,18 @@ class TestStyleMap:
         (["Acid", "Electro", "IDM", "Techno", "Trance"], ["trance", "idm", "acid"]),
         (["Minimal", "Minimal House"], ["microhouse", "minimal"]),
         (["Acid", "Deep House", "Dub Techno", "Minimal"], ["dubtechno", "acid", "minimal"]),
-        (["Lovers Rock"], ["reggae"]),
+        (["Lovers Rock"], ["reggae"]), (["Kuduro"], ["kuduro"]), (["Hi NRG"], ["hinrg"]),
+        # Hardcore is a kind of rave record or a kind of punk and of techno, Beatdown is slow house or metal.
+        (["Drum & Bass", "Hardcore", "Jungle"], ["breakbeathardcore", "jungle", "drumandbass"]),
+        (["Hardcore", "IDM", "Techno"], ["idm", "techno"]), (["Acid", "Beatdown", "Techno"], ["acid", "techno"]),
+        # A kind of jazz, or "abstract", places a record that has nothing else.
+        (["Bop"], ["jazz"]), (["Bop", "Deep Techno", "Minimal"], ["deeptechno", "minimal"]),
+        (["Abstract", "Ambient", "Dub", "Dubstep", "UK Garage"], ["dubstep", "ukgarage", "dub"]),
+        (["Ambient", "Experimental Techno"], ["techno", "ambient"]),
+        # Two albums with many styles: Plastikman, "Musik", and Om Unit, "Acid Dub Studies".
+        (["Acid", "Downtempo", "Experimental", "Minimal", "Minimal Techno", "Techno"],
+         ["minimaltechno", "acid", "techno"]),
+        (["Acid", "Bass", "Beats", "Dub", "Hip Hop", "Reggae", "Techno"], ["dub", "reggae", "hiphop"]),
     ])
     def test_record(self, styles, genres):
         assert genres_of(styles) == genres

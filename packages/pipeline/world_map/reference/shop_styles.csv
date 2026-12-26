@@ -192,6 +192,7 @@ gabber,Gabber,2
 hardstyle,Hardstyle,2
 hypnagogic-pop,Hypnagogic pop,2
 juke,Juke,2
+kuduro,Kuduro,2
 library,Library,2
 new-jack-swing,New Jack Swing,2
 prog-rock,Prog Rock,2
@@ -215,8 +216,10 @@ baroque,Baroque,1
 bossanova,Bossanova,1
 brass-band,Brass Band,1
 breakcore,Breakcore,1
+britcore,Britcore,1
 carnatic,Carnatic,1
 catalan-music,Catalan Music,1
+celtic,Celtic,1
 cha-cha,Cha-Cha,1
 country-rock,Country Rock,1
 depressive-black-metal,Depressive Black Metal,1
@@ -225,6 +228,8 @@ donk,Donk,1
 edits-house,Edits House,1
 eurobeat,Eurobeat,1
 europop,Europop,1
+exotica,Exotica,1
+favela-funk,Favela Funk,1
 funana,Funaná,1
 gangsta,Gangsta,1
 goth-rock,Goth Rock,1
@@ -232,12 +237,16 @@ guajira,Guajira,1
 hands-up,Hands Up,1
 hard-beat,Hard Beat,1
 hard-bop,Hard Bop,1
+health-fitness,Health-Fitness,1
+hi-nrg,Hi NRG,1
 highlife,Highlife,1
 hindustani,Hindustani,1
 indian-classical,Indian Classical,1
 italodance,Italodance,1
 j-rock,J-Rock,1
 jersey-club,Jersey Club,1
+kizomba,Kizomba,1
+lento-violento,Lento Violento,1
 lovers-rock,Lovers Rock,1
 makina,Makina,1
 maloya,Maloya,1
@@ -245,6 +254,7 @@ mambo,Mambo,1
 mbalax,Mbalax,1
 medieval,Medieval,1
 ndw,NDW,1
+neopagan,Neopagan,1
 nu-metal,Nu Metal,1
 p-funk,P.Funk,1
 pachanga,Pachanga,1
@@ -259,6 +269,7 @@ slowcore,Slowcore,1
 soca,Soca,1
 sound-poetry,Sound Poetry,1
 space-age,Space-Age,1
+spirituals,Spirituals,1
 symphonic-rock,Symphonic Rock,1
 synthpunk,Synthpunk,1
 theme,Theme,1
