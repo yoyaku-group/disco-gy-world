@@ -11,6 +11,7 @@ import useShopStore from '../stores/useShopStore'
 import { note } from '../lib/announce'
 import { shopApi } from '../lib/shopApi'
 import { t } from '../lib/words'
+import { seen } from '../shop/seen'
 
 const KEPT = ['view', 'year', 'stop', 'index', 'sku', 'page', 'from', 'depth', 'walk', 'y', 'strips', 'focus']
 const WAIT = 300 // a slider, or typing, must not fill the history of Safari
@@ -83,6 +84,7 @@ async function openRecord(sku, untouched) {
     if (!untouched()) return
     if (found.outcome !== 'refused') {
       const record = found.data?.record
+      if (record) seen([record]) // the list made of it does not ask for it again
       const map = await useStore.getState().loadMap()
       const genre = map?.genres.find((g) => g.slug === record?.genres?.[0])
       if (!untouched()) return
@@ -129,6 +131,10 @@ async function openAddress(asked, untouched) {
 const decoded = (text) => {
   try { return decodeURIComponent(text) } catch { return text }
 }
+
+let opening = Promise.resolve()
+/** Ends once the place that the address names is open, or is known not to be here. */
+export const opened = () => opening
 
 /** Start following the store; returns the stop function. */
 export function startHistory(win = window) {
@@ -204,7 +210,7 @@ export function startHistory(win = window) {
   if (!reloaded) {
     const at = useStore.getState().nav.n
     // The visitor who has already moved keeps where they are.
-    openAddress(asked, () => alive && useStore.getState().nav.n === at)
+    opening = openAddress(asked, () => alive && useStore.getState().nav.n === at)
       .then(() => {
         if (!alive || useStore.getState().nav.n !== at) return
         waiting = false
@@ -263,6 +269,14 @@ export function startHistory(win = window) {
   }
 }
 
+let following = null
+
+/** Begun by main.jsx before the first drawing: a shared address opens on its own screen. */
+export function followAddress() { following ??= startHistory() }
+
 export function useUrlState() {
-  useEffect(() => startHistory(), [])
+  useEffect(() => {
+    followAddress()
+    return () => { following(); following = null }
+  }, [])
 }

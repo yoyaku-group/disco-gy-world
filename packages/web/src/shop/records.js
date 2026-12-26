@@ -5,7 +5,10 @@ import useShopStore, { nextTurn } from '../stores/useShopStore'
 import { shopApi } from '../lib/shopApi'
 import { note } from '../lib/announce'
 import { t } from '../lib/words'
+import { heardFirst } from './front'
 import { endsWith, goesOnAfter, recordOf, seen } from './seen'
+
+export { heardFirst }
 
 const NONE = []
 export const STOP_PAGE = 20
@@ -35,12 +38,6 @@ function freshen(records, asked) {
   const next = { ...offers }
   for (const r of old) next[r.sku] = { state: r.state, price: r.price, reason: null, at: performance.now(), turn: asked }
   useShopStore.setState({ offers: next })
-}
-
-/** The first record that can be heard stands in front. */
-export function heardFirst(records) {
-  const i = records.findIndex((r) => r.has_audio)
-  return i > 0 ? [records[i], ...records.slice(0, i), ...records.slice(i + 1)] : records
 }
 
 /** The records of each list in turn, `most` different ones. */
