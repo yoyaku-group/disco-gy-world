@@ -62,7 +62,9 @@ export default defineConfig({
     process.env.MAP_DIR && mapFrom(resolve(process.env.MAP_DIR)),
     VitePWA({
       registerType: 'prompt', // "A new version is ready." [Reload], see main.jsx
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
+      // The icons are asked by the system when somebody installs the site, never by a visit.
+      includeAssets: ['favicon.svg'],
+      includeManifestIcons: false,
       manifest: {
         id: '/',
         name: 'DiscoWorld: a map of electronic music',
@@ -84,6 +86,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,woff,woff2}'],
+        // The page has just loaded these files: the service worker takes them from the
+        // browser's own store. Their name changes with their content; a font never changes.
+        dontCacheBustURLsMatching: /^(assets|fonts)\//,
         // The Cities and Planet views arrive when first opened, not with the first visit.
         globIgnores: ['**/{globe,EarthGlobe,GenrePlanet}-*.js'],
         // The map lives at "/" only. Without this the service worker also answers

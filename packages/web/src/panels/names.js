@@ -1,5 +1,7 @@
 // What our own music data knows of an artist or a label: GET /api/artists|labels/{name}/releases.
 
+import fetchTwice from '../lib/fetchTwice'
+
 const LIMIT = 6000
 const ROUTES = { artist: 'artists', label: 'labels' }
 const YOUTUBE = /(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})(?![\w-])/
@@ -29,7 +31,7 @@ export async function releasesOf(kind, name, { signal } = {}) {
   const timer = setTimeout(cancel, LIMIT)
   signal?.addEventListener('abort', cancel)
   try {
-    const response = await fetch(`/api/${route}/${encodeURIComponent(name)}/releases?limit=200`, {
+    const response = await fetchTwice(`/api/${route}/${encodeURIComponent(name)}/releases?limit=200`, {
       signal: given.signal,
     })
     if (!response.ok) return []

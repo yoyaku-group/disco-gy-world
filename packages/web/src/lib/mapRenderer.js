@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The WebGL renderer of a scene: one canvas, drawn on demand.
+// The WebGL renderer of a scene: one canvas, drawn on demand.
 import { WebGLRenderer } from 'three'
 import { LITE } from './deviceTier'
 

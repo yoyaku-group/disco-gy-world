@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). One place in a list: its colour, its name, what can be bought today.
+// One place in a list: its colour, its name, what can be bought today.
 // Props: slug (a genre) or city, onClick.
 import useStore from '../stores/useStore'
 import { count, langOf, t, useLanguage } from '../lib/words'

@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). Names and sleeves: none on top of another, none cut.
+// Names and sleeves: none on top of another, none cut.
 import { describe, expect, it } from 'vitest'
 import { layoutNames } from '../components/Names'
 

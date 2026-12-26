@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). Pixels of the map covered on each side by what carries
+// Pixels of the map covered on each side by what carries
 // data-covers="top|right|bottom|left": the camera centres in what is left.
 import { useLayoutEffect, useState } from 'react'
 import afterResize from '../lib/afterResize'

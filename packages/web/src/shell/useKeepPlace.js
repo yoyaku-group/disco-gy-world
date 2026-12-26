@@ -1,9 +1,9 @@
-// Owner: lot 1 (shell). Back, Forward and a reload find the screen as it was left:
+// Back, Forward and a reload find the screen as it was left:
 // its scroll, the sideways scroll of its strips, and the control that had been used.
 import { useEffect } from 'react'
 import useStore from '../stores/useStore'
 
-const STRIP = '[data-part="RecordStrip"]'
+const STRIP = '[data-strip]'
 const PATIENCE = 6000 // lists arrive after their screen
 const nameOf = (el) => (el.getAttribute('data-key') || el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 80)
 const alike = (tag, name) => [...document.querySelectorAll(tag)].filter((el) => nameOf(el) === name)
@@ -25,12 +25,31 @@ const scroller = () => {
   return [layer, layer?.querySelector('.sheet')].find(scrolls) ?? document.scrollingElement
 }
 
-const stripKey = (el) => el.getAttribute('data-genre') || el.getAttribute('aria-label') || ''
+const stripKey = (el) => el.dataset.strip
 
 function now() {
-  const strips = {}
-  for (const el of document.querySelectorAll(STRIP)) if (el.scrollLeft) strips[stripKey(el)] = el.scrollLeft
+  // A strip that is not there yet keeps its place.
+  const strips = { ...useStore.getState().strips }
+  for (const el of document.querySelectorAll(STRIP)) {
+    if (el.scrollLeft) strips[stripKey(el)] = Math.round(el.scrollLeft)
+    else delete strips[stripKey(el)]
+  }
   return { y: Math.round(scroller()?.scrollTop ?? 0), strips }
+}
+
+/** After Back or a reload the browser rings what gets the focus. A finger needs no ring, a key does. */
+function quietly(el) {
+  if (window.matchMedia?.('(pointer: coarse)').matches) {
+    el.dataset.quiet = ''
+    const over = () => {
+      delete el.dataset.quiet
+      el.removeEventListener('blur', over)
+      window.removeEventListener('keydown', over, true)
+    }
+    el.addEventListener('blur', over)
+    window.addEventListener('keydown', over, true)
+  }
+  el.focus({ preventScroll: true })
 }
 
 /** Put back what `state` holds, as far as the screen is there; true once it all is. */
@@ -50,7 +69,7 @@ function putBack({ y, strips, focus }, done) {
   if (focus && !done.focus) {
     const el = find(focus)
     if (el) {
-      el.focus({ preventScroll: true })
+      quietly(el)
       done.focus = true
     }
   }

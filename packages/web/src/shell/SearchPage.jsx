@@ -1,17 +1,19 @@
-// Owner: lot 1 (shell). Writes all the results except "Records at YOYAKU", which is
+// Writes all the results except "Records at YOYAKU", which is
 // <RecordResults q>. "Artists" and "Labels" come from the records found, "Listening
 // only" from `details` and releasesOf. Matching: utils/vibeSearch.js.
 // Props: page (page.q: words typed, kept in the history). States: empty, searching,
-// results, typos ("Nothing is spelled"), nothing found, silent shop.
-import { useEffect, useMemo, useRef } from 'react'
+// results, typos ("Nothing is spelled"), nothing found, a list that did not load, silent shop.
+import { useEffect, useMemo, useRef, useState } from 'react'
 import useStore from '../stores/useStore'
 import useDevice from '../hooks/useDevice'
+import useStickyRoom from '../hooks/useStickyRoom'
+import useShopStore from '../stores/useShopStore'
 import RecordResults from '../shop/RecordResults'
 import RecordStrip from '../shop/RecordStrip'
 import { useRecordSearch } from '../shop/records'
 import SelectionRow from '../player/SelectionRow'
 import { releasesOf } from '../panels/names'
-import { announce } from '../lib/announce'
+import { announce, note } from '../lib/announce'
 import { count, langOf, t, useLanguage } from '../lib/words'
 import { findNames, findPlaces, findTracks, norm } from '../utils/vibeSearch'
 import Icon from './Icon'
@@ -23,19 +25,31 @@ const LABEL = 'Artist, record, label or genre'
 const SETTLE = 800 // a screen reader hears the outcome once the typing has stopped
 
 /** An artist or a label: its records at the shop, or what our data holds of it. */
-function openName(kind, name, selection = false) {
-  const { open } = useStore.getState()
-  if (!selection) {
-    open({ kind, id: name, title: name }, { push: true })
-    return
+const openName = (kind, name) => useStore.getState().open({ kind, id: name, title: name }, { push: true })
+
+/** A name that only our data holds. Its tracks are asked first: "Loading" stands in the row meanwhile. */
+function OwnName({ kind, name }) {
+  const [busy, setBusy] = useState(false)
+  const show = async () => {
+    if (busy) return
+    setBusy(true)
+    announce(t('Loading'))
+    const { n } = useStore.getState().nav
+    const tracks = await releasesOf(kind, name)
+    setBusy(false)
+    if (useStore.getState().nav.n !== n) return // the visitor went on meanwhile
+    if (tracks.length) useStore.getState().open({ kind: 'selection', id: name, title: name, tracks, sel: true }, { push: true })
+    else note(t('This list did not load.'))
   }
-  releasesOf(kind, name).then((tracks) => {
-    if (tracks.length) open({ kind: 'selection', id: name, title: name, tracks, sel: true }, { push: true })
-    else announce(t('This list did not load.'), { alert: true })
-  })
+  return (
+    <button type="button" className="row" data-key={`${kind}-${name}`} onClick={show}>
+      <span>{name}</span>
+      <em lang={busy ? langOf('Loading') : undefined}>{busy ? t('Loading') : 'YouTube'}</em>
+    </button>
+  )
 }
 
-function Names({ title, names, note, onOpen }) {
+function Names({ title, names, inStock, onOpen }) {
   if (!names.length) return null
   return (
     <section>
@@ -45,7 +59,7 @@ function Names({ title, names, note, onOpen }) {
           <li key={name}>
             <button type="button" className="row" data-key={`${title}-${name}`} onClick={() => onOpen(name)}>
               <span>{name}</span>
-              {note && <em className="soft" lang={langOf(note)}>{t(note)}</em>}
+              {inStock?.has(name) && <em className="soft" lang={langOf('In stock')}>{t('In stock')}</em>}
             </button>
           </li>
         ))}
@@ -102,17 +116,25 @@ function Results({ q }) {
     const empty = !exact.places.length && !exact.tracks.length && !shopSearch.records.length
       && !ours.artists.length && !ours.labels.length
     const settled = shopSearch.status !== 'loading' && known.status !== 'loading'
-    const close = empty && settled ? look(true) : null
+    // Nothing is found only where everybody has answered.
+    const broken = settled && [shopSearch.status, known.status].includes('failed')
+    const close = empty && settled && !broken ? look(true) : null
     if (close) {
       // Names our selection holds, reached through a typo.
       const tracks = Object.values(details?.genres ?? {}).flatMap((g) => g.records ?? [])
       close.ownArtists = findNames(q, tracks.map((x) => x.artist), true).slice(0, 4)
       close.ownLabels = findNames(q, tracks.map((x) => x.label).filter(Boolean), true).slice(0, 4)
     }
-    return { exact, ours, empty, settled, close }
+    return { exact, ours, empty, settled, broken, close }
   }, [q, map, details, cities, counts, shopSearch.records, shopSearch.status, known.artists, known.labels, known.status])
 
-  const { exact, ours, empty, settled, close } = found
+  const { exact, ours, empty, settled, broken, close } = found
+  // A name of the shop may have only records to come, or sold ones.
+  const live = useShopStore((s) => s.offers)
+  const buyable = useMemo(
+    () => new Set(shopSearch.records.filter((r) => (live[r.sku]?.state ?? r.state) === 'buy').flatMap((r) => [...r.artists, ...r.labels])),
+    [shopSearch.records, live],
+  )
   const typos = close && (close.places.length || close.tracks.length || close.ownArtists.length || close.ownLabels.length)
   const shown = close ? close : exact
   const best = shown.places.find((p) => p.kind === 'genre')
@@ -123,9 +145,15 @@ function Results({ q }) {
     ? { artists: close.ownArtists, labels: close.ownLabels }
     : { artists: onlyOurs(ours.artists).slice(0, 4), labels: onlyOurs(ours.labels).slice(0, 4) }
 
+  const retry = () => {
+    shopSearch.retry()
+    if (known.status === 'failed') known.retry()
+  }
+
   let said = ''
-  if (settled && empty) said = typos ? `Nothing is spelled “${q}”. Closest matches:` : `Nothing found for “${q}”. Try an artist, a label or a genre.`
-  const outcome = settled ? said || [best?.name, shopSearch.records.length ? t('Records at YOYAKU') : null].filter(Boolean).join(', ') : ''
+  if (close) said = typos ? `Nothing is spelled “${q}”. Closest matches:` : `Nothing found for “${q}”. Try an artist, a label or a genre.`
+  const n = shopSearch.records.length
+  const outcome = settled ? said || [best?.name, n > 0 && (n === 1 ? '1 record' : `${count(n)} records`)].filter(Boolean).join(', ') : ''
   useEffect(() => {
     if (!outcome) return
     const timer = setTimeout(() => announce(outcome), SETTLE)
@@ -136,7 +164,7 @@ function Results({ q }) {
     <>
       {!settled && !best && !shopSearch.records.length && <p className="soft" role="status">Searching…</p>}
       {said && <p className="search-said">{said}</p>}
-      {empty && settled && !typos && <Suggestions />}
+      {close && !typos && <Suggestions />}
       {best && (
         <section className="search-best">
           <h2>{best.name}{numbers && counts[best.id] > 0 && <span lang={langOf('{n} in stock')}>, {t('{n} in stock', { n: count(counts[best.id]) })}</span>}</h2>
@@ -151,9 +179,9 @@ function Results({ q }) {
           </button>
         </section>
       )}
-      {!close && (shopSearch.records.length > 0 || shopSearch.status !== 'ok') && (
+      {!close && (n > 0 || shopSearch.status !== 'ok' || (empty && broken)) && (
         <section>
-          <RecordResults q={q} />
+          <RecordResults search={{ ...shopSearch, status: empty && broken ? 'failed' : shopSearch.status, retry }} />
         </section>
       )}
       {places.length > 0 && (
@@ -170,8 +198,8 @@ function Results({ q }) {
           </ul>
         </section>
       )}
-      {!close && <Names title="Artists" names={shown.artists} note={numbers ? 'In stock' : undefined} onOpen={(name) => openName('artist', name)} />}
-      {!close && <Names title="Labels" names={shown.labels} note={numbers ? 'In stock' : undefined} onOpen={(name) => openName('label', name)} />}
+      {!close && <Names title="Artists" names={shown.artists} inStock={numbers ? buyable : null} onOpen={(name) => openName('artist', name)} />}
+      {!close && <Names title="Labels" names={shown.labels} inStock={numbers ? buyable : null} onOpen={(name) => openName('label', name)} />}
       {(shown.tracks.length > 0 || listening.artists.length > 0 || listening.labels.length > 0) && (
         <section className="search-listening">
           <h2 lang={langOf('Listening only')}>{t('Listening only')}</h2>
@@ -182,12 +210,7 @@ function Results({ q }) {
               </li>
             ))}
             {[['artist', listening.artists], ['label', listening.labels]].flatMap(([kind, names]) => names.map((name) => (
-              <li key={`${kind}-${name}`}>
-                <button type="button" className="row" data-key={`${kind}-${name}`} onClick={() => openName(kind, name, true)}>
-                  <span>{name}</span>
-                  <em>YouTube</em>
-                </button>
-              </li>
+              <li key={`${kind}-${name}`}><OwnName kind={kind} name={name} /></li>
             )))}
           </ul>
         </section>
@@ -206,6 +229,7 @@ export default function SearchPage({ page }) {
   const words = q.trim()
 
   useEffect(() => { loadDetails(); loadCities() }, [loadDetails, loadCities])
+  useStickyRoom(() => input.current?.closest('.search-form'), true)
 
   const change = (value) => openPage({ name: 'search', q: value })
   const submit = (event) => {

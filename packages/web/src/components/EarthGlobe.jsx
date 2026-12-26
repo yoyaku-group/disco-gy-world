@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The Cities view: the Earth in daylight, a dot per city, the
+// The Cities view: the Earth in daylight, a dot per city, the
 // routes of the open one. globe.gl draws the sea; the land, the coasts and the borders
 // are meshes of our own. Nothing turns by itself and no frame is drawn unasked.
 import Globe from 'globe.gl'

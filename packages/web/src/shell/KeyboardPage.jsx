@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The list of keys, and "Use these keys" (world-keys).
+// The list of keys, and "Use these keys" (world-keys).
 // Props: page. States: single letters on or off.
 import { useState } from 'react'
 import { keysOn, setKeys } from './useKeys'

@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The names on the map, with their sleeves: who gets room,
+// The names on the map, with their sleeves: who gets room,
 // and how a name is written. Drawn on a flat canvas over the 3D, with the font of the
 // page: sharp at phone size, and a missing letter asks no other site.
 import { HALO, TYPE } from '../tokens/labels'
@@ -94,8 +94,9 @@ export function layoutNames(items, { width, height, blocked = [], measure }) {
     if (item.name === '') continue
     // Under its sleeve; when a neighbour stands there, beside it: a sleeve alone does not
     // say which place it is.
+    const beside = (up) => [1, -1].map((side) => [sleeve.x + side * (sleeve.s / 2 + 8), sleeve.y - sleeve.s * up, side])
     const spots = sleeve
-      ? [[item.x, item.under], ...[1, -1].map((side) => [sleeve.x + side * (sleeve.s / 2 + 8), sleeve.y - sleeve.s / 2, side])]
+      ? [[item.x, item.under], ...beside(1 / 2), ...beside(1), ...beside(0), [item.x, sleeve.y - sleeve.s - 11]]
       : item.spots ?? [[item.x, item.y]]
     if (!write(item, spots, item.size ?? TYPE.name) && (item.later || item.small)) waiting.push([item, spots])
   }

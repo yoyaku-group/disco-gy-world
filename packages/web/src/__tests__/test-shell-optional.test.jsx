@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). A part the page can do without.
+// A part the page can do without.
 import { render, screen } from '@testing-library/react'
 import { createElement, Suspense } from 'react'
 import { describe, expect, it, vi } from 'vitest'

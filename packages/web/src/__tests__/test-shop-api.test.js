@@ -32,6 +32,14 @@ describe('shopApi', () => {
     expect(await shopApi.status()).toEqual({ outcome: 'silent', reason: 'network' })
   })
 
+  it('asks once more when the browser dropped the question', async () => {
+    const fetch = answers(200, '{"mode":"on"}')
+    fetch.mockImplementationOnce(async () => { throw new TypeError('Load failed') })
+    vi.stubGlobal('fetch', fetch)
+    expect(await shopApi.status()).toEqual({ outcome: 'answer', data: { mode: 'on' } })
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
   it('gives up after 6 seconds', async () => {
     vi.useFakeTimers()
     vi.stubGlobal('fetch', never())

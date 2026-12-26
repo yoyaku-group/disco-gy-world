@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). "In stock": "By genre", "Newest", "Lowest price".
+// "In stock": "By genre", "Newest", "Lowest price".
 // Props: page (page.q: the order). States: loading (grey rows), list, failed, silent shop.
 import useStore from '../stores/useStore'
 import useShopStore from '../stores/useShopStore'
@@ -47,17 +47,22 @@ function ByGenre({ silent }) {
   const map = useStore((s) => s.map)
   const counts = useShopStore((s) => s.counts)
   const unplaced = useShopStore((s) => s.unplaced)
-  const ready = useShopStore((s) => s.ready)
+  const counted = useShopStore((s) => s.counted)
   const failed = useShopStore((s) => s.failed)
-  if (failed && !ready) return <Failed retry={() => window.location.reload()} />
-  if (!map || !ready) return <Loading />
+  if (map && (failed || counted === false)) return <Failed retry={() => useShopStore.getState().refresh()} />
+  if (!map || !counted) return <Loading />
   const bins = map.genres.filter((g) => counts[g.slug] > 0)
     .sort((a, b) => counts[b.slug] - counts[a.slug] || a.name.localeCompare(b.name))
   return (
     <>
       {bins.map((genre) => <Bin key={genre.slug} genre={genre} n={counts[genre.slug]} silent={silent} />)}
       {!silent && unplaced > 0 && (
-        <Say as="p" className="after soft" english="{n} more records have no hill yet. Find them under Newest or in Search." values={{ n: count(unplaced) }} />
+        <Say
+          as="p"
+          className="after soft"
+          english={unplaced === 1 ? '1 more record has no hill yet. Find it under Newest or in Search.' : '{n} more records have no hill yet. Find them under Newest or in Search.'}
+          values={{ n: count(unplaced) }}
+        />
       )}
     </>
   )

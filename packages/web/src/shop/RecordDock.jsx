@@ -1,15 +1,15 @@
-// Owner: lot 2 (shop). Price and buttons of the record in front.
-// Props: record. States: every purchase state of DESIGN.md section 3 ([+ Basket],
+// Price and buttons of the record in front.
+// Props: record. States: every purchase state ([+ Basket],
 // [In basket], Buy, "Checking stock", price changed, just sold, refused, no answer,
 // basket full, sent before; reserve, preorder, soon, sold out, held, hidden, silent,
 // listening here). The buttons are updated, never replaced.
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import useStore from '../stores/useStore'
-import useShopStore from '../stores/useShopStore'
+import useShopStore, { MOST } from '../stores/useShopStore'
 import { amount, langOf, t, useLanguage } from '../lib/words'
 import { Out } from './icons'
 import PriceLine from './PriceLine'
-import { sentWords } from './sentWords'
+import Sent from './Sent'
 import useOnline from './useOnline'
 import useView from './useView'
 
@@ -42,19 +42,22 @@ function rowOf(record, view, online) {
   }
 }
 
-/** The notice about a purchase that stands, when what it says is still true. */
-function noticeOf(notice, view) {
+/**
+ * The notice about a purchase that stands, when what it says is still true. A record
+ * already sent once is not said to have never been sent.
+ */
+function noticeOf(notice, view, sent) {
   if (!notice) return null
   if (notice.kind === 'gone' && view.kind !== 'buy' && view.kind !== 'silent') {
     return view.kind === 'sold_out'
-      ? { title: 'Just sold.', text: 'It went while you were here. Nothing was sent.', takes: true }
-      : { title: 'It cannot be bought right now.', text: 'Nothing was sent.', takes: true }
+      ? { title: 'Just sold.', text: sent ? 'It went while you were here. Nothing was sent this time.' : 'It went while you were here. Nothing was sent.', takes: true }
+      : { title: 'It cannot be bought right now.', text: sent ? 'Nothing was sent this time.' : 'Nothing was sent.', takes: true }
   }
   if (notice.kind === 'failed' && view.kind === 'silent') {
-    return { title: 'The shop did not answer.', text: 'Nothing was sent. The price comes back here as soon as it does.', takes: true }
+    return { title: 'The shop did not answer.', text: sent ? 'Nothing was sent this time. The price comes back here as soon as it does.' : 'Nothing was sent. The price comes back here as soon as it does.', takes: true }
   }
-  if (notice.kind === 'price' && view.kind === 'buy') {
-    return { title: 'The price has changed:', text: '{new} instead of {old}. Nothing was sent yet.', values: { new: amount(view.price), old: amount(notice.was) } }
+  if (notice.kind === 'price' && view.kind === 'buy' && view.price.amount_minor !== notice.was.amount_minor) {
+    return { title: 'The price has changed:', text: sent ? '{new} instead of {old}. Nothing was sent this time.' : '{new} instead of {old}. Nothing was sent yet.', values: { new: amount(view.price), old: amount(notice.was) } }
   }
   if (notice.kind === 'full' && view.kind === 'buy') {
     return { title: 'Your basket is full.', text: 'It holds 20 records. Send them, or take one out.' }
@@ -66,12 +69,12 @@ export default function RecordDock({ record }) {
   useLanguage()
   const view = useView(record)
   const online = useOnline()
-  const notice = useShopStore((s) => (s.notice?.sku === record.sku ? s.notice : null))
+  const notice = useShopStore((s) => (s.notice?.sku === record.sku && (s.notice.kind !== 'full' || s.basket.length >= MOST) ? s.notice : null))
   const checking = useShopStore((s) => s.checking && s.target === record.sku)
   const slow = useShopStore((s) => s.slow)
   const kept = useShopStore((s) => s.basket.some((l) => l.id === record.id))
   const sent = useShopStore((s) => s.sent.find((x) => x.id === record.id)?.at)
-  const shown = noticeOf(notice, view)
+  const shown = noticeOf(notice, view, sent)
 
   // Focus never falls on nothing: a notice that replaces Buy takes it, and so does
   // the title of the place when a button leaves without a word.
@@ -126,7 +129,7 @@ export default function RecordDock({ record }) {
           <Say english={shown.text} values={shown.values} />
         </p>
       )}
-      {view.kind === 'buy' && !shown && sent && <p className="notice done">{sentWords(sent)}</p>}
+      {view.kind === 'buy' && !shown && sent && <p className="notice done"><Sent at={sent} /></p>}
       {view.kind === 'wait' && <div className="deal deal-wait" aria-hidden="true" />}
       {view.kind === 'buy' && (
         <>

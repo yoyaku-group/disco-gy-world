@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). Where things stand on the screen, and what a tap there means.
+// Where things stand on the screen, and what a tap there means.
 import { describe, expect, it } from 'vitest'
 import {
   FOCAL, TAP, arc, boundsOf, coastline, familyMode, farthest, focusPoint, globeAt, hitTest, landAt, landLimit,

@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). Every city and every territory of the map, opened by its address
+// Every city and every territory of the map, opened by its address
 // as a shared link would, without an error.
 import { readFileSync } from 'node:fs'
 import { expect, test } from './fixtures.js'

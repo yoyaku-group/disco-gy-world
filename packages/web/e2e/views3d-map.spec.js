@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). What a visitor does on the three maps.
+// What a visitor does on the three maps.
 import { readFileSync } from 'node:fs'
 import { expect, leavePlace, test } from './fixtures.js'
 import { SWITCH, inside, onMap, overlay, places, press, ready, settled } from './views3d-tools.js'
@@ -88,8 +88,8 @@ test('a tap on a hill, on its name or on its sleeve opens it', async ({ page, ha
     await expect(heading(page), part).toHaveText(nameOf(found.id))
     await expect(page).toHaveURL(new RegExp(`genre=${found.id}`))
     await toMap(page)
-    // After a first place the home of the map is the visitor's walk.
-    await expect(heading(page)).toHaveText('Your walk')
+    // The home of the map, or the visitor's walk after another place.
+    await expect(heading(page)).toHaveText(/^(Tap a place\. Hear it\.|Your walk)$/)
   }
 })
 

@@ -1,4 +1,4 @@
-// Owner: lot panels. Record shops near a city: the open map, and its credit.
+// Record shops near a city: the open map, and its credit.
 import { expect, inFront, test } from './fixtures.js'
 
 const part = (page, name) => page.locator(`[data-part="${name}"]`)

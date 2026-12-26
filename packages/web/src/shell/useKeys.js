@@ -1,6 +1,6 @@
-// Owner: lot 1 (shell). The keys of DESIGN.md section 7. Single characters can be
+// The keys. Single characters can be
 // turned off (world-keys, "Use these keys"); Escape, arrows and Space always work.
-// The focused map moves and opens with its own keys (lot 4).
+// The focused map moves and opens with its own keys.
 import { useEffect } from 'react'
 import useStore from '../stores/useStore'
 import useSceneStore from '../stores/useSceneStore'

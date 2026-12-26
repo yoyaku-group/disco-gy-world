@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The frame at every size, and what a visitor does with it:
+// The frame at every size, and what a visitor does with it:
 // nothing off the screen, controls of 44 px, Back, keys, taps and swipes.
 import { expect, test } from './fixtures.js'
 
@@ -40,7 +40,7 @@ test('home, place, search and menu fit every size, with controls of 44 px', asyn
   for (const [width, height] of SIZES) {
     await page.setViewportSize({ width, height })
     const at = `${width}x${height}`
-    // A new visit: after a first place the home says "Your walk". Opening the same
+    // A new visit: after two places the home says "Your walk". Opening the same
     // address again is a reload, which keeps the page: leave the site first.
     await page.evaluate(() => sessionStorage.clear()).catch(() => {})
     await page.goto('about:blank')
@@ -53,6 +53,8 @@ test('home, place, search and menu fit every size, with controls of 44 px', asyn
     await press(page.locator('[data-part="TopBar"], .app-bottom').getByRole('button', { name: /^Search/ }).first())
     await expect(page.locator('#search-field'), at).toBeFocused()
     expect(await faults(page), `search ${at}`).toEqual([])
+    await page.goto('/?genre=signal')
+    await expect(sheet(page), at).toBeVisible()
     await page.goto('about:blank')
     await page.goto('/')
     // A very small window has no map: it keeps the list's own title.
@@ -168,7 +170,7 @@ test('Back and Forward keep the words, the scroll, the focus and the back button
     await expect.poll(scrolled).toBeGreaterThan(at - 4)
     await expect(row).toBeFocused()
     await page.goBack() // the map
-    await expect(heading(page)).toHaveText('Your walk')
+    await expect(heading(page)).toHaveText('Tap a place. Hear it.')
     await page.goForward()
     await page.goForward()
     await page.goForward()
@@ -197,11 +199,11 @@ test('the views are chosen by tap, and by their keys', async ({ page }) => {
   await page.keyboard.press('r')
   await expect(page.locator('[data-part="Stop"]')).toBeVisible()
   await page.keyboard.press('Escape')
-  await expect(heading(page)).toHaveText('Your walk')
+  await expect(heading(page)).toHaveText('Tap a place. Hear it.')
   await page.keyboard.press('/')
   await expect(page.locator('#search-field')).toBeFocused()
   await page.keyboard.press('Escape')
-  await expect(heading(page)).toHaveText('Your walk')
+  await expect(heading(page)).toHaveText('Tap a place. Hear it.')
 
   await page.keyboard.press('?')
   await expect(heading(page)).toHaveText('Keyboard')
@@ -209,7 +211,7 @@ test('the views are chosen by tap, and by their keys', async ({ page }) => {
   await page.keyboard.press('Escape')
   await page.keyboard.press('2')
   await page.keyboard.press('r')
-  await expect(heading(page)).toHaveText('Your walk')
+  await expect(heading(page)).toHaveText('Tap a place. Hear it.')
   await expect(views.getByRole('button', { name: 'Genres' })).toHaveAttribute('aria-current', 'true')
 })
 
@@ -219,7 +221,7 @@ test('a city and a place are closed with a finger', async ({ page }) => {
   await expect(page).toHaveURL(/view=earth&city=portamber/)
   const close = back(page).or(page.locator('[data-part="Stop"]').getByRole('button', { name: 'Close', exact: true }))
   await press(close.first())
-  await expect(heading(page)).toHaveText('Your walk')
+  await expect(heading(page)).toHaveText('Tap a city. Hear it.')
   await expect(page.getByRole('button', { name: 'Cities' })).toHaveAttribute('aria-current', 'true')
 })
 

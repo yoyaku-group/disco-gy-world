@@ -154,10 +154,10 @@ describe('the releases of a name', () => {
     const fetch = vi.fn(async () => new Response('no', { status: 500 }))
     vi.stubGlobal('fetch', fetch)
     expect(await releasesOf('label', 'Quiet Harbour')).toEqual([])
-    fetch.mockRejectedValueOnce(new TypeError('offline'))
+    fetch.mockRejectedValueOnce(new TypeError('Load failed'))
     expect(await releasesOf('label', 'Quiet Harbour')).toEqual([])
     expect(await releasesOf('genre', 'meadow')).toEqual([])
     expect(await releasesOf('artist', ' ')).toEqual([])
-    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(fetch).toHaveBeenCalledTimes(3) // the dropped question was asked once more
   })
 })

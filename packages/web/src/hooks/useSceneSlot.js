@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d).
+// 
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 const WAIT = 3000 // the browser usually gives a context back within a second

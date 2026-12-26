@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). One living 3D scene, everything freed when a view is left, and
+// One living 3D scene, everything freed when a view is left, and
 // the way back when the browser takes the WebGL context away.
 /* global WeakRef */
 import { expect, test } from './fixtures.js'

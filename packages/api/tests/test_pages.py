@@ -145,14 +145,21 @@ def wait_until(client, condition):
 SHORT_MEMORY = {"SHOP_READ_EVERY": "1", "SHOP_STALE_AFTER": "2"}
 
 
+def letters(name):
+    return "".join(c for c in name.casefold() if c.isalnum())
+
+
 class TestGenre:
     def test_every_genre_has_its_own_page(self, client):
         titles = set()
         for slug, genre in GENRES.items():
             page = get(client, address(slug))
             titles.add(page.title)
-            for fact in (genre.name, genre.family, genre.period, genre.birthplace, *genre.also, genre.text):
+            also = [name for name in genre.also if letters(name) != letters(genre.name)]
+            for fact in (genre.name, genre.family, genre.period, genre.birthplace, *also, genre.text):
                 assert " ".join(fact.split()) in page.text
+            # "deephouse" is Deep House as the search reads it, not another name.
+            assert ("Related names" in page.text) == bool(also)
             assert {address(g.slug) for g, _ in WORLD.near[slug]} <= set(page.hrefs)
             assert {h for h in page.hrefs if h.startswith("/genre/")} <= {address(g) for g in GENRES}
             assert f"/?genre={quote(slug, safe='')}" in page.hrefs
@@ -358,6 +365,13 @@ class TestBothLanguages:
         assert f"Stock read at {read[1]} UTC on {read[3]}-12-" in page.text
         assert {"https://yoyaku.io/shipping-rates/", "https://yoyaku.io/fr/shipping-rates/"} <= set(page.hrefs)
         assert page.tongues["https://yoyaku.io/fr/shipping-rates/"] == ("fr", None)
+
+    def test_a_record_says_when_its_stock_was_read(self, start):
+        """The page may wait in a browser: it says of when it is, and waits one minute only."""
+        client = start()
+        answer = client.get("/record/ZZT001")
+        assert re.search(r"In stock, .+Stock read at \d\d:\d\d UTC on \d{4}-\d\d-\d\d\.", answer.text, re.S)
+        assert "max-age=60," in answer.headers["cache-control"]
 
     def test_number_in_the_list_of_genres(self, start):
         page = get(start(), "/genres")
@@ -782,7 +796,7 @@ class TestEveryPage:
         for path in self.PATHS + self.FRENCH:
             page = get(client, path, status=404 if path == "/genre/nope" else 200)
             tried |= {urlsplit(h).path for h in page.hrefs if h.startswith("/")}
-        assert {"/", "/fonts/OFL-SpaceGrotesk.txt", "/fonts/OFL-JetBrainsMono.txt"} < tried
+        assert {"/", "/fonts/OFL-SpaceGrotesk.txt"} < tried
         assert "fileName: 'third-party-licenses.txt'" in (WEB / "vite.config.js").read_text(encoding="utf-8")
         for address in tried - {"/", "/third-party-licenses.txt"}:
             file = WEB / "public" / address.lstrip("/")

@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The browser's offer to put the site on the home screen.
+// The browser's offer to put the site on the home screen.
 import { create } from 'zustand'
 
 const useInstall = create(() => ({ offer: null }))

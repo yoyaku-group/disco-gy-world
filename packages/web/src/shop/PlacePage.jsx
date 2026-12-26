@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). "See all" of a genre or a city (page.id), then the selection
+// "See all" of a genre or a city (page.id), then the selection
 // (<SelectionRow>), then "About {name}".
 // Props: page (page.q: the order). States: loading, list, failed, nothing in stock.
 import { useEffect, useMemo } from 'react'
@@ -72,9 +72,11 @@ function Genre({ genre, page, stop, silent, priced }) {
 function City({ city, stop, silent, priced }) {
   const map = useStore((s) => s.map)
   const counts = useShopStore((s) => s.counts)
-  const heard = useShopStore((s) => s.ready || s.failed)
+  const counted = useShopStore((s) => s.counted)
+  const failed = useShopStore((s) => s.failed)
+  const heard = counted !== null || failed
   const sounds = city.genres.map((slug) => map?.genres.find((g) => g.slug === slug)).filter(Boolean)
-  const stocked = silent || !priced ? sounds : sounds.filter((g) => counts[g.slug] > 0)
+  const stocked = silent || !priced || !counted ? sounds : sounds.filter((g) => counts[g.slug] > 0)
   return (
     <>
       <p className="sub">{[city.country, city.period].filter(Boolean).join(', ')}</p>

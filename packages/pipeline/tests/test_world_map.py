@@ -195,7 +195,7 @@ def test_a_wrong_map_is_refused(folder, capsys, monkeypatch):
 
 
 def test_the_names_of_the_families_do_not_cover_each_other():
-    """On a small phone, all of the map in view: DESIGN.md, section 6."""
+    """On a small phone, all of the map in view."""
     family_of, links, hills = invented_graph([18, 4, 14, 5, 9, 12, 4, 16, 8, 11, 6, 13, 10], 110)
     points = output.place(family_of, links, hills)
     names = ["A family with a name that is long"] * 13

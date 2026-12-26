@@ -10,6 +10,7 @@ const state = () => useShopStore.getState()
 const eur = (amount_minor) => ({ amount_minor, currency: 'EUR' })
 const HANDOFF = 'https://shop.invalid/?world_add='
 const stored = (key) => JSON.parse(localStorage.getItem(key) ?? '[]')
+const leavePage = () => window.dispatchEvent(new Event('pagehide'))
 
 /** What the live check says of each id: [state, price, reason]. */
 let shop
@@ -48,8 +49,76 @@ describe('buy', () => {
     await state().buy(record(1))
     expect(live).toHaveBeenCalledWith([1001])
     expect(assign).toHaveBeenCalledWith(`${HANDOFF}1001`)
-    expect(stored(SENT_KEY)).toMatchObject([{ id: 1001 }])
     expect(state().checking).toBe(true) // until the page is gone
+    expect(stored(SENT_KEY)).toEqual([])
+    leavePage()
+    expect(stored(SENT_KEY)).toMatchObject([{ id: 1001 }])
+  })
+
+  it('does not say it was sent when the order form never came', async () => {
+    vi.useFakeTimers()
+    await state().buy(record(1))
+    await vi.advanceTimersByTimeAsync(15_000)
+    expect(state()).toMatchObject({ checking: false, sent: [] })
+    await vi.advanceTimersByTimeAsync(60_000)
+    leavePage() // closed much later: this is not a purchase
+    expect(stored(SENT_KEY)).toEqual([])
+  })
+
+  it('does not say it was sent when a second tap was refused', async () => {
+    vi.useFakeTimers()
+    await state().buy(record(1))
+    await vi.advanceTimersByTimeAsync(15_000)
+    shop.items[1001] = ['buy', 1200]
+    await state().buy(record(1))
+    leavePage()
+    expect(stored(SENT_KEY)).toEqual([])
+  })
+
+  it('believes the answer that was asked last, whatever the order in which they come', async () => {
+    vi.useFakeTimers()
+    const answers = []
+    shopApi.live.mockImplementation(() => new Promise((done) => answers.push(done)))
+    const items = (state, reason) => ({ outcome: 'answer', data: { mode: 'on', handoff: HANDOFF, items: [{ id: 1001, sku: 'ZZT001', state, price: eur(1000), reason }] } })
+    const first = state().check([1001])
+    vi.advanceTimersByTime(20)
+    const second = state().check([1001])
+    answers[1](items('unavailable', 'sold_out'))
+    await second
+    answers[0](items('buy', null))
+    await first
+    expect(viewOf(record(1), state()).kind).toBe('sold_out')
+  })
+
+  it('stays with the newer answer when an older call gets none', async () => {
+    vi.useFakeTimers()
+    const answers = []
+    shopApi.live.mockImplementation((ids) => (answers.length ? live(ids) : new Promise((done) => answers.push(done))))
+    const first = state().check([1001])
+    vi.advanceTimersByTime(20)
+    await state().check([1001])
+    answers[0]({ outcome: 'silent', reason: 'timeout' })
+    await first
+    expect(state().health).toBe('ok')
+  })
+
+  it('sends nothing when the answer has no address to go to', async () => {
+    shopApi.live.mockImplementation(async (ids) => {
+      const { data } = await live(ids)
+      return { outcome: 'answer', data: { ...data, handoff: undefined } }
+    })
+    await state().buy(record(1))
+    expect(assign).not.toHaveBeenCalled()
+    expect(state()).toMatchObject({ health: 'silent', notice: { kind: 'failed' } })
+  })
+
+  it('takes the accepted price to the line of the basket', async () => {
+    state().add(record(1))
+    shop.items[1001] = ['buy', 1200]
+    await state().buy(record(1))
+    await state().buy(record(1))
+    expect(assign).toHaveBeenCalledTimes(1)
+    expect(stored(BASKET_KEY)[0].price).toEqual(eur(1200))
   })
 
   it('sends once when tapped twice', async () => {
@@ -164,6 +233,28 @@ describe('the basket', () => {
     expect(state().sentAt(1002)).toBeTruthy()
   })
 
+  it('never drops the record of another tab to make room for Undo', () => {
+    for (let n = 1; n <= 20; n += 1) state().add(record(n))
+    state().remove('ZZT005')
+    const other = { ...stored(BASKET_KEY)[0], id: 2000, sku: 'ZZT2000' }
+    localStorage.setItem(BASKET_KEY, JSON.stringify([...stored(BASKET_KEY), other]))
+    state().undo()
+    expect(state().basket).toHaveLength(20)
+    expect(state().basket.at(-1).id).toBe(2000)
+    expect(state().taken.lines).toHaveLength(1) // Undo still stands
+    state().remove('ZZT001')
+  })
+
+  it('counts a record once, and a mark from a clock that was ahead as of now', () => {
+    const line = { ...record(1), image: null }
+    localStorage.setItem(BASKET_KEY, JSON.stringify([line, line]))
+    localStorage.setItem(SENT_KEY, JSON.stringify([{ id: 1001, at: new Date(Date.now() + 40 * 24 * 3600 * 1000).toISOString() }]))
+    const stop = state().start()
+    expect(state().basket).toHaveLength(1)
+    expect(Date.parse(state().sentAt(1001))).toBeLessThanOrEqual(Date.now())
+    stop()
+  })
+
   it('takes out what was sent, forgets a mark after 30 days', () => {
     for (let n = 1; n <= 3; n += 1) state().add(record(n))
     const days = (n) => new Date(Date.now() - n * 24 * 3600 * 1000).toISOString()
@@ -182,6 +273,7 @@ describe('the basket', () => {
     expect(assign).not.toHaveBeenCalled()
     await state().buyAll(new Map([[1001, eur(1000)], [1003, eur(1500)]]))
     expect(assign).toHaveBeenCalledWith(`${HANDOFF}1001,1003`)
+    leavePage()
     expect(stored(SENT_KEY).map((s) => s.id)).toEqual([1001, 1003])
     expect(stored(BASKET_KEY).map((l) => l.price.amount_minor)).toEqual([1000, 1000, 1500])
   })
@@ -194,9 +286,48 @@ describe('the basket', () => {
     await state().buyAll(new Map([[1001, eur(1000)], [1002, eur(1000)]]))
     expect(assign).toHaveBeenCalledWith(`${HANDOFF}1001,1002`)
   })
+
+  it('says on the screen why the tap sent nothing', async () => {
+    for (let n = 1; n <= 2; n += 1) state().add(record(n))
+    useStore.setState({ stop: null, page: { name: 'basket' } })
+    await state().buyAll(new Map([[1001, eur(1000)]]))
+    expect(state().notice).toMatchObject({ kind: 'changed' })
+  })
+
+  it('follows a record whose reference was corrected in the shop', async () => {
+    localStorage.setItem(BASKET_KEY, JSON.stringify([{ id: 1001, sku: 'OLD-1', title: 'First Light', artists: ['a'], price: eur(1000), image: null }]))
+    useShopStore.setState({ basket: stored(BASKET_KEY) })
+    shop.items[1001] = ['buy', 1200]
+    await state().check([1001])
+    expect(state().basket).toMatchObject([{ id: 1001, sku: 'ZZT001', price: eur(1000) }])
+    expect(stored(BASKET_KEY)).toMatchObject([{ sku: 'ZZT001' }])
+    expect(state().offers.ZZT001.price).toEqual(eur(1200))
+  })
+
+  it('keeps a line whose price is damaged, without that price', () => {
+    const line = (id, price) => ({ id, sku: `ZZT00${id - 1000}`, title: 't', artists: ['a'], price, image: null })
+    localStorage.setItem(BASKET_KEY, JSON.stringify([line(1001, 'ten'), line(1002, { amount_minor: 700 }), line(1003, eur(900))]))
+    state().add(record(4))
+    expect(state().basket.map((l) => l.price)).toEqual([null, null, eur(900), eur(1000)])
+  })
 })
 
 describe('health', () => {
+  it('takes prices and counts away when the shop says nothing any more', async () => {
+    vi.useFakeTimers()
+    const status = vi.spyOn(shopApi, 'status').mockResolvedValue({ outcome: 'answer', data: { mode: 'on', catalogue: { stale: false, updated_at: null, on_sale: 3 } } })
+    vi.spyOn(shopApi, 'genres').mockResolvedValue({ outcome: 'answer', data: { counts: { meadow: 3 }, unplaced: 0 } })
+    const stop = state().start()
+    await vi.advanceTimersByTimeAsync(0)
+    status.mockResolvedValue({ outcome: 'silent', reason: 'network' })
+    shopApi.live.mockResolvedValue({ outcome: 'silent', reason: 'network' })
+    await vi.advanceTimersByTimeAsync(75_000)
+    expect(state().health).toBe('ok') // one answer missing is not silence
+    await vi.advanceTimersByTimeAsync(120_000)
+    expect(state().health).toBe('silent')
+    stop()
+  })
+
   it('asks in groups of 20', async () => {
     await state().check(Array.from({ length: 25 }, (_, i) => 1001 + i))
     expect(live.mock.calls.map(([ids]) => ids.length)).toEqual([20, 5])
@@ -229,6 +360,37 @@ describe('health', () => {
     counts = { meadow: 2 }
     await vi.advanceTimersByTimeAsync(60_000)
     expect(state().counts).toEqual(counts)
+    stop()
+  })
+
+  it('ends a silence on a page without records when status is heard again', async () => {
+    vi.useFakeTimers()
+    const answer = (data) => ({ outcome: 'answer', data })
+    vi.resetModules()
+    const { shopApi: api } = await import('../lib/shopApi')
+    vi.spyOn(api, 'status').mockResolvedValue(answer({ mode: 'on', catalogue: { stale: false, updated_at: null, on_sale: 3 } }))
+    vi.spyOn(api, 'genres').mockResolvedValue(answer({ counts: { meadow: 3 }, unplaced: 0 }))
+    const { default: fresh } = await import('../stores/useShopStore') // nothing was asked before
+    const stop = fresh.getState().start()
+    await vi.advanceTimersByTimeAsync(0)
+    window.dispatchEvent(new Event('offline'))
+    expect(fresh.getState().health).toBe('silent')
+    window.dispatchEvent(new Event('online'))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(fresh.getState().health).toBe('ok')
+    stop()
+  })
+
+  it('knows that the counts did not arrive, and asks for them again soon', async () => {
+    vi.useFakeTimers()
+    const answer = (data) => ({ outcome: 'answer', data })
+    vi.spyOn(shopApi, 'status').mockResolvedValue(answer({ mode: 'on', catalogue: { stale: false, updated_at: null, on_sale: 3 } }))
+    vi.spyOn(shopApi, 'genres').mockResolvedValueOnce({ outcome: 'silent', reason: 'server' }).mockResolvedValue(answer({ counts: { meadow: 3 }, unplaced: 0 }))
+    const stop = state().start()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(state()).toMatchObject({ counted: false, total: 3 })
+    await vi.advanceTimersByTimeAsync(15_000)
+    expect(state()).toMatchObject({ counted: true, counts: { meadow: 3 } })
     stop()
   })
 

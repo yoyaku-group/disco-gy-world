@@ -1,5 +1,4 @@
-// Owner: lot 1 (shell). The focus never falls on nothing in an open place (DESIGN.md
-// section 7): a button of the dock or the heart that is drawn anew takes it back, also
+// The focus never falls on nothing in an open place: a button of the dock or the heart that is drawn anew takes it back, also
 // in the place Next went on to; anything else that leaves gives it to the name of the
 // place.
 import { useLayoutEffect, useRef } from 'react'

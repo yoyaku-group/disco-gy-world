@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). The sheet of a track of our selection: title, artist, year,
+// The sheet of a track of our selection: title, artist, year,
 // why. The same order as a record, without the shop's parts.
 // Props: track, stop, dock (element). States: with or without `why` and video.
 import WalkNote from '../panels/WalkNote'

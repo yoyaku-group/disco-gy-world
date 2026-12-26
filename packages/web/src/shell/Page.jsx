@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). A full list over the map or over a stop.
+// A full list over the map or over a stop.
 // Props: none. Each page component gets `page` ({ name, id?, q? }); Page adds the
 // title and the site links. On a computer the column has its own Close.
 import { useEffect } from 'react'

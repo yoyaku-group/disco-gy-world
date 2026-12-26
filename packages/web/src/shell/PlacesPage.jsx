@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). "All places". Props: page. States: map not there yet, silent shop.
+// "All places". Props: page. States: map not there yet, silent shop.
 import { langOf, t, useLanguage } from '../lib/words'
 import PlaceRows from './PlaceRows'
 import useShopView from './useShopView'

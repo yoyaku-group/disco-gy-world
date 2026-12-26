@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). The controls of the lock screen, of the headphones and of
+// The controls of the lock screen, of the headphones and of
 // the car. A call pauses by itself: the browser pauses the <audio> element.
 
 const session = () => (typeof navigator !== 'undefined' ? navigator.mediaSession : undefined)

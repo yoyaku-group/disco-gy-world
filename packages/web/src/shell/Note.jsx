@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The one note on screen: note(text, { label, run }).
+// The one note on screen: note(text, { label, run }).
 // Props: none. States: none, note, note with a button. Leaves when the screen changes.
 import { useEffect } from 'react'
 import { clearNote, useNote } from '../lib/announce'

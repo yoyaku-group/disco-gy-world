@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The panel over the map, or the whole home without the map.
+// The panel over the map, or the whole home without the map.
 // Props: flat (no 3D: a page with the flat map), small (a very small window: no map).
 // States: view (Genres, Cities, Planet); shop on, silent, off or without a count;
 // after a first place, "Your walk"; map.json not loaded.
@@ -17,20 +17,29 @@ import { onward } from './actions'
 
 const TITLES = { genres: 'Tap a place. Hear it.', earth: 'Tap a city. Hear it.', planet: 'Tap a land. Hear it.' }
 
+const STOCK = 'A record on top means you can hear and buy right there. {n} records in stock today across the site.'
+
 const Said = ({ english, values }) => <span lang={langOf(english)}>{t(english, values)} </span>
 
 /** The sentence under "Each hill is a genre.": only what the shop has confirmed. */
 function ShopLine({ shop }) {
   if (shop.silent) return <Said english="The shop is not answering, so no prices right now. The music still plays." />
   if (shop.off) return <Said english="The bright ones have the most to hear." />
+  // The sentence keeps its room before the shop has answered: nothing moves under a finger.
+  if (!shop.known) {
+    return <span className="to-come" aria-hidden="true"><Said english={STOCK} values={{ n: count(1000) }} /></span>
+  }
   if (!shop.numbers || !shop.total) return null
   return (
     <Said
-      english="A record on top means you can hear and buy right there. {n} records in stock today across the site."
+      english={STOCK}
       values={{ n: count(shop.total) }}
     />
   )
 }
+
+/** The room of the button, before the map has said where to start. */
+const ToCome = () => <span className="btn btn-dark to-come" aria-hidden="true"><Icon name="play" />Start with Funk</span>
 
 function StartButton({ view }) {
   const map = useStore((s) => s.map)
@@ -41,7 +50,7 @@ function StartButton({ view }) {
   if (view === 'earth') {
     const stocked = cities?.cities.find((c) => c.genres.some((slug) => counts[slug] > 0))
     const first = findCity('berlin') ?? stocked ?? cities?.cities[0]
-    if (!first) return null
+    if (!first) return <ToCome />
     return (
       <button type="button" className="btn btn-dark" data-key="start" onClick={() => open({ kind: 'city', id: first.id }, { sound: true })}>
         <Icon name="play" />Start in {first.name}
@@ -50,7 +59,7 @@ function StartButton({ view }) {
   }
   const first = map && start(counts)
   const name = first && map.genres.find((g) => g.slug === first.slug)?.name
-  if (!name) return null
+  if (!name) return <ToCome />
   return (
     <button
       type="button"
@@ -107,7 +116,8 @@ export default function HomePanel({ flat = false, small = false }) {
   const view = useStore((s) => s.view)
   const stopped = useSceneStore((s) => s.status === 'stopped')
   const mapError = useStore((s) => s.mapError)
-  const walked = useStore((s) => s.trail.length > 0)
+  // One place opened by a link and nothing heard: the map still has to be explained.
+  const walked = useStore((s) => s.heard.length > 0 || s.trail.some((p) => p.id !== s.trail[0].id || p.kind !== s.trail[0].kind))
   const shop = useShopView()
   const { openPage, loadMap } = useStore.getState()
   const list = <button type="button" className="link" onClick={() => openPage({ name: 'places' })}>List of places</button>

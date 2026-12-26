@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The only writer of the address and of the history.
+// The only writer of the address and of the history.
 //
 // Addresses: view=earth|planet, genre=slug, city=id, record=SKU, year=, lat,lng,zoom
 // (Earth, after the visitor moved it), drift=1, #path=, #preview=KEY, #youtube-choice.
@@ -45,6 +45,7 @@ export function readAddress({ search = '', hash = '' } = {}) {
   const number = (name) => (params.has(name) && Number.isFinite(+params.get(name)) ? +params.get(name) : null)
   const fragment = (name) => (hash.startsWith(`#${name}=`) ? hash.slice(name.length + 2) : null)
   const [lat, lng, zoom, year] = ['lat', 'lng', 'zoom', 'year'].map(number)
+  const onEarth = lat !== null && lng !== null && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
   const view = params.get('view')
   return {
     view: view === 'earth' || view === 'planet' ? view : 'genres',
@@ -52,7 +53,7 @@ export function readAddress({ search = '', hash = '' } = {}) {
     city: params.get('city') || null,
     record: params.get('record') || null,
     year: year === null ? null : Math.round(year),
-    earth: lat !== null && lng !== null ? { lat, lng, zoom: zoom ?? 1 } : null,
+    earth: onEarth ? { lat, lng, zoom: Math.min(Math.max(zoom || 1, 0.2), 10) } : null,
     drift: params.get('drift') === '1',
     path: fragment('path'),
     preview: fragment('preview'),
@@ -178,6 +179,14 @@ export function startHistory(win = window) {
   }
 
   let alive = true
+  // A year the map has no word for is no year at all.
+  if (asked.year !== null) {
+    theMap().then(({ genres }) => {
+      const years = genres.map((g) => g.year)
+      const { year, setYear } = useStore.getState()
+      if (alive && year === asked.year && (year < Math.min(...years) || year > Math.max(...years))) setYear(null)
+    })
+  }
   if (!reloaded) {
     const at = useStore.getState().nav.n
     // The visitor who has already moved keeps where they are.
@@ -221,12 +230,22 @@ export function startHistory(win = window) {
     }
   }
   win.addEventListener('popstate', popped)
+  // An address of ours pasted over an open page changes only what follows the #.
+  const pasted = () => {
+    const { preview, path } = readAddress(location)
+    if (preview === null && path === null) return
+    if (preview !== null) useShopStore.getState().setPreview(decoded(preview))
+    write('replaceState') // the key leaves the address at once
+    if (path !== null) useStore.getState().openPage({ name: 'walk', id: 'path', q: path })
+  }
+  win.addEventListener('hashchange', pasted)
 
   return () => {
     alive = false
     drop()
     unfollow.forEach((stop) => stop())
     win.removeEventListener('popstate', popped)
+    win.removeEventListener('hashchange', pasted)
   }
 }
 

@@ -59,8 +59,11 @@ describe('where next', () => {
     const [walk] = data.details.walks
     useStore.setState({ walk: { id: walk.id, i: 0 } })
     expect(nextPlaces(meadow)[0]).toEqual({
-      kind: 'genre', id: walk.stops[1].genre, reason: `Stop 2 of ${walk.stops.length}, ${walk.title}`,
+      kind: 'genre', id: walk.stops[1].genre, reason: `Stop 2 of ${walk.stops.length}, ${walk.title}`, walk: { id: walk.id, i: 1 },
     })
+    // The walk goes on even where nothing is in stock, before the places that have some.
+    const other = nextPlaces(meadow).at(-1).id
+    expect(nextPlaces(meadow, { [other]: 3 }).map((r) => r.id).slice(0, 2)).toEqual([walk.stops[1].genre, other])
   })
 
   it('shows the note of a walk step between two places without a link', () => {
@@ -69,7 +72,7 @@ describe('where next', () => {
     const linked = ({ from, to }) => [here.genre, after.genre].includes(from) && [here.genre, after.genre].includes(to)
     useStore.setState({ walk: { id: walk.id, i: 0 }, map: { ...data.map, links: data.map.links.filter((l) => !linked(l)) } })
     expect(nextPlaces({ kind: 'genre', id: here.genre })[0]).toEqual({
-      kind: 'genre', id: after.genre, reason: `Stop 2 of ${walk.stops.length}, ${walk.title}: ${after.note}`,
+      kind: 'genre', id: after.genre, reason: `Stop 2 of ${walk.stops.length}, ${walk.title}: ${after.note}`, walk: { id: walk.id, i: 1 },
     })
     useStore.setState({ map: { ...data.map, links: [{ from: after.genre, to: here.genre, year: 2000 }] } })
     expect(nextPlaces({ kind: 'genre', id: here.genre })[0].reason).toBe(`Stop 2 of ${walk.stops.length}, ${walk.title}`)

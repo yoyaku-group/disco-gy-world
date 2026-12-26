@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). "Menu": walks, "Take me anywhere", listening, this site. The
+// "Menu": walks, "Take me anywhere", listening, this site. The
 // links of the site follow as rows (Page). Props: page. States: preview on, install
 // offered, computer (Keyboard).
 import useStore from '../stores/useStore'
@@ -28,7 +28,7 @@ export default function MenuPage() {
   const preview = useShopStore((s) => s.mode === 'preview')
   const offered = useInstall((s) => !!s.offer)
   const { layout } = useDevice()
-  const youtube = answer === 'yes' ? t('Allowed') : answer === 'no' ? t('Refused') : t('Not asked yet')
+  const youtube = answer === 'yes' ? 'Allowed' : answer === 'no' ? 'Refused' : 'Not asked yet'
 
   return (
     <div data-part="MenuPage">
@@ -48,7 +48,7 @@ export default function MenuPage() {
       </label>
       <ul className="rows">
         <Row label="Kept records" value={kept} onClick={() => openPage({ name: 'kept' })} />
-        <Row label="YouTube choice" value={youtube} onClick={() => usePlayerStore.getState().ask(null)} />
+        <Row label="YouTube choice" value={<span lang={langOf(youtube)}>{t(youtube)}</span>} onClick={() => usePlayerStore.getState().ask(null)} />
       </ul>
       <h2>This site</h2>
       <ul className="rows">

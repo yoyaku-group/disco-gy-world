@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The Planet view: one land per genre on one globe.
+// The Planet view: one land per genre on one globe.
 // A scene without React: lib/mapStage.js moves its camera and asks for each frame.
 import {
   DataTexture, FloatType, Mesh, NearestFilter, OrthographicCamera, PerspectiveCamera, PlaneGeometry,

@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). One track of our selection in a list.
+// One track of our selection in a list.
 // Props: track, stop (the place it belongs to). States: with or without video.
 import useStore from '../stores/useStore'
 import { city, place } from '../lib/mapData'

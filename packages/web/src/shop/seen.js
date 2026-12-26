@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). The records that have arrived during this visit, so that a list
+// The records that have arrived during this visit, so that a list
 // opened as a row does not ask for them again, and so that an id of the shop can be
 // turned into its reference.
 const bySku = new Map()

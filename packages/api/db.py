@@ -13,32 +13,6 @@ source is live.
 The database holds releases only. Genres and their links are read from the map
 files (map_data.py), and the styles of a release lead to genres through
 shop/style_map.json.
-
-Corpus note (2026-08-11) — correcting the note this docstring carried before.
-
-The 2026-08-06 note said the `mcp-discogs` corpus "does not exist". That was
-wrong, and it was wrong twice over: a second session reached the same conclusion
-from a different direction five days later. Both were measurement errors worth
-naming, because they share a shape.
-
-  - The first queried the Docker container `yoyaku-mcp-postgres` — database
-    `yoyaku_knowledge`, 7.8 MB, tables autonomous_actions / incident_history /
-    learned_patterns. That is MCP operations telemetry. The container name is a
-    near-perfect decoy for the thing it is not.
-  - The second read an empty `docker compose ps` in /opt/mcp-discogs as "the
-    database is down", and 404s on `/health` and `/search` as "the routes are
-    dead". The service does not run in Docker (that compose file is vestigial),
-    and the routes are `/healthz` and `/mcp/*`.
-
-Measured 2026-08-11: a native PostgreSQL 18 on localhost:5432, database `mcp`,
-73 GB, 15,080,106 rows in `releases`. The corpus is real.
-
-It is also not the corpus this application needs. `releases` is an identity
-table — `year` is NULL on every row sampled and `data` is `{}` — built so
-`/mcp/resolve/catno` can turn a catalogue number into a release id. A timeline
-cannot be drawn from it. `masters` can: 1,012,900 rows, 94% with a year, 98%
-with YouTube videos. That is the source `build_db.py --source postgres` reads,
-and `data/discoworld.db` now carries 954,703 releases built from it.
 """
 
 import json
@@ -61,11 +35,6 @@ _SCHEMA_PATH = _ROOT / "packages" / "pipeline" / "db_schema.sql"
 # Schema is inlined because packages/pipeline is not deployed — the server has
 # only packages/api and packages/web. db_schema.sql is read in preference when a
 # checkout has it; keep the two in sync.
-#
-# It was also, until 2026-08-06, untracked: a `**/*.sql` rule in the user's
-# global gitignore had kept it out of every commit since the repo was created.
-# So a fresh clone could not run build_db.py, which is the structural reason no
-# deploy ever carried a corpus and every DB route 503'd. It is force-added now.
 _SCHEMA_FALLBACK = """
 CREATE TABLE IF NOT EXISTS style_cooccurrence (
     style_a TEXT NOT NULL, style_b TEXT NOT NULL, count INTEGER NOT NULL,

@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The hills of the Genres view (DESIGN.md section 6): all of them
+// The hills of the Genres view: all of them
 // in one instanced mesh, the terraces and their contour lines computed in its shader;
 // one mesh of shadows and one of record holes beside it, and the land under them.
 import {

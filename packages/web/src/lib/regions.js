@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). Where names may stand in the Genres view. A hill on screen is
+// Where names may stand in the Genres view. A hill on screen is
 // { family, x, y, r }: the middle of its drawing and how far it reaches, in pixels.
 
 // Math.sqrt: these run for every name of every picture, and Math.hypot is much slower.

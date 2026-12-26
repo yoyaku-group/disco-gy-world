@@ -46,7 +46,7 @@
     "fr": "https://www.youtube.com/t/terms?hl=fr&gl=FR"
    },
    "google_privacy": {
-    "en": "https://policies.google.com/privacy?hl=fr",
+    "en": "https://policies.google.com/privacy",
     "fr": "https://policies.google.com/privacy?hl=fr"
    },
    "privacy": {
@@ -355,6 +355,16 @@
    "fr": "Il est parti pendant votre visite. Rien n’a été envoyé."
   },
   {
+   "id": "buy.gone.text.again",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "It went while you were here. Nothing was sent this time.",
+   "fr": "Il est parti pendant votre visite. Rien n’a été envoyé cette fois."
+  },
+  {
    "id": "buy.unavailable.title",
    "where": "buy",
    "why": "law",
@@ -373,6 +383,16 @@
    ],
    "en": "Nothing was sent.",
    "fr": "Rien n’a été envoyé."
+  },
+  {
+   "id": "buy.unavailable.text.again",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Nothing was sent this time.",
+   "fr": "Rien n’a été envoyé cette fois."
   },
   {
    "id": "buy.changed.title",
@@ -395,6 +415,16 @@
    "fr": "{new} au lieu de {old}. Rien n’a encore été envoyé."
   },
   {
+   "id": "buy.changed.text.again",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{new} instead of {old}. Nothing was sent this time.",
+   "fr": "{new} au lieu de {old}. Rien n’a été envoyé cette fois."
+  },
+  {
    "id": "buy.failed.title",
    "where": "buy",
    "why": "wise",
@@ -413,6 +443,16 @@
    ],
    "en": "Nothing was sent. The price comes back here as soon as it does.",
    "fr": "Rien n’a été envoyé. Le prix reviendra ici dès qu’elle répondra."
+  },
+  {
+   "id": "buy.failed.text.again",
+   "where": "buy",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Nothing was sent this time. The price comes back here as soon as it does.",
+   "fr": "Rien n’a été envoyé cette fois. Le prix reviendra ici dès qu’elle répondra."
   },
   {
    "id": "buy.full.title",
@@ -650,17 +690,6 @@
    ],
    "en": "Not available",
    "fr": "Pas disponible"
-  },
-  {
-   "id": "state.never",
-   "where": "state",
-   "why": "law",
-   "source": [
-    "design"
-   ],
-   "en": "Not sold here",
-   "fr": "YOYAKU ne vend pas ce disque",
-   "note": "Not a state that will pass: the shop does not carry this record. \"Pas en vente\" is kept for state.not_on_sale."
   },
   {
    "id": "state.never.text",
@@ -921,6 +950,16 @@
    ],
    "en": "As a list, by date or price",
    "fr": "En liste, par date ou par prix"
+  },
+  {
+   "id": "list.unplaced.one",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "1 more record has no hill yet. Find it under Newest or in Search.",
+   "fr": "1 autre disque n’a pas encore de colline. Vous le trouverez dans « Récents » ou par la recherche."
   },
   {
    "id": "list.unplaced",
@@ -1497,6 +1536,16 @@
    "fr": "{title} est maintenant à {new}. Il était à {old}. Rien n’a encore été envoyé."
   },
   {
+   "id": "basket.changed.again",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{title} is now {new}. It was {old}. Nothing was sent this time.",
+   "fr": "{title} est maintenant à {new}. Il était à {old}. Rien n’a été envoyé cette fois."
+  },
+  {
    "id": "basket.changed.spoken",
    "where": "basket",
    "why": "wise",
@@ -1961,8 +2010,8 @@
    "source": [
     "design"
    ],
-   "en": "1 track on YouTube, not sold here",
-   "fr": "1 morceau sur YouTube, non vendu ici"
+   "en": "1 track to hear on YouTube",
+   "fr": "1 morceau à écouter sur YouTube"
   },
   {
    "id": "youtube.hear.many",
@@ -1971,8 +2020,8 @@
    "source": [
     "design"
    ],
-   "en": "{n} tracks on YouTube, not sold here",
-   "fr": "{n} morceaux sur YouTube, non vendus ici"
+   "en": "{n} tracks to hear on YouTube",
+   "fr": "{n} morceaux à écouter sur YouTube"
   },
   {
    "id": "youtube.none",

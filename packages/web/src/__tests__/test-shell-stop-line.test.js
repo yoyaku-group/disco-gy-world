@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The line under the name of a place (DESIGN.md section 3).
+// The line under the name of a place.
 import { beforeAll, describe, expect, it } from 'vitest'
 import stopLine from '../shell/stopLine'
 import useStore from '../stores/useStore'
@@ -19,6 +19,8 @@ describe('the line of a stop', () => {
     expect(at({})).toBe('Record 1 of 9 in stock')
     expect(at({ record: row[2], index: 2 })).toBe('Record 2 of 9 in stock')
     expect(at({ total: undefined })).toBe('Record 1 of 2 in stock')
+    // One of them has just sold: the total of the list was read before.
+    expect(at({ record: row[2], index: 2, offers: { A: { state: 'sold_out' } } })).toBe('Record 1 of 8 in stock')
   })
 
   it('says why a record cannot be bought, from the latest offer first', () => {

@@ -7,9 +7,9 @@ import BasketPage from '../shop/BasketPage'
 import PriceTag from '../shop/PriceTag'
 import RecordDock from '../shop/RecordDock'
 import { viewOf } from '../shop/offer'
-import { answers, heardFirst, inTurn } from '../shop/records'
+import { heardFirst, inTurn } from '../shop/records'
 import { forgetSeen, seen } from '../shop/seen'
-import { sentWords } from '../shop/sentWords'
+import Sent from '../shop/Sent'
 import { record } from './fixtures'
 
 const eur = (amount_minor) => ({ amount_minor, currency: 'EUR' })
@@ -72,6 +72,16 @@ describe('the dock of a record', () => {
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
+  it('forgets that the price has changed once it is the old one again', () => {
+    render(<RecordDock record={record(1)} />)
+    set({ notice: { kind: 'price', sku: 'ZZT001', was: eur(1000) }, offers: { ZZT001: { state: 'buy', price: eur(1200) } } })
+    expect(dock()).toHaveTextContent('€12.00 instead of €10.00. Nothing was sent yet.')
+    set({ sent: [{ id: 1001, at: new Date().toISOString() }] })
+    expect(dock()).toHaveTextContent('€12.00 instead of €10.00. Nothing was sent this time.')
+    set({ offers: { ZZT001: { state: 'buy', price: eur(1000) } } })
+    expect(dock()).not.toHaveTextContent('instead of')
+  })
+
   it('shows nothing about price before the first answer', () => {
     useShopStore.setState({ ready: false, mode: 'off', shopMode: 'off' })
     render(<RecordDock record={record(1)} />)
@@ -87,25 +97,41 @@ describe('the basket page', () => {
     forgetSeen()
   })
 
-  it('sends nothing at a price it did not show, even before the shop has answered', async () => {
+  it('says no price and sends nothing until the shop has answered, then only at the price shown', async () => {
     // The list of the shop says €10.00; the line was kept when the record cost €12.00.
     seen([record(1)])
     const line = { ...record(1), price: eur(1200) }
     localStorage.setItem(BASKET_KEY, JSON.stringify([line]))
     useShopStore.setState({ basket: [line] })
-    const answer = { outcome: 'answer', data: { mode: 'on', handoff: 'https://shop.invalid/?world_add=', items: [
-      { id: 1001, sku: 'ZZT001', state: 'buy', price: eur(1200), reason: null },
-    ] } }
-    // The check made on opening is still on its way when the button is pressed.
-    vi.spyOn(shopApi, 'live').mockImplementationOnce(() => new Promise(() => {})).mockResolvedValue(answer)
+    const answer = (price) => ({ outcome: 'answer', data: { mode: 'on', handoff: 'https://shop.invalid/?world_add=', items: [
+      { id: 1001, sku: 'ZZT001', state: 'buy', price: eur(price), reason: null },
+    ] } })
+    let open
+    vi.spyOn(shopApi, 'live').mockImplementationOnce(() => new Promise((done) => { open = done })).mockResolvedValue(answer(1500))
     const assign = vi.fn()
     vi.stubGlobal('location', { ...window.location, assign })
     render(<BasketPage />)
-    const buy = await screen.findByRole('button', { name: /^Buy at €10\.00/ })
-    await act(async () => buy.click())
-    expect(assign).not.toHaveBeenCalled()
-    await act(async () => screen.getByRole('button', { name: /^Buy 1 record/ }).click())
+    expect(screen.getByRole('button', { name: /^Checking stock/ })).toHaveAttribute('aria-disabled', 'true')
+    expect(document.body).not.toHaveTextContent(/€1\d\.00/)
+    await act(async () => screen.getByRole('button', { name: /^Checking stock/ }).click())
+    expect(shopApi.live).toHaveBeenCalledTimes(1)
+    await act(async () => open(answer(1300)))
+    await act(async () => screen.getByRole('button', { name: /^Buy at €13\.00/ }).click())
+    expect(assign).not.toHaveBeenCalled() // it costs €15.00 by now
+    await act(async () => screen.getByRole('button', { name: /^Buy at €15\.00/ }).click())
     expect(assign).toHaveBeenCalledWith('https://shop.invalid/?world_add=1001')
+  })
+
+  it('does not say that nothing was sent about a record that was', async () => {
+    const line = { ...record(1), price: eur(1000) }
+    useShopStore.setState({
+      basket: [line], sent: [{ id: 1001, at: new Date().toISOString() }],
+      offers: { ZZT001: { state: 'buy', price: eur(1200), reason: null, at: Date.now() } },
+    })
+    vi.spyOn(shopApi, 'live').mockImplementation(() => new Promise(() => {}))
+    render(<BasketPage />)
+    expect(document.body).toHaveTextContent('Record 1 is now €12.00. It was €10.00. Nothing was sent this time.')
+    expect(document.body).not.toHaveTextContent('Nothing was sent yet')
   })
 })
 
@@ -120,6 +146,11 @@ describe('lists', () => {
     set({ health: 'silent' }) // nothing can be known: what is kept
     expect(container).toHaveTextContent('2, 2 records')
     set({ health: 'ok', mode: 'off' })
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('says nothing of a record kept on this device before the shop has', () => {
+    const { container } = render(<PriceTag record={record(1, { state: null, price: null })} />)
     expect(container).toBeEmptyDOMElement()
   })
 
@@ -139,16 +170,12 @@ describe('lists', () => {
     expect(inTurn([a, b]).map((r) => r.id - 1000)).toEqual([1, 2, 6, 3, 7, 4, 8, 5])
   })
 
-  it('matches names whatever the accents, spaces, hyphens and apostrophes', () => {
-    expect(answers('Björn Åkerfält', 'bjorn')).toBe(true)
-    expect(answers('Deep House', 'deephouse')).toBe(true)
-    expect(answers('Moodymann', 'moodymann mahogany')).toBe(true)
-    expect(answers('Nora Plume', 'oskar')).toBe(false)
-  })
-
   it('says the time on the day of sending, then the date', () => {
     const at = new Date(2026, 11, 24, 14, 5).toISOString()
-    expect(sentWords(at, new Date(2026, 11, 24, 23, 0))).toBe('Sent to yoyaku.io at 14:05.')
-    expect(sentWords(at, new Date(2026, 11, 25, 0, 1))).toBe('Sent to yoyaku.io on 24 December.')
+    vi.useFakeTimers({ now: new Date(2026, 11, 24, 23, 0) })
+    expect(render(<Sent at={at} />).container.textContent).toBe('Sent to yoyaku.io at 14:05.')
+    vi.setSystemTime(new Date(2026, 11, 25, 0, 1))
+    expect(render(<Sent at={at} />).container.textContent).toBe('Sent to yoyaku.io on 24 December.')
+    vi.useRealTimers()
   })
 })

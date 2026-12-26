@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). The round button of the dock.
+// The round button of the dock.
 // Props: record or track (the one in front; neither on the end card).
 // States: play, pause, loading, "Tap to play", cannot act (aria-disabled).
 import usePlayerStore from '../stores/usePlayerStore'

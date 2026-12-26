@@ -1,7 +1,9 @@
-// Owner: lot 1 (shell). The map, version 2: map.json, genres.json, cities.json.
+// The map, version 2: map.json, genres.json, cities.json.
 // The data lives in useStore; these functions read it. Only places with records count
 // as "with stock": `counts` is { slug: number of records that can be bought now }.
+import fetchTwice from './fetchTwice'
 import useStore from '../stores/useStore'
+import { resolveWalk } from '../panels/walks'
 import { t } from './words'
 
 const BUILD = typeof __BUILD__ === 'undefined' ? 'dev' : __BUILD__ // eslint-disable-line no-undef
@@ -17,7 +19,7 @@ async function read(name) {
   const given = new AbortController()
   const timer = setTimeout(() => given.abort(), GIVE_UP)
   try {
-    const response = await fetch(dataUrl(name), { signal: given.signal })
+    const response = await fetchTwice(dataUrl(name), { signal: given.signal })
     if (!response.ok) throw new Error(`${name}.json: ${response.status}`)
     return await response.json()
   } finally {
@@ -121,30 +123,35 @@ function fromRecords(stop, counts) {
   return fullest ? [...own, { kind: 'genre', id: fullest, reason: t('The fullest hill today') }] : own
 }
 
-/** Where to go from a stop: [{ kind: 'genre'|'city', id, reason }], places with stock first. */
+/**
+ * Where to go from a stop: [{ kind: 'genre'|'city', id, reason, walk }]. On a walk its
+ * next stop comes first, with the `walk` that goes on; then the places with stock.
+ */
 export function nextPlaces(stop, counts = {}) {
-  const { walk, details: all } = useStore.getState()
+  const { walk, details: all, map, cities: ours } = useStore.getState()
   const rows = stop.kind === 'genre' ? fromGenre(stop)
     : stop.kind === 'city' ? fromCity(stop)
       : fromRecords(stop, counts)
-  const stops = walk && all?.walks?.find((w) => w.id === walk.id)
-  const after = stops?.stops[walk.i + 1]
-  if (after) {
-    const step = t('Stop {i} of {n}, {walk}', { i: walk.i + 2, n: stops.stops.length, walk: stops.title })
+  const seen = new Set([`${stop.kind}:${stop.id}`])
+  const known = ({ kind, id }) => (kind === 'city' ? city(id) : place(id))
+    && !seen.has(`${kind}:${id}`) && seen.add(`${kind}:${id}`)
+
+  const walked = walk && resolveWalk({ id: walk.id }, { details: all, map, cities: ours })
+  const after = walked?.stops[walk.i + 1]
+  const first = []
+  if (after && known(after)) {
+    const step = t('Stop {i} of {n}, {walk}', { i: walk.i + 2, n: walked.stops.length, walk: walked.title ?? 'A shared walk' })
     // Between two steps without a link the map has no reason to give: the note of the step says why.
-    const pair = [stops.stops[walk.i].genre, after.genre]
-    const linked = useStore.getState().map?.links.some(({ from, to }) => pair.includes(from) && pair.includes(to))
-    rows.unshift({
-      kind: 'genre',
-      id: after.genre,
+    const pair = [walked.stops[walk.i].id, after.id]
+    const linked = map.links.some(({ from, to }) => pair.includes(from) && pair.includes(to))
+    first.push({
+      kind: after.kind,
+      id: after.id,
       reason: linked || !after.note ? step : `${step}: ${after.note}`,
+      walk: { id: walk.id, i: walk.i + 1 },
     })
   }
-  const seen = new Set([`${stop.kind}:${stop.id}`])
-  return rows
-    .filter(({ kind, id }) => (kind === 'city' ? city(id) : place(id))
-      && !seen.has(`${kind}:${id}`) && seen.add(`${kind}:${id}`))
-    .sort((a, b) => (stockOf(b, counts) > 0) - (stockOf(a, counts) > 0))
+  return [...first, ...rows.filter(known).sort((a, b) => (stockOf(b, counts) > 0) - (stockOf(a, counts) > 0))]
 }
 
 const onSphere = (a, b) => {

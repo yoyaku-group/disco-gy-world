@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). One record of a list, everywhere.
+// One record of a list, everywhere.
 // Props: record, list (the records around it: opening keeps the list as the row).
 // States: buy with price, other states in short words, silent, sold.
 import Cover from './Cover'

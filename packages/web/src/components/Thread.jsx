@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The way walked (solid), the next stops (dashed), the routes
+// The way walked (solid), the next stops (dashed), the routes
 // of a city, the ring around the open place, and what aims at the middle for the keys.
 
 /**

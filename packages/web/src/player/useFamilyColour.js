@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). The colour of the family a track of our selection belongs to.
+// The colour of the family a track of our selection belongs to.
 import useStore from '../stores/useStore'
 import { genreOf } from './tracks'
 

@@ -86,7 +86,7 @@ describe('where next', () => {
     useStore.setState({ map: null, loadMap })
     vi.useFakeTimers()
     render(<WhereNext stop={stopAt('genre', 'meadow')} />)
-    expect(screen.getByRole('status').textContent).toBe('Loading')
+    expect(document.querySelector('.where-next [role="status"]').textContent).toBe('Loading')
     act(() => vi.advanceTimersByTime(6000))
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(loadMap).toHaveBeenCalledTimes(2)

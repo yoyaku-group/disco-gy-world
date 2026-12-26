@@ -1,16 +1,9 @@
-/* Owner: lot 1 (shell). Fonts, reset, the shared controls and the layout frame.
+/* Fonts, reset, the shared controls and the layout frame.
    The fonts are served by the site: no visit asks another host for them. */
 @font-face {
   font-family: 'Space Grotesk';
   src: url('/fonts/SpaceGrotesk-Variable.woff2') format('woff2');
   font-weight: 300 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'JetBrains Mono';
-  src: url('/fonts/JetBrainsMono-Variable.woff2') format('woff2');
-  font-weight: 100 800;
   font-display: swap;
 }
 
@@ -35,6 +28,7 @@ a { color: inherit; }
 ul, ol { list-style: none; }
 img { display: block; max-width: 100%; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+[data-quiet]:focus-visible { outline: none; }
 h1:focus, h2:focus, h3:focus, main:focus, [role='region']:focus:not(:focus-visible) { outline: none; }
 
 /* Shared controls: every lot uses these classes and leaves them as they are. */
@@ -63,7 +57,7 @@ h1:focus, h2:focus, h3:focus, main:focus, [role='region']:focus:not(:focus-visib
 
 /* Frame: top bar, content, bottom bar, over the map. A strip or a bar is a row, never a layer. */
 #root { min-height: 100dvh; }
-.app { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); height: 100dvh; overflow: hidden; }
+.app { container: app / inline-size; position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); height: 100dvh; overflow: hidden; }
 .app-map { position: absolute; inset: 0; z-index: 0; }
 .app-map > * { width: 100%; height: 100%; }
 .app-top { grid-area: 1 / 1; z-index: 3; min-width: 0; padding: var(--st) var(--sr) 0 var(--sl); pointer-events: none; }

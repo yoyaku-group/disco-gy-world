@@ -1,5 +1,5 @@
 // What typed words find among places, names and the tracks of our selection
-// (DESIGN.md section 3, "What matches"). The family search of the former tests is
+//. The family search of the former tests is
 // gone with it: a family name is not a place.
 import { describe, expect, it } from 'vitest'
 import { findNames, findPlaces, findTracks, norm, scoreName } from '../utils/vibeSearch'

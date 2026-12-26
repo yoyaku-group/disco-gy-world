@@ -192,11 +192,11 @@ test('the first row of site links keeps the language on a 375 wide phone', async
 test.describe('in French', () => {
   test.use({ locale: 'fr-FR' })
 
-  test('the site links stand in the order of the French page', async ({ page }) => {
+  test('the site links stand in the same order, the language in the same place', async ({ page }) => {
     await size(page, 390, 844)
     await page.goto('/')
     await expect(part(page, 'HomePanel').locator('[data-part="SiteLinks"] > *'))
-      .toHaveText(['Mentions légales', 'Confidentialité', 'Credits', 'Source code', 'Licences', 'English', 'Choix YouTube'])
+      .toHaveText(['Mentions légales', 'Confidentialité', 'Credits', 'Source code', 'English', 'Licences', 'Choix YouTube'])
   })
 
   test('the way back and the way to all records are said in French', async ({ page }) => {

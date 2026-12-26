@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The switch "Genres" "Cities" "Planet" and the zoom buttons.
+// The switch "Genres" "Cities" "Planet" and the zoom buttons.
 // Props: zoomOnly (a computer, beside an open place or a page). States: the current view.
 import useSceneStore from '../stores/useSceneStore'
 import ViewSwitch from '../components/ViewSwitch'

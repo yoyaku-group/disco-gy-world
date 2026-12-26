@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). False while the device says it has no network.
+// False while the device says it has no network.
 import { useSyncExternalStore } from 'react'
 
 const follow = (changed) => {

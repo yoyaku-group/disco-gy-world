@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The languages of the page: every sentence about buying or the
+// The languages of the page: every sentence about buying or the
 // YouTube choice also exists in French, in purchase.fr.json. The English sentence,
 // whole, is the key. A component that calls t() also calls useLanguage(), so that it
 // is drawn again when the visitor changes language. No component holds French itself.
@@ -49,8 +49,15 @@ export function amount(price) {
     .format(price.amount_minor / 100))
 }
 
+// Kept: a new one for each hill is the dearest part of a frame of the map.
+const formats = new Map()
+
 /** A number of records or places: "2,113" or "2 113". */
-export const count = (n) => spaced(new Intl.NumberFormat(locale()).format(n))
+export const count = (n) => {
+  const wanted = locale()
+  if (!formats.has(wanted)) formats.set(wanted, new Intl.NumberFormat(wanted))
+  return spaced(formats.get(wanted).format(n))
+}
 
 /** "14:05", for {time}. */
 export const time = (at) => new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
@@ -66,10 +73,18 @@ const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, name) => {
   return name === 'delivery' ? amount(DELIVERY) : all
 })
 
+const given = new Set() // the French sentences of this visit, as they were shown
+
 /** The sentence in the language of the page; English when there is no French for it. */
 export function t(english, values = {}) {
-  return fill(plain(french(english) ?? english), values)
+  const translated = french(english)
+  const text = fill(plain(translated ?? english), values)
+  if (translated) given.add(text)
+  return text
 }
+
+/** The language of a sentence that t() gave: for what is read aloud, which has no element of its own. */
+export const languageOf = (text) => (given.has(text) ? 'fr' : 'en')
 
 /** 'fr' when t(english) answers in French: put it as lang= on the element that shows it. */
 export const langOf = (english) => (french(english) ? 'fr' : undefined)

@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The map without 3D: one drawing from map.json, a dot per genre
+// The map without 3D: one drawing from map.json, a dot per genre
 // and the family names; a tap on a family goes to its list.
 // Props: still (a picture only: beside an open place or page on a computer). States: map
 // not there yet. A name that would cover another is not drawn: its family is still in

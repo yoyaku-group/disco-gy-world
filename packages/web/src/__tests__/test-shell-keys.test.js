@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The keys, and the switch that turns the single characters off.
+// The keys, and the switch that turns the single characters off.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { onKey, setKeys } from '../shell/useKeys'
 import useStore from '../stores/useStore'

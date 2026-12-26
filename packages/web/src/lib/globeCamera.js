@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). What the Earth and the planet share: a camera around a globe.
+// What the Earth and the planet share: a camera around a globe.
 import { GLOBE_FOV, clamp, globeCamera, panGlobe, unit } from './mapMath'
 
 /** Points the camera so that the drawing agrees with projectGlobe(). */

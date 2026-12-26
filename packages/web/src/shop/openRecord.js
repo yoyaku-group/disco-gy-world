@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). Opening a record from a list: the list it came from becomes the
+// Opening a record from a list: the list it came from becomes the
 // row, without sound.
 import useStore from '../stores/useStore'
 import { t } from '../lib/words'

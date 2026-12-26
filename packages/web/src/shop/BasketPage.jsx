@@ -1,12 +1,12 @@
-// Owner: lot 2 (shop). "Basket": live check on opening and before leaving.
+// "Basket": live check on opening and before leaving.
 // Props: page. States: empty, lines, gone, price changed, silent, sent before,
 // taken out (Undo).
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import useStore from '../stores/useStore'
 import useStickyRoom from '../hooks/useStickyRoom'
-import useShopStore, { watch } from '../stores/useShopStore'
+import useShopStore, { differs, watch } from '../stores/useShopStore'
 import { announce } from '../lib/announce'
-import { amount, count, t, useLanguage } from '../lib/words'
+import { amount, count, langOf, t, useLanguage } from '../lib/words'
 import Cover from './Cover'
 import { Cross } from './icons'
 import { viewOf, who, wordOf } from './offer'
@@ -14,12 +14,16 @@ import { openRecord } from './openRecord'
 import PriceLine from './PriceLine'
 import { Say } from './RecordDock'
 import { useStopRecords } from './records'
-import { sentWords } from './sentWords'
+import Sent from './Sent'
 
-const differs = (a, b) => !!a && !!b && a.amount_minor !== b.amount_minor
+const FRESH = 60_000 // an answer younger than this, when the basket opens, still counts
 
-/** Every line with its record (when it can be had), and what may be said about it. */
+/**
+ * Every line with its record (when it can be had), and what may be said about it: only
+ * what the shop has just said, never the price a line was kept with, nor that of a list.
+ */
 function useLines() {
+  const [since] = useState(() => Date.now() - FRESH)
   const basket = useShopStore((s) => s.basket)
   const sent = useShopStore((s) => s.sent)
   const offers = useShopStore((s) => s.offers)
@@ -36,12 +40,12 @@ function useLines() {
   const { records } = useStopRecords(stop)
   return basket.map((line) => {
     const record = records.find((r) => r.sku === line.sku)
-    const known = record ?? { sku: line.sku, state: 'buy', price: line.price }
+    const heard = offers[line.sku]?.at >= since ? offers[line.sku] : null
     return {
       line,
       record,
       records,
-      view: viewOf(known, { offers, health, mode, ready, failed }),
+      view: viewOf({ sku: line.sku, ...heard }, { offers: {}, health, mode, ready, failed }),
       sent: sent.find((s) => s.id === line.id)?.at,
     }
   })
@@ -73,11 +77,11 @@ function Line({ item, silent }) {
         {out
           ? (
             <small className="out">
-              {sent && <span className="snt">{sentWords(sent)} </span>}
-              {t('{state}, not in your total', { state: wordOf(view) })}
+              {sent && <span className="snt"><Sent at={sent} /> </span>}
+              <Say english="{state}, not in your total" values={{ state: wordOf(view) }} />
             </small>
           )
-          : <small className={sent ? 'snt' : undefined}>{sent ? sentWords(sent) : [record?.labels?.[0], record?.format].filter(Boolean).join(' · ')}</small>}
+          : <small className={sent ? 'snt' : undefined}>{sent ? <Sent at={sent} /> : [record?.labels?.[0], record?.format].filter(Boolean).join(' · ')}</small>}
         {view.kind === 'buy' && <em className="tag">{amount(view.price)}</em>}
       </span>
     </>
@@ -87,7 +91,7 @@ function Line({ item, silent }) {
       {record
         ? <button type="button" className="line-open" onClick={() => openRecord(record, records)}>{words}</button>
         : <div className="line-open">{words}</div>}
-      <button type="button" className="line-x" aria-label={t('Remove {title}', { title: line.title })} onClick={() => useShopStore.getState().remove(line.sku)}>
+      <button type="button" className="line-x" lang={langOf('Remove {title}')} aria-label={t('Remove {title}', { title: line.title })} onClick={() => useShopStore.getState().remove(line.sku)}>
         <Cross />
       </button>
     </li>
@@ -174,6 +178,7 @@ export default function BasketPage() {
   const off = useShopStore((s) => s.health === 'ok' && s.ready && s.mode === 'off')
   const checking = useShopStore((s) => s.checking && s.target === 'basket')
   const slow = useShopStore((s) => s.slow)
+  const refused = useShopStore((s) => s.notice?.kind === 'changed')
   useOpeningCheck(lines.map((l) => l.line.id))
 
   const root = useRef(null)
@@ -191,6 +196,7 @@ export default function BasketPage() {
   const toBuy = lines.filter((l) => l.view.kind === 'buy')
   const gone = silent || off ? [] : lines.filter((l) => !l.sent && !['buy', 'wait'].includes(l.view.kind))
   const sent = lines.filter((l) => l.sent)
+  const waits = lines.some((l) => l.view.kind === 'wait')
   const changed = toBuy.filter((l) => differs(l.view.price, l.line.price))
   const total = toBuy.length && {
     amount_minor: toBuy.reduce((sum, l) => sum + l.view.price.amount_minor, 0),
@@ -219,21 +225,21 @@ export default function BasketPage() {
         <Say as="b" english="Listening here" /> <Say as="small" english="Price and stock are on yoyaku.io" />
       </p>
     )
-  } else if (total) {
+  } else if (total || waits) {
     const n = toBuy.length
-    const label = checking ? (slow ? 'Still checking' : 'Checking stock')
+    const label = waits || checking ? (slow ? 'Still checking' : 'Checking stock')
       : changed.length ? 'Buy at {price}' : n === 1 ? 'Buy 1 record' : 'Buy {n} records'
     foot = (
       <>
         <div className="cost">
-          <b className="price">{amount(total)}</b>
+          <b className="price">{waits ? '\u00a0' : amount(total)}</b>
           <div className="fines">
             <PriceLine />
             <Abroad className="abroad-foot" />
           </div>
         </div>
-        <button type="button" className="btn btn-way buy wide" aria-disabled={checking || undefined} onClick={buy}>
-          <Say as="b" english={label} values={{ price: amount(total), n: count(n) }} />
+        <button type="button" className="btn btn-way buy wide" aria-disabled={waits || checking || undefined} onClick={waits ? undefined : buy}>
+          <Say as="b" english={label} values={{ price: total ? amount(total) : '', n: count(n) }} />
           <Say as="small" english="You pay on yoyaku.io" />
         </button>
       </>
@@ -245,18 +251,21 @@ export default function BasketPage() {
       <div className="basket-body">
         {lines.length > 0 && <Say as="p" className="sub" english="One tap takes it all to yoyaku.io" />}
         {silent && lines.length > 0 && <Say as="p" className="notice warn" role="alert" english="The shop is not answering. Your basket is kept on this device." />}
-        <GoneNotice lines={gone} stay={toBuy.length} />
+        {!waits && <GoneNotice lines={gone} stay={toBuy.length} />}
         {above}
         {changed.map((l) => (
-          <p className="notice warn" role="alert" key={l.line.id}>
+          <p className="notice warn" role="alert" key={l.line.id} lang={langOf('{title} is now {new}. It was {old}. Nothing was sent yet.')}>
             {(() => {
-              const [before, after] = t('{title} is now {new}. It was {old}. Nothing was sent yet.', {
-                new: amount(l.view.price), old: amount(l.line.price),
-              }).split('{title}')
+              const values = { new: amount(l.view.price), old: amount(l.line.price) }
+              const [before, after] = (l.sent
+                ? t('{title} is now {new}. It was {old}. Nothing was sent this time.', values)
+                : t('{title} is now {new}. It was {old}. Nothing was sent yet.', values)).split('{title}')
               return <Fragment>{before}<b>{l.line.title}</b>{after}</Fragment>
             })()}
           </p>
         ))}
+        {/* The tap sent nothing, and no notice above says why: a line came back, or went after it was sent. */}
+        {refused && !changed.length && !gone.length && <Say as="p" className="notice warn" english="Your basket has changed" />}
         {list.length > 0 && <ul className="lines">{list}</ul>}
         {lines.length > 0 && (
           <>

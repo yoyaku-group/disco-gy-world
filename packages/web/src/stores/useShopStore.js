@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). What can be bought right now, the basket, and the way to yoyaku.io.
+// What can be bought right now, the basket, and the way to yoyaku.io.
 //
 // Read `health` before `mode`. Silent starts when the live check gets no answer and ends
 // only when the live check answers again; an old catalogue ('stale') ends when status
@@ -7,6 +7,7 @@
 import { create } from 'zustand'
 import { shopApi } from '../lib/shopApi'
 import { announce } from '../lib/announce'
+import { readList, writeList } from '../lib/device'
 import { pulse } from '../lib/pulse'
 import { t } from '../lib/words'
 import useStore from './useStore'
@@ -24,38 +25,26 @@ const RETRY = [15_000, 30_000, 60_000]
 const PER_CHECK = 20
 const STILL = 2500 // "Still checking"
 const LEAVING = 15_000 // the order form did not come: the button is given back
+const PENDING = 60_000 // it may still come for so long after that
 
 // ---- the two lists kept on this device. Read again before every write: another tab
-// may have changed them. Damaged content counts as empty.
-const memory = {} // for a browser that refuses to store
-
-function readList(key, valid) {
-  let text
-  try { text = localStorage.getItem(key) } catch { return memory[key] ?? [] }
-  try {
-    const list = JSON.parse(text)
-    return Array.isArray(list) ? list.filter(valid) : []
-  } catch {
-    return []
-  }
-}
-
-function writeList(key, list) {
-  memory[key] = list
-  try { localStorage.setItem(key, JSON.stringify(list)) } catch { /* for this page only */ }
-  return list
-}
-
+// may have changed them.
 const isLine = (l) => Number.isInteger(l?.id) && typeof l.sku === 'string'
   && typeof l.title === 'string' && Array.isArray(l.artists)
 const isSent = (s) => Number.isInteger(s?.id) && Date.now() - Date.parse(s.at) < SENT_FOR
 
+const isPrice = (p) => Number.isInteger(p?.amount_minor) && /^[A-Z]{3}$/.test(p.currency)
+
 const readBasket = () => {
-  const lines = readList(BASKET_KEY, isLine).slice(0, MOST)
+  const lines = readList(BASKET_KEY, isLine)
+    .filter((l, i, all) => all.findIndex((x) => x.id === l.id) === i).slice(0, MOST)
+    .map((l) => (isPrice(l.price) ? l : { ...l, price: null }))
   seen(lines)
   return lines
 }
+/** A mark written while the clock was ahead reads as of now. */
 const readSent = () => readList(SENT_KEY, isSent)
+  .map((s) => (Date.parse(s.at) > Date.now() ? { ...s, at: new Date().toISOString() } : s))
 
 const previewKey = () => {
   try { return localStorage.getItem(PREVIEW_KEY) } catch { return null }
@@ -67,7 +56,7 @@ const allowed = (shopMode) => (shopMode === 'preview' && !previewKey() ? 'off' :
 const kept = (before, now) => (Object.keys(before).length === Object.keys(now).length
   && Object.keys(now).every((slug) => before[slug] === now[slug]) ? before : now)
 
-const differs = (a, b) => !!a && !!b && (a.amount_minor !== b.amount_minor || a.currency !== b.currency)
+export const differs = (a, b) => !!a && !!b && (a.amount_minor !== b.amount_minor || a.currency !== b.currency)
 
 // ---- what is not drawn: timers, the ids on screen, the attempt under way
 const watched = new Set() // lists of ids
@@ -77,6 +66,12 @@ let stillTimer
 let leavingTimer
 let retryTimer
 let retries = 0
+let misses = 0 // status or counts that did not arrive, one after the other
+let unheard = 0 // the same for the status alone
+let turn = 0
+let lastHeard = 0 // the turn of the last live check that got its answer
+let runs = 0
+let gone = null // writes down what leaves, once the page is really left
 
 /** The ids on screen: they are asked again when the shop has been silent. Returns the end. */
 export function watch(ids) {
@@ -84,6 +79,8 @@ export function watch(ids) {
   watched.add(entry)
   return () => watched.delete(entry)
 }
+/** Questions to the shop in the order they were asked: a later one is newer, whatever comes back first. */
+export const nextTurn = () => { turn += 1; return turn }
 const onScreen = () => [...new Set([...watched].flat())].slice(0, PER_CHECK)
 
 export const FIRST = {
@@ -98,8 +95,9 @@ export const FIRST = {
   epoch: 0, // goes up when prices come back: lists are read again
   total: null, // records that can be bought now (`on_sale`)
   counts: {}, // { genre slug: records that can be bought now }
+  counted: null, // null: not asked yet; false: the counts did not arrive; true: `counts` is known
   unplaced: 0,
-  offers: {}, // { sku: { state, reason, price, at } } as last heard
+  offers: {}, // { sku: { state, reason, price, at } } as last heard, with the turn of the question
   basket: [], // records, 20 at most (world-basket)
   sent: [], // [{ id, at }] (world-sent)
   out: false, // lines were taken out: Undo stands
@@ -107,7 +105,8 @@ export const FIRST = {
   checking: false,
   slow: false,
   target: null, // the reference being checked, or 'basket'
-  notice: null, // null | { kind: 'price'|'gone'|'failed'|'full', sku, was }
+  notice: null, // null | { kind: 'price'|'gone'|'failed'|'full'|'changed', sku, was }
+  today: new Date().toDateString(), // "Sent at 22:05" is "on 25 December" the next morning
 }
 
 const useShopStore = create((set, get) => {
@@ -130,10 +129,18 @@ const useShopStore = create((set, get) => {
     retryTimer = setTimeout(() => {
       if (!get().silent) return
       if (document.hidden) return retryLater()
-      const ids = onScreen()
-      get().check(ids.length ? ids : lastAsked)
+      const ids = due()
+      if (ids.length) return get().check(ids)
+      read()
+      retryLater()
     }, RETRY[Math.min(retries, RETRY.length - 1)])
     retries += 1
+  }
+
+  /** What to ask after a silence: what is on screen, or what was asked last. */
+  const due = () => {
+    const ids = onScreen()
+    return ids.length || !get().silent ? ids : lastAsked
   }
 
   function goSilent() {
@@ -144,6 +151,7 @@ const useShopStore = create((set, get) => {
 
   function begin(target) {
     attempt += 1
+    stay()
     set({ checking: true, slow: false, target, notice: null, out: false, taken: null })
     announce(t('Checking stock'))
     clearTimeout(stillTimer)
@@ -157,6 +165,7 @@ const useShopStore = create((set, get) => {
   function end() {
     clearTimeout(stillTimer)
     clearTimeout(leavingTimer)
+    if (gone) leavingTimer = setTimeout(stay, PENDING)
     set({ checking: false, slow: false, target: null })
   }
 
@@ -172,16 +181,75 @@ const useShopStore = create((set, get) => {
     pulse('handoff_refused')
   }
 
-  /** Same tab, after what was sent is written down. The button stays busy until the page is gone. */
+  /** No usable answer to a tap is silence. */
+  function unanswered(notice) {
+    if (!get().silent) goSilent()
+    refused(notice)
+  }
+
+  const stay = () => {
+    if (gone) window.removeEventListener('pagehide', gone)
+    gone = null
+  }
+
+  /**
+   * Same tab. What was sent is written down when the page is left, not before: the
+   * order form may never come. The button stays busy until then.
+   */
   function leave(ids, handoff, target) {
-    const at = new Date().toISOString()
-    const sent = writeList(SENT_KEY, [
-      ...readSent().filter((s) => !ids.includes(s.id)), ...ids.map((id) => ({ id, at })),
-    ])
-    set({ sent, checking: true, target })
+    stay()
+    gone = () => {
+      stay()
+      const at = new Date().toISOString()
+      set({ sent: writeList(SENT_KEY, [
+        ...readSent().filter((s) => !ids.includes(s.id)), ...ids.map((id) => ({ id, at })),
+      ]) })
+    }
+    window.addEventListener('pagehide', gone)
+    set({ checking: true, target })
     pulse('handoff')
     window.location.assign(handoffUrl(handoff, ids, get().mode === 'preview' ? previewKey() : null))
     leavingTimer = setTimeout(end, LEAVING)
+  }
+
+  let running = 0
+  let readAt = 0
+  let readTimer
+  /** Status and counts. */
+  async function read() {
+    const mine = running
+    if (!mine || document.hidden) return
+    clearTimeout(readTimer)
+    readAt = Date.now()
+    set({ today: new Date().toDateString() })
+    const [status, genres] = await Promise.all([shopApi.status(), shopApi.genres()])
+    if (mine !== running) return
+    const counts = genres.outcome === 'answer' && genres.data.counts
+    // An answer that is not the one of the contract is no answer.
+    const heard = status.outcome === 'answer' && !!status.data.catalogue
+    misses = heard && counts ? 0 : misses + 1
+    if (misses) readTimer = setTimeout(read, RETRY[Math.min(misses, RETRY.length) - 1])
+    unheard = heard ? 0 : unheard + 1
+    if (!heard) {
+      set({ counted: get().counted ?? false, ...(!get().ready && { failed: true }) })
+      // Prices and counts are of now: after some tries without a word they are silence.
+      if (unheard > RETRY.length && get().ready && get().mode !== 'off' && !get().silent) goSilent()
+      return
+    }
+    const { mode, catalogue } = status.data
+    judge({
+      ready: true,
+      failed: false,
+      shopMode: mode,
+      stale: !!(catalogue.stale && catalogue.updated_at),
+      updatedAt: catalogue.updated_at,
+      total: catalogue.on_sale ?? null,
+      // Nothing was ever asked to the shop itself: this answer is what ends the silence.
+      ...(!due().length && { silent: false }),
+      ...(counts
+        ? { counts: kept(get().counts, counts), unplaced: genres.data.unplaced, counted: true }
+        : { counted: get().counted ?? false }),
+    })
   }
 
   /** Take out the lines that `is` picks; Undo stands where they were, or above (`top`). */
@@ -207,33 +275,12 @@ const useShopStore = create((set, get) => {
 
     /** Read status and counts now, then each minute while the page is visible. Returns stop. */
     start: () => {
-      let stopped = false
-      let readAt = 0
-      const read = async () => {
-        if (document.hidden) return
-        readAt = Date.now()
-        const [status, genres] = await Promise.all([shopApi.status(), shopApi.genres()])
-        if (stopped) return
-        // An answer that is not the one of the contract is no answer.
-        if (status.outcome !== 'answer' || !status.data.catalogue) {
-          if (!get().ready) set({ failed: true })
-          return
-        }
-        const { mode, catalogue } = status.data
-        judge({
-          ready: true,
-          failed: false,
-          shopMode: mode,
-          stale: !!(catalogue.stale && catalogue.updated_at),
-          updatedAt: catalogue.updated_at,
-          total: catalogue.on_sale ?? null,
-          ...(genres.outcome === 'answer' && genres.data.counts && { counts: kept(get().counts, genres.data.counts), unplaced: genres.data.unplaced }),
-        })
-      }
+      runs += 1
+      running = runs
       const stored = () => set({ basket: readBasket(), sent: readSent() })
       const again = () => {
         read()
-        const ids = onScreen()
+        const ids = due()
         if (ids.length) get().check(ids)
       }
 
@@ -242,7 +289,7 @@ const useShopStore = create((set, get) => {
       const timer = setInterval(read, EVERY)
 
       const listeners = [
-        [document, 'visibilitychange', () => { if (!document.hidden && Date.now() - readAt > EVERY) read() }],
+        [document, 'visibilitychange', () => { if (!document.hidden && Date.now() - readAt > EVERY) again() }],
         // Back from yoyaku.io with the page as it was left: nothing is under way any more.
         [window, 'pageshow', (event) => {
           if (!event.persisted) return
@@ -273,8 +320,9 @@ const useShopStore = create((set, get) => {
       })
 
       return () => {
-        stopped = true
+        running = 0
         clearInterval(timer)
+        clearTimeout(readTimer)
         clearTimeout(retryTimer)
         unfollow()
         for (const [on, name, run] of listeners) on.removeEventListener(name, run)
@@ -293,26 +341,35 @@ const useShopStore = create((set, get) => {
       lastAsked = wanted.slice(0, PER_CHECK)
       const parts = []
       for (let i = 0; i < wanted.length; i += PER_CHECK) parts.push(wanted.slice(i, i + PER_CHECK))
+      const at = Date.now()
+      const asked = nextTurn()
       const answers = await Promise.all(parts.map((part) => shopApi.live(part)))
-      if (answers.some((a) => a.outcome !== 'answer')) {
-        goSilent()
+      // An answer without its list says nothing either.
+      if (answers.some((a) => a.outcome !== 'answer' || !Array.isArray(a.data.items))) {
+        // Asked before one that was answered: the shop has spoken since.
+        if (asked > lastHeard) goSilent()
         return { ok: false }
       }
-      // An answer without its list says nothing: nothing is learnt from it.
-      if (answers.some((a) => !Array.isArray(a.data.items))) return { ok: false }
+      lastHeard = Math.max(lastHeard, asked)
       const items = new Map()
       const offers = { ...get().offers }
-      const at = Date.now()
       for (const { data } of answers) {
         for (const item of data.items) {
           items.set(item.id, item)
           const sku = item.sku ?? skuOf(item.id)
-          if (sku) offers[sku] = { state: item.state, reason: item.reason, price: item.price, at }
+          if (sku && !(offers[sku]?.turn > asked)) offers[sku] = { state: item.state, reason: item.reason, price: item.price, at, turn: asked }
         }
       }
       clearTimeout(retryTimer)
       const last = answers[answers.length - 1].data
-      judge({ offers, silent: false, ready: true, failed: false, shopMode: last.mode })
+      // The shop may give a record another reference; its id stays. The line follows.
+      const renamed = (l) => !!items.get(l.id)?.sku && items.get(l.id).sku !== l.sku
+      judge({
+        offers, silent: false, ready: true, failed: false, shopMode: last.mode,
+        ...(get().basket.some(renamed) && {
+          basket: writeList(BASKET_KEY, readBasket().map((l) => (renamed(l) ? { ...l, sku: items.get(l.id).sku } : l))),
+        }),
+      })
       return { ok: true, items, handoff: last.handoff }
     },
 
@@ -327,14 +384,19 @@ const useShopStore = create((set, get) => {
       if (mine !== attempt) return // the visitor went elsewhere
       end()
       const { sku } = record
-      if (result && !result.ok) goSilent() // no usable answer to a tap is silence
-      if (!result?.ok) return refused(result && { kind: 'failed', sku, was: null })
+      if (!result) return refused()
+      if (!result.ok) return unanswered({ kind: 'failed', sku, was: null })
       const now = viewOf(record, get())
       if (now.kind === 'off' || now.kind === 'silent') return refused()
       if (now.kind !== 'buy') return refused({ kind: 'gone', sku, was: null })
       if (differs(shown.price, now.price)) {
         announce(t('The price has changed'))
         return refused({ kind: 'price', sku, was: shown.price })
+      }
+      if (!result.handoff) return unanswered({ kind: 'failed', sku, was: null })
+      const basket = readBasket()
+      if (basket.some((l) => l.id === record.id)) { // its line follows the price that was accepted
+        set({ basket: writeList(BASKET_KEY, basket.map((l) => (l.id === record.id ? { ...l, price: now.price } : l))) })
       }
       leave([record.id], result.handoff, sku)
     },
@@ -353,21 +415,22 @@ const useShopStore = create((set, get) => {
       const result = await get().check(basket.map((l) => l.id))
       if (mine !== attempt) return
       end()
-      if (result && !result.ok) goSilent()
-      if (!result?.ok) return refused()
+      if (!result) return refused()
+      if (!result.ok || !result.handoff) return unanswered()
       if (get().mode === 'off' || get().health !== 'ok') return refused()
       const lines = readBasket()
-      const ok = lines.filter((l) => result.items.get(l.id)?.state === 'buy')
-      const asShown = ok.every((l) => shown.has(l.id) && !differs(shown.get(l.id), result.items.get(l.id).price))
+      const { offers } = get() // this answer, or a newer one
+      const ok = lines.filter((l) => result.items.has(l.id) && offers[l.sku]?.state === 'buy' && offers[l.sku].price)
+      const asShown = ok.every((l) => shown.has(l.id) && !differs(shown.get(l.id), offers[l.sku].price))
         && [...shown.keys()].every((id) => ok.some((l) => l.id === id))
       if (!asShown || !ok.length) {
         set({ basket: lines })
         announce(t('Your basket has changed'))
-        return refused()
+        return refused({ kind: 'changed', sku: null, was: null })
       }
       set({
         basket: writeList(BASKET_KEY, lines.map((l) =>
-          (ok.includes(l) ? { ...l, price: result.items.get(l.id).price } : l))),
+          (ok.includes(l) ? { ...l, price: offers[l.sku].price } : l))),
       })
       leave(ok.map((l) => l.id), result.handoff, 'basket')
     },
@@ -397,18 +460,27 @@ const useShopStore = create((set, get) => {
       const { taken } = get()
       if (!taken) return
       const basket = readBasket()
+      // Another tab may have filled the basket since: what has no room waits, with its Undo.
+      const lines = []
       for (const [at, line] of taken.lines) {
-        if (!basket.some((l) => l.id === line.id)) basket.splice(Math.min(at, basket.length), 0, line)
+        if (basket.some((l) => l.id === line.id)) continue
+        if (basket.length < MOST) basket.splice(Math.min(at, basket.length), 0, line)
+        else lines.push([at, line])
       }
+      const waits = (s) => lines.some(([, line]) => line.id === s.id)
       const sent = readSent()
       set({
-        basket: writeList(BASKET_KEY, basket.slice(0, MOST)),
-        sent: writeList(SENT_KEY, [...sent, ...taken.sent.filter((s) => !sent.some((x) => x.id === s.id))]),
-        out: false,
-        taken: null,
+        basket: writeList(BASKET_KEY, basket),
+        sent: writeList(SENT_KEY, [...sent, ...taken.sent.filter((s) => !waits(s) && !sent.some((x) => x.id === s.id))]),
+        out: lines.length > 0,
+        taken: lines.length ? { ...taken, lines, sent: taken.sent.filter(waits) } : null,
       })
-      announce(basket.length === 1 ? t('In your basket, 1 record') : t('In your basket, {n} records', { n: basket.length }))
+      if (lines.length) announce(t('Your basket is full.'))
+      else announce(basket.length === 1 ? t('In your basket, 1 record') : t('In your basket, {n} records', { n: basket.length }))
     },
+
+    /** Status and counts, now. */
+    refresh: () => read(),
 
     /** Undo leaves with the page it stood on. */
     forget: () => set({ out: false, taken: null }),

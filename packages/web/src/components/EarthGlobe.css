@@ -1,4 +1,4 @@
-/* Owner: lot 4 (views3d). The Earth stands before a pale sky. */
+/* The Earth stands before a pale sky. */
 .world-scene[data-view='earth'] { background: linear-gradient(#F6F8F7, var(--sky-2)); }
 .world-scene .scene-container, .world-scene .scene-container canvas { display: block; }
 .world-scene .scene-nav-info, .world-scene .scene-tooltip { display: none; }
@@ -15,4 +15,4 @@
    still shows. */
 .app[data-layout='sideways'][data-layer='map'] .world-credit { left: calc(46% + var(--s2)); }
 .app[data-layout='sideways'][data-layer='stop'] .world-credit { top: auto; bottom: var(--sb); min-height: 20px; }
-.app[data-layout='portrait'][data-layer='stop'] .world-credit { left: auto; right: var(--s2); max-width: 9.5em; padding-inline: 0; line-height: 1.2; text-align: right; }
+.stop-head .world-credit { position: static; flex: none; align-self: flex-start; max-width: 9.5em; padding-inline: 0; line-height: 1.2; text-align: right; }

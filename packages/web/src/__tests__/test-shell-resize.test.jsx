@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). Sizes are read after the browser has reported them.
+// Sizes are read after the browser has reported them.
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import useFreeArea from '../shell/useFreeArea'

@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The plain sleeve that stands on a hill or a land with stock:
+// The plain sleeve that stands on a hill or a land with stock:
 // white paper, and the label of its record seen through the hole.
 // (The covers of the shop may only be drawn into a canvas by the shop's own site.)
 

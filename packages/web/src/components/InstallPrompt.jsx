@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). Offline note, and "Put DiscoWorld on your home screen" when
+// Offline note, and "Put DiscoWorld on your home screen" when
 // the browser offers it (a row of the Menu).
 // Props: none. States: offline, install offered. Says it with notes, draws nothing.
 import { useEffect } from 'react'

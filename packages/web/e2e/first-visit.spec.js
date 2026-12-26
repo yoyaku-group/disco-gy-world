@@ -30,11 +30,8 @@ test('the map calls this site and the shop, nobody else', async ({ page, baseURL
   await page.waitForLoadState('networkidle')
   expect(strangers).toEqual([])
   await expect(page.locator('link[rel=preconnect], link[rel=dns-prefetch]')).toHaveCount(0)
-  // The fonts still come, from here.
-  expect(await page.evaluate(async () => {
-    const loaded = await Promise.all(['16px "Space Grotesk"', '16px "JetBrains Mono"'].map(f => document.fonts.load(f)))
-    return loaded.map(faces => faces.length)
-  })).toEqual([1, 1])
+  // The font still comes, from here.
+  expect(await page.evaluate(async () => (await document.fonts.load('16px "Space Grotesk"')).length)).toBe(1)
 })
 
 test.describe('without JavaScript', () => {
@@ -64,7 +61,6 @@ test('the licences can be read', async ({ request }) => {
   const files = {
     '/third-party-licenses.txt': ['## react - ', '## three - ', '## h3-js, notice', '## workbox-core - ', '## world-atlas'],
     '/fonts/OFL-SpaceGrotesk.txt': ['The Space Grotesk Project Authors'],
-    '/fonts/OFL-JetBrainsMono.txt': ['The JetBrains Mono Project Authors'],
   }
   for (const [address, words] of Object.entries(files)) {
     const response = await request.get(address)
@@ -108,7 +104,7 @@ test.describe('a phone that cannot draw the map', () => {
       expect(await alive()).toBe(true)
     }
     await lose()
-    const message = page.getByRole('alert')
+    const message = page.getByRole('alert').filter({ hasText: 'The 3D world stopped' }).first()
     await expect(message).toContainText('The 3D world stopped on this device.')
     // The note offers a new start; the list without the map stands on the flat page.
     await expect(message.getByRole('button', { name: 'Start it again' })).toBeVisible()

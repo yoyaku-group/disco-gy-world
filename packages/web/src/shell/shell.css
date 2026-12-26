@@ -1,4 +1,4 @@
-/* Owner: lot 1 (shell). Bars, home panel, flat map, stop, pages, search, menu, note. */
+/* Bars, home panel, flat map, stop, pages, search, menu, note. */
 
 /* ---- top bar */
 .app-top { background: linear-gradient(rgba(246, 249, 248, .96) 30%, rgba(246, 249, 248, 0)); }
@@ -65,6 +65,7 @@
 .home:not(.home-page) .map-buttons { position: relative; z-index: 1; }
 .home h1 { font-size: var(--t-home); line-height: 1.08; text-wrap: balance; }
 .home p { margin-top: 6px; max-width: 40ch; color: var(--soft); }
+.to-come { visibility: hidden; } /* keeps the room of what the map or the shop has yet to say */
 .home h2 { margin-top: var(--s5); }
 .home .home-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) 14px; margin-top: 14px; color: var(--ink); }
 .home-acts .link { font-weight: 600; }
@@ -188,6 +189,7 @@ label.row { min-height: 50px; cursor: pointer; }
 .dock { background: var(--paper); }
 .stop > .sheet:not(.tall) > .dock { order: 99; margin-block-start: auto; position: sticky; bottom: 0; z-index: 2; }
 .stop > .sheet:not(.tall) > .site-links { margin-bottom: var(--s4); }
+.stop > .sheet.tall > .dock .stop-nav { position: sticky; bottom: 0; z-index: 2; margin-bottom: calc(-6px - var(--sb)); padding-bottom: calc(6px + var(--sb)); background: var(--paper); }
 .stop > .dock {
   position: sticky; bottom: 0; z-index: 2; margin-top: auto; border-top: 1px solid var(--line);
   padding: var(--s2) calc(var(--m) + var(--sr)) calc(6px + var(--sb)) calc(var(--m) + var(--sl));
@@ -373,3 +375,8 @@ label.row { min-height: 50px; cursor: pointer; }
 .app[data-layout='computer'] .page[data-page='search'] .page-head { position: absolute; top: var(--s4); right: var(--s3); z-index: 3; }
 .app[data-layout='computer'] .page[data-page='search'] .search-form { padding-right: 52px; }
 .app[data-layout='computer'] .page[data-page='search'] .search-clear { right: 55px; }
+
+/* Large text on a phone, as in shop.css: the sleeve gives its room to the words. */
+@container app ((max-width: 21.9rem) and (min-width: 351px)) or (max-width: 19.9rem) {
+  .app[data-layout='portrait'] .stop { --sleeve: 132px; }
+}

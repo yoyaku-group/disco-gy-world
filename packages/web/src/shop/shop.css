@@ -1,4 +1,4 @@
-/* Owner: lot 2 (shop). Sleeves, sheet, dock of a record, lists, basket. */
+/* Sleeves, sheet, dock of a record, lists, basket. */
 
 /* The plain sleeve of the map: white paper, a disc, a label in the family's colour. The
    shop's cover lies over it. */
@@ -9,20 +9,9 @@
 }
 .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-.sleeve {
-  --sleeve: clamp(180px, calc(100dvh - 543px - var(--st) - var(--sb)), min(calc(100vw - 72px), 414px));
-  width: var(--sleeve); max-width: 100%;
-}
+/* Its size comes from the place it stands in (shell.css, .stop). */
+.sleeve { width: var(--sleeve); max-width: 100%; }
 .sleeve .cover { box-shadow: 0 1px 2px rgba(21, 32, 30, .25), 0 8px 14px -6px rgba(21, 32, 30, .35); }
-@media (max-height: 720px) and (orientation: portrait) {
-  .sleeve { --sleeve: clamp(168px, calc(100dvh - 489px - var(--st) - var(--sb)), calc(100vw - 72px)); }
-}
-@media (orientation: landscape) and (min-width: 560px) and (max-width: 999px) and (max-height: 520px) {
-  .sleeve { --sleeve: min(calc(42vw - 40px), calc(100dvh - 140px)); }
-}
-@media (min-width: 1000px) {
-  .sleeve { --sleeve: clamp(200px, calc(100dvh - 500px), 400px); }
-}
 
 /* ---- the sheet of a record */
 .sheet { padding: 0 calc(var(--m) + var(--sr)) 0 calc(var(--m) + var(--sl)); background: var(--paper); }
@@ -187,8 +176,8 @@
 
 /* The count beside "Basket". */
 .count {
-  display: inline-block; min-width: 20px; height: 20px; margin-left: var(--s1); padding: 0 5px; border-radius: 10px;
-  background: var(--ink); color: #fff; font-size: var(--t-small); font-weight: 600; line-height: 20px; text-align: center; vertical-align: middle;
+  display: inline-block; min-width: 1.45em; margin-left: var(--s1); padding: 0 .35em; border-radius: 1em;
+  background: var(--ink); color: #fff; font-size: var(--t-small); font-weight: 600; line-height: 1.45; text-align: center; vertical-align: middle;
 }
 
 /* Sideways: in a strip the sleeve lies beside its words. */
@@ -199,4 +188,13 @@
   .strip .tag { margin-top: 0; }
   .strip-wait { min-height: 0; }
   .strip-wait i { width: 72px; }
+}
+
+/* Large text on a phone (a root of 20 px or more; a rem counts the visitor's own size):
+   nothing is cut after two lines, and the price goes under the title. */
+@container app ((max-width: 21.9rem) and (min-width: 351px)) or (max-width: 19.9rem) {
+  .record-words b, .record-words > span, .record-words > small, .strip b, .strip small { display: block; -webkit-line-clamp: none; line-clamp: none; }
+  .record-row > button { grid-template-columns: 72px minmax(0, 1fr); row-gap: 2px; align-items: start; }
+  .record-row > button > .cover { grid-row: 1 / 3; }
+  .record-row > button > .tag { grid-column: 2; }
 }

@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The year of the map (DESIGN.md section 6): a slider on a
+// The year of the map: a slider on a
 // computer; on a phone, where the year comes from the address, a way back to all years.
 import { useEffect, useRef, useState } from 'react'
 import useStore from '../stores/useStore'

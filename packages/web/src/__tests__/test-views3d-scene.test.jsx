@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). One scene at a time, the way back from a lost context, the route
+// One scene at a time, the way back from a lost context, the route
 // drawn ahead, and the year.
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

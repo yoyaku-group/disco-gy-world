@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). Gestures that more than one control of the shell makes.
+// Gestures that more than one control of the shell makes.
 import { flushSync } from 'react-dom'
 import useStore from '../stores/useStore'
 import useShopStore from '../stores/useShopStore'

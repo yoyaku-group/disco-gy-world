@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The line under the name of a place: where the visitor stands.
+// The line under the name of a place: where the visitor stands.
 // Numbers only for what the shop says today.
 import { city as findCity, place as findPlace } from '../lib/mapData'
 import { langOf, t } from '../lib/words'
@@ -47,6 +47,8 @@ export default function stopLine({ stop, row, record, track, index, loading, tot
     return genre ? said('{genre}, a sound of {city}', { genre: genre.name, city: town.name }) : null
   }
   const buyable = row.filter((r) => stateOf(r) === 'buy')
-  const n = stop.kind === 'genre' && total >= buyable.length ? total : buyable.length
+  // The total of the list, and what the shop has said since about the records of it here.
+  const now = total + buyable.length - row.filter((r) => r.state === 'buy').length
+  const n = stop.kind === 'genre' && now >= buyable.length ? now : buyable.length
   return said('Record {i} of {n} in stock', { i: buyable.indexOf(record) + 1, n })
 }

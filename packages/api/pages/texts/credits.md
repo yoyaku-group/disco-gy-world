@@ -27,19 +27,16 @@ The other pages behind each fact are listed [with the source code](https://githu
 
 ## The globe
 
-- **Earth image:** NASA, Visible Earth, Blue Marble. NASA does not endorse this site
 - **Country borders:** made with [Natural Earth](https://www.naturalearthdata.com/)
 
 ## Music
 
 - **Sound excerpts and covers of records on sale:** from yoyaku.io. The rights stay with the artists and labels
 - **Videos:** played by YouTube, from the channels that published them
-- **Ambient sound of the map:** generated live by our own code
 
 ## Fonts
 
 - **Space Grotesk:** © 2020 The Space Grotesk Project Authors, [SIL Open Font License 1.1](/fonts/OFL-SpaceGrotesk.txt)
-- **JetBrains Mono:** © 2020 The JetBrains Mono Project Authors, [SIL Open Font License 1.1](/fonts/OFL-JetBrainsMono.txt)
 
 ## Code
 

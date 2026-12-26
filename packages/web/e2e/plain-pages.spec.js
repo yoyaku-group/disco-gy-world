@@ -24,7 +24,6 @@ const FILES = {
   '/data/record_shops.json': 'application/json',
   '/third-party-licenses.txt': 'text/plain',
   '/fonts/OFL-SpaceGrotesk.txt': 'text/plain',
-  '/fonts/OFL-JetBrainsMono.txt': 'text/plain',
 }
 
 /** Address and name of the first genre of the list: the map changes, this test does not. */

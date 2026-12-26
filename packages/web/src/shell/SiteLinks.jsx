@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). What every screen owes its visitor. Every page and sheet ends
+// What every screen owes its visitor. Every page and sheet ends
 // with it. In the Menu (`rows`) they are rows, and the language and the YouTube
 // choice, which have rows of their own there, are left out.
 // Props: rows. States: language of the page (changes the legal addresses and the switch).
@@ -32,8 +32,8 @@ export default function SiteLinks({ rows = false }) {
       <a href={`${prefix}/privacy`} {...said('Privacy')} />
       <a href="/credits">Credits</a>
       <a href={SOURCE}>{rows ? 'Source code (AGPL-3.0)' : <span>{SOURCE_WORD}<span className="site-code"> {CODE_WORD}</span></span>}</a>
-      {/* In French the licences come before the way back to English. */}
-      {lang === 'fr' ? <>{licences}{switchTo}</> : <>{switchTo}{licences}</>}
+      {switchTo}
+      {licences}
       {!rows && <a href="#youtube-choice" onClick={ask} {...said('YouTube choice')} />}
     </nav>
   )

@@ -47,6 +47,6 @@ export function useRetryOnline(failed, retry) {
  */
 export function useCounts() {
   const counts = useShopStore((s) => s.counts)
-  const shown = useShopStore((s) => s.mode !== 'off' && s.health === 'ok' && s.total !== null)
+  const shown = useShopStore((s) => s.mode !== 'off' && s.health === 'ok' && s.total !== null && s.counted !== false)
   return shown ? counts : null
 }

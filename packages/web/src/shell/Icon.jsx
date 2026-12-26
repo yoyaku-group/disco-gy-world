@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The drawn marks of the bars. Always beside words or an aria-label.
+// The drawn marks of the bars. Always beside words or an aria-label.
 const PATHS = {
   back: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',

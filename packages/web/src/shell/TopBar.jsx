@@ -1,13 +1,13 @@
-// Owner: lot 1 (shell). The bar at the top.
+// The bar at the top.
 // Props: none. States: map (name of the site and "Menu"), stop or page (back button
 // named after where it leads), stop (also Share, Search and Basket), a very small
 // window (Search and Basket always). On a computer a stop keeps Share and Close in
 // its own header.
 import useStore, { isSiteName } from '../stores/useStore'
-import useShopStore from '../stores/useShopStore'
 import useDevice from '../hooks/useDevice'
 import { langOf, t, useLanguage } from '../lib/words'
 import BasketCount from '../shop/BasketCount'
+import useBasketCount from '../shop/useBasketCount'
 import ShareButton from '../panels/ShareButton'
 import Icon from './Icon'
 import useShopView from './useShopView'
@@ -20,7 +20,7 @@ export default function TopBar() {
   const stop = useStore((s) => s.stop)
   const page = useStore((s) => s.page)
   const from = useStore((s) => s.from)
-  const inBasket = useShopStore((s) => s.basket.length)
+  const inBasket = useBasketCount()
   const { off } = useShopView()
   const { layout } = useDevice()
   const { back, home, openPage } = useStore.getState()

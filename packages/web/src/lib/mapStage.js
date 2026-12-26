@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). What the three views share: where the camera looks, the frames
+// What the three views share: where the camera looks, the frames
 // (drawn only when something changed), fingers, wheel and keys, and the flat layer of
 // names, sleeves and threads over the 3D. No React here.
 import useStore from '../stores/useStore'
@@ -26,6 +26,8 @@ const BLOCKERS = [
   '.app[data-layout="computer"] .home-side', '[data-part="BottomBar"]',
   // Over an open place (not on a computer) the whole top bar is paper, not only its buttons.
   '.app[data-layer="stop"]:not([data-layout="computer"]) .app-top',
+  // The bar fades into the map: a name under it could not be read.
+  '.app:is([data-layout="computer"], [data-layout="sideways"]) .app-top',
 ].join()
 
 const remembered = new Map() // view -> camera, kept while another view is open
@@ -125,10 +127,18 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
     // Behind an open place on a phone the map is a backdrop, and inert: no name and no
     // sleeve stands under the words of the place.
     const backdrop = device.layout !== 'computer' && !!useStore.getState().stop
-    const placed = layoutNames(backdrop ? [] : scene.items, { ...size, blocked: blocked(), measure })
+    // With the keys, the place that Enter opens says its name whatever stands around it.
+    const keyed = canvas.matches(':focus-visible')
+    const aimed = keyed && !backdrop && middleOf(focus, scene.hits)
+    const same = (item) => aimed && item.id === aimed.id && item.kind === aimed.kind
+    const items = backdrop ? [] : aimed ? [
+      { x: aimed.x, y: aimed.y, under: aimed.y, spots: undefined, count: '', ...scene.items.find(same), kind: aimed.kind, id: aimed.id, name: view.describe(aimed, { ...info, live: false }), strong: true, priority: Infinity },
+      ...scene.items.filter((item) => !same(item)),
+    ] : scene.items
+    const placed = layoutNames(items, { ...size, blocked: blocked(), measure })
     for (const sleeve of placed.sleeves) paintSleeve(context, sleeve, colours)
     for (const label of placed.names) paintName(context, label, colours)
-    if (canvas.matches(':focus-visible')) paintAim(context, focus, colours.ink)
+    if (keyed) paintAim(context, focus, colours.ink)
     painted = {
       boxes: placed.boxes,
       hits: scene.hits,
@@ -164,16 +174,21 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
     }
   }
 
-  /** Ask for one frame. Nothing is drawn while nothing changes. */
+  /** Except on a computer a page hides the whole map: it is drawn again when the page closes. */
+  const hidden = () => !first && device.layout !== 'computer' && !!useStore.getState().page
+
+  /** Ask for one frame. Nothing is drawn while nothing changes, or while nobody sees it. */
   function draw() {
-    if (!request && !dead) request = requestAnimationFrame(render)
+    if (!request && !dead && !hidden()) request = requestAnimationFrame(render)
   }
 
   /** What is on screen now, without waiting: before a key acts on the place in the middle. */
   function drawNow() {
+    const landed = flight
     if (flight) [cam, focus, flight] = [flight.to, flight.focusTo, null]
     cancelAnimationFrame(request)
     render()
+    landed?.then?.()
   }
 
   function go(to, focusTo = flight?.focusTo ?? focus, { then } = {}) {
@@ -200,7 +215,7 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
 
   /** Something outside changed: the open place, the stock, the panels, the size. */
   function sync({ resized = false } = {}) {
-    if (dead || !size.width) return
+    if (dead || !size.width || (hidden() && !resized)) return
     info = readInfo(name)
     view.update(info)
     const { stop } = useStore.getState()
@@ -283,13 +298,24 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
     if (!cam) return
     touched = true
     go(view.pan(target(), -dx * STEP, -dy * STEP), undefined, { then: moveEnded })
+    sayMiddle()
+  }
+
+  /** Which place Enter would open. */
+  function sayMiddle() {
     clearTimeout(speaking)
     speaking = later(() => {
+      if (!cam || document.activeElement !== canvas) return
       drawNow()
       const middle = middleOf(focus, painted.hits)
       const words = middle && view.describe(middle, info)
       if (words) announce(words)
     }, 400)
+  }
+
+  function focused() {
+    draw()
+    if (canvas.matches(':focus-visible')) sayMiddle()
   }
 
   // ---- fingers, mouse, wheel, keys
@@ -372,7 +398,7 @@ export function createStage({ name, view, host, canvas, device: screen, onFirstF
 
   const listeners = {
     pointerdown: down, pointermove: drag, pointerup: up, pointercancel: up, click: tap,
-    keydown: key, focus: draw, blur: draw,
+    keydown: key, focus: focused, blur: draw,
   }
   for (const [type, listener] of Object.entries(listeners)) canvas.addEventListener(type, listener)
   canvas.addEventListener('wheel', wheel, { passive: false })

@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). "Tracks" of a record.
+// "Tracks" of a record.
 // Props: sku. States: none, list, the one that plays.
 import { useEffect } from 'react'
 import usePlayerStore from '../stores/usePlayerStore'

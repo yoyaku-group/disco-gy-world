@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). Previous and "Next" around the play button. The buttons are
+// Previous and "Next" around the play button. The buttons are
 // updated, never replaced.
 // Props: children (the play button), end ({ name, open } of the next place once past
 // the last card). States: first position (Previous cannot act), past the last card

@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). Anonymous counters: one word per event, nothing about the visitor.
+// Anonymous counters: one word per event, nothing about the visitor.
 const EVENTS = new Set(['genre_open', 'record_open', 'listen', 'basket_add', 'handoff', 'handoff_refused'])
 
 let missing = false // an API without the route is not asked again

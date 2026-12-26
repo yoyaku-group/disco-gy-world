@@ -25,10 +25,9 @@ An earlier version of this file placed the genre names, descriptions, hierarchy 
 
 | Item | Origin | Licence |
 |---|---|---|
-| Space Grotesk, JetBrains Mono | Their project authors | [SIL Open Font License 1.1](https://openfontlicense.org/) |
+| Space Grotesk | Its project authors | [SIL Open Font License 1.1](https://openfontlicense.org/) |
 | Country borders | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), through [world-atlas](https://github.com/topojson/world-atlas) | Public domain; ISC for the package |
-| Earth image | NASA, Visible Earth, Blue Marble | NASA [media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/); credit NASA |
 
 ## Contributing data
 
-Send only data you wrote yourself or found under a licence that allows reuse, and name the source. Do not copy text, lists or track selections from another guide. By contributing, you release your contribution under CC0 1.0.
+Send only data you wrote yourself or found under a licence that allows reuse, and name the source. Do not copy text, lists or track selections from another guide. By contributing, you release your contribution under CC0 1.0: the licence of the whole map stays open to choose.

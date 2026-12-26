@@ -38,6 +38,7 @@ BUILT = {
     "basket.left.one": [f"The other {VALUE} still here", "one is"],
     "basket.left.many": [f"The other {VALUE} still here", "are"],
     "basket.changed": [f"is now {VALUE}. It was {VALUE}. Nothing was sent yet"],
+    "basket.changed.again": [f"is now {VALUE}. It was {VALUE}. Nothing was sent this time"],
     "buy.sent": [f"Sent to yoyaku.io {VALUE}"],
     "buy.sent.day": [f"Sent to yoyaku.io {VALUE}"],
     "basket.sent.some.one": ["already sent to yoyaku.io"],
@@ -76,7 +77,7 @@ ENGLISH = {
         |What DiscoWorld knows about a visit, what stays on your device, and your rights
         |Where the genres, records, shops, pictures, sounds, fonts and code of DiscoWorld come from""",
     "moving on the map and walks": """Skip the map|Close on the map|A sound of|a sound of|Where this record lives|The fullest hill today|Stop
-        |Grew out of|Led to|Back|List|Walk|Kept|Close|Views|Genres|Cities|Planet|City|List of places|All places
+        |Grew out of|Led to|Back|List|Walk|Kept|Close|Views|Genres|Cities|Planet|City|List of places|All places|All in|Start with Funk
         |Places|Places to start|Your walk|Where next?|See it as a list|Tap a place. Hear it|Tap a city. Hear it
         |Tap a land. Hear it|Pick a place. Hear it|The scenes behind the records, from Detroit to Tbilisi
         |The same genres, as lands on one planet|Start with|Start in|Record shops|Record shops near
@@ -95,8 +96,8 @@ ENGLISH = {
         |Artist, record, label or genre|Searching…|Nothing is spelled “ ”. Closest matches
         |Nothing found for “ ”. Try an artist, a label or a genre|Results for|Results|Artists|Labels|Keyboard
         |Use these keys|Genres, Cities, Planet|Arrows|On the map: move. On a record: previous, next|Zoom|Enter
-        |Open the place in the middle of the map|Space|Play or pause|Esc|This list|This site|Loading…
-        |That excerpt did not play. Next one|This screen stopped working|A new version is ready|Reload|Leave
+        |Open the place in the middle of the map|Arrows move the map. Plus and minus zoom. Enter opens the place in the middle|Space|Play or pause|Esc|This list|This site|Loading…
+        |That excerpt did not play. Next one|That excerpt did not play|This screen stopped working|A new version is ready|Reload|Leave
         |Shop preview is on for this device|Put DiscoWorld on your home screen|and more|About""",
     "genres on the plain pages and their pictures": """A map of electronic music|The map of electronic music|On the map of electronic music
         |on the map of electronic music|Period|Neighbours|Neighbours on the map|Family|Families|Born in|Also called

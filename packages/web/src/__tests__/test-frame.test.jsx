@@ -1,4 +1,4 @@
-// Every part of every lot is mounted where DESIGN.md places it.
+// Every part of every lot is mounted in its place.
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
@@ -18,6 +18,7 @@ const answers = {
   '/api/shop/status': { mode: 'on', catalogue: { on_sale: 2, stale: false, updated_at: '2026-12-25T10:00:00Z' } },
   '/api/shop/genres': { mode: 'on', counts: { meadow: 2 }, unplaced: 0 },
   '/api/shop/in-stock': { total: 2, items: records },
+  '/api/shop/live': { mode: 'on', handoff: 'https://shop.invalid/?world_add=', items: records.map(({ id, sku, state, price }) => ({ id, sku, state, price, reason: null })) },
   '/api/search': { records },
 }
 const parts = () => new Set([...document.querySelectorAll('[data-part]')].map((e) => e.dataset.part))
@@ -122,7 +123,7 @@ describe('the frame', () => {
     useStore.setState({ open })
     usePlayerStore.setState({ status: 'loading' })
     fireEvent.click(document.querySelector('[data-part="StopNav"] [data-key="next"]'))
-    expect(open).toHaveBeenCalledWith(expect.anything(), { sound: true })
+    expect(open).toHaveBeenCalledWith(expect.anything(), { sound: true, walk: null })
     usePlayerStore.setState({ status: 'off' })
   })
 

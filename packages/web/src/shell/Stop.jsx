@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). An open place: header, sleeves side by side, sheet, dock.
+// An open place: header, sleeves side by side, sheet, dock.
 // Builds the row: the records from useStopRecords, the tracks of our selection once
 // `stop.sel` is set, the end card. Carries taps and swipes of the sleeves.
 // Props: none. States: loading, list failed (Try again), record in front, track in
@@ -11,7 +11,8 @@ import useDevice from '../hooks/useDevice'
 import useStickyRoom from '../hooks/useStickyRoom'
 import { city as findCity, nextPlaces, place as findPlace } from '../lib/mapData'
 import { announce } from '../lib/announce'
-import { langOf, t, useLanguage } from '../lib/words'
+import { amount, langOf, t, useLanguage } from '../lib/words'
+import { viewOf, wordOf } from '../shop/offer'
 import RecordSleeve from '../shop/RecordSleeve'
 import RecordSheet from '../shop/RecordSheet'
 import RecordDock, { Say } from '../shop/RecordDock'
@@ -23,6 +24,7 @@ import PlayButton from '../player/PlayButton'
 import PlaceText from '../panels/PlaceText'
 import ShareButton from '../panels/ShareButton'
 import WhereNext from '../panels/WhereNext'
+import Credit from '../components/Credit'
 import Icon from './Icon'
 import SiteLinks from './SiteLinks'
 import StopNav from './StopNav'
@@ -32,8 +34,16 @@ import useHeldFocus from './useHeldFocus'
 import useShopView from './useShopView'
 import useStopRow from './useStopRow'
 
+/** The price of a record, or its state, for the voice; nothing the shop has not said. */
+function inShort(record) {
+  const view = viewOf(record, useShopStore.getState())
+  if (view.kind === 'buy') return amount(view.price)
+  return ['wait', 'silent', 'off'].includes(view.kind) ? '' : wordOf(view)
+}
+
 const SWIPE = 50
-const NEAR_END = 4 // ask for the next page before the end card comes
+const NEAR_END = 10 // ask for the next page well before the last record of this one
+const AGAIN = 4000 // ms, when that page does not come
 
 /** What the next place is called, and how to go there, once past the last card. */
 function onwardFrom(stop, counts) {
@@ -45,7 +55,7 @@ function onwardFrom(stop, counts) {
     // An excerpt still on its way counts as playing.
     open: () => useStore.getState().open(
       { kind: next.kind, id: next.id },
-      { sound: ['playing', 'loading'].includes(usePlayerStore.getState().status) },
+      { sound: ['playing', 'loading'].includes(usePlayerStore.getState().status), walk: next.walk ?? null },
     ),
   }
 }
@@ -84,6 +94,29 @@ function useSleeveGestures(track, index) {
   }
 }
 
+const STAYS = 1500 // ms between two taps of a thumb that stays where it is
+const NEAR = 12 // px
+
+/**
+ * Under another record the buttons may stand elsewhere: a thumb that taps on at the same
+ * point goes on with Next, whatever stands there now. It never buys.
+ */
+function useSteadyThumb() {
+  const last = useRef(null)
+  return (event) => {
+    if (!event.detail) return // the keyboard, or our own click below
+    const here = { x: event.clientX, y: event.clientY, at: event.timeStamp }
+    const before = last.current
+    const next = event.target.closest('[data-key="next"]')
+    const stays = !!before && here.at - before.at < STAYS && Math.hypot(here.x - before.x, here.y - before.y) < NEAR
+    last.current = next || stays ? here : null
+    if (next || !stays) return
+    event.preventDefault()
+    event.stopPropagation()
+    event.currentTarget.querySelector('[data-key="next"]')?.click()
+  }
+}
+
 export default function Stop() {
   useLanguage()
   const stop = useStore((s) => s.stop)
@@ -95,17 +128,19 @@ export default function Stop() {
   const offers = useShopStore((s) => s.offers)
   const shop = useShopView()
   const { layout } = useDevice()
-  const { status, records, total, more, retry } = useStopRow(stop)
+  const { status, records, total, goesOn, more, retry } = useStopRow(stop)
   const tracks = stop.sel ? stop.tracks : []
   const loading = status === 'loading'
+  // The place goes on: past the last record here stands the next one, still on its way.
+  const waits = !loading && goesOn && !tracks.length
 
   const slots = loading ? [{ key: 'loading' }] : [
     ...records.map((record) => ({ key: record.sku, record })),
     ...tracks.map((track, i) => ({ key: `track-${i}`, track })),
-    { key: 'end', end: true },
+    waits ? { key: 'waiting', waiting: true } : { key: 'end', end: true },
   ]
   const index = loading ? 0 : Math.min(asked, slots.length - 1)
-  const { record, track, end } = slots[index]
+  const { record, track, end, waiting } = slots[index]
   const row = useRef(null)
   const count = slots.length
 
@@ -121,6 +156,7 @@ export default function Stop() {
     return afterResize([element.parentElement], move)
   }, [index, count])
   const gestures = useSleeveGestures(row, index)
+  const steady = useSteadyThumb()
 
   useEffect(() => {
     if (status !== 'ok') return
@@ -135,24 +171,33 @@ export default function Stop() {
 
   useEffect(() => {
     if (status === 'ok' && index >= records.length - NEAR_END) more()
-  }, [status, index, records.length]) // eslint-disable-line react-hooks/exhaustive-deps
+    if (!waiting) return
+    const timer = setInterval(more, AGAIN)
+    return () => clearInterval(timer)
+  }, [status, index, records.length, waiting]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A screen reader hears which record came to the front; after Next into another place,
   // the focus stays on the button, so the place is said too.
   const said = useRef(null)
+  const waited = useRef(false) // the records came after the place
   const held = useHeldFocus()
   useStickyRoom(() => held.ref.current.querySelector('.dock'))
   useEffect(() => {
+    if (loading || waiting) {
+      waited.current = true
+      return
+    }
     const front = record ?? track
-    const name = front && [front.title, record ? record.artists.join(', ') : track.artist].join(', ')
-    if (held.arrived.current && !loading) {
-      held.arrived.current = false
-      announce([stop.title, name].filter(Boolean).join(', '))
-    } else if (name && said.current && said.current !== name) announce(name)
-    if (name) said.current = name
-  }, [record, track, loading]) // eslint-disable-line react-hooks/exhaustive-deps
+    const name = front && [front.title, record ? record.artists.join(', ') : track.artist, record && inShort(record)].filter(Boolean).join(', ')
+    if (held.arrived.current) announce([stop.title, name].filter(Boolean).join(', '))
+    else if (name && (waited.current || (said.current && said.current !== front))) announce(name)
+    held.arrived.current = false
+    waited.current = false
+    if (name) said.current = front
+  }, [record, track, loading, waiting]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const bare = stop.kind === 'genre' && !loading && !records.length && !tracks.length
+  // Held sideways the places to go on to take the whole width: no room for the text.
+  const bare = stop.kind === 'genre' && !loading && !records.length && !tracks.length && layout !== 'sideways'
   const line = stopLine({ stop, row: records, record, track, index, loading, total, shop, offers, map })
   const sharing = layout === 'computer'
   const many = records.length > 1 && (stop.kind === 'genre' || stop.kind === 'city')
@@ -161,7 +206,7 @@ export default function Stop() {
       {record && <RecordDock record={record} />}
       {track && <SelectionDock track={track} />}
       {/* A place still loading has nothing to step to: Next goes on, as past the last card. */}
-      <StopNav end={end || loading ? onwardFrom(stop, shop.counts) : undefined}>
+      <StopNav end={waiting ? null : end || loading ? onwardFrom(stop, shop.counts) : undefined}>
         <PlayButton record={record} track={track} />
       </StopNav>
     </div>
@@ -176,6 +221,7 @@ export default function Stop() {
       ref={held.ref}
       onFocus={held.onFocus}
       onBlur={held.onBlur}
+      onClickCapture={steady}
     >
       <header className="stop-head">
         <div data-covers={layout === 'portrait' ? 'left' : undefined}>
@@ -194,6 +240,7 @@ export default function Stop() {
             )}
           </p>
         </div>
+        {stop.kind === 'city' && layout === 'portrait' && <Credit />}
         {sharing && (
           <span className="stop-tools">
             <ShareButton target={{ kind: stop.kind, id: stop.id, title: stop.title }} />
@@ -223,13 +270,13 @@ export default function Stop() {
                   <button type="button" className="btn btn-outline" lang={langOf('Try again')} onClick={retry}>{t('Try again')}</button>
                 </p>
               )}
-              {slot.key === 'loading' && <Cover record={{ genres: stop.kind === 'genre' ? [stop.id] : [] }} />}
+              {(slot.key === 'loading' || slot.waiting) && <Cover record={{ genres: stop.kind === 'genre' ? [stop.id] : [] }} />}
             </div>
           ))}
         </div>
       </div>
 
-      {loading && <p className="stop-wait" role="status" aria-label={t('Loading')} lang={langOf('Loading')}><span /><span /></p>}
+      {(loading || waiting) && <p className="stop-wait" role="status" aria-label={t('Loading')} lang={langOf('Loading')}><span /><span /></p>}
       {record && <RecordSheet record={record} stop={stop} dock={dock} />}
       {track && <SelectionSheet track={track} stop={stop} dock={dock} />}
       {/* Without its list the place has no words: the links stand on paper, not on the map. */}
@@ -243,7 +290,7 @@ export default function Stop() {
         </article>
       )}
       {/* No sheet under the end card: the paper goes on to the dock. */}
-      {status === 'ok' && !record && !track && !bare && <div className="stop-rest" data-covers={layout === 'portrait' ? 'bottom' : undefined} />}
+      {status === 'ok' && !record && !track && !bare && !waiting && <div className="stop-rest" data-covers={layout === 'portrait' ? 'bottom' : undefined} />}
       {!record && !track && !bare && dock}
     </section>
   )

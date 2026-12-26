@@ -48,7 +48,7 @@ Pour tout effacer, supprimez les données de world.yoyaku.io dans les réglages 
 
 Une partie de la musique passe dans un lecteur YouTube, au moyen des services d’API YouTube (YouTube API Services). Avant la première vidéo, nous vous posons la question. Tant que vous n’avez pas dit oui, rien n’est chargé depuis YouTube ou Google.
 
-- **Si vous dites oui :** votre navigateur se connecte à YouTube. Google reçoit votre adresse IP, le type de votre navigateur, l’adresse de ce site, et sait quelle vidéo vous lancez. Google peut enregistrer ou lire des informations sur votre appareil. Nous utilisons le lecteur YouTube en mode de confidentialité avancé.
+- **Si vous dites oui :** votre navigateur se connecte à YouTube. Google reçoit votre adresse IP, le type de votre navigateur, l’adresse de ce site, et sait quelle vidéo vous lancez. Google peut enregistrer ou lire des informations sur votre appareil. YouTube s’en sert pour lire la vidéo, mesurer l’utilisation, empêcher la fraude et, selon vos réglages, pour la publicité. Nous utilisons le lecteur YouTube en mode de confidentialité avancé.
 - **Si vous dites non :** les vidéos YouTube ne se lancent pas ici. La carte, les disques et les extraits sonores de la boutique fonctionnent toujours.
 - **Pour changer d’avis :** utilisez « Choix YouTube », en bas de chaque écran. L’effet est immédiat.
 

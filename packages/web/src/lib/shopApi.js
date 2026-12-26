@@ -1,10 +1,12 @@
-// Owner: lot 2 (shop). The routes of the contract under /api/shop and /api/search.
+// The routes of the contract under /api/shop and /api/search.
 //
 // Each call ends in one of three ways, never in a thrown error:
 //   { outcome: 'answer', data }      the route answered
 //   { outcome: 'refused', status }   it answered no (4xx)
 //   { outcome: 'silent', reason }    'timeout' | 'network' | 'server' (5xx) | 'unreadable'
 // Only a cancellation by the caller's `signal` rejects, with an AbortError.
+
+import fetchTwice from './fetchTwice'
 
 export const LIMIT = 6000
 
@@ -16,7 +18,7 @@ export async function ask(path, { signal, limit = LIMIT } = {}) {
   const cancel = () => given.abort()
   signal?.addEventListener('abort', cancel)
   try {
-    const response = await fetch(path, { signal: given.signal })
+    const response = await fetchTwice(path, { signal: given.signal })
     if (response.status >= 500) return { outcome: 'silent', reason: 'server' }
     if (!response.ok) return { outcome: 'refused', status: response.status }
     try {

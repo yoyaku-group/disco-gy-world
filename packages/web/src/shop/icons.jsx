@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). The drawings of the shop parts. Each is hidden from readers:
+// The drawings of the shop parts. Each is hidden from readers:
 // the words beside it, or the label of its button, say what it does.
 const Icon = ({ children }) => (
   <svg className="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">{children}</svg>

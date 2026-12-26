@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). The picture of a record of the shop: its own cover, over the
+// The picture of a record of the shop: its own cover, over the
 // plain sleeve of the map (white paper, a disc, a label in the family's colour), which
 // stays when there is no cover or when it fails.
 import { useState } from 'react'

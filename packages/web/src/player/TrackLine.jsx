@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). Track, bar and time of the record in front.
+// Track, bar and time of the record in front.
 // Props: sku. States: "No excerpt for this record yet", loading, playing, failed.
 import { useEffect } from 'react'
 import usePlayerStore from '../stores/usePlayerStore'

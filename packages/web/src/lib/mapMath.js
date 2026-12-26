@@ -1,10 +1,10 @@
-// Owner: lot 4 (views3d). Geometry of the three maps, without any 3D library:
+// Geometry of the three maps, without any 3D library:
 // cameras, projections, where a tap falls. The renderers use the same numbers.
 
 export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 const RAD = Math.PI / 180
 
-// ---- hills (DESIGN.md section 6) ----
+// ---- hills ----
 
 export const hillRadius = (size) => 1.25 + 0.24 * size
 export const hillHeight = (size) => 0.5 + 0.3 * size

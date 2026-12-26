@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). What the 3D world is doing, said on the map.
+// What the 3D world is doing, said on the map.
 // Props: map (the map is on screen). States: drawing, coming back, stopped, none.
 // A stop is always said, as an alert; the rest gives way to another note.
 import { useEffect } from 'react'

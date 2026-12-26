@@ -1,4 +1,4 @@
-/* Owner: lot 3 (player). Player strip, play button, heart, track line and list,
+/* Player strip, play button, heart, track line and list,
    selection sleeves and sheet, video, kept records. */
 .icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .icon.icon-filled { fill: currentColor; stroke: none; } /* over the .icon of any sheet */

@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The places as rows: "All places", and the home without the map.
+// The places as rows: "All places", and the home without the map.
 // Props: sound (a row of the flat map starts an excerpt; a list stays silent).
 // States: map not there yet, counts known or not.
 import useStore from '../stores/useStore'

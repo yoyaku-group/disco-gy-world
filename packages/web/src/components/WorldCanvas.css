@@ -1,4 +1,4 @@
-/* Owner: lot 4 (views3d). The scene fills the map layer; names are drawn over it. */
+/* The scene fills the map layer; names are drawn over it. */
 [data-part='WorldCanvas'] { position: relative; background: linear-gradient(var(--sky-1), var(--sky-2)); }
 .world-scene, .world-3d { position: absolute; inset: 0; overflow: hidden; }
 .world-3d > canvas { display: block; }

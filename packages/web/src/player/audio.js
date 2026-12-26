@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). The one <audio> of the visit. It reports what really
+// The one <audio> of the visit. It reports what really
 // happens: "playing" only when the time advances, "blocked" when the browser holds
 // the sound back, "paused" when the phone or another application takes it.
 

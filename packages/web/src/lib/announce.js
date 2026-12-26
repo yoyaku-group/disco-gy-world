@@ -1,5 +1,6 @@
-// Owner: lot 1 (shell). What is said to screen readers, and the one note on screen.
+// What is said to screen readers, and the one note on screen.
 import { create } from 'zustand'
+import { languageOf } from './words'
 
 const regions = {}
 
@@ -15,9 +16,14 @@ function region(role) {
   return regions[role]
 }
 
+// Both stand in the page from the start: a region that comes with its words is not read.
+region('status')
+region('alert')
+
 /** Read `text` aloud; `alert` for money messages that do not have the focus. */
 export function announce(text, { alert = false } = {}) {
   const element = region(alert ? 'alert' : 'status')
+  element.lang = languageOf(text) // else a French sentence is read by an English voice
   // The same words twice must be heard twice.
   element.textContent = element.textContent === text ? `${text}\u00a0` : text
 }

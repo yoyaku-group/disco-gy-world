@@ -1,8 +1,9 @@
-// Owner: lot 2 (shop). True once an element has come near the screen; with `again`, the
-// function is called each time it does (the end of a long list).
+// True once an element has come near the screen; with `again`, the
+// function is called each time it does (the end of a long list), and once more when
+// `mark` changes while it is near: the list has grown and its end is still in sight.
 import { useEffect, useRef, useState } from 'react'
 
-export function useNear(again) {
+export function useNear(again, mark) {
   const ref = useRef(null)
   const [near, setNear] = useState(typeof IntersectionObserver === 'undefined')
   const call = useRef(again)
@@ -17,6 +18,6 @@ export function useNear(again) {
     }, { rootMargin: '300px' })
     watcher.observe(ref.current)
     return () => watcher.disconnect()
-  }, [again !== undefined]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [again !== undefined, mark]) // eslint-disable-line react-hooks/exhaustive-deps
   return [ref, near]
 }

@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). The record in front, in the order of the page (DESIGN.md section 3).
+// The record in front, in the order of the page.
 // Props: record, stop, dock (element, placed after the track line). The sheet and its dock
 // stay from one record to the next; what is said of the record is drawn anew, by its key.
 // States: buy and every other purchase state; on a walk; no genres ("On the map").
@@ -34,35 +34,43 @@ function useLiveCheck(record) {
   }, [record.sku]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
+const SMALLEST = 104 // px: the sleeve gives way to a long title as far as this
+
 /**
  * The dock sticks to the bottom only where the whole title and the artist line stand
- * above it. Measured when the place opens and when the window changes; a longer title
- * or a notice may only let it go, so that Next never moves the buttons twice.
+ * above it: under a long title the sleeve is smaller, so that Next stays where it is
+ * from one record to the next. Where even that is not enough the dock stands in the page.
  */
-function useDockLetsGo(sheet) {
+function useDockRoom(sheet) {
   const [tall, setTall] = useState(false)
   useLayoutEffect(() => {
     const root = sheet.current
     const dock = root.querySelector(':scope > .dock')
     const scroller = root.closest('.layer')
     if (!dock || !scroller) return
-    const measure = (afresh) => {
+    const row = scroller.querySelector('.stop-row')
+    const measure = () => {
       const by = root.querySelector(':scope > .by')
       if (!by || !scroller.clientHeight) return
+      scroller.style.removeProperty('--sleeve')
       // Where it is laid out, not where it is drawn: the sheet rises into view when it
       // opens, and a box still moving would read lower than it stands.
       const top = root.offsetTop - (root.offsetParent === scroller ? 0 : scroller.offsetTop)
       const low = top + root.scrollTop + by.getBoundingClientRect().bottom - root.getBoundingClientRect().top
-      const no = low > scroller.clientHeight - dock.offsetHeight
-      setTall((was) => (afresh ? no : was || no))
+      const over = Math.ceil(low - (scroller.clientHeight - dock.offsetHeight))
+      const sleeve = scroller.querySelector('[data-front] .sleeve')?.offsetWidth ?? 0
+      const above = !!row && row.offsetTop + row.offsetHeight <= root.offsetTop + 16 // not beside, as on a phone held sideways
+      const gives = over > 0 && above && sleeve - over >= SMALLEST
+      if (gives) scroller.style.setProperty('--sleeve', `${sleeve - over}px`)
+      setTall(over > 0 && !gives)
     }
-    measure(false)
-    const resized = () => measure(true)
-    window.addEventListener('resize', resized)
-    const unwatch = typeof ResizeObserver === 'undefined' ? null : afterResize([dock], () => measure(false))
+    measure()
+    window.addEventListener('resize', measure)
+    const unwatch = typeof ResizeObserver === 'undefined' ? null : afterResize([dock, scroller], measure)
     return () => {
-      window.removeEventListener('resize', resized)
+      window.removeEventListener('resize', measure)
       unwatch?.()
+      scroller.style.removeProperty('--sleeve')
     }
   })
   return tall
@@ -74,7 +82,7 @@ export default function RecordSheet({ record, stop, dock }) {
   const [lang] = useLanguage()
   const view = useView(record)
   const sheet = useRef(null)
-  const tall = useDockLetsGo(sheet)
+  const tall = useDockRoom(sheet)
   useLiveCheck(record)
   const genre = stop.kind === 'genre' && record.genres.includes(stop.id) ? stop.id : record.genres[0]
   const genreName = useStore((s) => s.map?.genres.find((g) => g.slug === genre)?.name ?? genre)

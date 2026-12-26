@@ -1,4 +1,3 @@
-// Owner: lot 4 (views3d).
 // Give a WebGL context back to the browser at once instead of waiting for the
 // garbage collector. renderer.dispose() alone frees what three.js knows about,
 // but it keeps the context: the browser then holds the drawing buffer too.

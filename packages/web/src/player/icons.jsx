@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). The signs of the player, drawn here: no file, no request.
+// The signs of the player, drawn here: no file, no request.
 const Icon = ({ d, filled = false }) => (
   <svg viewBox="0 0 24 24" className={filled ? 'icon icon-filled' : 'icon'} aria-hidden="true" focusable="false">
     <path d={d} />

@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). DESIGN.md section 6: the colour of a hill from its family's hue.
+// The colour of a hill from its family's hue.
 // Colours are [red, green, blue] from 0 to 1, as the screen shows them.
 
 export const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)

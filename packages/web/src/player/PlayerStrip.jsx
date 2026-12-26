@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). The record that plays while another one is in front: sleeve,
+// The record that plays while another one is in front: sleeve,
 // title, artist, pause, next, close. Above the bottom bar, under the top bar on a stop.
 // Props: none. States: hidden, loading, playing, paused, "Tap to play", failed.
 import { useState } from 'react'

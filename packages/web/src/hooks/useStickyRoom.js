@@ -1,5 +1,4 @@
-// What has the focus stays clear of a dock or a total that sticks to the bottom (DESIGN.md
-// section 7). Done when the focus moves, not with scroll-padding: a browser that only
+// What has the focus stays clear of a bar that sticks to the bottom or to the top. Done when the focus moves, not with scroll-padding: a browser that only
 // scrolls a button of the bar into view would move the whole screen under the reader.
 import { useLayoutEffect } from 'react'
 
@@ -12,8 +11,8 @@ function scrollerOf(node) {
   return at
 }
 
-/** `find` gives the bar, or nothing when the screen has none. */
-export default function useStickyRoom(find) {
+/** `find` gives the bar, or nothing when the screen has none; `top`: it sticks to the top. */
+export default function useStickyRoom(find, top = false) {
   useLayoutEffect(() => {
     const screen = find()?.closest('.layer')
     if (!screen) return
@@ -24,9 +23,11 @@ export default function useStickyRoom(find) {
         // bar by then, and a phone turned sideways scrolls the sheet, not the screen.
         const bar = find()
         if (!bar || bar.contains(target) || getComputedStyle(bar).position !== 'sticky') return
-        const hidden = target.getBoundingClientRect().bottom - bar.getBoundingClientRect().top
-        const scroller = hidden > 0 && scrollerOf(bar)
-        if (scroller) scroller.scrollTop += hidden + GAP
+        const hidden = top
+          ? target.getBoundingClientRect().top - bar.getBoundingClientRect().bottom
+          : target.getBoundingClientRect().bottom - bar.getBoundingClientRect().top
+        const scroller = (top ? hidden < 0 : hidden > 0) && scrollerOf(bar)
+        if (scroller) scroller.scrollTop += hidden + (top ? -GAP : GAP)
       })
     }
     screen.addEventListener('focusin', clear)

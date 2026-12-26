@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The first visit, and Back and Forward between map, place and page.
+// The first visit, and Back and Forward between map, place and page.
 import { SHOP, expect, test } from './fixtures.js'
 
 const sheet = (page) => page.locator('[data-part="RecordSheet"] h2')
@@ -46,7 +46,7 @@ test('Back closes the last sheet opened, and Forward brings it again', async ({ 
   await expect(sheet(page)).toHaveText(second)
   await expectPlaceFromMap(page)
   await closePlace(page).click()
-  // After a first place the home tells the walk (DESIGN.md, Home).
+  // After a first place the home tells the walk.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your walk')
   await expect(page).toHaveURL('/')
 
@@ -80,5 +80,6 @@ test('the back button of a shared link leads to the map', async ({ page }) => {
   await expect(page).toHaveURL('/?genre=quayshuffle')
   await expectPlaceFromMap(page)
   await closePlace(page).click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your walk')
+  // One place, nothing heard: the home says first what this map is.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tap a place. Hear it.')
 })

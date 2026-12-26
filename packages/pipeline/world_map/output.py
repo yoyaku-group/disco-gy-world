@@ -13,7 +13,7 @@ VERSION = 2
 # largest tenth is of size 5, then size 4 down to three tenths, and so on.
 RANKS = ((0.10, 5), (0.30, 4), (0.60, 3), (0.85, 2), (1.0, 1))
 CLEAR = 20          # degrees between the hues of two families that touch
-# The names of the families on the smallest phone, the whole map in view (DESIGN.md, section 6).
+# The names of the families on the smallest phone, the whole map in view.
 PHONE = (390, 664)  # pixels
 LETTER, LINE = 8.4, 20      # a wide letter of a name in bold 14 px, and its line
 

@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). Family names over their hills, more room for the names of the
+// Family names over their hills, more room for the names of the
 // hills, and the cities that are named first.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'

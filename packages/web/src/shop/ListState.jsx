@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). A list while it loads, and when it did not.
+// A list while it loads, and when it did not.
 import { t, useLanguage } from '../lib/words'
 
 export function Loading({ rows = 5 }) {

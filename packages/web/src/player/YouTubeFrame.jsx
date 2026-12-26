@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). The one visible YouTube player (480x270 on a computer).
+// The one visible YouTube player (480x270 on a computer).
 // Props: track (with `video`). States: loading, playing, paused, gone. Nothing is
 // asked to Google before "Allow" (player/youtube.js).
 import { useEffect, useRef } from 'react'

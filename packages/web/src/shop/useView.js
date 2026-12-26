@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). viewOf() for a component: drawn again when it changes.
+// viewOf() for a component: drawn again when it changes.
 import { useShallow } from 'zustand/react/shallow'
 import useShopStore from '../stores/useShopStore'
 import { viewOf } from './offer'

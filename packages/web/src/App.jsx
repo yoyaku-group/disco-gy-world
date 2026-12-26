@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The frame: map, top bar, content (home, stop or page), bottom
+// The frame: map, top bar, content (home, stop or page), bottom
 // bar. A strip or a bar is a row of the grid, never a layer over a page.
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import useStore, { titleOfPage } from './stores/useStore'
@@ -22,6 +22,7 @@ import SceneNote from './shell/SceneNote'
 import useFreeArea from './shell/useFreeArea'
 import useKeys from './shell/useKeys'
 import useKeepPlace from './shell/useKeepPlace'
+import useNeverLost from './shell/useNeverLost'
 import PlayerStrip from './player/PlayerStrip'
 import YouTubeChoice from './player/YouTubeChoice'
 
@@ -109,6 +110,7 @@ export default function App() {
   useLoading()
   useKeys()
   useKeepPlace()
+  useNeverLost()
   useScreenFocus(screen)
   useTooSlow(map3d && !mapError && status === 'loading' && !firstFrame)
 

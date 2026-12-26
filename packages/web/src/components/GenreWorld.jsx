@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The Genres view: hills on a land, seen from above at a tilt.
+// The Genres view: hills on a land, seen from above at a tilt.
 // A scene without React: lib/mapStage.js moves its camera and asks for each frame.
 import { PerspectiveCamera, Scene } from 'three'
 import { createHills } from './Hills'

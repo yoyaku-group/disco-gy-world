@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The planet is one sphere. Which genre owns each place is worked
+// The planet is one sphere. Which genre owns each place is worked
 // out once, on the graphics card, into a picture: nearest and second nearest genre.
 // The sphere then measures the two distances itself, so borders and terrace lines stay
 // sharp at every zoom.

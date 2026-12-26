@@ -1,8 +1,8 @@
-// Owner: lot 4 (views3d). The one 3D scene: hills, lands or the Earth.
+// The one 3D scene: hills, lands or the Earth.
 // Props: free ({ top, right, bottom, left }: pixels covered on each side; the camera
 // centres in what is left). States (useSceneStore.status): loading, ok, lost,
 // stopped, none.
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './WorldCanvas.css'
 import useStore from '../stores/useStore'
 import useSceneStore from '../stores/useSceneStore'
@@ -11,8 +11,9 @@ import useDevice from '../hooks/useDevice'
 import afterResize from '../lib/afterResize'
 import { createStage } from '../lib/mapStage'
 import { clearNote, note } from '../lib/announce'
-import { t, useLanguage } from '../lib/words'
+import { langOf, t, useLanguage } from '../lib/words'
 import { canDraw } from '../lib/webgl'
+import Credit from './Credit'
 import Timeline from './Timeline'
 
 const VIEWS = {
@@ -28,7 +29,7 @@ async function loadCities() {
   if (!await useStore.getState().loadCities()) mapFailed(loadCities)
 }
 
-function Scene({ name, device, watch }) {
+function Scene({ name, device, watch, credit, onMissing }) {
   useLanguage()
   const host = useRef(null)
   const canvas = useRef(null)
@@ -43,7 +44,13 @@ function Scene({ name, device, watch }) {
     let unwatch = null
     let waiting = null
 
-    const fail = () => useSceneStore.setState({ status: 'none' })
+    // A world that was drawn once can be drawn: a view that does not come (no network, a
+    // file gone) says so and can be asked again. The others are still there.
+    const fail = () => {
+      if (dead) return
+      if (useSceneStore.getState().firstFrame) mapFailed(onMissing)
+      else useSceneStore.setState({ status: 'none' })
+    }
 
     const make = async () => {
       const { default: createView } = await VIEWS[name]()
@@ -91,7 +98,7 @@ function Scene({ name, device, watch }) {
       stage.current = null
       view?.dispose()
     }
-  }, [name, watch])
+  }, [name, watch, onMissing])
 
   useEffect(() => {
     latest.current = device
@@ -101,12 +108,9 @@ function Scene({ name, device, watch }) {
   return (
     <div className="world-scene" data-view={name} data-ready={ready || undefined}>
       <div className="world-3d" ref={host} />
-      <canvas ref={canvas} className="world-overlay" tabIndex={0} role="application" aria-label={t('Map')} />
-      {name === 'earth' && (
-        <a className="world-credit" href="https://www.openstreetmap.org/copyright" rel="noreferrer">
-          © OpenStreetMap contributors
-        </a>
-      )}
+      <canvas ref={canvas} className="world-overlay" tabIndex={0} role="application" aria-label={t('Map')} lang={langOf('Map')} aria-describedby="map-keys" />
+      <p id="map-keys" hidden>Arrows move the map. Plus and minus zoom. Enter opens the place in the middle.</p>
+      {name === 'earth' && credit && <Credit />}
     </div>
   )
 }
@@ -118,6 +122,10 @@ export default function WorldCanvas({ free }) {
   const { layout } = useDevice()
   const { slot, state, watch } = useSceneSlot(view)
   const [drawable] = useState(canDraw)
+  const [tries, setTries] = useState(0)
+  const again = useCallback(() => setTries((n) => n + 1), [])
+  // In front of an open city on a phone the credit is in the heading of the place.
+  const headed = useStore((s) => s.stop?.kind === 'city' && !s.page) && layout === 'portrait'
   const [device, setDevice] = useState({ layout, free })
   if (device.layout !== layout || device.free !== free) setDevice({ layout, free })
 
@@ -133,7 +141,7 @@ export default function WorldCanvas({ free }) {
 
   return (
     <div data-part="WorldCanvas" data-state={state} style={{ '--free-top': `${free.top}px` }}>
-      {drawable && slot && map && <Scene key={slot} name={slot} device={device} watch={watch} />}
+      {drawable && slot && map && <Scene key={`${slot}:${tries}`} name={slot} device={device} watch={watch} credit={!headed} onMissing={again} />}
       <Timeline layout={layout} />
     </div>
   )

@@ -1,5 +1,5 @@
-// Owner: lot 1 (shell). What typed words find among places, artists, labels and the
-// tracks of our selection (DESIGN.md section 3, "What matches"). Records of the shop
+// What typed words find among places, artists, labels and the
+// tracks of our selection. Records of the shop
 // come from /api/search and are never filtered again here.
 //
 // Accents, capitals, spaces, hyphens and apostrophes do not count. A name answers when

@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). Navigation: the view, the open stop, the page over it, and the map.
+// Navigation: the view, the open stop, the page over it, and the map.
 //
 // Three layers: the map with its home panel, a stop (an open place) and a page (a
 // full list). Actions only change the state and say in `nav` how the change enters
@@ -55,6 +55,7 @@ export function titleOfPage({ page, details }) {
 /** The back button names where it leads. */
 export function nameOf(state) {
   const { page, stop } = state
+  if (page?.name === 'place') return `All in ${titleOfPage(state)}`
   if (page) return page.name === 'menu' ? PAGES.menu : titleOfPage(state)
   return stop ? stop.title || 'Record' : 'Map'
 }

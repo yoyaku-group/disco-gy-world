@@ -37,15 +37,6 @@ const english = (page, scope = 'body', controls = CONTROLS) => page.evaluate(({ 
 
 const inFrench = async (page, screen, scope, controls) => expect.soft(await english(page, scope, controls), screen).toEqual([])
 
-test.beforeEach(async ({ request, baseURL, shop }) => {
-  await shop({ reset: true })
-  await expect.poll(async () => {
-    const answer = await request.get(`${baseURL.replace('visitor.', '')}/api/shop/record/ZZT001`)
-    const { record } = answer.ok() ? await answer.json() : {}
-    return record && `${record.state} ${record.price?.amount_minor}`
-  }, { timeout: 30_000 }).toBe('buy 1000')
-})
-
 const press = (locator) => (test.info().project.use.hasTouch ? locator.tap() : locator.click())
 const bar = (page, name) => page.locator('[data-part="BottomBar"]').getByRole('button', { name })
 const dock = (page) => page.locator('[data-part="RecordDock"]')

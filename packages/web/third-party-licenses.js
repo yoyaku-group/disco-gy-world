@@ -9,7 +9,7 @@ const SERVICE_WORKER = [
   'workbox-cacheable-response', 'workbox-core', 'workbox-expiration', 'workbox-precaching',
   'workbox-routing', 'workbox-strategies', 'idb',
 ]
-const FONTS = ['SpaceGrotesk', 'JetBrainsMono']
+const FONTS = ['SpaceGrotesk']
 
 /** The text of a file; of the first one that has such a name, for a pattern. */
 function read(folder, name) {

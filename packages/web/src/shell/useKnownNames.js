@@ -1,14 +1,16 @@
-// Owner: lot 1 (shell). The artists and labels that only our music data knows, for
+// The artists and labels that only our music data knows, for
 // "Listening only": GET /api/search/unified, asked once the typing pauses.
 import { useEffect, useState } from 'react'
+import fetchTwice from '../lib/fetchTwice'
 
 const PAUSE = 250
 const LIMIT = 6000
 const NONE = { artists: [], labels: [] }
 
-/** { status: 'loading'|'ok'|'failed', artists[], labels[] } */
+/** { status: 'loading'|'ok'|'failed', artists[], labels[], retry() } */
 export default function useKnownNames(q) {
   const [state, setState] = useState({ q: '' })
+  const [tries, setTries] = useState(0)
 
   useEffect(() => {
     if (!q) return
@@ -17,7 +19,7 @@ export default function useKnownNames(q) {
     const timer = setTimeout(async () => {
       limit = setTimeout(() => given.abort(), LIMIT)
       try {
-        const response = await fetch(`/api/search/unified?q=${encodeURIComponent(q)}&limit=8`, { signal: given.signal })
+        const response = await fetchTwice(`/api/search/unified?q=${encodeURIComponent(q)}&limit=8`, { signal: given.signal })
         if (!response.ok) throw new Error(String(response.status))
         const data = await response.json()
         const names = (list) => (list ?? []).map((row) => row.name).filter(Boolean)
@@ -32,7 +34,11 @@ export default function useKnownNames(q) {
       limit = null
       given.abort()
     }
-  }, [q])
+  }, [q, tries])
 
-  return state.q === q ? state : { status: q ? 'loading' : 'ok', ...NONE }
+  const retry = () => {
+    setState({ q: '' })
+    setTries((n) => n + 1)
+  }
+  return { ...(state.q === q ? state : { status: q ? 'loading' : 'ok', ...NONE }), retry }
 }

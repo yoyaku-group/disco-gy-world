@@ -1,4 +1,4 @@
-// The end card, "Where next?", and the place without stock (DESIGN.md section 3).
+// The end card, "Where next?", and the place without stock.
 // Props: stop, none (nothing in stock here). A row opens its place with sound;
 // "Hear the selection" opens the first track that has a video.
 import { useEffect, useState } from 'react'
@@ -10,7 +10,7 @@ import SiteLinks from '../shell/SiteLinks'
 import { count, t, useLanguage } from '../lib/words'
 import { useCounts, useData } from './data'
 import { Dot, Failed, Icon, Loading, T } from './parts'
-import { SHARED, resolveWalk } from './walks'
+import { SHARED } from './walks'
 
 const NONE = []
 const RECORDS = ['artist', 'label', 'list']
@@ -37,20 +37,6 @@ function selectionOf(stop, details) {
   if (stop.kind === 'genre') return details?.genres[stop.id]?.records ?? NONE
   if (stop.kind === 'city') return (findCity(stop.id)?.genres ?? []).flatMap((slug) => details?.genres[slug]?.records ?? [])
   return NONE
-}
-
-/** On a shared walk that is not one of ours, the next stop is added here. */
-function withSharedStop(rows, stop, walk, sharedWalk) {
-  const after = sharedWalk?.shared && sharedWalk.stops[walk.i + 1]
-  if (!after || (after.kind === stop.kind && after.id === stop.id)) return rows
-  const reason = t('Stop {i} of {n}, {walk}', { i: walk.i + 2, n: sharedWalk.stops.length, walk: 'A shared walk' })
-  return [{ kind: after.kind, id: after.id, reason }, ...rows.filter((r) => r.kind !== after.kind || r.id !== after.id)]
-}
-
-/** Which stop of the walk this row is, so that the walk goes on. */
-function walkTo(row, walk, walked) {
-  const after = walk && walked?.stops[walk.i + 1]
-  return after && after.kind === row.kind && after.id === row.id ? { id: walk.id, i: walk.i + 1 } : null
 }
 
 export default function WhereNext({ stop, none = false }) {
@@ -88,13 +74,12 @@ export default function WhereNext({ stop, none = false }) {
 
   const stopCity = inCity ? findCity(stop.id) : null
   const name = stopCity?.name ?? (stop.kind === 'genre' ? place(stop.id)?.name : null) ?? stop.title
-  const walked = walk ? resolveWalk({ id: walk.id }, { details, map: map.data, cities: cities.data }) : null
-  const places = withSharedStop(nextPlaces({ ...stop, genres: lastGenres }, stock), stop, walk, walked)
+  const places = nextPlaces({ ...stop, genres: lastGenres }, stock)
 
   const tracks = selectionOf(stop, details)
   const videos = tracks.filter((track) => track.video).length
   const hear = () => useStore.getState().hearSelection(tracks.findIndex((track) => track.video))
-  const tracksLine = videos === 1 ? '1 track on YouTube, not sold here' : '{n} tracks on YouTube, not sold here'
+  const tracksLine = videos === 1 ? '1 track to hear on YouTube' : '{n} tracks to hear on YouTube'
 
   // "No stock" is only said when the shop has told what it holds.
   const empty = none && !!counts && !stop.sel
@@ -106,7 +91,7 @@ export default function WhereNext({ stop, none = false }) {
   }
 
   const open = (row) => useStore.getState().open(
-    { kind: row.kind, id: row.id }, { sound: true, walk: walkTo(row, walk, walked) },
+    { kind: row.kind, id: row.id }, { sound: true, walk: row.walk ?? null },
   )
 
   const placeRow = (row) => {
@@ -172,8 +157,8 @@ export default function WhereNext({ stop, none = false }) {
     )
   }
 
-  const rows = inCity ? places.filter((row) => row.kind === 'city').slice(0, 2) : places.slice(0, 3)
-  const sounds = inCity ? places.filter((row) => row.kind === 'genre').slice(0, 2) : NONE
+  const rows = inCity ? places.filter((row) => row.walk || row.kind === 'city').slice(0, 2) : places.slice(0, 3)
+  const sounds = inCity ? places.filter((row) => !row.walk && row.kind === 'genre').slice(0, 2) : NONE
 
   const stay = []
   const inStock = stop.kind === 'genre' ? counts?.[stop.id] ?? 0 : 0

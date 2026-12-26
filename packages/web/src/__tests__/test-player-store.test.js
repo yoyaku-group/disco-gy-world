@@ -264,7 +264,7 @@ describe('the heart', () => {
   })
 
   it('loses nothing that another tab kept', () => {
-    localStorage.setItem('world-kept', JSON.stringify([{ id: 9, sku: 'r9' }]))
+    localStorage.setItem('world-kept', JSON.stringify([{ id: 9, sku: 'r9', title: 'Kept there', artists: ['Someone'] }]))
     state().keep(A)
     expect(kept()).toEqual(['r1', 'r9'])
   })
@@ -307,5 +307,83 @@ describe('a video', () => {
     store.setState({ page: { name: 'search' } })
     expect(state()).toMatchObject({ video: null, status: 'off' })
     scripts().forEach((s) => s.remove())
+  })
+
+  describe('what the reviews found', () => {
+    it('plays again after the last excerpt has ended', async () => {
+      state().play(A, 0, ROW); await settle(); advance()
+      emit('ended'); await settle(); advance()
+      emit('ended'); await settle()
+      expect(state()).toMatchObject({ current: { sku: 'r1', k: 0 }, status: 'paused' })
+      played = []
+      state().toggle(); await settle(); advance()
+      expect(played).toEqual(['https://audio.test/r1-A1.mp3'])
+      expect(state().status).toBe('playing')
+    })
+
+    it('plays after a pause that came before the address', async () => {
+      let late
+      shopApi.tracks.mockImplementationOnce(() => new Promise((done) => { late = done }))
+      state().play(A, 0, ROW)
+      state().toggle()
+      expect(state().status).toBe('paused')
+      late({ outcome: 'answer', data: { tracks: excerpts('r1', 'A1') } })
+      await settle()
+      expect(played).toEqual([])
+      state().toggle(); await settle()
+      expect(played).toEqual(['https://audio.test/r1-A1.mp3'])
+    })
+
+    it('passes over a record that has left the shop, and says so', async () => {
+      const row = [A, { sku: 'r2' }, C]
+      shopApi.record.mockImplementation((sku) => (sku === 'r2'
+        ? Promise.resolve({ outcome: 'refused', status: 404 }) : answer({ record: record(sku) })))
+      state().playSku('r1'); await settle()
+      state().play(A, 0, row); await settle(); advance()
+      state().next(); await settle(); advance()
+      expect(state()).toMatchObject({ current: { sku: 'r3' }, status: 'playing' })
+      expect(notes.getState().note.text).toBe('That record is no longer in the shop.')
+    })
+
+    it('goes on with what plays while the next record cannot be had, and ends it in truth', async () => {
+      shopApi.record.mockResolvedValue({ outcome: 'silent', reason: 'server' })
+      state().play(A, 0, [A, { sku: 'r2' }]); await settle(); advance()
+      state().next(); await settle()
+      advance()
+      expect(state()).toMatchObject({ current: { sku: 'r1' }, status: 'playing', time: 2 })
+      emit('ended'); await settle(); advance() // its second track
+      emit('ended'); await settle()
+      expect(state().status).toBe('paused')
+    })
+
+    it('has the records that its place loads later', async () => {
+      store.setState({ stop: { kind: 'genre', id: 'house', title: 'House', skus: ['r1', 'r2'], tracks: null, sel: false }, index: 1, page: null })
+      state().play(B, 0, [A, B]); await settle(); advance()
+      expect(state().hasNext()).toBe(false)
+      store.getState().setRow(['r1', 'r2', 'r3', 'r4'])
+      expect(state().list.map((r) => r.sku)).toEqual(['r1', 'r2', 'r3', 'r4'])
+      expect(state().hasNext()).toBe(true)
+    })
+
+    it('leaves a note its whole time after another one with the same words', async () => {
+      state().keep(A)
+      await vi.advanceTimersByTimeAsync(7000)
+      state().keep(B)
+      await vi.advanceTimersByTimeAsync(1900)
+      state().keep(C)
+      await vi.advanceTimersByTimeAsync(1900)
+      expect(notes.getState().note?.text).toBe('Kept')
+      await vi.advanceTimersByTimeAsync(200)
+      expect(notes.getState().note).toBe(null)
+    })
+
+    it('keeps and takes out records where the browser stores nothing', () => {
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full') })
+      state().keep(A)
+      state().keep(B)
+      expect(state().kept.map((k) => k.sku)).toEqual(['r2', 'r1'])
+      state().keep(A)
+      expect(state().kept.map((k) => k.sku)).toEqual(['r2'])
+    })
   })
 })

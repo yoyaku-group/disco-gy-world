@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). One sleeve of the row of a stop.
+// One sleeve of the row of a stop.
 // Props: record (a record of /api/shop), front (boolean).
 // States: loading, cover, no cover or cover that fails (plain sleeve of the map).
 import Cover from './Cover'

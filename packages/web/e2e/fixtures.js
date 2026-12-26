@@ -110,11 +110,14 @@ export function drawLessOften() {
  * loads on a busy machine; the server hears nothing of them). A second try works.
  */
 export function tryTwice(page) {
-  const goto = page.goto.bind(page)
-  page.goto = (url, options) => goto(url, { timeout: 20_000, ...options }).catch((error) => {
+  const twice = (load) => load({ timeout: 20_000 }).catch((error) => {
     if (error.name !== 'TimeoutError') throw error
-    return goto(url, options)
+    return load({})
   })
+  const goto = page.goto.bind(page)
+  const reload = page.reload.bind(page)
+  page.goto = (url, options) => twice((limit) => goto(url, { ...limit, ...options }))
+  page.reload = (options) => twice((limit) => reload({ ...limit, ...options }))
 }
 
 /**
@@ -138,13 +141,16 @@ export const test = base.extend({
       }).toPass({ timeout: 30_000 })
     }
     await control({ reset: true })
-    // The API reads the shop every two seconds: no test starts on what the last one left.
+    // The API reads the shop every two seconds: no test starts on what the last one left,
+    // seen in its first record.
+    const api = `${baseURL.replace('visitor.', '')}/api/shop`
+    // A request that gets no answer is asked again, within the same half minute.
+    const read = (path) => request.get(`${api}/${path}`, { timeout: 5_000 })
+      .then((answer) => answer.json()).catch(() => null)
     await expect.poll(async () => {
-      // A request that gets no answer is asked again, within the same half minute.
-      const status = await request.get(`${baseURL.replace('visitor.', '')}/api/shop/status`, { timeout: 5_000 })
-        .then((answer) => answer.json()).catch(() => null)
-      return `${status?.mode} ${status?.catalogue?.stale}`
-    }, { timeout: 30_000 }).toBe('on false')
+      const [status, first] = await Promise.all([read('status'), read('record/ZZT001')])
+      return `${status?.mode} ${status?.catalogue?.stale} ${first?.record?.state} ${first?.record?.price?.amount_minor}`
+    }, { timeout: 30_000 }).toBe('on false buy 1000')
     await run(control)
   }, { auto: true }],
 

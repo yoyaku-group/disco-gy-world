@@ -1,5 +1,5 @@
-// Owner: lot 2 (shop). What may be said about one record right now. Read `health`
-// before `mode` (DESIGN.md section 3): a shop that is silent or old gives no price,
+// What may be said about one record right now. Read `health`
+// before `mode`: a shop that is silent or old gives no price,
 // and "off" only counts when the shop is heard.
 import { t } from '../lib/words'
 
@@ -14,6 +14,7 @@ export function viewOf(record, { offers, health, mode, ready, failed }) {
   if (mode === 'off') return none('off')
   // The last live answer for this record comes before what its list said.
   const { state, price = null, reason = null } = offers[record.sku] ?? record
+  if (!state) return none('wait') // kept on this device: the shop has not said yet
   if (state === 'buy' && !price) return none('silent')
   return { kind: reason === 'sold_out' ? 'sold_out' : state, price, reason }
 }

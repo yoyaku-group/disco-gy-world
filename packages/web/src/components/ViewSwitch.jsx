@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). Props: none. States: the current view (aria-current).
+// Props: none. States: the current view (aria-current).
 import useStore from '../stores/useStore'
 
 const VIEWS = [['genres', 'Genres'], ['earth', 'Cities'], ['planet', 'Planet']]

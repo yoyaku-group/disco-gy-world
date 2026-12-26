@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). What the shell and the address need to know of the 3D world.
+// What the shell and the address need to know of the 3D world.
 // Keep this file free of three.js: it is in the first download.
 import { create } from 'zustand'
 

@@ -1,2 +1,2 @@
-/* Owner: lot 4 (views3d). The planet stands before a pale sky. */
+/* The planet stands before a pale sky. */
 .world-scene[data-view='planet'] { background: linear-gradient(#F6F8F7, var(--sky-2)); }

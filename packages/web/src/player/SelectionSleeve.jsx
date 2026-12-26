@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). A sleeve of our selection: a drawn record in the family's
+// A sleeve of our selection: a drawn record in the family's
 // colour, never a cover; the video stands here while it plays.
 // Props: track (shape of genres.json records), front (boolean).
 // States: drawn record, video, no video, video gone, "YouTube is off here".

@@ -1,4 +1,4 @@
-// Owner: lot panels. "Where next?", the place without stock, walks and sharing.
+// "Where next?", the place without stock, walks and sharing.
 import { expect, inFront, leavePlace, test } from './fixtures.js'
 
 const part = (page, name) => page.locator(`[data-part="${name}"]`)
@@ -63,7 +63,7 @@ test('a genre without records offers three places that have some', async ({ page
 test('"Hear the selection" asks about YouTube in the same tap', async ({ page }) => {
   await page.goto('/?genre=saltdisco')
   const card = part(page, 'WhereNext')
-  await expect(card).toContainText('3 tracks on YouTube, not sold here')
+  await expect(card).toContainText('3 tracks to hear on YouTube')
   await page.press(card.getByRole('button', { name: 'Hear the selection' }))
   await expect(page.getByRole('dialog', { name: 'Play this video from YouTube?' })).toBeVisible()
 })

@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). Search, and what the visitor gets when something is missing:
+// Search, and what the visitor gets when something is missing:
 // the map file, the 3D, the network, an address that leads nowhere.
 import { readFileSync } from 'node:fs'
 import { expect, test } from './fixtures.js'

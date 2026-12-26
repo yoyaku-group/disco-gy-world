@@ -1,10 +1,11 @@
-// Owner: lot 3 (player). "Kept records": "On this device only"; states asked again.
+// "Kept records": "On this device only"; states asked again.
 // Props: page. States: empty, list, silent shop.
 import { useEffect, useState } from 'react'
 import usePlayerStore from '../stores/usePlayerStore'
-import useShopStore from '../stores/useShopStore'
+import useShopStore, { watch } from '../stores/useShopStore'
 import PriceLine from '../shop/PriceLine'
 import RecordRow from '../shop/RecordRow'
+import { seen } from '../shop/seen'
 import KeepButton from './KeepButton'
 import { shopApi } from '../lib/shopApi'
 import { langOf, t, useLanguage } from '../lib/words'
@@ -12,54 +13,54 @@ import { langOf, t, useLanguage } from '../lib/words'
 const SILENT = 'No prices right now. They come back by themselves.'
 const AT_ONCE = 4
 
-/** What the shop says now of each kept record: { sku: record | 'gone' | 'silent' }. */
+/** What the shop knows of each kept record: { sku: record | 'gone' }. Nothing for one it did not say. */
 async function askAgain(kept, signal) {
   const answers = {}
   const waiting = [...kept]
   const one = async () => {
     for (let next = waiting.shift(); next; next = waiting.shift()) {
       const answer = await shopApi.record(next.sku, { signal })
-      answers[next.sku] = answer.outcome === 'answer' ? answer.data.record
-        : answer.outcome === 'refused' ? 'gone' : 'silent'
+      if (answer.outcome === 'refused') answers[next.sku] = 'gone'
+      else if (answer.outcome === 'answer' && answer.data.record) {
+        seen([answer.data.record])
+        answers[next.sku] = answer.data.record
+      }
     }
   }
   await Promise.all(Array.from({ length: AT_ONCE }, one))
-  // State and price as they are right now, not as the catalogue last read them.
-  const found = Object.values(answers).filter((a) => typeof a === 'object')
-  for (let i = 0; i < found.length; i += 20) {
-    const live = await shopApi.live(found.slice(i, i + 20).map((r) => r.id), { signal })
-    for (const record of found.slice(i, i + 20)) {
-      const now = live.outcome === 'answer' && live.data.items.find((item) => item.id === record.id)
-      answers[record.sku] = now ? { ...record, state: now.state, price: now.price }
-        : { ...record, price: null }
-    }
-  }
   return answers
 }
 
-/** A record as this device remembers it: no price, no state. */
-const remembered = (kept) => ({ labels: [], styles: [], genres: [], format: '', state: null, price: null, ...kept })
+/** A record as this device remembers it. Its state and price only come from the shop, live. */
+const remembered = (kept, known) => ({ labels: [], styles: [], genres: [], format: '', ...kept, ...known, state: null, price: null })
 
 export default function KeptPage() {
   useLanguage()
   const kept = usePlayerStore((s) => s.kept)
-  const health = useShopStore((s) => s.health)
+  const epoch = useShopStore((s) => s.epoch)
+  const silent = useShopStore((s) => s.health !== 'ok')
+  const priced = useShopStore((s) => s.health === 'ok' && s.ready && s.mode !== 'off' && kept.some((k) => s.offers[k.sku]?.price))
   const [answers, setAnswers] = useState({})
   const skus = kept.map((k) => k.sku).join('\n')
 
-  // Asked again on opening, when the list grows, and when the shop comes back.
+  // Asked again on opening, when the list grows, and when the shop comes back: the
+  // shop store asks by itself after a silence, for the records on screen.
   useEffect(() => {
+    const now = usePlayerStore.getState().kept
+    if (!now.length) return
     const given = new AbortController()
-    askAgain(usePlayerStore.getState().kept, given.signal).then(setAnswers).catch(() => {})
-    return () => given.abort()
-  }, [skus, health])
+    const ids = now.map((k) => k.id).filter(Number.isInteger)
+    const over = watch(ids)
+    useShopStore.getState().check(ids)
+    askAgain(now, given.signal).then((found) => setAnswers((before) => ({ ...before, ...found }))).catch(() => {})
+    return () => { over(); given.abort() }
+  }, [skus, epoch])
 
   const rows = kept.map((k) => {
     const answer = answers[k.sku]
-    return { kept: k, gone: answer === 'gone', record: typeof answer === 'object' ? answer : remembered(k) }
+    return { kept: k, gone: answer === 'gone', record: remembered(k, answer === 'gone' ? null : answer) }
   })
   const list = rows.filter((r) => !r.gone).map((r) => r.record)
-  const silent = health !== 'ok' || Object.values(answers).includes('silent')
 
   return (
     <div className="kept" data-part="KeptPage">
@@ -70,7 +71,7 @@ export default function KeptPage() {
         </p>
       )}
       {!!kept.length && silent && <p role="status" lang={langOf(SILENT)}>{t(SILENT)}</p>}
-      {!silent && list.some((r) => r.price) && <p><PriceLine /></p>}
+      {priced && <p><PriceLine /></p>}
       <ul>
         {rows.map(({ kept: k, gone, record }) => (
           <li key={k.sku} data-sku={k.sku}>

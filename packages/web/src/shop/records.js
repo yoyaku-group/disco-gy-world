@@ -1,7 +1,7 @@
-// Owner: lot 2 (shop). The records of a stop, of a list, and those that answer a search.
+// The records of a stop, of a list, and those that answer a search.
 import { useEffect, useRef, useState } from 'react'
 import useStore from '../stores/useStore'
-import useShopStore from '../stores/useShopStore'
+import useShopStore, { nextTurn } from '../stores/useShopStore'
 import { shopApi } from '../lib/shopApi'
 import { note } from '../lib/announce'
 import { t } from '../lib/words'
@@ -19,7 +19,7 @@ const answer = (result) => {
 
 /** One page of /in-stock. What it says is newer than what an earlier live answer said. */
 async function page(params, signal) {
-  const asked = Date.now()
+  const asked = nextTurn()
   const data = answer(await shopApi.inStock(params, { signal }))
   seen(data.items)
   if (!data.stale) freshen(data.items, asked)
@@ -28,11 +28,11 @@ async function page(params, signal) {
 
 function freshen(records, asked) {
   const { offers } = useShopStore.getState()
-  const old = records.filter((r) => offers[r.sku] && offers[r.sku].at < asked
+  const old = records.filter((r) => offers[r.sku] && !(offers[r.sku].turn > asked)
     && (offers[r.sku].state !== r.state || offers[r.sku].price?.amount_minor !== r.price?.amount_minor))
   if (!old.length) return
   const next = { ...offers }
-  for (const r of old) next[r.sku] = { state: r.state, price: r.price, reason: null, at: asked }
+  for (const r of old) next[r.sku] = { state: r.state, price: r.price, reason: null, at: Date.now(), turn: asked }
   useShopStore.setState({ offers: next })
 }
 
@@ -52,21 +52,29 @@ export function inTurn(lists, most = OF_CITY) {
   return [...found.values()]
 }
 
+/** The shop no longer has this record: any other refusal says nothing about it. */
+export const isGone = (result) => result.outcome === 'refused' && result.status === 404
+
+const AT_ONCE = 6
+
 /** Records named by their references: those already here are not asked again. */
 async function named(skus, signal, fresh) {
-  const found = await Promise.all(skus.map(async (sku) => {
+  const ask = async (sku) => {
     const known = recordOf(sku)
     // A record that arrived without a price is asked again: the price may be back.
     if (known?.price && !fresh) return known
     const result = await shopApi.record(sku, { signal })
-    if (result.outcome === 'silent') {
-      if (known) return known
-      throw new Error('silent')
+    if (result.outcome === 'answer' && result.data.record) {
+      seen([result.data.record])
+      return result.data.record
     }
-    if (result.outcome !== 'answer' || !result.data.record) return known // sold and gone: what we had, if anything
-    seen([result.data.record])
-    return result.data.record
-  }))
+    if (known || isGone(result)) return known // sold and gone: what we had, if anything
+    throw new Error('silent')
+  }
+  const found = []
+  for (let i = 0; i < skus.length; i += AT_ONCE) {
+    found.push(...await Promise.all(skus.slice(i, i + AT_ONCE).map(ask)))
+  }
   return found.filter(Boolean)
 }
 
@@ -93,18 +101,31 @@ async function load(stop, signal, fresh) {
   return { records: NONE }
 }
 
+/** Now if this place is in front, else once the page over it is closed; never for a place that was left. */
+function inFront(stop, run) {
+  const look = () => {
+    const now = useStore.getState()
+    if (now.stop !== stop) return true
+    if (!now.page) run()
+    return !now.page
+  }
+  if (look()) return
+  const end = useStore.subscribe(() => { if (look()) end() })
+}
+
 /** A link to one record that the list does not hold: say why. */
-async function gone(stop) {
-  const status = await shopApi.status()
+async function gone(stop, signal) {
+  const status = await shopApi.status({ signal })
   const known = status.outcome === 'answer' && !!status.data.catalogue?.updated_at
   const alone = stop.kind === 'list' && stop.id === 'record'
-  if (alone && known) useStore.getState().home()
-  // A note leaves when the screen changes: it is shown once the new screen stands.
-  setTimeout(() => {
-    if (known) note(t('That record is no longer in the shop.'))
-    else note(t('The shop is not answering, so no prices right now. The music still plays.'))
-  }, 100)
-  return known
+  inFront(stop, () => {
+    if (alone && known) useStore.getState().home()
+    // A note leaves when the screen changes: it is shown once the new screen stands.
+    setTimeout(() => {
+      if (known) note(t('That record is no longer in the shop.'))
+      else note(t('The shop is not answering, so no prices right now. The music still plays.'))
+    }, 100)
+  })
 }
 
 /**
@@ -117,7 +138,7 @@ async function withAsked(stop, found, asked, index, before, signal) {
   if (!record) {
     const result = await shopApi.record(asked, { signal })
     if (result.outcome === 'answer') record = result.data.record ?? null
-    else if (result.outcome === 'refused') await gone(stop)
+    else if (isGone(result)) await gone(stop, signal)
   }
   if (!record) return found
   seen([record])
@@ -126,7 +147,7 @@ async function withAsked(stop, found, asked, index, before, signal) {
   return { ...found, records }
 }
 
-/** { status: 'loading'|'ok'|'failed', records, total, more(), retry() } */
+/** { status: 'loading'|'ok'|'failed', records, total, goesOn, more(), retry() } */
 export function useStopRecords(stop) {
   const [tries, setTries] = useState(0)
   const epoch = useShopStore((s) => s.epoch)
@@ -184,6 +205,7 @@ export function useStopRecords(stop) {
     status: current.status,
     records: current.records,
     total: current.total,
+    goesOn: !!current.next, // the place holds more records than those here
     more,
     retry: () => {
       setState({ key: '', records: NONE })
@@ -229,26 +251,11 @@ export function useList({ genre, state: wanted, sort }) {
   return { ...current, more, retry: () => setTries((n) => n + 1) }
 }
 
-const fold = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-const wordsOf = (text) => fold(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
-
-/**
- * A name answers when it holds every word typed, or when every word of it was typed;
- * accents, capitals, spaces, hyphens and apostrophes do not count.
- */
-export function answers(name, q) {
-  const typed = wordsOf(q)
-  const own = wordsOf(name)
-  const glued = own.join('')
-  return !!typed.length && !!own.length
-    && (typed.every((w) => glued.includes(w)) || own.every((w) => typed.includes(w)))
-}
-
 const searches = new Map() // one call for everybody who asks the same words at once
 
 function searchOnce(q, key) {
   if (!searches.has(key)) {
-    const asked = Date.now()
+    const asked = nextTurn()
     searches.set(key, shopApi.search(q).then((result) => {
       if (result.outcome === 'answer' && !Array.isArray(result.data.records)) return { outcome: 'silent' }
       if (result.outcome === 'answer') {
@@ -263,7 +270,7 @@ function searchOnce(q, key) {
   return searches.get(key)
 }
 
-/** { status, records, artists[], labels[], retry() } from one /api/search. */
+/** { status, records, retry() } from one /api/search. */
 export function useRecordSearch(q) {
   const [tries, setTries] = useState(0)
   const epoch = useShopStore((s) => s.epoch)
@@ -284,13 +291,5 @@ export function useRecordSearch(q) {
   }, [text, epoch, tries])
 
   const current = state.q === text && state.tries === tries ? state : { status: 'loading', records: NONE }
-  const names = (field) => [...new Set(current.records.flatMap((r) => r[field]))]
-    .filter((name) => name !== 'Various Artists' && answers(name, text))
-  return {
-    status: current.status,
-    records: current.records,
-    artists: names('artists'),
-    labels: names('labels'),
-    retry: () => setTries((n) => n + 1),
-  }
+  return { status: current.status, records: current.records, retry: () => setTries((n) => n + 1) }
 }

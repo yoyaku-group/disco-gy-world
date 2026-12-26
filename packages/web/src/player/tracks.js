@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). The tracks of our selection (shape of genres.json records).
+// The tracks of our selection (shape of genres.json records).
 import useStore from '../stores/useStore'
 
 /** The same track: a reload hands back a copy, so the object does not say it. */

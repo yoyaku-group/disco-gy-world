@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). "Map", "In stock", "Search", "Basket". Hidden while a stop is
+// "Map", "In stock", "Search", "Basket". Hidden while a stop is
 // open, except on a computer, where the stop has its own column.
 // Props: none. States: the current tab (aria-current); the count stands beside "Basket".
 // With the shop off, only "Map" and "Search" stay.

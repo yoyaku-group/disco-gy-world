@@ -1,8 +1,9 @@
-// Owner: lot 2 (shop). A strip of the records of a genre that can be bought today.
+// A strip of the records of a genre that can be bought today.
 // Props: genre (slug); title (heading, shown only with records), except (reference left
 // out), line (false when the price line already stands above).
-// States: loading (near the screen), records, failed, none.
-import { useEffect, useMemo, useRef } from 'react'
+// States: loading (near the screen), records, failed, none. Its place is kept by the
+// shell (useKeepPlace), under `data-strip`.
+import { useMemo } from 'react'
 import useStore from '../stores/useStore'
 import useShopStore from '../stores/useShopStore'
 import Cover from './Cover'
@@ -29,22 +30,7 @@ export default function RecordStrip({ genre, title, except, line = true }) {
     .filter((r) => r.sku !== except && (!heard || (offers[r.sku] ?? r).state === 'buy'))
     .slice(0, MOST)
 
-  // The strip comes back where it was left.
-  const list = useRef(null)
-  const timer = useRef(0)
   const some = shown.length > 0
-  useEffect(() => {
-    if (some && list.current) list.current.scrollLeft = useStore.getState().strips[genre] ?? 0
-  }, [some, genre])
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const keep = (event) => {
-    const x = Math.round(event.currentTarget.scrollLeft)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => {
-      const { strips, remember } = useStore.getState()
-      if ((strips[genre] ?? 0) !== x) remember({ strips: { ...strips, [genre]: x } })
-    }, 200)
-  }
 
   return (
     <div className="strip-block" data-part="RecordStrip" ref={root}>
@@ -58,7 +44,7 @@ export default function RecordStrip({ genre, title, except, line = true }) {
         <>
           {title && <h3>{title}</h3>}
           {line && priced && <p><PriceLine /></p>}
-          <ul className="strip" data-strip={genre} aria-label={name} ref={list} onScroll={keep}>
+          <ul className="strip" data-strip={genre} aria-label={name}>
             {shown.map((record) => (
               <li key={record.sku}>
                 <button type="button" data-sku={record.sku} onClick={() => openInGenre(record, genre, records)}>

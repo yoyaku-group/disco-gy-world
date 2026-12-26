@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). The notes on the map about the 3D world.
+// The notes on the map about the 3D world.
 import { act, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { clearNote, note } from '../lib/announce'
@@ -27,7 +27,7 @@ describe('the note of the 3D world', () => {
       useSceneStore.setState({ status: 'stopped' })
     })
     expect(notes(STOPPED)).toHaveLength(1)
-    expect(screen.getByRole('alert', { name: '' })).toBeTruthy()
+    expect(document.querySelector('.note[role="alert"], .notes [role="alert"]')).toBeTruthy()
     act(() => screen.getByRole('button', { name: 'Start it again' }).click())
     expect(useSceneStore.getState().status).toBe('loading')
   })

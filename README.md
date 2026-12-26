@@ -110,9 +110,8 @@ from the records of the map.
 ### Building the database (optional)
 
 ```bash
-# Download Discogs CC0 dump (~7GB compressed)
+# Download the monthly dump of releases (about 7 GB) from https://data.discogs.com/
 mkdir -p data/discogs-dump
-# See packages/pipeline/README.md for download instructions
 
 # Build the database
 cd packages/pipeline

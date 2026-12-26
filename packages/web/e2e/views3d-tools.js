@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). What the browser tests of the map share.
+// What the browser tests of the map share.
 import { expect } from './fixtures.js'
 
 export const SWITCH = { genres: 'Genres', earth: 'Cities', planet: 'Planet' }

@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). Props: name (for the log), children. States: fine, broken
+// Props: name (for the log), children. States: fine, broken
 // ("This screen stopped working.", Reload): the rest of the page stays.
 import { Component } from 'react'
 

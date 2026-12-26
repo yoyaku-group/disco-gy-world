@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The land of the Earth as triangles.
+// The land of the Earth as triangles.
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { feature, mesh } from 'topojson-client'

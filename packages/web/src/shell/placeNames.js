@@ -1,4 +1,4 @@
-// Owner: lot 1 (shell). Where the family names of the flat map stand.
+// Where the family names of the flat map stand.
 export const TALL = 44
 
 const width = (name) => Math.max(TALL, name.length * 8.4 + 12)

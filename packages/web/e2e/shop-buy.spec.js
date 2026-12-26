@@ -4,16 +4,6 @@ import { expect, inFront, SHOP, test } from './fixtures.js'
 
 const FIRST = '/?genre=deepquay&record=ZZT001' // "First Light", €10.00
 
-/** The API reads the pretend shop every two seconds: wait until it has seen the reset. */
-test.beforeEach(async ({ request, baseURL, shop }) => {
-  await shop({ reset: true })
-  await expect.poll(async () => {
-    const answer = await request.get(`${baseURL.replace('visitor.', '')}/api/shop/record/ZZT001`)
-    const { record } = answer.ok() ? await answer.json() : {}
-    return record && `${record.state} ${record.price?.amount_minor}`
-  }, { timeout: 30_000 }).toBe('buy 1000')
-})
-
 /** A finger where there is a touch screen, a click elsewhere. */
 const press = (locator) => (test.info().project.use.hasTouch ? locator.tap() : locator.click())
 
@@ -96,6 +86,21 @@ test('Back shows the same record, and neither Back nor a reload sends again', as
   await page.reload()
   await expect(dock(page)).toContainText(/Sent to yoyaku\.io at/)
   await expect(dock(page).getByRole('button', { name: 'In basket' })).toBeVisible()
+  expect(await handoffs(request)).toHaveLength(1)
+})
+
+test('a record already sent, then dearer, is not said to have never been sent', async ({ page, request, shop }) => {
+  await openSheet(page)
+  await press(buy(page))
+  await expect(page.getByTestId('handoff-ids')).toHaveText('1001')
+  const live = page.waitForResponse((r) => r.url().includes('/api/shop/live'))
+  await page.goBack()
+  await live
+  await expect(dock(page)).toContainText(/Sent to yoyaku\.io at/)
+  await shop({ price: { id: 1001, amount_minor: 1200 } })
+  await press(buy(page))
+  await expect(dock(page).getByRole('alert'))
+    .toHaveText('The price has changed: €12.00 instead of €10.00. Nothing was sent this time.')
   expect(await handoffs(request)).toHaveLength(1)
 })
 

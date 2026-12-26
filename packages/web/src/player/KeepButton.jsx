@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). The heart of a record (world-kept).
+// The heart of a record (world-kept).
 // Props: record. States: not kept, kept, first time ("Kept on this device..."), removed.
 import usePlayerStore from '../stores/usePlayerStore'
 import { HeartIcon } from './icons'

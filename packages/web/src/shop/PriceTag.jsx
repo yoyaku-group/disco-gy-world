@@ -1,4 +1,4 @@
-// Owner: lot 2 (shop). The price of a record in a list, or its state in short words.
+// The price of a record in a list, or its state in short words.
 // Nothing while the shop is silent or off, or before it has answered.
 import { amount, langOf, t, useLanguage } from '../lib/words'
 import useView from './useView'

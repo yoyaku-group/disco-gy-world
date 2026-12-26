@@ -1,4 +1,4 @@
-// Owner: lot 3 (player). Whether something hides the video, and how to bring it clear.
+// Whether something hides the video, and how to bring it clear.
 
 // Where the player is looked at: something else there covers it. Its top may leave
 // the screen by a third before it counts.

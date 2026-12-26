@@ -1,5 +1,5 @@
 // The focus never falls on nothing: the buttons under a record keep it from one record to
-// the next, and when Next goes on to another place (DESIGN.md section 7).
+// the next, and when Next goes on to another place.
 import { expect, test } from './fixtures.js'
 
 const next = (page) => page.locator('[data-part="StopNav"] [data-key="next"]')
@@ -147,6 +147,7 @@ test('a focus inside the dock or the basket total leaves the screen where it is'
   await page.goto('/?genre=deepquay&record=ZZT001')
   const add = '[data-part="RecordDock"] button.add'
   await expect(page.locator(add)).toBeVisible()
+  await moved(page) // the sheet has risen
   await focus(add)
   await expect(page.locator(add)).toBeFocused()
   await page.keyboard.press('Tab') // on to Buy

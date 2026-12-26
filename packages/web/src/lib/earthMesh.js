@@ -1,4 +1,4 @@
-// Owner: lot 4 (views3d). The land and the borders of the Earth as two meshes: sharp at
+// The land and the borders of the Earth as two meshes: sharp at
 // every zoom, two draw calls, and no picture of tens of megabytes in graphics memory.
 import { ShapeUtils, Vector2 } from 'three'
 import { unit } from './mapMath'
