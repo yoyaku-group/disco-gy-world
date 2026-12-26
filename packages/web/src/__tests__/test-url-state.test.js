@@ -68,6 +68,11 @@ describe('the history', () => {
   })
   afterEach(() => unfollow?.())
 
+  it('puts an address with two slashes right, which the history refuses', () => {
+    start(`${window.location.origin}//genres-of?genre=meadow`)
+    expect(address()).toBe('/genres-of?genre=meadow')
+  })
+
   it('gives a place a step that Back closes', async () => {
     start()
     state().open({ kind: 'genre', id: 'meadow' })

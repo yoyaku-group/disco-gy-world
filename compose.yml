@@ -15,7 +15,7 @@ services:
       # discoworld.db here to enable search / recommendations / releases.
       - ./data:/app/data
     ports:
-      - "8787:8787"          # direct API + /api/docs access (optional)
+      - "127.0.0.1:8787:8787"          # direct API + /api/docs access (optional)
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://localhost:8787/api/health').status==200 else sys.exit(1)"]
@@ -32,5 +32,5 @@ services:
       api:
         condition: service_started
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     restart: unless-stopped

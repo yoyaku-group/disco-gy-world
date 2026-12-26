@@ -93,7 +93,7 @@ catalogue. To list the records without selling, set `SHOP_MODE=off`.
 | `SHOP_MIN_RATIO` | 0.6 | smallest share of the previous catalogue that is believed |
 | `SHOP_LIVE_MEMORY` | 10 | seconds during which an id is not asked again |
 | `SHOP_LIVE_TIMEOUT` | 4 | seconds |
-| `SHOP_LIVE_GAP` | 0.25 | seconds between two live calls |
+| `SHOP_LIVE_GAP` | 0.5 | seconds between two live calls |
 | `SHOP_BREAKER_FAILURES` / `SHOP_BREAKER_PAUSE` | 5 / 30 | failures in a row, then seconds without any call |
 | `SHOP_TRACKS_MEMORY` | 3600 | seconds |
 | `SHOP_TRACKS_PER_MINUTE` | 600 | most calls per minute to the audio route; keep it several times the next one |

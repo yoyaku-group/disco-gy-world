@@ -33,12 +33,13 @@
   font-size: var(--t-small); font-weight: 500; color: var(--soft); border-top: 3px solid transparent;
 }
 .bar button[aria-current] { color: var(--ink); font-weight: 700; border-color: var(--ink); }
-@container (max-width: 19.9em) { .bar .icon { display: none; } }
 .bar .count, .tool .count {
   position: absolute; top: 3px; left: calc(50% + 4px); min-width: 1.43em; padding: 0 .36em; border-radius: 1em;
   background: var(--ink); color: var(--paper); font-size: var(--t-small); font-weight: 600; line-height: 1.43; text-align: center;
 }
 .tool .count { left: auto; right: 0; top: 2px; }
+/* Large text: the words alone, and the count under its word instead of on it. */
+@container (max-width: 19.9em) { .bar .icon { display: none; } .bar .count { position: static; } }
 
 /* ---- home: the view switch and the panel over the map */
 .home { min-height: 0; max-height: 100%; overflow: auto; overscroll-behavior: contain; }

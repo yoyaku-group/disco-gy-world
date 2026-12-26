@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Res
 from fastapi.responses import JSONResponse
 
 from .. import map_data
-from ..limits import visitor_address
+from ..limits import limited, visitor_address
 from . import models
 from .catalogue import BadCursor, iso
 from .config import ShopSettings
@@ -85,7 +85,10 @@ async def genres(shop: Shop = Depends(get_shop)):
     }
 
 
-@router.get("/in-stock", response_model=models.InStock, dependencies=[Depends(_no_store)])
+@router.get(
+    "/in-stock", response_model=models.InStock,
+    dependencies=[Depends(limited("search")), Depends(_no_store)],
+)
 async def in_stock(
     genre: Optional[str] = Query(None, max_length=100, description="Genre slug"),
     q: Optional[str] = Query(None, max_length=100, description="Title, artist, label or sku"),
