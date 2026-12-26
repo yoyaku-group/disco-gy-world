@@ -1,6 +1,6 @@
 // "Menu": walks, "Take me anywhere", listening, this site. The
 // links of the site follow as rows (Page). Props: page. States: preview on, install
-// offered, computer (Keyboard).
+// offered, no touch screen (Keyboard).
 import useStore from '../stores/useStore'
 import usePlayerStore from '../stores/usePlayerStore'
 import useShopStore from '../stores/useShopStore'
@@ -27,7 +27,7 @@ export default function MenuPage() {
   const answer = usePlayerStore((s) => s.youtube)
   const preview = useShopStore((s) => s.mode === 'preview')
   const offered = useInstall((s) => !!s.offer)
-  const { layout } = useDevice()
+  const { layout, touch } = useDevice()
   const youtube = answer === 'yes' ? 'Allowed' : answer === 'no' ? 'Refused' : 'Not asked yet'
 
   return (
@@ -54,7 +54,7 @@ export default function MenuPage() {
       <ul className="rows">
         {offered && <Row label="Put DiscoWorld on your home screen" onClick={install} />}
         <Row label="Français / English" value={lang === 'fr' ? 'Français' : 'English'} onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} />
-        {layout === 'computer' && <Row label="Keyboard" value="?" onClick={() => openPage({ name: 'keys' })} />}
+        {(layout === 'computer' || !touch) && <Row label="Keyboard" value="?" onClick={() => openPage({ name: 'keys' })} />}
       </ul>
     </div>
   )

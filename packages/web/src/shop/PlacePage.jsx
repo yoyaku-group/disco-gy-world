@@ -33,7 +33,8 @@ function Selection({ slugs, stop }) {
 }
 
 function Genre({ genre, page, stop, silent, priced }) {
-  const sort = page.q === 'price_asc' ? 'price_asc' : 'new'
+  const off = useShopStore((s) => s.health === 'ok' && s.ready && s.mode === 'off')
+  const sort = page.q === 'price_asc' && !off ? 'price_asc' : 'new'
   const list = useList({ genre: genre.slug, state: 'buy', sort })
   const later = useList({ genre: genre.slug, state: 'later', sort: 'new' })
   const family = useStore((s) => s.map?.families.find((f) => f.id === genre.family)?.name)
@@ -49,7 +50,7 @@ function Genre({ genre, page, stop, silent, priced }) {
               {silent || !priced || list.status !== 'ok'
                 ? <Say as="h3" english="Records" />
                 : <Say as="h3" english="{n} in stock" values={{ n: count(list.total) }} />}
-              <Seg value={sort} options={ORDERS} onChoose={choose} />
+              {!off && <Seg value={sort} options={ORDERS} onChoose={choose} />}
             </div>
             {priced && <p><PriceLine /></p>}
             {list.status === 'loading' && <Loading />}

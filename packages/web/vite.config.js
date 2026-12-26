@@ -1,7 +1,6 @@
 import process from 'node:process'
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -85,12 +84,14 @@ export default defineConfig({
         ]
       },
       workbox: {
+        cacheId: 'discoworld',
+        importScripts: ['take-over.js'],
         globPatterns: ['**/*.{js,css,html,svg,woff,woff2}'],
         // The page has just loaded these files: the service worker takes them from the
         // browser's own store. Their name changes with their content; a font never changes.
         dontCacheBustURLsMatching: /^(assets|fonts)\//,
         // The Cities and Planet views arrive when first opened, not with the first visit.
-        globIgnores: ['**/{globe,EarthGlobe,GenrePlanet}-*.js'],
+        globIgnores: ['**/{EarthGlobe,GenrePlanet}-*.js', 'take-over.js'],
         // The map lives at "/" only. Without this the service worker also answers
         // with it for the plain pages, the licences and the files to download.
         navigateFallbackAllowlist: [/^\/(\?|$)/],
@@ -129,12 +130,6 @@ export default defineConfig({
     }),
     completeLicenses('third-party-licenses.txt')
   ],
-  resolve: {
-    alias: [
-      // globe.gl imports three's WebGPU renderer (624 KB) for a mode this site never uses
-      { find: /^three\/(webgpu|tsl)$/, replacement: fileURLToPath(new URL('./src/lib/webgpuStub.js', import.meta.url)) },
-    ],
-  },
   server: { proxy: PAGES },
   preview: { proxy: PAGES },
   test: {
@@ -151,12 +146,11 @@ export default defineConfig({
       output: {
         // A group also takes everything its modules import, unless a group with a
         // higher priority already owns it. Shared libraries therefore come first:
-        // without this React ended up in `globe`, and every phone downloaded it.
+        // without this React ended up in another file, and every phone downloaded it.
         codeSplitting: {
           groups: [
             { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler|zustand)[\\/]/, priority: 60 },
             { name: 'three', test: /node_modules[\\/]three[\\/]build[\\/]three\.(core|module)\.js/, priority: 50 },
-            { name: 'globe', test: /node_modules[\\/](globe\.gl|three-globe|three-render-objects|topojson-client|d3-|h3-js)/, priority: 10 },
           ],
         },
       },

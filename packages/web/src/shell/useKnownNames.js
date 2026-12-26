@@ -1,7 +1,7 @@
 // The artists and labels that only our music data knows, for
 // "Listening only": GET /api/search/unified, asked once the typing pauses.
 import { useEffect, useState } from 'react'
-import fetchTwice from '../lib/fetchTwice'
+import patientFetch from '../lib/patientFetch'
 
 const PAUSE = 250
 const LIMIT = 6000
@@ -19,7 +19,7 @@ export default function useKnownNames(q) {
     const timer = setTimeout(async () => {
       limit = setTimeout(() => given.abort(), LIMIT)
       try {
-        const response = await fetchTwice(`/api/search/unified?q=${encodeURIComponent(q)}&limit=8`, { signal: given.signal })
+        const response = await patientFetch(`/api/search/unified?q=${encodeURIComponent(q)}&limit=8`, { signal: given.signal })
         if (!response.ok) throw new Error(String(response.status))
         const data = await response.json()
         const names = (list) => (list ?? []).map((row) => row.name).filter(Boolean)

@@ -167,8 +167,10 @@ export const test = base.extend({
     // refusal of access. An address of our own site is never refused for that reason.
     const ours = `/${new URL(baseURL).host}/`
     const cut = (message) => message.endsWith('due to access control checks.') && message.startsWith(ours)
+    // Not an error of the code: the browser put off its report of a size to the next frame.
+    const putOff = (message) => message.startsWith('ResizeObserver loop')
     page.on('pageerror', (error) => {
-      if (!leaving && !cut(error.message)) problems.push(`uncaught: ${error.message}`)
+      if (!leaving && !cut(error.message) && !putOff(error.message)) problems.push(`uncaught: ${error.message}`)
     })
     page.on('console', (message) => {
       if (message.type() === 'error' && message.text().startsWith('[ErrorBoundary]')) {

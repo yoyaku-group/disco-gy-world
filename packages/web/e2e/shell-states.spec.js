@@ -148,7 +148,7 @@ test('a part that is gone because a new version is online loads the page again',
     gone = false
     return first ? route.abort() : route.continue()
   })
-  await page.route('**/index.html', (route) => route.fulfill({
+  await page.route('**/index.html?now=*', (route) => route.fulfill({
     contentType: 'text/html', body: '<script type="module" src="/assets/index-newer.js"></script>',
   }))
   await page.goto('/')

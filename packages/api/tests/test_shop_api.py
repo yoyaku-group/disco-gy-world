@@ -231,6 +231,15 @@ class TestShapes:
         for path in ("NOPE", "%2E%2E%2Fstatus", "%00", "a" * 500):
             assert client.get(f"/api/shop/record/{path}").status_code == 404
 
+    def test_records(self, start):
+        client = start()
+        asked = ["9/Z", "ZZT001", "NOPE", "ZZT001"]
+        data = client.get("/api/shop/records", params={"sku": asked}).json()
+        assert [r["id"] for r in data["records"]] == [1010, 1001]
+        assert data["records"][1] == client.get("/api/shop/record/ZZT001").json()["record"]
+        assert client.get("/api/shop/records").status_code == 422
+        assert client.get("/api/shop/records", params={"sku": ["A"] * 101}).status_code == 422
+
     def test_live(self, start, server, fake):
         client = start()
         fake.control({"sell_out": 1002, "price": {"id": 1001, "amount_minor": 2222}})
@@ -413,9 +422,9 @@ class TestShapes:
         schema = start().app.openapi()  # its address is closed outside development
         paths = {p for p in schema["paths"] if p.startswith("/api/shop/")}
         assert paths == {f"/api/shop/{p}" for p in (
-            "status", "genres", "in-stock", "record/{sku}", "live", "tracks/{sku}")}
+            "status", "genres", "in-stock", "record/{sku}", "records", "live", "tracks/{sku}")}
         assert set(schema["components"]["schemas"]["Record"]["properties"]) == RECORD_KEYS
-        for path in ("live", "tracks/{sku}"):
+        for path in ("live", "records", "tracks/{sku}"):
             assert "503" in schema["paths"][f"/api/shop/{path}"]["get"]["responses"]
         assert "records" in schema["components"]["schemas"]["SearchResult"]["properties"]
 
@@ -448,14 +457,21 @@ class TestGeneralSearch:
         data = start().get("/api/search?q=deep house").json()
         assert data["genres"][0]["name"] == "Deep House"
         assert data["query"] == "deep house" and data["count"] == len(data["genres"])
-        assert set(data) == {"query", "count", "genres", "records"}
+        assert set(data) == {"query", "count", "genres", "records", "more_records"}
 
     def test_records(self, start):
         client = start()
         for q in ("bjorn akerfalt", "ZZT-002", "zzt 002", "cafe lointain"):
             assert client.get("/api/search", params={"q": q}).json()["records"][0]["id"] == 1002
-        records = client.get("/api/search?q=invented").json()["records"]
-        assert len(records) == 20 and set(records[0]) == RECORD_KEYS
+        found = client.get("/api/search?q=invented").json()
+        assert len(found["records"]) == 29 and set(found["records"][0]) == RECORD_KEYS
+        assert not found["more_records"]
+
+    def test_more_records_than_shown(self, start, fake):
+        for n in range(2001, 2061):
+            fake.records[n] = {**fake.records[1001], "id": n, "sku": f"ZZM{n}", "title": f"Many {n}"}
+        found = start(records=100).get("/api/search?q=many").json()
+        assert len(found["records"]) == 50 and found["more_records"]
 
     def test_length_of_the_text(self, start):
         client = start()

@@ -260,3 +260,23 @@ test('under a mouse the Buy button darkens, as designed', async ({ page, isMobil
   await buy.hover()
   await expect(buy).toHaveCSS('background-color', 'rgb(163, 40, 20)')
 })
+
+test('two fingers on the sleeve enlarge the page and leave the record in front', async ({ page, context, browserName, hasTouch }) => {
+  test.skip(browserName !== 'chromium' || !hasTouch, 'touches with two fingers are sent through the Chromium debugging protocol')
+  await page.goto('/?genre=meadow')
+  const title = page.locator('[data-part="RecordSheet"] h2')
+  await expect(title).toBeVisible()
+  const first = await title.textContent()
+  const sleeve = await page.locator('.stop-row').boundingBox()
+  const x = Math.round(sleeve.x + sleeve.width / 2)
+  const y = Math.round(sleeve.y + sleeve.height / 2)
+  const cdp = await context.newCDPSession(page)
+  const touch = (type, apart) => cdp.send('Input.dispatchTouchEvent', {
+    type, touchPoints: apart === null ? [] : [{ x: x - apart, y, id: 0 }, { x: x + apart, y, id: 1 }],
+  })
+  await touch('touchStart', 20)
+  for (const apart of [40, 60, 80, 100, 110]) await touch('touchMove', apart)
+  await touch('touchEnd', null)
+  await expect.poll(() => page.evaluate(() => window.visualViewport.scale)).toBeGreaterThan(1.5)
+  await expect(title).toHaveText(first)
+})

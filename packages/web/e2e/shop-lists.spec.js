@@ -89,23 +89,34 @@ test('a long list goes on to its last record', async ({ page }) => {
   await expect(rows.last()).toContainText('Long 106')
 })
 
-test('Next waits for the records of a place that are still on their way', async ({ page }) => {
-  // 30 records; the second page of 10 comes late.
-  let send
-  const late = new Promise((done) => { send = done })
+/** The place Meadow with 30 records, 20 in its first page; `late` holds the others back. */
+async function thirty(page, late) {
   await page.route('**/api/shop/in-stock?*genre=meadow*', async (route) => {
-    const from = Number(new URL(route.request().url()).searchParams.get('cursor') ?? 0)
+    const params = new URL(route.request().url()).searchParams
+    const from = Number(params.get('cursor') ?? 0)
+    const to = Math.min(from + Number(params.get('limit')), 30)
     if (from) await late
-    const items = Array.from({ length: from ? 10 : 20 }, (_, i) => ({
-      id: 9000 + from + i, sku: `LONG${from + i}`, title: `Long ${from + i}`, artists: ['Nora Plume'], labels: ['Quiet Harbour'], genres: ['meadow'], styles: [],
+    const items = Array.from({ length: to - from }, (_, i) => ({
+      id: 9000 + from + i, sku: `LONG${from + i}`, title: `Long ${from + i}`, artists: ['Nora Plume', 'Oskar Vell', 'Ada Stern'], labels: ['Quiet Harbour'], genres: ['meadow'], styles: [],
       state: 'buy', price: { amount_minor: 1000, currency: 'EUR' }, format: '12"', image: null, has_audio: false, url: 'https://shop.invalid/',
     }))
-    await route.fulfill({ json: { total: 30, items, next: from ? null : '20', stale: false } })
+    await route.fulfill({ json: { total: 30, items, next: to < 30 ? String(to) : null, stale: false } })
   })
+  await page.route('**/api/shop/live**', (route) => {
+    const ids = new URL(route.request().url()).searchParams.get('ids').split(',').map(Number)
+    const items = ids.map((id) => ({ id, sku: `LONG${id - 9000}`, state: 'buy', reason: null, price: { amount_minor: 1000, currency: 'EUR' } }))
+    return route.fulfill({ json: { mode: 'on', checked_at: new Date().toISOString(), handoff: 'https://shop.invalid/?world_add=', items } })
+  })
+}
+
+test('Next waits for the records of a place that are still on their way', async ({ page }) => {
+  let send
+  await thirty(page, new Promise((done) => { send = done }))
   await page.goto('/?genre=meadow')
   const place = page.locator('[data-part="Stop"]')
   const next = place.locator('[data-key="next"]')
   await expect(place.locator('[data-part="RecordSheet"]')).toContainText('Long 0')
+  await expect(place.locator('.by')).toHaveText('Nora PlumeOskar Velland moreQuiet Harbour')
   for (let i = 0; i < 20; i += 1) await press(next)
   await expect(place.locator('.stop-wait')).toBeVisible()
   await expect(next).toHaveText('Next')
@@ -116,6 +127,30 @@ test('Next waits for the records of a place that are still on their way', async 
   await expect(place).toContainText('Record 21 of 30 in stock')
   await press(next)
   await expect(page).toHaveURL(/record=LONG21/)
+  // A reload stands on the same record, with those before and after it.
+  await page.reload()
+  await expect(place).toContainText('Record 22 of 30 in stock')
+  await press(next)
+  await expect(page).toHaveURL(/record=LONG22/)
+})
+
+test('"Where next?" shows the places to go to, however many records the last one holds', async ({ page }) => {
+  await thirty(page)
+  await page.goto('/?genre=copper')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Copper')
+  await page.goto('/?genre=meadow')
+  const place = page.locator('[data-part="Stop"]')
+  await expect(place).toContainText('Record 1 of 30 in stock')
+  await press(page.locator('[data-part="TopBar"] .back').or(place.getByRole('button', { name: 'Close', exact: true })))
+  await press(page.getByRole('button', { name: 'Where next?' }))
+  const card = place.locator('.slot[data-front] [data-part="WhereNext"]')
+  await expect(card).toContainText('Where next?')
+  await page.waitForTimeout(500) // the next page of records would push the card away
+  await expect(card).toContainText('Where next?')
+  await page.reload()
+  await expect(card).toContainText('Where next?')
+  await press(place.locator('[data-key="previous"]'))
+  await expect(place).toContainText('Record 20 of 30 in stock')
 })
 
 test('counts that do not arrive are not said to be nothing in stock', async ({ page }) => {

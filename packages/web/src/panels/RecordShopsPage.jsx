@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import useStickyRoom from '../hooks/useStickyRoom'
 import { city as findCity } from '../lib/mapData'
 import { count, useLanguage } from '../lib/words'
-import fetchTwice from '../lib/fetchTwice'
+import patientFetch from '../lib/patientFetch'
 import { LIMIT, useData, useRetryOnline } from './data'
 import { Failed, Loading } from './parts'
 import { website } from './links'
@@ -24,7 +24,7 @@ function useShops(city) {
     const given = new AbortController()
     let gone = false
     const timer = setTimeout(() => given.abort(), LIMIT)
-    fetchTwice(`/api/shops?lat=${city.lat}&lng=${city.lng}&radius=${RADIUS}&limit=${MOST}`, { signal: given.signal })
+    patientFetch(`/api/shops?lat=${city.lat}&lng=${city.lng}&radius=${RADIUS}&limit=${MOST}`, { signal: given.signal })
       .then((r) => { if (!r.ok) throw new Error(`shops: ${r.status}`); return r.json() })
       .then(({ shops, total }) => { if (!gone) setState({ key, status: 'ok', shops, total }) })
       .catch(() => { if (!gone) setState({ key, status: 'failed' }) })

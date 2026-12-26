@@ -5,31 +5,12 @@ import usePlayerStore from '../stores/usePlayerStore'
 import useShopStore, { watch } from '../stores/useShopStore'
 import PriceLine from '../shop/PriceLine'
 import RecordRow from '../shop/RecordRow'
-import { seen } from '../shop/seen'
+import { askRecords } from '../shop/records'
 import KeepButton from './KeepButton'
-import { shopApi } from '../lib/shopApi'
 import { langOf, t, useLanguage } from '../lib/words'
 
 const SILENT = 'No prices right now. They come back by themselves.'
-const AT_ONCE = 4
-
-/** What the shop knows of each kept record: { sku: record | 'gone' }. Nothing for one it did not say. */
-async function askAgain(kept, signal) {
-  const answers = {}
-  const waiting = [...kept]
-  const one = async () => {
-    for (let next = waiting.shift(); next; next = waiting.shift()) {
-      const answer = await shopApi.record(next.sku, { signal })
-      if (answer.outcome === 'refused') answers[next.sku] = 'gone'
-      else if (answer.outcome === 'answer' && answer.data.record) {
-        seen([answer.data.record])
-        answers[next.sku] = answer.data.record
-      }
-    }
-  }
-  await Promise.all(Array.from({ length: AT_ONCE }, one))
-  return answers
-}
+const AGAIN = 10_000 // ms, when the shop did not say what became of these records
 
 /** A record as this device remembers it. Its state and price only come from the shop, live. */
 const remembered = (kept, known) => ({ labels: [], styles: [], genres: [], format: '', ...kept, ...known, state: null, price: null })
@@ -38,9 +19,10 @@ export default function KeptPage() {
   useLanguage()
   const kept = usePlayerStore((s) => s.kept)
   const epoch = useShopStore((s) => s.epoch)
-  const silent = useShopStore((s) => s.health !== 'ok')
+  const unknown = useShopStore((s) => s.health !== 'ok')
   const priced = useShopStore((s) => s.health === 'ok' && s.ready && s.mode !== 'off' && kept.some((k) => s.offers[k.sku]?.price))
-  const [answers, setAnswers] = useState({})
+  const [answers, setAnswers] = useState({}) // { sku: record | 'gone' }
+  const [failed, setFailed] = useState(0)
   const skus = kept.map((k) => k.sku).join('\n')
 
   // Asked again on opening, when the list grows, and when the shop comes back: the
@@ -52,10 +34,17 @@ export default function KeptPage() {
     const ids = now.map((k) => k.id).filter(Number.isInteger)
     const over = watch(ids)
     useShopStore.getState().check(ids)
-    askAgain(now, given.signal).then((found) => setAnswers((before) => ({ ...before, ...found }))).catch(() => {})
-    return () => { over(); given.abort() }
-  }, [skus, epoch])
+    let timer
+    askRecords(now.map((k) => k.sku), given.signal).then((found) => {
+      setAnswers(Object.fromEntries(now.map((k) => [k.sku, found.get(k.sku) ?? 'gone'])))
+      setFailed(0)
+    }).catch(() => {
+      if (!given.signal.aborted) timer = setTimeout(() => setFailed((n) => n + 1), AGAIN)
+    })
+    return () => { over(); given.abort(); clearTimeout(timer) }
+  }, [skus, epoch, failed])
 
+  const silent = unknown || failed > 0
   const rows = kept.map((k) => {
     const answer = answers[k.sku]
     return { kept: k, gone: answer === 'gone', record: remembered(k, answer === 'gone' ? null : answer) }

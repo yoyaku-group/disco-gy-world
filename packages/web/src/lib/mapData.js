@@ -1,7 +1,8 @@
 // The map, version 2: map.json, genres.json, cities.json.
 // The data lives in useStore; these functions read it. Only places with records count
 // as "with stock": `counts` is { slug: number of records that can be bought now }.
-import fetchTwice from './fetchTwice'
+import patientFetch from './patientFetch'
+import { renew } from './renew'
 import useStore from '../stores/useStore'
 import { resolveWalk } from '../panels/walks'
 import { t } from './words'
@@ -19,7 +20,8 @@ async function read(name) {
   const given = new AbortController()
   const timer = setTimeout(() => given.abort(), GIVE_UP)
   try {
-    const response = await fetchTwice(dataUrl(name), { signal: given.signal })
+    const response = await patientFetch(dataUrl(name), { signal: given.signal })
+    if (response.status === 404) renew()
     if (!response.ok) throw new Error(`${name}.json: ${response.status}`)
     return await response.json()
   } finally {
@@ -125,10 +127,12 @@ function fromRecords(stop, counts) {
 
 /**
  * Where to go from a stop: [{ kind: 'genre'|'city', id, reason, walk }]. On a walk its
- * next stop comes first, with the `walk` that goes on; then the places with stock.
+ * next stop comes first, with the `walk` that goes on; then the places with stock, those
+ * not yet opened in this visit before the others: two places that lead to each other
+ * would hold the visitor for ever.
  */
 export function nextPlaces(stop, counts = {}) {
-  const { walk, details: all, map, cities: ours } = useStore.getState()
+  const { walk, details: all, map, cities: ours, trail } = useStore.getState()
   const rows = stop.kind === 'genre' ? fromGenre(stop)
     : stop.kind === 'city' ? fromCity(stop)
       : fromRecords(stop, counts)
@@ -151,7 +155,14 @@ export function nextPlaces(stop, counts = {}) {
       walk: { id: walk.id, i: walk.i + 1 },
     })
   }
-  return [...first, ...rows.filter(known).sort((a, b) => (stockOf(b, counts) > 0) - (stockOf(a, counts) > 0))]
+  const been = new Map(trail.map(({ kind, id }, i) => [`${kind}:${id}`, i + 1]))
+  const last = ({ kind, id }) => been.get(`${kind}:${id}`) ?? 0 // 0: not opened yet, else the longest ago first
+  const stocked = (p) => stockOf(p, counts) > 0
+  const others = rows.filter(known)
+  if (!others.some((p) => stocked(p) && !last(p))) {
+    others.push(...nearest(stop, Infinity, counts).filter((p) => !last(p)).filter(known).slice(0, 1))
+  }
+  return [...first, ...others.sort((a, b) => stocked(b) - stocked(a) || last(a) - last(b))]
 }
 
 const onSphere = (a, b) => {

@@ -1,14 +1,14 @@
 // The Cities view: the Earth in daylight, a dot per city, the
-// routes of the open one. globe.gl draws the sea; the land, the coasts and the borders
-// are meshes of our own. Nothing turns by itself and no frame is drawn unasked.
-import Globe from 'globe.gl'
+// routes of the open one. The sea is a sphere; the land, the coasts and the borders lie
+// over it. Nothing turns by itself and no frame is drawn unasked.
 import {
   BufferAttribute, BufferGeometry, DoubleSide, LineBasicMaterial, LineSegments, Mesh, MeshBasicMaterial,
+  PerspectiveCamera, Scene, SphereGeometry,
 } from 'three'
 import { feature, mesh } from 'topojson-client'
 import './EarthGlobe.css'
 import { disposeTree, releaseRenderer } from '../lib/releaseRenderer'
-import { pixelRatio } from '../lib/mapRenderer'
+import { createRenderer } from '../lib/mapRenderer'
 import { band, segments, toSphere, triangles } from '../lib/earthMesh'
 import { aimGlobe, globeMoves, onScreen } from '../lib/globeCamera'
 import { RADIUS, arc, citySpots, cityWeights, projectGlobe } from '../lib/mapMath'
@@ -51,23 +51,10 @@ export function homeState(layout, { width, height }, from) {
 }
 
 export default function createEarthView({ host, redraw, cities, failed }) {
-  const box = document.createElement('div')
-  host.appendChild(box)
-  const globe = new Globe(box, { rendererConfig: { antialias: true, alpha: true }, waitForGlobeReady: false, animateIn: false })
-  globe.pauseAnimation() // it would draw sixty times a second, forever
-  globe.showAtmosphere(false)
-    .backgroundColor('rgba(0,0,0,0)')
-    .enablePointerInteraction(false)
-    .globeMaterial(flat('#CBD9DD'))
-    .onGlobeReady(redraw)
-  const renderer = globe.renderer()
-  renderer.setPixelRatio(pixelRatio())
-  globe.controls().enabled = false
-  // Taken off now, while the canvas is still in the page: React takes it out before this
-  // view is disposed, and the controls would then leave a listener on the document that
-  // keeps the whole scene in memory.
-  globe.controls().disconnect()
-  const scene = globe.scene()
+  const renderer = createRenderer(host)
+  const scene = new Scene()
+  const camera = new PerspectiveCamera()
+  scene.add(new Mesh(new SphereGeometry(RADIUS, 90, 45), flat('#CBD9DD')))
   let size = { width: 1, height: 1 }
   let gone = false
 
@@ -91,11 +78,7 @@ export default function createEarthView({ host, redraw, cities, failed }) {
     ...globeMoves(() => [Math.min(size.width, size.height) * 0.4, Math.max(size.width, size.height) * 4]),
 
     resize(width, height, ratio) {
-      // Given once to globe.gl, which applies it a moment later and only then.
-      if (size.width === 1) globe.width(width).height(height)
       size = { width, height }
-      box.firstElementChild.style.width = `${width}px`
-      box.firstElementChild.style.height = `${height}px`
       renderer.setPixelRatio(ratio)
       renderer.setSize(width, height)
     },
@@ -119,8 +102,8 @@ export default function createEarthView({ host, redraw, cities, failed }) {
     update() {},
 
     draw(state, focus) {
-      aimGlobe(globe.camera(), state, focus, size)
-      renderer.render(scene, globe.camera())
+      aimGlobe(camera, state, focus, size)
+      renderer.render(scene, camera)
     },
 
     overlay(state, focus, info) {
@@ -191,14 +174,8 @@ export default function createEarthView({ host, redraw, cities, failed }) {
 
     dispose() {
       gone = true
-      globe.pauseAnimation()
-      globe.controls().dispose()
       disposeTree(scene, renderer)
-      globe._destructor?.()
       releaseRenderer(renderer)
-      // globe.gl leaves its scene on the window, which would keep all of it in memory.
-      if (window.scene === scene) delete window.scene
-      box.remove()
     },
   }
 }

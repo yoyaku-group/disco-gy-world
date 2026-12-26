@@ -3,7 +3,7 @@ import { city, nearest, nextPlaces, place, start } from '../lib/mapData'
 import useStore from '../stores/useStore'
 import * as data from './fixtures'
 
-beforeEach(() => useStore.setState({ map: data.map, details: data.details, cities: data.cities, walk: null }))
+beforeEach(() => useStore.setState({ map: data.map, details: data.details, cities: data.cities, walk: null, trail: [] }))
 
 const meadow = { kind: 'genre', id: 'meadow' }
 
@@ -53,6 +53,20 @@ describe('where next', () => {
   it('puts places with records first', () => {
     const last = next[next.length - 1].to
     expect(nextPlaces(meadow, { [last]: 2 })[0].id).toBe(last)
+  })
+
+  it('walks through every place with records before it comes back to one', () => {
+    const counts = Object.fromEntries(data.map.genres.map((g) => [g.slug, 1]))
+    const been = ['meadow']
+    while (been.length < data.map.genres.length) {
+      useStore.setState({ trail: been.map((id) => ({ kind: 'genre', id })) })
+      been.push(nextPlaces({ kind: 'genre', id: been.at(-1) }, counts)[0].id)
+    }
+    expect(new Set(been).size).toBe(data.map.genres.length)
+    // All of them seen: the one left the longest ago among those that this place leads to.
+    useStore.setState({ trail: been.map((id) => ({ kind: 'genre', id })) })
+    const onward = nextPlaces({ kind: 'genre', id: been.at(-1) }, counts)
+    expect(been.indexOf(onward[0].id)).toBe(Math.min(...onward.map((p) => been.indexOf(p.id))))
   })
 
   it('leads a walk to its next stop', () => {

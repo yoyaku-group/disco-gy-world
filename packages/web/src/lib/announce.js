@@ -35,12 +35,12 @@ let leaving
 
 /**
  * Show one note, with a button when `run` is given. It leaves when the screen changes,
- * and a note without a button after six seconds unless `stays` is set.
+ * and a note without a button after six seconds.
  */
-export function note(text, { label, run, stays = false } = {}) {
+export function note(text, { label, run } = {}) {
   clearTimeout(leaving)
   useNote.setState({ note: { text, label, run } })
-  if (!run && !stays) leaving = setTimeout(clearNote, SHOWN_FOR)
+  if (!run) leaving = setTimeout(clearNote, SHOWN_FOR)
   announce(text)
 }
 

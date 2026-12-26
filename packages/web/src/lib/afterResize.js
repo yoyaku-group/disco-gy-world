@@ -1,5 +1,3 @@
-// 
-
 /**
  * Calls `run` on the frame after one of the elements changed size; returns the end.
  * Reading the layout inside the browser's own report of sizes, Safari's engine now

@@ -1,7 +1,5 @@
 /* The Earth stands before a pale sky. */
 .world-scene[data-view='earth'] { background: linear-gradient(#F6F8F7, var(--sky-2)); }
-.world-scene .scene-container, .world-scene .scene-container canvas { display: block; }
-.world-scene .scene-nav-info, .world-scene .scene-tooltip { display: none; }
 
 /* Where the record shops of the map come from: seen without a press. */
 .world-credit {

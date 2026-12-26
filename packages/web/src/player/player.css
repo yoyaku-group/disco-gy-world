@@ -43,7 +43,8 @@
 .strip-cover { width: 42px; height: 42px; flex: none; object-fit: cover; }
 .strip-cover.plain { border: 1px solid var(--line); border-radius: 0; background: radial-gradient(circle, var(--ink) 0 8%, var(--edge) 9% 26%, var(--ink) 27% 62%, var(--paper) 63%); }
 .strip-button { display: grid; place-items: center; width: var(--tap); height: var(--tap); flex: none; }
-.strip-button[aria-disabled='true'] { opacity: .35; cursor: default; }
+.strip-button[aria-disabled='true'] { cursor: default; }
+.strip-button[aria-disabled='true'] > * { opacity: .35; }
 .app-top > .player-strip { pointer-events: auto; margin: 0 calc(-1 * var(--sr)) 0 calc(-1 * var(--sl)); }
 
 /* Phone held sideways: on a page, tabs and player share one row. Beside the map the

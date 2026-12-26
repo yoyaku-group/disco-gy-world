@@ -1,6 +1,6 @@
 // Gestures that more than one control of the shell makes.
 import { flushSync } from 'react-dom'
-import useStore from '../stores/useStore'
+import useStore, { END } from '../stores/useStore'
 import useShopStore from '../stores/useShopStore'
 import { anywhere } from '../lib/mapData'
 
@@ -21,6 +21,5 @@ export function takeMeAnywhere() {
 export function onward() {
   const { trail, open } = useStore.getState()
   const last = trail[trail.length - 1]
-  // Past every record of the row: the store brings it back to the end card.
-  if (last) open(last, { index: Number.MAX_SAFE_INTEGER })
+  if (last) open(last, { index: END })
 }

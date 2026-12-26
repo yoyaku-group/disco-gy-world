@@ -21,17 +21,20 @@ export const SENT_KEY = 'world-sent'
 export const MOST = 20
 const SENT_FOR = 30 * 24 * 3600 * 1000
 const EVERY = 60_000
+const LEFT = 5 * 60_000 // ms out of sight, after which the lists on screen are old
 const RETRY = [15_000, 30_000, 60_000]
 const PER_CHECK = 20
 const STILL = 2500 // "Still checking"
 const LEAVING = 15_000 // the order form did not come: the button is given back
+const SETTLES = 1000 // ms a new price stands before Buy takes a tap: a second tap was for the old one
 const PENDING = 60_000 // it may still come for so long after that
 
 // ---- the two lists kept on this device. Read again before every write: another tab
 // may have changed them.
-const isLine = (l) => Number.isInteger(l?.id) && typeof l.sku === 'string'
-  && typeof l.title === 'string' && Array.isArray(l.artists)
-const isSent = (s) => Number.isInteger(s?.id) && Date.now() - Date.parse(s.at) < SENT_FOR
+const isId = (id) => Number.isSafeInteger(id) && id > 0
+const isLine = (l) => isId(l?.id) && typeof l.sku === 'string'
+  && typeof l.title === 'string' && Array.isArray(l.artists) && l.artists.every((a) => typeof a === 'string')
+const isSent = (s) => isId(s?.id) && Date.now() - Date.parse(s.at) < SENT_FOR
 
 const isPrice = (p) => Number.isInteger(p?.amount_minor) && /^[A-Z]{3}$/.test(p.currency)
 
@@ -64,6 +67,7 @@ let lastAsked = []
 let attempt = 0
 let stillTimer
 let leavingTimer
+let settlingTimer
 let retryTimer
 let retries = 0
 let misses = 0 // status or counts that did not arrive, one after the other
@@ -103,6 +107,7 @@ export const FIRST = {
   out: false, // lines were taken out: Undo stands
   taken: null, // { lines: [[position, line]], sent, top }
   checking: false,
+  settling: false, // a price has just changed under the finger
   slow: false,
   target: null, // the reference being checked, or 'basket'
   notice: null, // null | { kind: 'price'|'gone'|'failed'|'full'|'changed', sku, was }
@@ -178,6 +183,11 @@ const useShopStore = create((set, get) => {
   /** Nothing was sent: say why, and count it. */
   function refused(notice = null) {
     if (notice) set({ notice })
+    if (notice?.kind === 'price' || notice?.kind === 'changed') {
+      set({ settling: true })
+      clearTimeout(settlingTimer)
+      settlingTimer = setTimeout(() => set({ settling: false }), SETTLES)
+    }
     pulse('handoff_refused')
   }
 
@@ -289,7 +299,12 @@ const useShopStore = create((set, get) => {
       const timer = setInterval(read, EVERY)
 
       const listeners = [
-        [document, 'visibilitychange', () => { if (!document.hidden && Date.now() - readAt > EVERY) again() }],
+        [document, 'visibilitychange', () => {
+          if (document.hidden || Date.now() - readAt <= EVERY) return
+          // A page left for a while: its lists are asked again too, as after a silence.
+          if (Date.now() - readAt > LEFT) set({ epoch: get().epoch + 1 })
+          again()
+        }],
         // Back from yoyaku.io with the page as it was left: nothing is under way any more.
         [window, 'pageshow', (event) => {
           if (!event.persisted) return
@@ -375,7 +390,7 @@ const useShopStore = create((set, get) => {
 
     /** One tap: ask the shop, then leave with this record if nothing has changed. */
     buy: async (record) => {
-      if (get().checking) return
+      if (get().checking || get().settling) return
       const shown = viewOf(record, get())
       if (shown.kind !== 'buy') return
       seen([record])
@@ -406,7 +421,7 @@ const useShopStore = create((set, get) => {
      * id to price: those records go, at those prices, and nothing else.
      */
     buyAll: async (shown) => {
-      if (get().checking) return
+      if (get().checking || get().settling) return
       const basket = readBasket()
       set({ basket })
       const { mode, health } = get()

@@ -10,7 +10,7 @@ const OFFLINE = 'You are offline. The map and your basket stay here.'
 
 export default function InstallPrompt() {
   useEffect(() => {
-    const offline = () => note(t(OFFLINE), { stays: true })
+    const offline = () => note(t(OFFLINE))
     const online = () => { if (useNote.getState().note?.text === t(OFFLINE)) clearNote() }
     const offered = (event) => {
       event.preventDefault() // the offer waits in the Menu: nothing pops up over the map

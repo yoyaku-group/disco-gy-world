@@ -8,14 +8,22 @@ const PATIENCE = 6000 // lists arrive after their screen
 const nameOf = (el) => (el.getAttribute('data-key') || el.getAttribute('aria-label') || el.textContent || '').trim().slice(0, 80)
 const alike = (tag, name) => [...document.querySelectorAll(tag)].filter((el) => nameOf(el) === name)
 
-/** A control, in words that find it again in a screen drawn anew. */
+const inPlace = (el) => el.closest('[data-part="Stop"]')
+/** The record on the sheet as it is drawn: the store hears of a new row a little later. */
+const inFront = (el) => inPlace(el)?.querySelector('[data-part="RecordSheet"]')?.dataset.sku
+
+/** A control, in words that find it again in a screen drawn anew. In a place, with its record. */
 export function describe(el) {
   const tag = el.tagName.toLowerCase()
   const name = nameOf(el)
-  return { tag, name, i: Math.max(alike(tag, name).indexOf(el), 0) }
+  return { tag, name, i: Math.max(alike(tag, name).indexOf(el), 0), sku: inFront(el) }
 }
 
-export const find = ({ tag, name, i }) => alike(tag, name)[i] ?? null
+/** That control, or the title of the place when another record stands there now: Buy is not the same Buy. */
+export function find({ tag, name, i, sku }) {
+  const el = alike(tag, name)[i] ?? null
+  return el && sku && inPlace(el) && inFront(el) !== sku ? inPlace(el).querySelector('h1') : el
+}
 
 const scrolls = (el) => !!el && el.scrollHeight > el.clientHeight && getComputedStyle(el).overflowY !== 'visible'
 

@@ -13,7 +13,7 @@
   display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: 0 var(--s3);
   background: var(--paper); border: 1px solid var(--edge); font-size: var(--t-second); white-space: nowrap;
 }
-.world-year-slider { top: auto; right: 134px; bottom: 28px; width: 300px; height: 46px; font-variant-numeric: tabular-nums; }
+.world-year-slider { top: auto; right: 134px; bottom: 28px; width: max(300px, 18.75rem); max-width: 40vw; height: 46px; font-variant-numeric: tabular-nums; }
 .world-year-slider input { flex: 1; min-width: 0; height: var(--tap); accent-color: var(--ink); }
 /* The name of the site and "Menu" stay readable over the hills. */
 .world-3d::after {

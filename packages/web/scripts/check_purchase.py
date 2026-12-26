@@ -85,7 +85,7 @@ ENGLISH = {
         |No record shop on the open map within|km of|The closest|are listed|This city is not on the map|The sounds of
         |Or stay here|End of this visit|See the whole walk|Start this walk|Share this walk|Walks|A shared walk
         |Tap a place on the map. Your walk keeps it here|This walk could not be read|Take me anywhere
-        |Go there and listen|On the map|Back to|Next|Previous
+        |Go there|Go there and listen|On the map|Back to|Next|Previous
         |Electronic music as a place. Made by YOYAKU, the record shop in Paris|The bright ones have the most to hear
         |Drawing the world…|The 3D world is coming back…|The 3D world stopped on this device|Start it again
         |See all genres without the map|The map in|Show all years|Zoom in|Zoom out|This text did not load|Birthplace
@@ -94,7 +94,8 @@ ENGLISH = {
         |open this record|Listening|Walk on by itself when a record ends|Share|Link copied|The link was not copied
         |Sleeve of|Keep this record on this device|Kept on this device. Tap to remove|Removed
         |Artist, record, label or genre|Searching…|Nothing is spelled “ ”. Closest matches
-        |Nothing found for “ ”. Try an artist, a label or a genre|Results for|Results|Artists|Labels|Keyboard
+        |Nothing found for “ ”. Try an artist, a label or a genre
+        |These are the first|records. One more word finds the others|Results for|Results|Artists|Labels|Keyboard
         |Use these keys|Genres, Cities, Planet|Arrows|On the map: move. On a record: previous, next|Zoom|Enter
         |Open the place in the middle of the map|Arrows move the map. Plus and minus zoom. Enter opens the place in the middle|Space|Play or pause|Esc|This list|This site|Loading…
         |That excerpt did not play. Next one|That excerpt did not play|This screen stopped working|A new version is ready|Reload|Leave

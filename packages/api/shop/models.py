@@ -46,7 +46,8 @@ class SearchResult(BaseModel):
     query: str
     count: int = Field(description="Number of genres")
     genres: list[dict]
-    records: list[Record] = Field(description="Records in stock, best match first, at most 20")
+    records: list[Record] = Field(description="Records in stock, best match first, at most 50")
+    more_records: bool = Field(description="More records than these answer")
 
 
 class CatalogueStatus(BaseModel):
@@ -80,6 +81,11 @@ class InStock(BaseModel):
 class OneRecord(BaseModel):
     mode: Mode
     record: Record
+
+
+class SomeRecords(BaseModel):
+    mode: Mode
+    records: list[Record] = Field(description="Those in stock, in the order asked")
 
 
 class LiveItem(BaseModel):

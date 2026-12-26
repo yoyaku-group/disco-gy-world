@@ -72,6 +72,7 @@ export default function RecordDock({ record }) {
   const notice = useShopStore((s) => (s.notice?.sku === record.sku && (s.notice.kind !== 'full' || s.basket.length >= MOST) ? s.notice : null))
   const checking = useShopStore((s) => s.checking && s.target === record.sku)
   const slow = useShopStore((s) => s.slow)
+  const settling = useShopStore((s) => s.settling)
   const kept = useShopStore((s) => s.basket.some((l) => l.id === record.id))
   const sent = useShopStore((s) => s.sent.find((x) => x.id === record.id)?.at)
   const shown = noticeOf(notice, view, sent)
@@ -129,7 +130,8 @@ export default function RecordDock({ record }) {
           <Say english={shown.text} values={shown.values} />
         </p>
       )}
-      {view.kind === 'buy' && !shown && sent && <p className="notice done"><Sent at={sent} /></p>}
+      {/* Also once it is sold: the copy that went may be the one this visitor ordered. */}
+      {view.kind !== 'wait' && !shown && sent && <p className="notice done"><Sent at={sent} /></p>}
       {view.kind === 'wait' && <div className="deal deal-wait" aria-hidden="true" />}
       {view.kind === 'buy' && (
         <>
@@ -141,7 +143,7 @@ export default function RecordDock({ record }) {
             <button type="button" className="btn btn-outline add" onClick={basket}>
               <Say english={kept ? 'In basket' : '+ Basket'} />
             </button>
-            <button type="button" className="btn btn-way buy" aria-disabled={checking || undefined} onClick={buy}>
+            <button type="button" className="btn btn-way buy" aria-disabled={checking || settling || undefined} onClick={buy}>
               <Say as="b" english={label} values={{ price: amount(view.price) }} />
               <Say as="small" english="You pay on yoyaku.io" />
             </button>

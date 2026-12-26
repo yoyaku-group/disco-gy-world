@@ -1,4 +1,3 @@
-// 
 import { useSyncExternalStore } from 'react'
 
 /** A phone stays a phone when it is turned: decided once, by the short side of its screen. */

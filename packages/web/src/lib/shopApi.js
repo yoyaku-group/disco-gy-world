@@ -6,7 +6,7 @@
 //   { outcome: 'silent', reason }    'timeout' | 'network' | 'server' (5xx) | 'unreadable'
 // Only a cancellation by the caller's `signal` rejects, with an AbortError.
 
-import fetchTwice from './fetchTwice'
+import patientFetch from './patientFetch'
 
 export const LIMIT = 6000
 
@@ -18,7 +18,7 @@ export async function ask(path, { signal, limit = LIMIT } = {}) {
   const cancel = () => given.abort()
   signal?.addEventListener('abort', cancel)
   try {
-    const response = await fetchTwice(path, { signal: given.signal })
+    const response = await patientFetch(path, { signal: given.signal })
     if (response.status >= 500) return { outcome: 'silent', reason: 'server' }
     if (!response.ok) return { outcome: 'refused', status: response.status }
     try {
@@ -49,6 +49,7 @@ export const shopApi = {
   inStock: ({ genre, q, state, sort, limit, cursor } = {}, options) =>
     ask(`/api/shop/in-stock${query({ genre, q, state, sort, limit, cursor })}`, options),
   record: (sku, options) => ask(`/api/shop/record/${encodeURIComponent(sku)}`, options),
+  records: (skus, options) => ask(`/api/shop/records?${skus.map((sku) => `sku=${encodeURIComponent(sku)}`).join('&')}`, options),
   live: (ids, options) => ask(`/api/shop/live?ids=${ids.map(Number).join(',')}`, options),
   tracks: (sku, options) => ask(`/api/shop/tracks/${encodeURIComponent(sku)}`, options),
   search: (q, options) => ask(`/api/search${query({ q })}`, options),

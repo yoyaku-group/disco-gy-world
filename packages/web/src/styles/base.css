@@ -80,3 +80,11 @@ h1:focus, h2:focus, h3:focus, main:focus, [role='region']:focus:not(:focus-visib
 .app[data-layout='small'] .app-content { display: block; }
 .app[data-layout='small'] .app-map { display: none; }
 .app[data-layout='small'] .layer { overflow: visible; }
+
+/* Where the system chooses the colours (Windows, high contrast), a fill says nothing. */
+@media (forced-colors: active) {
+  .btn, [data-part='PlayButton'] { border: 1.5px solid ButtonText; }
+  .view-switch button[aria-current], .seg button[aria-pressed='true'], .bar button[aria-current] {
+    forced-color-adjust: none; background: Highlight; color: HighlightText;
+  }
+}

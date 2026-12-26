@@ -136,6 +136,9 @@ def get_genre(slug: Slug):
     return {**genre, "tracks": _world.records.get(slug, [])}
 
 
+MOST_RECORDS = 50
+
+
 @app.get("/api/search", response_model=SearchResult, dependencies=[Depends(limited("search"))])
 def search_genres(q: Optional[str] = Query(None, min_length=1, max_length=100)):
     """Search genres by name, scene, or aka, best match first, and records in stock."""
@@ -145,7 +148,11 @@ def search_genres(q: Optional[str] = Query(None, min_length=1, max_length=100)):
     results = [g for g in _genres if genre_matches(q, g)]
     results.sort(key=lambda g: genre_score(q, g), reverse=True)
 
-    return {"query": q, "count": len(results), "genres": results, "records": search_records(q)}
+    records = search_records(q, MOST_RECORDS + 1)
+    return {
+        "query": q, "count": len(results), "genres": results,
+        "records": records[:MOST_RECORDS], "more_records": len(records) > MOST_RECORDS,
+    }
 
 
 @app.get("/api/stats")

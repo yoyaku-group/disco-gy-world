@@ -25,6 +25,8 @@ const live = vi.fn(async (ids) => ({
   },
 }))
 let assign
+/** The new price has stood long enough to be read. */
+const read = () => vi.waitFor(() => expect(state().settling).toBe(false), 3000)
 
 beforeEach(() => {
   localStorage.clear()
@@ -42,6 +44,17 @@ afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   vi.useRealTimers()
+})
+
+describe('what this device kept', () => {
+  it('leaves out a line no shop can answer', () => {
+    const line = { sku: 'ZZT001', title: 'First Light', artists: ['a'], price: eur(1000), image: null }
+    localStorage.setItem(BASKET_KEY, JSON.stringify([
+      { ...line, id: 1001 }, { ...line, id: 0 }, { ...line, id: -5 }, { ...line, id: 1e21 }, { ...line, id: 7, artists: [{}] },
+    ]))
+    state().remove('nothing')
+    expect(state().basket.map((l) => l.id)).toEqual([1001])
+  })
 })
 
 describe('buy', () => {
@@ -116,6 +129,7 @@ describe('buy', () => {
     state().add(record(1))
     shop.items[1001] = ['buy', 1200]
     await state().buy(record(1))
+    await read()
     await state().buy(record(1))
     expect(assign).toHaveBeenCalledTimes(1)
     expect(stored(BASKET_KEY)[0].price).toEqual(eur(1200))
@@ -142,9 +156,12 @@ describe('buy', () => {
     expect(stored(SENT_KEY)).toEqual([])
   })
 
-  it('leaves at the new price on the second tap', async () => {
+  it('leaves at the new price on a second tap, not on the second half of a double tap', async () => {
     shop.items[1001] = ['buy', 1200]
     await state().buy(record(1))
+    await state().buy(record(1))
+    expect(assign).not.toHaveBeenCalled()
+    await read()
     await state().buy(record(1))
     expect(assign).toHaveBeenCalledWith(`${HANDOFF}1001`)
   })
@@ -270,7 +287,9 @@ describe('the basket', () => {
     useStore.setState({ stop: null, page: { name: 'basket' } })
     // What the page counts in its total: first as the lines were kept, then as the shop answered.
     await state().buyAll(new Map([[1001, eur(1000)], [1002, eur(1000)], [1003, eur(1000)]]))
-    expect(assign).not.toHaveBeenCalled()
+    await state().buyAll(new Map([[1001, eur(1000)], [1003, eur(1500)]]))
+    expect(assign).not.toHaveBeenCalled() // the second half of a double tap
+    await read()
     await state().buyAll(new Map([[1001, eur(1000)], [1003, eur(1500)]]))
     expect(assign).toHaveBeenCalledWith(`${HANDOFF}1001,1003`)
     leavePage()
@@ -283,6 +302,7 @@ describe('the basket', () => {
     useStore.setState({ stop: null, page: { name: 'basket' } })
     await state().buyAll(new Map([[1001, eur(1000)]]))
     expect(assign).not.toHaveBeenCalled()
+    await read()
     await state().buyAll(new Map([[1001, eur(1000)], [1002, eur(1000)]]))
     expect(assign).toHaveBeenCalledWith(`${HANDOFF}1001,1002`)
   })

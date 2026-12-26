@@ -18,7 +18,7 @@ describe('shopApi', () => {
     expect(await shopApi.status()).toEqual({ outcome: 'answer', data: { mode: 'on' } })
   })
 
-  it.each([404, 422, 429])('says it was refused on %i', async (status) => {
+  it.each([404, 422])('says it was refused on %i', async (status) => {
     vi.stubGlobal('fetch', answers(status, '{}'))
     expect(await shopApi.record('x')).toEqual({ outcome: 'refused', status })
   })
@@ -38,6 +38,23 @@ describe('shopApi', () => {
     vi.stubGlobal('fetch', fetch)
     expect(await shopApi.status()).toEqual({ outcome: 'answer', data: { mode: 'on' } })
     expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('waits and asks again when the server takes no more questions for now', async () => {
+    vi.useFakeTimers()
+    const fetch = answers(429, '{}')
+    vi.stubGlobal('fetch', fetch)
+    const asked = shopApi.status()
+    fetch.mockImplementationOnce(async () => new Response('{}', { status: 429 }))
+    fetch.mockImplementationOnce(async () => new Response('{"mode":"on"}', { status: 200 }))
+    await vi.advanceTimersByTimeAsync(1200)
+    await vi.advanceTimersByTimeAsync(2400)
+    expect(await asked).toEqual({ outcome: 'answer', data: { mode: 'on' } })
+    fetch.mockClear()
+    const refused = shopApi.status()
+    await vi.advanceTimersByTimeAsync(3600)
+    expect(await refused).toEqual({ outcome: 'refused', status: 429 })
+    expect(fetch).toHaveBeenCalledTimes(3)
   })
 
   it('gives up after 6 seconds', async () => {

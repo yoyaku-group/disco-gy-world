@@ -1,4 +1,3 @@
-// 
 import { lazy } from 'react'
 
 // For parts the page can do without. If one cannot be downloaded (network lost,

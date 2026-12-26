@@ -11,8 +11,6 @@
 **/e2e
 **/tests
 **/.pytest_cache
-audit-2026
-social-preview.png
 # Large data dumps — never needed in images
 data/discogs-dump
 data/processed

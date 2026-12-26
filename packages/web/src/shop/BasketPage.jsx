@@ -178,6 +178,7 @@ export default function BasketPage() {
   const off = useShopStore((s) => s.health === 'ok' && s.ready && s.mode === 'off')
   const checking = useShopStore((s) => s.checking && s.target === 'basket')
   const slow = useShopStore((s) => s.slow)
+  const settling = useShopStore((s) => s.settling)
   const refused = useShopStore((s) => s.notice?.kind === 'changed')
   useOpeningCheck(lines.map((l) => l.line.id))
 
@@ -238,7 +239,7 @@ export default function BasketPage() {
             <Abroad className="abroad-foot" />
           </div>
         </div>
-        <button type="button" className="btn btn-way buy wide" aria-disabled={waits || checking || undefined} onClick={waits ? undefined : buy}>
+        <button type="button" className="btn btn-way buy wide" aria-disabled={waits || checking || settling || undefined} onClick={waits ? undefined : buy}>
           <Say as="b" english={label} values={{ price: total ? amount(total) : '', n: count(n) }} />
           <Say as="small" english="You pay on yoyaku.io" />
         </button>
@@ -249,7 +250,7 @@ export default function BasketPage() {
   return (
     <div className="basket" data-part="BasketPage" ref={root}>
       <div className="basket-body">
-        {lines.length > 0 && <Say as="p" className="sub" english="One tap takes it all to yoyaku.io" />}
+        {(!!total || waits) && !silent && !off && <Say as="p" className="sub" english="One tap takes it all to yoyaku.io" />}
         {silent && lines.length > 0 && <Say as="p" className="notice warn" role="alert" english="The shop is not answering. Your basket is kept on this device." />}
         {!waits && <GoneNotice lines={gone} stay={toBuy.length} />}
         {above}

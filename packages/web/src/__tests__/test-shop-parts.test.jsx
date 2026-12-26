@@ -118,6 +118,7 @@ describe('the basket page', () => {
     await act(async () => open(answer(1300)))
     await act(async () => screen.getByRole('button', { name: /^Buy at €13\.00/ }).click())
     expect(assign).not.toHaveBeenCalled() // it costs €15.00 by now
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: /^Buy at €15\.00/ })).not.toHaveAttribute('aria-disabled'), 3000)
     await act(async () => screen.getByRole('button', { name: /^Buy at €15\.00/ }).click())
     expect(assign).toHaveBeenCalledWith('https://shop.invalid/?world_add=1001')
   })

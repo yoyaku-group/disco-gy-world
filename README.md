@@ -152,7 +152,7 @@ CSV tables ──► world_map build ──► map.json, genres.json, cities.jso
 | Layer | Technology |
 |-------|-----------|
 | **Frontend** | Vite + React 19 + Zustand, installable (PWA) |
-| **3D** | three.js (hills and planet), globe.gl (Earth) |
+| **3D** | three.js (hills, planet and Earth) |
 | **Sound** | The shop's excerpts (HTML audio); YouTube after consent |
 | **Backend** | FastAPI (Python 3.11+), SQLite |
 | **Testing** | pytest + Vitest + Playwright |

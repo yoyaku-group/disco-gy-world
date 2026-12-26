@@ -2,12 +2,11 @@
 // Props: record, stop, dock (element, placed after the track line). The sheet and its dock
 // stay from one record to the next; what is said of the record is drawn anew, by its key.
 // States: buy and every other purchase state; on a walk; no genres ("On the map").
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
 import useStore from '../stores/useStore'
 import useShopStore, { watch } from '../stores/useShopStore'
 import { pulse } from '../lib/pulse'
-import afterResize from '../lib/afterResize'
-import { DELIVERY, amount, t, useLanguage } from '../lib/words'
+import { DELIVERY, amount, langOf, t, useLanguage } from '../lib/words'
 import KeepButton from '../player/KeepButton'
 import TrackLine from '../player/TrackLine'
 import TrackList from '../player/TrackList'
@@ -21,6 +20,7 @@ import PriceLine from './PriceLine'
 import { Say } from './RecordDock'
 import RecordStrip from './RecordStrip'
 import { seen } from './seen'
+import useDockRoom from './useDockRoom'
 import useView from './useView'
 
 /** Price and state are read again when the sheet opens, and while it is on screen. */
@@ -32,48 +32,6 @@ function useLiveCheck(record) {
     useShopStore.getState().check([record.id])
     return over
   }, [record.sku]) // eslint-disable-line react-hooks/exhaustive-deps
-}
-
-const SMALLEST = 104 // px: the sleeve gives way to a long title as far as this
-
-/**
- * The dock sticks to the bottom only where the whole title and the artist line stand
- * above it: under a long title the sleeve is smaller, so that Next stays where it is
- * from one record to the next. Where even that is not enough the dock stands in the page.
- */
-function useDockRoom(sheet) {
-  const [tall, setTall] = useState(false)
-  useLayoutEffect(() => {
-    const root = sheet.current
-    const dock = root.querySelector(':scope > .dock')
-    const scroller = root.closest('.layer')
-    if (!dock || !scroller) return
-    const row = scroller.querySelector('.stop-row')
-    const measure = () => {
-      const by = root.querySelector(':scope > .by')
-      if (!by || !scroller.clientHeight) return
-      scroller.style.removeProperty('--sleeve')
-      // Where it is laid out, not where it is drawn: the sheet rises into view when it
-      // opens, and a box still moving would read lower than it stands.
-      const top = root.offsetTop - (root.offsetParent === scroller ? 0 : scroller.offsetTop)
-      const low = top + root.scrollTop + by.getBoundingClientRect().bottom - root.getBoundingClientRect().top
-      const over = Math.ceil(low - (scroller.clientHeight - dock.offsetHeight))
-      const sleeve = scroller.querySelector('[data-front] .sleeve')?.offsetWidth ?? 0
-      const above = !!row && row.offsetTop + row.offsetHeight <= root.offsetTop + 16 // not beside, as on a phone held sideways
-      const gives = over > 0 && above && sleeve - over >= SMALLEST
-      if (gives) scroller.style.setProperty('--sleeve', `${sleeve - over}px`)
-      setTall(over > 0 && !gives)
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    const unwatch = typeof ResizeObserver === 'undefined' ? null : afterResize([dock, scroller], measure)
-    return () => {
-      window.removeEventListener('resize', measure)
-      unwatch?.()
-      scroller.style.removeProperty('--sleeve')
-    }
-  })
-  return tall
 }
 
 const isVarious = (artists) => !artists.length || artists[0] === 'Various Artists'
@@ -101,7 +59,7 @@ export default function RecordSheet({ record, stop, dock }) {
   const meta = [record.sku, record.format, styles.slice(0, 3).join(', ')].filter(Boolean).join(' · ')
 
   return (
-    <article className={tall ? 'sheet tall' : 'sheet'} data-part="RecordSheet" ref={sheet}>
+    <article className={tall ? 'sheet tall' : 'sheet'} data-part="RecordSheet" data-sku={record.sku} ref={sheet}>
       <Fragment key={`head ${record.sku}`}>
         <div className="sheet-head">
           <h2>{record.title}</h2>
@@ -113,6 +71,7 @@ export default function RecordSheet({ record, stop, dock }) {
             : record.artists.slice(0, 2).map((name) => (
               <button type="button" key={name} onClick={who('artist', name)}>{name}</button>
             ))}
+          {record.artists.length > 2 && !isVarious(record.artists) && <span lang={langOf('and more')}>{t('and more')}</span>}
           {record.labels[0] && (
             <button type="button" className="by-label" onClick={who('label', record.labels[0])}>{record.labels[0]}</button>
           )}

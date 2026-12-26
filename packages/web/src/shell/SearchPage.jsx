@@ -139,6 +139,7 @@ function Results({ q }) {
   const shown = close ? close : exact
   const best = shown.places.find((p) => p.kind === 'genre')
   const places = shown.places.filter((p) => p !== best).slice(0, 8)
+  const heard = !!best && (!numbers || counts[best.id] > 0) // a place without a record starts no sound
   const atShop = new Set([...shown.artists, ...shown.labels].map(norm))
   const onlyOurs = (names) => names.filter((name) => !atShop.has(norm(name)))
   const listening = close
@@ -173,17 +174,13 @@ function Results({ q }) {
             type="button"
             className="btn btn-dark"
             data-key="go-there"
-            onClick={() => useStore.getState().open({ kind: 'genre', id: best.id }, { sound: true, push: true })}
+            onClick={() => useStore.getState().open({ kind: 'genre', id: best.id }, { sound: heard, push: true })}
           >
-            <Icon name="play" />Go there and listen
+            {heard ? <><Icon name="play" />Go there and listen</> : 'Go there'}
           </button>
         </section>
       )}
-      {!close && (n > 0 || shopSearch.status !== 'ok' || (empty && broken)) && (
-        <section>
-          <RecordResults search={{ ...shopSearch, status: empty && broken ? 'failed' : shopSearch.status, retry }} />
-        </section>
-      )}
+      {/* Known at once: above what the shop is still asked, so that it does not move under a finger. */}
       {places.length > 0 && (
         <section>
           <h2>Places</h2>
@@ -196,6 +193,11 @@ function Results({ q }) {
               />
             ))}
           </ul>
+        </section>
+      )}
+      {!close && (n > 0 || shopSearch.status !== 'ok' || (empty && broken)) && (
+        <section>
+          <RecordResults search={{ ...shopSearch, status: empty && broken ? 'failed' : shopSearch.status, retry }} />
         </section>
       )}
       {!close && <Names title="Artists" names={shown.artists} inStock={numbers ? buyable : null} onOpen={(name) => openName('artist', name)} />}

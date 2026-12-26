@@ -4,7 +4,7 @@
 // Props: none. States: loading, list failed (Try again), record in front, track in
 // front, end card, nothing in stock.
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import useStore from '../stores/useStore'
+import useStore, { END } from '../stores/useStore'
 import useShopStore from '../stores/useShopStore'
 import usePlayerStore from '../stores/usePlayerStore'
 import useDevice from '../hooks/useDevice'
@@ -46,8 +46,8 @@ const NEAR_END = 10 // ask for the next page well before the last record of this
 const AGAIN = 4000 // ms, when that page does not come
 
 /** What the next place is called, and how to go there, once past the last card. */
-function onwardFrom(stop, counts) {
-  const next = nextPlaces(stop, counts)[0]
+function onwardFrom(stop, records, counts) {
+  const next = nextPlaces({ ...stop, genres: records.at(-1)?.genres }, counts)[0]
   const name = next && (next.kind === 'city' ? findCity(next.id)?.name : findPlace(next.id)?.name)
   if (!name) return null
   return {
@@ -60,6 +60,9 @@ function onwardFrom(stop, counts) {
   }
 }
 
+/** The visitor has enlarged the page with two fingers: one finger then moves it. */
+const enlarged = () => (window.visualViewport?.scale ?? 1) > 1.02
+
 /** A swipe steps; a tap on the sleeve beside steps too; a tap on the front one plays. */
 function useSleeveGestures(track, index) {
   const from = useRef(null)
@@ -67,8 +70,8 @@ function useSleeveGestures(track, index) {
   const { step } = useStore.getState()
   return {
     onPointerDown: (e) => {
-      swiped.current = false
-      from.current = { x: e.clientX, y: e.clientY }
+      swiped.current = !e.isPrimary // a second finger enlarges the page: neither a swipe nor a tap
+      from.current = e.isPrimary && !enlarged() ? { x: e.clientX, y: e.clientY } : null
     },
     onPointerCancel: () => { from.current = null },
     onPointerUp: (e) => {
@@ -132,7 +135,9 @@ export default function Stop() {
   const tracks = stop.sel ? stop.tracks : []
   const loading = status === 'loading'
   // The place goes on: past the last record here stands the next one, still on its way.
-  const waits = !loading && goesOn && !tracks.length
+  // "Where next?" on the home panel asks for the end card all the same.
+  const ending = asked === END
+  const waits = !loading && goesOn && !tracks.length && !ending
 
   const slots = loading ? [{ key: 'loading' }] : [
     ...records.map((record) => ({ key: record.sku, record })),
@@ -170,7 +175,7 @@ export default function Stop() {
   }, [status, records, sound])
 
   useEffect(() => {
-    if (status === 'ok' && index >= records.length - NEAR_END) more()
+    if (status === 'ok' && !ending && index >= records.length - NEAR_END) more()
     if (!waiting) return
     const timer = setInterval(more, AGAIN)
     return () => clearInterval(timer)
@@ -206,7 +211,7 @@ export default function Stop() {
       {record && <RecordDock record={record} />}
       {track && <SelectionDock track={track} />}
       {/* A place still loading has nothing to step to: Next goes on, as past the last card. */}
-      <StopNav end={waiting ? null : end || loading ? onwardFrom(stop, shop.counts) : undefined}>
+      <StopNav end={waiting ? null : end || loading ? onwardFrom(stop, records, shop.counts) : undefined}>
         <PlayButton record={record} track={track} />
       </StopNav>
     </div>

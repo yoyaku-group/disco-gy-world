@@ -153,7 +153,7 @@ label.row { min-height: 50px; cursor: pointer; }
 .stop-line > span { margin-right: var(--s4); }
 .stop-line .link { color: var(--ink); font-weight: 600; margin: -12px 0; }
 .stop-row {
-  overflow: hidden; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none;
+  overflow: hidden; touch-action: pan-y pinch-zoom; cursor: pointer; user-select: none; -webkit-user-select: none;
   padding: 0 calc(var(--m) + var(--sr)) 14px calc(var(--m) + var(--sl)); margin-bottom: -14px;
   background: linear-gradient(transparent calc(var(--sleeve) * .4), var(--paper) 0);
 }
@@ -195,7 +195,8 @@ label.row { min-height: 50px; cursor: pointer; }
   padding: var(--s2) calc(var(--m) + var(--sr)) calc(6px + var(--sb)) calc(var(--m) + var(--sl));
 }
 .stop-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 9px; }
-.stop-nav button[aria-disabled='true'] { opacity: .35; cursor: default; }
+.stop-nav button[aria-disabled='true'] { cursor: default; }
+.stop-nav button[aria-disabled='true'] > * { opacity: .35; } /* not the button: its focus ring stays dark */
 .stop-previous { display: inline-flex; align-items: center; justify-content: center; width: 52px; min-height: var(--control); margin-left: -14px; }
 .stop-play { display: flex; justify-content: center; min-width: var(--control); min-height: var(--control); }
 .stop-next {

@@ -15,6 +15,7 @@ export default function YouTubeChoice() {
   useLanguage()
   const { answer, question, ask, close, choose } = useYouTube()
   const dialog = useRef(null)
+  const asked = useRef(false)
 
   // The plain pages lead here too, with /#youtube-choice
   useEffect(() => {
@@ -26,11 +27,15 @@ export default function YouTubeChoice() {
 
   useEffect(() => {
     if (question) {
+      asked.current = true
       if (!dialog.current.open) dialog.current.showModal()
       dialog.current.querySelector('h2').focus()
       return
     }
     dialog.current.close()
+    // Asked by an address, not by a button of the page: the focus has nowhere to go back to.
+    if (asked.current && document.activeElement === document.body) document.querySelector('h1[tabindex]')?.focus()
+    asked.current = false
     if (window.location.hash === ADDRESS) {
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
     }

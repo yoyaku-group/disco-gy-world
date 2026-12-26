@@ -81,6 +81,9 @@ function walked(trail, { kind, id }) {
   return keep(TRAIL_KEY, [...trail, { kind, id }].slice(-TRAIL_LENGTH))
 }
 
+/** The `index` that asks for the end card, however many records the place holds. */
+export const END = Number.MAX_SAFE_INTEGER
+
 const rowLength = (stop) => stop.skus.length + (stop.sel ? stop.tracks.length : 0) + 1 // the end card
 
 const atTop = { y: 0, strips: {}, focus: null }
@@ -167,7 +170,7 @@ const useStore = create((set, get) => {
       const { stop, sku, index } = get()
       if (!stop || (stop.skus.length === skus.length && stop.skus.every((s, i) => s === skus[i]))) return
       const at = skus.indexOf(sku)
-      const next = at >= 0 ? at : Math.min(index, skus.length)
+      const next = at >= 0 ? at : index === END ? END : Math.min(index, skus.length)
       enter('replace', { stop: { ...stop, skus }, index: next, sku: skus[next] ?? null })
     },
 
@@ -213,8 +216,9 @@ const useStore = create((set, get) => {
     step: (d) => {
       const { stop, index } = get()
       if (!stop) return
-      const next = Math.min(Math.max(index + d, 0), rowLength(stop) - 1)
-      if (next !== index) enter('replace', { index: next, sku: stop.skus[next] ?? null, sound: false })
+      const last = rowLength(stop) - 1
+      const next = Math.min(Math.max(Math.min(index, last) + d, 0), last)
+      if (next !== index && !(index === END && next === last)) enter('replace', { index: next, sku: stop.skus[next] ?? null, sound: false })
     },
 
     setView: (view) => enter('replace', { view, stop: null, page: null, walk: null, sku: null, index: 0 }),

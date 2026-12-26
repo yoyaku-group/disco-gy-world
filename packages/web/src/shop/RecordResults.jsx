@@ -7,7 +7,7 @@ import PriceLine from './PriceLine'
 import RecordRow from './RecordRow'
 import { Say } from './RecordDock'
 
-export default function RecordResults({ search: { status, records, retry } }) {
+export default function RecordResults({ search: { status, records, cut, retry } }) {
   useLanguage()
   const silent = useShopStore((s) => s.health !== 'ok')
   const priced = useShopStore((s) => s.health === 'ok' && s.ready && s.mode !== 'off')
@@ -24,6 +24,7 @@ export default function RecordResults({ search: { status, records, retry } }) {
               <li key={record.sku}><RecordRow record={record} list={records} /></li>
             ))}
           </ul>
+          {cut && <p className="soft">These are the first {records.length} records. One more word finds the others.</p>}
         </>
       )}
     </div>

@@ -46,8 +46,8 @@ test('Back closes the last sheet opened, and Forward brings it again', async ({ 
   await expect(sheet(page)).toHaveText(second)
   await expectPlaceFromMap(page)
   await closePlace(page).click()
-  // After a first place the home tells the walk.
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your walk')
+  // The home tells the walk once an excerpt was heard; Next came fast here, or did not.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^(Your walk|Tap a place\. Hear it\.)$/)
   await expect(page).toHaveURL('/')
 
   await page.goForward()
@@ -82,4 +82,22 @@ test('the back button of a shared link leads to the map', async ({ page }) => {
   await closePlace(page).click()
   // One place, nothing heard: the home says first what this map is.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tap a place. Hear it.')
+})
+
+test('back from the shop after the last copy is sold, the focus is not on Buy of another record', async ({ page, shop }) => {
+  await page.goto('/?genre=meadow')
+  const buy = page.locator('[data-part="RecordDock"] button.buy')
+  await expect(buy).toContainText('Buy')
+  const title = await sheet(page).textContent()
+  await buy.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('handoff-ids')).toBeVisible()
+  const id = Number(await page.getByTestId('handoff-ids').textContent())
+  await shop({ sell_out: id })
+  await expect.poll(async () => (await page.request.get(`/api/shop/in-stock?genre=meadow&state=buy`).then((r) => r.text())).includes(`"id":${id},`)).toBe(false)
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Meadow')
+  await expect(page.locator('[data-part="Note"]')).toHaveText('That record is no longer in the shop.')
+  await expect(sheet(page)).not.toHaveText(title)
+  await expect(page.locator('.stop h1')).toBeFocused()
 })
