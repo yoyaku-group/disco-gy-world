@@ -1,30 +1,6 @@
 -- DiscoWorld unified database schema
 
-CREATE TABLE IF NOT EXISTS genres (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT UNIQUE NOT NULL,
-    slug TEXT UNIQUE NOT NULL,
-    scene TEXT,
-    biome TEXT,
-    year INTEGER,
-    description TEXT
-);
-
-CREATE TABLE IF NOT EXISTS genre_links (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    source_id INTEGER NOT NULL REFERENCES genres(id),
-    target_id INTEGER NOT NULL REFERENCES genres(id),
-    link_type TEXT NOT NULL DEFAULT 'influence',
-    UNIQUE(source_id, target_id)
-);
-
-CREATE TABLE IF NOT EXISTS taxonomy_bridge (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    discogs_style TEXT NOT NULL,
-    genre_id INTEGER NOT NULL REFERENCES genres(id),
-    confidence REAL NOT NULL DEFAULT 1.0,
-    UNIQUE(discogs_style, genre_id)
-);
+-- Releases only: genres and their links are read from the files of the map.
 
 CREATE TABLE IF NOT EXISTS style_cooccurrence (
     style_a TEXT NOT NULL,
@@ -76,8 +52,6 @@ CREATE TABLE IF NOT EXISTS release_neighbors (
     PRIMARY KEY (release_id, neighbor_id)
 );
 
-CREATE INDEX IF NOT EXISTS idx_genres_slug ON genres(slug);
 CREATE INDEX IF NOT EXISTS idx_releases_year ON releases(year);
 CREATE INDEX IF NOT EXISTS idx_releases_artist ON releases(artist);
 CREATE INDEX IF NOT EXISTS idx_releases_label ON releases(label);
-CREATE INDEX IF NOT EXISTS idx_taxonomy_style ON taxonomy_bridge(discogs_style);

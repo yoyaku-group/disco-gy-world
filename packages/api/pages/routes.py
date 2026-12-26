@@ -178,7 +178,7 @@ def preview_file(slug: str) -> str:
 _AROUND = {
     "en": {
         "crumbs": "Breadcrumb",
-        "made": f"{NAME} is made by YOYAKU, record store, 14 boulevard de la Chapelle, 75018 Paris.",
+        "made": f"{NAME} is made by YOYAKU, record shop, 14 boulevard de la Chapelle, 75018 Paris.",
         "about": "About this site",
         "links": (
             ("/", "The map"), ("/genres", "All genres"), (f"{DEFAULT_BASE_URL}/", "yoyaku.io"),
@@ -507,7 +507,7 @@ def genre_page(slug: str, page: str = Query("1"), later: str = Query("1")):
     trail, trail_data = _trail([(NAME, "/"), ("Genres", "/genres"), (name, path)])
     texts = [t for t in re.split(r"\n\s*\n", genre.text) if t.strip()]
     facts = {"Family": genre.family, "Period": genre.period, "Born in": genre.birthplace,
-             "Also called": ", ".join(genre.also)}
+             "Related names": ", ".join(genre.also)}
     body = [
         fill('<h1 class="mark" style="--c:$c">$n</h1>', n=name, c=genre.colour),
         fill("<dl>$f</dl>", f=[fill("<dt>$k</dt><dd>$v</dd>", k=k, v=v) for k, v in facts.items() if v]),

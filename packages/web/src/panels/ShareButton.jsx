@@ -1,0 +1,61 @@
+// "Share": the sheet of the phone, else the link is copied ("Link copied"). Genres and
+// records leave for their plain pages (/genre/slug, /record/sku), walks as /#path=.
+// Props: target ({ kind, id, title }). States: ready, copied, not copied; nothing at
+// all when there is no address to give.
+import { useRef } from 'react'
+import useStore from '../stores/useStore'
+import { clearNote, note, useNote } from '../lib/announce'
+import { Icon } from './parts'
+import { resolveWalk } from './walks'
+import { addressFor } from './links'
+
+const COPIED = 'Link copied'
+const NOT_COPIED = 'The link was not copied.'
+
+function say(text) {
+  note(text)
+  setTimeout(() => { if (useNote.getState().note?.text === text) clearNote() }, 3000)
+}
+
+export default function ShareButton({ target }) {
+  const busy = useRef(false)
+  const sku = useStore((s) => s.sku)
+  const isWalk = target.kind === 'walk'
+  const details = useStore((s) => (isWalk ? s.details : null))
+  const map = useStore((s) => (isWalk ? s.map : null))
+  const cities = useStore((s) => (isWalk ? s.cities : null))
+  const trail = useStore((s) => (isWalk ? s.trail : null))
+  const walk = isWalk ? resolveWalk({ id: target.id }, { details, map, cities, trail }) : null
+  const url = addressFor(target, { sku, walk })
+  if (!url) return null
+
+  const share = async () => {
+    if (busy.current) return
+    busy.current = true
+    try {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: target.title ? `${target.title}, DiscoWorld` : 'DiscoWorld', url })
+          return
+        } catch (error) {
+          if (error?.name === 'AbortError') return // the visitor closed the sheet
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url)
+        say(COPIED)
+      } catch {
+        say(NOT_COPIED)
+      }
+    } finally {
+      busy.current = false
+    }
+  }
+
+  return (
+    <button type="button" className="link share" data-part="ShareButton" data-kind={target.kind} onClick={share}>
+      <Icon name="share" />
+      <span className="share-word">{isWalk ? 'Share this walk' : 'Share'}</span>
+    </button>
+  )
+}

@@ -1,0 +1,41 @@
+from,to,year,genre,reason,evidence
+kingston,london,1960,ska,"London's new label Blue Beat releases Jamaican R&B, then ska",https://en.wikipedia.org/wiki/Blue_Beat_Records
+kingston,new_york,1973,hiphop,"Kool Herc, born in Kingston, plays the Bronx party that helps start hip hop",https://en.wikipedia.org/wiki/DJ_Kool_Herc
+kingston,bristol,1991,triphop,Jamaican singer Horace Andy lends his voice to Massive Attack's Blue Lines,https://en.wikipedia.org/wiki/Trip_hop|https://en.wikipedia.org/wiki/Horace_Andy
+new_york,chicago,1977,disco,Frankie Knuckles leaves New York to become resident DJ at the Warehouse,https://en.wikipedia.org/wiki/Frankie_Knuckles
+new_york,london,1997,speedgarage,London DJs add heavy basslines to garage in the manner of Armand Van Helden,https://en.wikipedia.org/wiki/Speed_garage|https://en.wikipedia.org/wiki/UK_garage
+new_york,tangier,1967,jazz,Pianist Randy Weston settles in Tangier and opens his African Rhythms Club,https://en.wikipedia.org/wiki/Randy_Weston
+chicago,detroit,1985,detroittechno,"Derrick May hears Ron Hardy and Frankie Knuckles play, and tells his friends",https://en.wikipedia.org/wiki/Detroit_techno|https://en.wikipedia.org/wiki/Derrick_May_(musician)
+chicago,manchester,1986,house,The Haçienda takes up house records before nearly every other British club,https://en.wikipedia.org/wiki/The_Ha%C3%A7ienda
+chicago,amsterdam,1988,deephouse,Fingers Inc. give a one-off concert at Club RoXY on 11 March,https://www.vpro.nl/vrije-geluiden/artikelen/chicago-house-fingers-inc-live-in-de-roxy|https://en.wikipedia.org/wiki/Larry_Heard
+chicago,sheffield,1990,house,Cabaret Voltaire record an album in Chicago with Marshall Jefferson,"https://en.wikipedia.org/wiki/Groovy,_Laidback_and_Nasty"
+chicago,paris,1997,frenchhouse,Daft Punk's track Teachers salutes the Chicago producers they learned from,https://en.wikipedia.org/wiki/Daft_Punk
+chicago,london,2013,footwork,"London label Hyperdub releases DJ Rashad's first album, Double Cup",https://en.wikipedia.org/wiki/DJ_Rashad|https://en.wikipedia.org/wiki/Hyperdub
+detroit,london,1988,detroittechno,A compilation on a Virgin label introduces the Detroit sound to Britain,https://en.wikipedia.org/wiki/Techno!_The_New_Dance_Sound_of_Detroit|https://daily.redbullmusicacademy.com/2018/05/when-detroit-techno-came-to-the-uk
+detroit,berlin,1991,techno,Tresor and the shop Hard Wax tie Berlin's new clubs to Detroit's producers,https://en.wikipedia.org/wiki/Hard_Wax|https://en.wikipedia.org/wiki/Tresor_(club)
+detroit,brussels,1994,techno,"Fuse opens, and Jeff Mills and Carl Craig become frequent guests",https://brusselstimes.com/1465993/basslines-and-memories-how-fuse-put-belgium-on-the-global-techno-map|https://en.wikipedia.org/wiki/Fuse_(club)
+dusseldorf,sheffield,1977,krautrock,"The new Human League, like other local synth bands, look to Kraftwerk",https://en.wikipedia.org/wiki/The_Human_League
+dusseldorf,tokyo,1978,synthpop,Kraftwerk are among the models of the newly formed Yellow Magic Orchestra,https://en.wikipedia.org/wiki/Yellow_Magic_Orchestra
+dusseldorf,detroit,1980,synthpop,Juan Atkins drives around Detroit with Kraftwerk on his tape player,https://en.wikipedia.org/wiki/Detroit_techno
+dusseldorf,mumbai,1981,synthpop,"Kraftwerk play two concerts, with Hindi film music people in the audience",https://rollingstoneindia.com/edm-nation
+dusseldorf,new_york,1982,electro,Planet Rock rebuilds Kraftwerk melodies for the dance floors of New York,https://en.wikipedia.org/wiki/Planet_Rock_(song)
+tokyo,new_york,1983,electro,Bambaataa's Death Mix samples Firecracker by Yellow Magic Orchestra,https://en.wikipedia.org/wiki/Yellow_Magic_Orchestra
+milan,manchester,1983,italodisco,New Order borrow from Klein + M.B.O.'s Dirty Talk for Blue Monday,https://en.wikipedia.org/wiki/Blue_Monday_(New_Order_song)|https://en.wikipedia.org/wiki/Klein_%2B_M.B.O.
+brussels,chicago,1984,ebm,"Front 242, formed east of Brussels, sign with Wax Trax!, a shop and label",https://en.wikipedia.org/wiki/Front_242|https://en.wikipedia.org/wiki/Wax_Trax!_Records
+ibiza,london,1987,acidhouse,"Back from Ibiza, London DJs open Shoom and other acid house nights",https://en.wikipedia.org/wiki/Shoom|https://en.wikipedia.org/wiki/Paul_Oakenfold|https://en.wikipedia.org/wiki/Alfredo_Fiorito
+manchester,paris,1992,house,"Laurent Garnier, once a DJ in Manchester, runs Wake Up at the Rex Club",https://en.wikipedia.org/wiki/Laurent_Garnier
+goa,frankfurt,1991,trance,"Sven Väth, marked by Goa's beach parties, starts the trance label Eye Q",https://en.wikipedia.org/wiki/Trance_music
+goa,london,1992,goatrance,"The Pangaea parties bring the Goa sound to London, then Megatripolis does",https://en.wikipedia.org/wiki/Goa_trance
+goa,tel_aviv,1994,goatrance,"Travellers bring Goa's music home, and the duo Astral Projection take it up",https://daily.redbullmusicacademy.com/2016/09/psytrance-israel-feature/|https://en.wikipedia.org/wiki/Astral_Projection_(band)
+frankfurt,new_york,1991,hardcore,Lenny Dee opens Industrial Strength with a record by Marc Acardipane,https://en.wikipedia.org/wiki/Lenny_Dee_(DJ)|https://en.wikipedia.org/wiki/Marc_Trauner
+frankfurt,ibiza,1999,techno,Sven Väth brings his Cocoon parties to Amnesia on Monday nights,https://en.wikipedia.org/wiki/Sven_V%C3%A4th|https://www.amnesia.es/en/news-info/cocoon-returns-to-amnesia-the-party-that-defined-an-era-in-ibiza
+london,melbourne,1991,techno,Emmy Boudry and Mark Hogan leave London and start raves in Melbourne,https://vice.com/en/article/we-knew-how-underground-it-was-the-birth-of-melbournes-rave-scene
+london,sao_paulo,1992,jungle,DJ Marky imports British jungle for the São Paulo shop where he works,https://daily.bandcamp.com/how-sao-paulo-became-one-of-the-most-important-cities-in-drum-bass|https://en.wikipedia.org/wiki/DJ_Marky
+sao_paulo,london,1998,drumandbass,Bryan Gee hears DJ Marky in São Paulo and invites him to play in London,https://en.wikipedia.org/wiki/DJ_Marky|https://daily.bandcamp.com/how-sao-paulo-became-one-of-the-most-important-cities-in-drum-bass
+london,bristol,2004,dubstep,"After hearing Kode9 at FWD>>, Pinch brings dubstep nights to Bristol",https://norient.com/stories/pinch|https://djmag.com/content/pinch-interview
+sheffield,london,2000,idm,Warp Records moves its home from Sheffield to London,https://en.wikipedia.org/wiki/Warp_Records
+paris,glasgow,1994,frenchhouse,"Glasgow label Soma releases The New Wave, Daft Punk's first single",https://en.wikipedia.org/wiki/Daft_Punk|https://en.wikipedia.org/wiki/Soma_Records_(UK_label)
+paris,cologne,1953,musiqueconcrete,"Stockhausen, fresh from Schaeffer's studio in Paris, joins Cologne's radio",https://en.wikipedia.org/wiki/Studio_for_Electronic_Music_(WDR)|https://en.wikipedia.org/wiki/Musique_concr%C3%A8te
+cologne,tokyo,1966,electroacoustic,Stockhausen makes Telemusik in the NHK studio during a stay in Tokyo,https://en.wikipedia.org/wiki/Telemusik
+cairo,new_york,1959,electroacoustic,"Halim El-Dabh, from Cairo, joins the Columbia-Princeton studio",https://en.wikipedia.org/wiki/Halim_El-Dabh
+beirut,ramallah,2018,techno,"Sama' Abdulhadi, who found techno in Beirut, plays Ramallah's Boiler Room",https://en.wikipedia.org/wiki/Sama%CA%BC_Abdulhadi|https://crackmagazine.net/article/long-reads/sama-partying-in-palestine/

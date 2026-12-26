@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   web:
-    name: Web (lint, unit tests, build)
+    name: Web (lint, words, unit tests, build)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
@@ -39,7 +39,10 @@ jobs:
         run: npm ci
       - name: Lint
         run: npm run lint
-      # The three checks are independent: a red one must not hide the others.
+      # The four checks are independent: a red one must not hide the others.
+      - name: French for every sentence about buying
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python3 scripts/check_purchase.py
       - name: Unit tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm test
@@ -97,7 +100,8 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install API dependencies
-        run: python -m pip install -r packages/api/requirements.txt
+        # Pillow draws the pictures of the example map (packages/web/scripts/dev_api.py).
+        run: python -m pip install -r packages/api/requirements.txt 'pillow>=12,<14'
       - name: Install web dependencies
         working-directory: packages/web
         run: npm ci

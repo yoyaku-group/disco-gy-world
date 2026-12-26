@@ -1,8 +1,11 @@
 """Label endpoints — releases by label, genres where a label is present."""
 
+import json
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
-from ..db import db_available, releases_of
+from .. import map_data
+from ..db import db_available, genres_of_release, releases_of
 from ..inputs import Name, Offset
 from ..limits import limited
 
@@ -43,7 +46,7 @@ def label_releases(
 
 @router.get("/{name}/genres")
 def label_genres(request: Request, name: Name):
-    """Genres where this label has releases (via taxonomy bridge or style matching)."""
+    """Genres of the map where this label has releases."""
     if not db_available():
         raise HTTPException(503, "Database not available.")
 
@@ -53,28 +56,14 @@ def label_genres(request: Request, name: Name):
             f"SELECT DISTINCT styles FROM releases WHERE {condition}", (value,)
         ).fetchall()
 
-        import json
-
-        style_set = set()
+        world = map_data.current()
+        genres = set()
         for row in rows:
             try:
                 styles = json.loads(row[0]) if row[0] else []
-                for s in styles:
-                    style_set.add(s)
             except (json.JSONDecodeError, TypeError):
-                pass
-
-        # Map styles to genres via taxonomy bridge
-        genres = set()
-        for style in style_set:
-            bridge_rows = conn.execute(
-                "SELECT g.name, g.slug FROM taxonomy_bridge tb "
-                "JOIN genres g ON tb.genre_id = g.id "
-                "WHERE tb.discogs_style = ?",
-                (style,),
-            ).fetchall()
-            for br in bridge_rows:
-                genres.add((br[0], br[1]))
+                continue
+            genres.update((world.genres[slug].name, slug) for slug in genres_of_release(styles))
 
         # Year range and release count
         stats = conn.execute(

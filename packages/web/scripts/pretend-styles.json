@@ -1,0 +1,15 @@
+{"styles": [
+  {"slug": "deep-house", "name": "Deep House", "records": 1, "use": "exact", "genres": ["deepquay"]},
+  {"slug": "house", "name": "House", "records": 1, "use": "exact", "genres": ["harbour"]},
+  {"slug": "ambient", "name": "Ambient", "records": 1, "use": "exact", "genres": ["meadow"]},
+  {"slug": "techno", "name": "Techno", "records": 1, "use": "exact", "genres": ["copper"]},
+  {"slug": "minimal", "name": "Minimal", "records": 1, "use": "exact", "genres": ["coldcopper"]},
+  {"slug": "dub-techno", "name": "Dub Techno", "records": 1, "use": "exact", "genres": ["darktunnel"]},
+  {"slug": "electro", "name": "Electro", "records": 1, "use": "exact", "genres": ["signal"]},
+  {"slug": "acid", "name": "Acid", "records": 1, "use": "exact", "genres": ["copperacid"]},
+  {"slug": "breakbeat", "name": "Breakbeat", "records": 1, "use": "exact", "genres": ["birdtape"]},
+  {"slug": "disco", "name": "Disco", "records": 1, "use": "exact", "genres": ["velvet"]},
+  {"slug": "drum-and-bass", "name": "Drum & Bass", "records": 1, "use": "exact", "genres": ["tunnel"]},
+  {"slug": "tech-house", "name": "Tech House", "records": 1, "use": "exact", "genres": ["hardcopper"]},
+  {"slug": "minimal-house", "name": "Minimal House", "records": 1, "use": "exact", "genres": ["openmeadow"]}
+]}

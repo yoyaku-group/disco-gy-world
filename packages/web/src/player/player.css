@@ -1,0 +1,107 @@
+/* Owner: lot 3 (player). Player strip, play button, heart, track line and list,
+   selection sleeves and sheet, video, kept records. */
+.icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon.icon-filled { fill: currentColor; stroke: none; } /* over the .icon of any sheet */
+.spinner { width: 22px; height: 22px; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+.btn.play { width: var(--control); height: var(--control); min-height: var(--control); padding: 0; border-radius: 50%; flex: none; }
+.btn.play .icon { width: 22px; height: 22px; }
+
+.keep { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); flex: none; }
+.keep[aria-pressed='true'] .icon { fill: currentColor; }
+/* The heart stands beside the title of the sheet, on its first line. */
+.sheet:has(> [data-part='KeepButton']) { position: relative; }
+.sheet > h2:has(+ [data-part='KeepButton']) { padding-right: 40px; }
+.sheet > [data-part='KeepButton'] { position: absolute; top: -8px; right: calc(var(--m) + var(--sr) - 10px); }
+
+.pbar { display: block; height: 3px; background: var(--line); }
+.pbar i { display: block; width: 0; height: 100%; background: var(--ink); }
+
+.track-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; align-items: end; min-height: 33px; margin-top: var(--s2); font-size: var(--t-second); font-weight: 500; }
+.track-line[data-state='none'] { align-items: center; font-weight: 400; }
+.track-title { line-height: 1.3; overflow-wrap: anywhere; }
+.track-time { font-weight: 400; font-variant-numeric: tabular-nums; }
+.track-line .pbar { grid-column: 1 / -1; }
+.tap-to-play { min-height: var(--tap); min-width: var(--tap); margin: -12px 0; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+.track-list h3 { margin-top: var(--s4); }
+.track-list button { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 46px; border-bottom: 1px solid var(--hair); }
+.track-list b { min-width: 28px; font-weight: 500; color: var(--soft); }
+.track-list [aria-current] span { font-weight: 700; }
+.track-list [aria-current] b { font-weight: 700; color: var(--way-ink); }
+
+/* The strip: a row of the frame, never a layer over a page. */
+.player-strip { position: relative; display: flex; align-items: center; min-height: 58px; padding: 0 6px 0 var(--m); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--paper); }
+.player-strip > .pbar { position: absolute; top: 0; right: 0; left: 0; }
+.strip-title { display: flex; flex: 1; align-items: center; gap: var(--s3); min-width: 0; min-height: 57px; }
+.strip-title > span:last-child { min-width: 0; }
+.strip-title b, .strip-title small { display: block; overflow: hidden; line-height: 1.25; white-space: nowrap; text-overflow: ellipsis; }
+.strip-title b { font-size: var(--t-second); font-weight: 600; }
+.strip-title small { font-size: var(--t-small); }
+.strip-cover { width: 42px; height: 42px; flex: none; object-fit: cover; }
+.strip-cover.plain { border: 1px solid var(--line); border-radius: 0; background: radial-gradient(circle, var(--ink) 0 8%, var(--edge) 9% 26%, var(--ink) 27% 62%, var(--paper) 63%); }
+.strip-button { display: grid; place-items: center; width: var(--tap); height: var(--tap); flex: none; }
+.strip-button[aria-disabled='true'] { opacity: .35; cursor: default; }
+.app-top > .player-strip { pointer-events: auto; margin: 0 calc(-1 * var(--sr)) 0 calc(-1 * var(--sl)); }
+
+/* Phone held sideways: on a page, tabs and player share one row. Beside the map the
+   column is too narrow for both: there the player stands above the tabs. */
+.app[data-layout='sideways'][data-layer='page'] .app-bottom:has(> .player-strip) { display: flex; align-items: stretch; }
+.app[data-layout='sideways'][data-layer='page'] .app-bottom:has(> .player-strip) > .bar { flex: none; flex-wrap: nowrap; }
+.app[data-layout='sideways'][data-layer='page'] .app-bottom:has(> .player-strip) > .bar button { min-height: 50px; padding: 0 12px; white-space: nowrap; }
+.app[data-layout='sideways'][data-layer='page'] .app-bottom:has(> .player-strip) > .bar svg { display: none; }
+.app[data-layout='sideways'][data-layer='page'] .app-bottom > .player-strip { order: 1; flex: 1; min-width: 0; min-height: 50px; padding: 0 4px 0 12px; border-bottom: 0; border-left: 1px solid var(--line); }
+.app[data-layout='sideways'] .player-strip .strip-title { min-height: 49px; }
+.app[data-layout='sideways'][data-layer='page'] .player-strip .strip-cover { width: 36px; height: 36px; }
+.app[data-layout='sideways'][data-layer='page'] .app-bottom > .player-strip small:not(:only-child) { display: none; }
+@media (max-width: 699px) {
+  .app[data-layout='sideways'][data-layer='page'] .app-bottom > .player-strip .strip-next { display: none; }
+}
+.app[data-layout='sideways'][data-layer='map']:has(.app-bottom > .player-strip) .home:not(.home-page) p:not(.home-acts) { display: none; }
+
+/* A sleeve of our selection: a drawn record in the family's colour. */
+.sel-sleeve { width: 100%; max-width: 480px; background: #fff; box-shadow: 0 1px 2px rgba(21, 32, 30, .25), 0 8px 14px -6px rgba(21, 32, 30, .35); }
+.sel-drawn { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: var(--s2); height: 100%; min-height: max(236px, min(100vw - 72px, 100dvh - 543px - var(--st) - var(--sb), 414px)); padding: var(--s3); }
+.sel-kind { align-self: flex-start; font-size: var(--t-second); font-weight: 600; }
+.sel-drawn > .sel-disc { flex: 1 1 90px; max-height: 180px; min-height: 80px; aspect-ratio: 1; }
+.sel-disc { display: block; border-radius: 50%; background: radial-gradient(circle closest-side, var(--ink) 0 5%, var(--family) 6% 54%, var(--ink) 55% 72%, #33423F 73% 75%, var(--ink) 76% 90%, #33423F 91% 92%, var(--ink) 93% 99%, transparent 100%); }
+.sel-note { min-height: var(--tap); display: flex; align-items: center; text-align: center; }
+.sel-off { display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
+/* YouTube's own player, whole: never under 200px in either direction. */
+.youtube-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; min-width: 200px; min-height: 206px; background: #101614; }
+.youtube-frame > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.selection-sheet { padding-top: var(--s3); }
+.selection-sheet .selection-artist { margin-top: 3px; font-size: 1.0625rem; }
+.selection-sheet .selection-meta { margin-top: 6px; font-size: var(--t-small); }
+.selection-sheet .selection-why { margin-top: var(--s2); }
+.selection-dock { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s3); min-height: var(--control); padding-top: var(--s2); }
+.selection-dock p b, .selection-dock p span.soft { display: block; }
+.selection-dock .link { gap: var(--s1); font-weight: 600; }
+
+.selection-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: var(--s3); width: 100%; padding: 10px 0; border-bottom: 1px solid var(--hair); line-height: 1.28; }
+.selection-row > .sel-disc { width: 72px; height: 72px; }
+.selection-row b, .selection-row span span, .selection-row small { display: block; overflow-wrap: anywhere; }
+.selection-row b { font-weight: 600; }
+.selection-row small { font-size: var(--t-small); }
+
+.kept-empty { margin-top: var(--s3); }
+.kept ul { margin-top: var(--s2); }
+.kept-gone { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: 10px 0; border-bottom: 1px solid var(--hair); }
+.kept-gone b, .kept-gone span span, .kept-gone small { display: block; }
+.kept-gone small { font-size: var(--t-small); }
+
+/* A computer's card is as high as a sleeve. */
+.app[data-layout='computer'] .sel-drawn { min-height: var(--sleeve); }
+/* Phone held sideways: the sleeve and the video take the left part. */
+.app[data-layout='sideways'] .sel-sleeve { max-width: max(228px, calc(42vw - 40px)); }
+.app[data-layout='sideways'] .sel-drawn { min-height: clamp(196px, calc(100dvh - 146px), 240px); }
+.app[data-layout='sideways'] .youtube-frame { min-height: 200px; }
+
+/* A note stands under the strip, not on its buttons. */
+.app:has(.app-top .player-strip) [data-part='Note'] { top: calc(var(--st) + 120px); }
+
+/* Computer: the video at 480x270. */
+.app[data-layout='computer'] .youtube-frame { width: 480px; max-width: 100%; min-height: 270px; }

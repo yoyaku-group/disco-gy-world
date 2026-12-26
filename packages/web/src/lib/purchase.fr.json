@@ -1,0 +1,2272 @@
+{
+ "meta": {
+  "about": "French versions of the sentences shown beside a price, near Buy, in the basket, on the way to yoyaku.io and in the YouTube panel. The site itself stays in English. Reasons and use: NOTES.md.",
+  "written": "2026-12-25",
+  "before_release": "Settled with the design on 25 December: run check_purchase.py on the final code. It finds English sentences that are gone and visible sentences that have no French.",
+  "status": "Not read by a lawyer.",
+  "why": {
+   "law": "It presents or offers a record for sale. Careful reading of the loi n° 94-665 du 4 août 1994: art. 2 (in French) and art. 4 (as easy to read as the English).",
+   "consent": "The visitor must understand what is accepted. RGPD art. 12(1); WP260 rev.01, par. 13; CNIL guidelines on cookies, par. 22 and 24.",
+   "wise": "No text asks for it. It stands in the same place as the others, so it speaks the same language."
+  },
+  "source": {
+   "rights": {
+    "file": "out/rights/CODE-CHANGES.md",
+    "sha256": "8cb1eab242b61477cfbdf0574d3abddf13512154ccc2f45a8be857ac0a1f9f9a"
+   },
+   "pages": {
+    "file": "packages/api/pages/routes.py (lot \"pages\")",
+    "sha256": "6463799705dde5f5b780e193e6fa470c56221b34448c2203de32df9dcfb953d4"
+   },
+   "shop": {
+    "what": "Messages of yoyaku.io when records arrive from world. They belong to the shop: put the French in its own translations, not in this site."
+   }
+  },
+  "format": [
+   "The English sentence is the key: t(\"Undo\"), t(\"Sent to yoyaku.io at {time}.\", { time }). Without French for it, the English is shown. The ids pages.* and shop.* belong to the plain pages and to the shop: t() leaves them out.",
+   "Words in {braces} and %s are filled in by the code. Both languages hold the same ones.",
+   "[Words in brackets] are links. `links` gives their addresses in the same order. Without brackets, the link goes on the sentence or right beside it.",
+   "Prices in French: 12,90\u00a0€, written by Intl.NumberFormat(\"fr-FR\", { style: \"currency\", currency: \"EUR\" }). Above 999, prices and counts get the character U+202F, which Space Grotesk does not have: replace it with U+00A0.",
+   "{time} is 14:05 in both languages. {date} is 25 décembre 2026: toLocaleDateString(\"fr-FR\", { day: \"numeric\", month: \"long\", year: \"numeric\" }).",
+   "An id ending in .one is for exactly one, .many for two or more. With 0, French uses the singular.",
+   "U+00A0 is written \\u00a0 in this file, so that nobody deletes it by accident. It keeps : ; ? ! € » on the same line as the word before.",
+   "Any French sentence inside an English page needs lang=\"fr\"."
+  ],
+  "links": {
+   "shipping": {
+    "en": "https://yoyaku.io/shipping-rates/",
+    "fr": "https://yoyaku.io/fr/shipping-rates/"
+   },
+   "faq": {
+    "en": "https://yoyaku.io/faq/",
+    "fr": "https://yoyaku.io/fr/faq/"
+   },
+   "youtube_terms": {
+    "en": "https://www.youtube.com/t/terms",
+    "fr": "https://www.youtube.com/t/terms?hl=fr&gl=FR"
+   },
+   "google_privacy": {
+    "en": "https://policies.google.com/privacy?hl=fr",
+    "fr": "https://policies.google.com/privacy?hl=fr"
+   },
+   "privacy": {
+    "en": "/privacy",
+    "fr": "/fr/privacy"
+   }
+  }
+ },
+ "sentences": [
+  {
+   "id": "links.legal",
+   "en": "Legal",
+   "fr": "Mentions légales",
+   "where": "footer",
+   "why": "wise",
+   "source": [
+    "design",
+    "pages"
+   ]
+  },
+  {
+   "id": "links.privacy",
+   "en": "Privacy",
+   "fr": "Confidentialité",
+   "where": "footer",
+   "why": "wise",
+   "source": [
+    "design",
+    "pages"
+   ]
+  },
+  {
+   "id": "links.licences",
+   "en": "Third-party licences",
+   "fr": "Licences",
+   "where": "footer",
+   "why": "wise",
+   "source": [
+    "design",
+    "pages"
+   ]
+  },
+  {
+   "id": "price.vat",
+   "where": "price",
+   "why": "law",
+   "source": [
+    "design",
+    "pages"
+   ],
+   "en": "French VAT included",
+   "fr": "TVA française comprise"
+  },
+  {
+   "id": "price.with_vat",
+   "where": "price",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{price}, French VAT included",
+   "fr": "{price}, TVA française comprise"
+  },
+  {
+   "id": "price.vat_delivery",
+   "where": "price",
+   "why": "law",
+   "source": [
+    "design",
+    "rights"
+   ],
+   "links": [
+    "shipping"
+   ],
+   "en": "French VAT included. [Delivery from {delivery} in France]",
+   "fr": "TVA française comprise. [Livraison à partir de {delivery} en France]",
+   "note": "{delivery} is filled by one constant of the code. Release day: read the amount again on the shop, in both languages."
+  },
+  {
+   "id": "price.abroad",
+   "where": "price",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Other countries: taxes and delivery are settled at checkout.",
+   "fr": "Autres pays\u00a0: taxes et livraison calculées au moment du paiement."
+  },
+  {
+   "id": "price.none_yet",
+   "where": "price",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "No price yet",
+   "fr": "Pas encore de prix"
+  },
+  {
+   "id": "price.none_now",
+   "where": "price",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "No price right now",
+   "fr": "Pas de prix pour le moment"
+  },
+  {
+   "id": "price.none_list",
+   "where": "price",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "No prices right now. They come back by themselves.",
+   "fr": "Pas de prix pour le moment. Ils reviendront d’eux-mêmes."
+  },
+  {
+   "id": "price.none_home",
+   "where": "price",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "The shop is not answering, so no prices right now. The music still plays.",
+   "fr": "La boutique ne répond pas, donc pas de prix pour le moment. La musique continue."
+  },
+  {
+   "id": "seller.title",
+   "where": "seller",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Buying",
+   "fr": "Achat"
+  },
+  {
+   "id": "seller.full",
+   "where": "seller",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "links": [
+    "shipping",
+    "faq"
+   ],
+   "en": "Sold by YOYAKU SARL, 14 boulevard de la Chapelle, 75018 Paris. Delivery from {delivery} in France. 14-day right of withdrawal.",
+   "fr": "Vendu par YOYAKU SARL, 14 boulevard de la Chapelle, 75018 Paris. Livraison à partir de {delivery} en France. Droit de rétractation de 14 jours.",
+   "note": "{delivery} is filled by one constant of the code. Release day: read the amount again on the shop, in both languages. Company name too. The link to the FAQ says when the 14 days start, who pays the return and that there are exceptions."
+  },
+  {
+   "id": "seller.short",
+   "where": "seller",
+   "why": "law",
+   "source": [
+    "rights"
+   ],
+   "links": [
+    "faq"
+   ],
+   "en": "Sold by YOYAKU SARL, 14 boulevard de la Chapelle, 75018 Paris. 14-day right of withdrawal",
+   "fr": "Vendu par YOYAKU SARL, 14 boulevard de la Chapelle, 75018 Paris. Droit de rétractation de 14 jours",
+   "note": "Release day: company name. Keep the link to the FAQ, for the reason given at seller.full."
+  },
+  {
+   "id": "seller.delivery",
+   "where": "seller",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "links": [
+    "shipping"
+   ],
+   "en": "Delivery prices",
+   "fr": "Tarifs de livraison"
+  },
+  {
+   "id": "seller.withdrawal",
+   "where": "seller",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "links": [
+    "faq"
+   ],
+   "en": "Right of withdrawal",
+   "fr": "Droit de rétractation"
+  },
+  {
+   "id": "buy.button",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Buy",
+   "fr": "Acheter"
+  },
+  {
+   "id": "buy.at",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Buy at {price}",
+   "fr": "Acheter à {price}"
+  },
+  {
+   "id": "buy.pay_there",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "You pay on yoyaku.io",
+   "fr": "Vous payez sur yoyaku.io"
+  },
+  {
+   "id": "buy.add",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "+ Basket",
+   "fr": "+ Panier"
+  },
+  {
+   "id": "buy.in_basket",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "In basket",
+   "fr": "Dans le panier",
+   "note": "On a screen of 320 pixels it sends Buy to the next line. Nothing is cut."
+  },
+  {
+   "id": "buy.checking",
+   "where": "buy",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Checking stock",
+   "fr": "Vérification du stock"
+  },
+  {
+   "id": "buy.still_checking",
+   "where": "buy",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Still checking",
+   "fr": "Vérification toujours en cours",
+   "note": "Twice as long as the English: the button needs room for two lines."
+  },
+  {
+   "id": "buy.sent",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Sent to yoyaku.io at {time}.",
+   "fr": "Envoyé vers yoyaku.io à {time}.",
+   "note": "The same day. Also on a line of the basket."
+  },
+  {
+   "id": "buy.sent.day",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "note": "From the next day on. {date} is 25 December, 25 décembre.",
+   "en": "Sent to yoyaku.io on {date}.",
+   "fr": "Envoyé vers yoyaku.io le {date}."
+  },
+  {
+   "id": "buy.gone.title",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Just sold.",
+   "fr": "Vendu à l’instant."
+  },
+  {
+   "id": "buy.gone.text",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "It went while you were here. Nothing was sent.",
+   "fr": "Il est parti pendant votre visite. Rien n’a été envoyé."
+  },
+  {
+   "id": "buy.unavailable.title",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "It cannot be bought right now.",
+   "fr": "Il ne peut pas être acheté pour le moment."
+  },
+  {
+   "id": "buy.unavailable.text",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Nothing was sent.",
+   "fr": "Rien n’a été envoyé."
+  },
+  {
+   "id": "buy.changed.title",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "The price has changed:",
+   "fr": "Le prix a changé\u00a0:"
+  },
+  {
+   "id": "buy.changed.text",
+   "where": "buy",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{new} instead of {old}. Nothing was sent yet.",
+   "fr": "{new} au lieu de {old}. Rien n’a encore été envoyé."
+  },
+  {
+   "id": "buy.failed.title",
+   "where": "buy",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "The shop did not answer.",
+   "fr": "La boutique n’a pas répondu."
+  },
+  {
+   "id": "buy.failed.text",
+   "where": "buy",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Nothing was sent. The price comes back here as soon as it does.",
+   "fr": "Rien n’a été envoyé. Le prix reviendra ici dès qu’elle répondra."
+  },
+  {
+   "id": "buy.full.title",
+   "where": "buy",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Your basket is full.",
+   "fr": "Votre panier est plein."
+  },
+  {
+   "id": "buy.full.text",
+   "where": "buy",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "It holds 20 records. Send them, or take one out.",
+   "fr": "Il contient 20 disques. Envoyez-les ou retirez-en un."
+  },
+  {
+   "id": "buy.spoken.changed",
+   "where": "buy",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "The price has changed",
+   "fr": "Le prix a changé",
+   "note": "Read aloud by a screen reader."
+  },
+  {
+   "id": "state.position",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Record {i} of {n} in stock",
+   "fr": "Disque {i} sur {n} en stock"
+  },
+  {
+   "id": "state.position_list",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Record {i} of {n}",
+   "fr": "Disque {i} sur {n}",
+   "note": "In a list the visitor made: it may hold records that are not in stock."
+  },
+  {
+   "id": "state.position_silent",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Record {i}",
+   "fr": "Disque {i}",
+   "note": "When the shop does not answer: no number of records in stock."
+  },
+  {
+   "id": "state.reserve",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "To reserve",
+   "fr": "À réserver"
+  },
+  {
+   "id": "state.reserve.link",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Reserve on yoyaku.io",
+   "fr": "Réserver sur yoyaku.io"
+  },
+  {
+   "id": "state.reserve.tag",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Reserve",
+   "fr": "Réserve",
+   "note": "Short label in the place of the price. Same word as the blue badge of the shop, RÉSERVE."
+  },
+  {
+   "id": "state.preorder",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Pre-order",
+   "fr": "Précommande",
+   "note": "Also the short label in the place of the price."
+  },
+  {
+   "id": "state.preorder.link",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Pre-order on yoyaku.io",
+   "fr": "Précommander sur yoyaku.io",
+   "note": "A link: a verb in French. The plain pages use the same English as a label: see pages.preorder."
+  },
+  {
+   "id": "state.soon",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Coming soon",
+   "fr": "Bientôt disponible"
+  },
+  {
+   "id": "state.soon.text",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Not out yet",
+   "fr": "Pas encore sorti"
+  },
+  {
+   "id": "state.soon.tag",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Soon",
+   "fr": "Bientôt"
+  },
+  {
+   "id": "state.sold_out",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Sold out",
+   "fr": "Épuisé",
+   "note": "Also the short label in the place of the price."
+  },
+  {
+   "id": "state.sold_out.text",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "It may come back",
+   "fr": "Il reviendra peut-être"
+  },
+  {
+   "id": "state.held",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Held right now",
+   "fr": "Mis de côté pour le moment"
+  },
+  {
+   "id": "state.held.text",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Every copy is in somebody’s order",
+   "fr": "Tous les exemplaires sont déjà dans une commande"
+  },
+  {
+   "id": "state.held.tag",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Held",
+   "fr": "Mis de côté"
+  },
+  {
+   "id": "state.not_on_sale",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Not available right now",
+   "fr": "Pas disponible pour le moment"
+  },
+  {
+   "id": "state.not_on_sale.hidden",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "The shop does not show it today",
+   "fr": "La boutique ne l’affiche pas aujourd’hui"
+  },
+  {
+   "id": "state.not_on_sale.other",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Its page may say more",
+   "fr": "Sa page en dit peut-être plus"
+  },
+  {
+   "id": "state.not_on_sale.tag",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Not available",
+   "fr": "Pas disponible"
+  },
+  {
+   "id": "state.never",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Not sold here",
+   "fr": "YOYAKU ne vend pas ce disque",
+   "note": "Not a state that will pass: the shop does not carry this record. \"Pas en vente\" is kept for state.not_on_sale."
+  },
+  {
+   "id": "state.never.text",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Listening only",
+   "fr": "À écouter seulement"
+  },
+  {
+   "id": "state.shop_off",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Listening here",
+   "fr": "À écouter ici"
+  },
+  {
+   "id": "state.shop_off.text",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Price and stock are on yoyaku.io",
+   "fr": "Le prix et le stock sont sur yoyaku.io"
+  },
+  {
+   "id": "state.silent",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "The shop is not answering",
+   "fr": "La boutique ne répond pas"
+  },
+  {
+   "id": "state.offline",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "You are offline",
+   "fr": "Vous êtes hors ligne"
+  },
+  {
+   "id": "state.see",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design",
+    "pages"
+   ],
+   "en": "See it on yoyaku.io",
+   "fr": "Voir sur yoyaku.io"
+  },
+  {
+   "id": "state.open",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Open yoyaku.io",
+   "fr": "Ouvrir yoyaku.io"
+  },
+  {
+   "id": "state.this_record",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "This record on yoyaku.io",
+   "fr": "Ce disque sur yoyaku.io"
+  },
+  {
+   "id": "state.discogs",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Find it on Discogs",
+   "fr": "Chercher sur Discogs"
+  },
+  {
+   "id": "state.no_excerpt",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "No excerpt for this record yet",
+   "fr": "Pas encore d’extrait pour ce disque"
+  },
+  {
+   "id": "state.tracks",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Tracks",
+   "fr": "Morceaux",
+   "note": "Title above the tracks of a record on sale."
+  },
+  {
+   "id": "map.no_hill",
+   "where": "state",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "No hill for this record yet. The shop files it under {styles}.",
+   "fr": "Pas encore de colline pour ce disque. La boutique le classe dans\u00a0: {styles}.",
+   "note": "Describes a record on sale."
+  },
+  {
+   "id": "list.in_stock",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "In stock",
+   "fr": "En stock"
+  },
+  {
+   "id": "list.count",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design",
+    "pages"
+   ],
+   "en": "{n} in stock",
+   "fr": "{n} en stock"
+  },
+  {
+   "id": "list.of_genre",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{genre}, {n} in stock",
+   "fr": "{genre}, {n} en stock"
+  },
+  {
+   "id": "list.subtitle",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{n} records at YOYAKU, Paris",
+   "fr": "{n} disques chez YOYAKU, Paris",
+   "note": "{n} is on_sale: only what can be bought now."
+  },
+  {
+   "id": "list.subtitle_silent",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Records of YOYAKU, Paris",
+   "fr": "Disques de YOYAKU, Paris"
+  },
+  {
+   "id": "list.records",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Records at YOYAKU",
+   "fr": "Disques chez YOYAKU"
+  },
+  {
+   "id": "list.records_silent",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Records",
+   "fr": "Disques",
+   "note": "Title of the list when stock is not known. Also on the plain pages."
+  },
+  {
+   "id": "list.see_all",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "See all",
+   "fr": "Tout voir"
+  },
+  {
+   "id": "list.see_all.count",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "See all {n}",
+   "fr": "Tout voir ({n})",
+   "note": "{n} is the stock of the genre."
+  },
+  {
+   "id": "list.see_all.label",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "See all {n} in {genre}",
+   "fr": "Tout voir ({n})\u00a0: {genre}",
+   "note": "Read aloud by a screen reader. It starts like the button it names."
+  },
+  {
+   "id": "list.see_all.label_silent",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "See all in {genre}",
+   "fr": "Tout voir\u00a0: {genre}",
+   "note": "Read aloud by a screen reader, when stock is not known."
+  },
+  {
+   "id": "list.all_of_genre",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "All {n} in {genre}",
+   "fr": "{genre}\u00a0: les {n} disques",
+   "note": "Shown only from 2 records."
+  },
+  {
+   "id": "list.all_of_genre.text",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "As a list, by date or price",
+   "fr": "En liste, par date ou par prix"
+  },
+  {
+   "id": "list.unplaced",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{n} more records have no hill yet. Find them under Newest or in Search.",
+   "fr": "{n} autres disques n’ont pas encore de colline. Vous les trouverez dans «\u00a0Récents\u00a0» ou par la recherche.",
+   "note": "Same words as list.newest."
+  },
+  {
+   "id": "list.loading",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Loading",
+   "fr": "Chargement",
+   "note": "Read aloud by a screen reader."
+  },
+  {
+   "id": "list.failed",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "This list did not load.",
+   "fr": "Cette liste ne s’est pas chargée."
+  },
+  {
+   "id": "list.walk",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{n} stops, {i} with records in stock",
+   "fr": "{n} étapes, dont {i} avec des disques en stock"
+  },
+  {
+   "id": "list.walk_silent",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "{n} stops",
+   "fr": "{n} étapes",
+   "note": "When stock is not known."
+  },
+  {
+   "id": "list.can_buy",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{genre} you can buy today",
+   "fr": "{genre}\u00a0: à acheter aujourd’hui"
+  },
+  {
+   "id": "list.none",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "No {genre} in stock today",
+   "fr": "{genre}\u00a0: rien en stock aujourd’hui",
+   "note": "Name first: \"pas de\" would have to change before a vowel."
+  },
+  {
+   "id": "list.none_city",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Nothing in stock today for the sounds of {city}",
+   "fr": "{city}\u00a0: rien en stock aujourd’hui pour les sons de cette ville",
+   "note": "Name first, for the same reason."
+  },
+  {
+   "id": "list.none_artist",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Nothing by {name} in stock today",
+   "fr": "{name} : rien en stock aujourd’hui",
+   "note": "The sentence of list.none, for an artist."
+  },
+  {
+   "id": "list.none_label",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Nothing on {name} in stock today",
+   "fr": "{name} : rien en stock aujourd’hui",
+   "note": "The sentence of list.none, for a label."
+  },
+  {
+   "id": "list.closest",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "The closest places with records",
+   "fr": "Les lieux les plus proches avec des disques"
+  },
+  {
+   "id": "list.number",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "The number is what you can buy today.",
+   "fr": "Le nombre indique ce que vous pouvez acheter aujourd’hui."
+  },
+  {
+   "id": "list.most",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Most records in stock today",
+   "fr": "Le plus de disques en stock aujourd’hui"
+  },
+  {
+   "id": "list.kept_title",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Kept records",
+   "fr": "Favoris",
+   "note": "Same word as the privacy page."
+  },
+  {
+   "id": "kept.first",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Kept on this device. Find it in the Menu.",
+   "fr": "Gardé sur cet appareil. À retrouver dans le Menu."
+  },
+  {
+   "id": "kept.see",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "See kept records",
+   "fr": "Voir les favoris"
+  },
+  {
+   "id": "kept.done",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Kept",
+   "fr": "Gardé"
+  },
+  {
+   "id": "kept.removed",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Removed",
+   "fr": "Retiré"
+  },
+  {
+   "id": "list.kept_silent",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "On this device only",
+   "fr": "Sur cet appareil seulement",
+   "note": "Without prices: when the shop does not answer, or when nothing is kept."
+  },
+  {
+   "id": "list.kept_none",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Tap the heart on a record to keep it here.",
+   "fr": "Touchez le cœur d’un disque pour le garder ici."
+  },
+  {
+   "id": "list.order",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Order",
+   "fr": "Ordre de la liste",
+   "note": "Read aloud by a screen reader: the way the list is sorted."
+  },
+  {
+   "id": "list.by_genre",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "By genre",
+   "fr": "Genre",
+   "note": "Short for the same reason as list.newest."
+  },
+  {
+   "id": "list.newest",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Newest",
+   "fr": "Récents",
+   "note": "Short on purpose: three buttons share one line that does not scroll, on a screen of 320 pixels."
+  },
+  {
+   "id": "list.cheapest",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Lowest price",
+   "fr": "Moins chers",
+   "note": "Short for the same reason as list.newest."
+  },
+  {
+   "id": "home.hill",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Each hill is a genre.",
+   "fr": "Chaque colline est un genre.",
+   "note": "Stands just before home.on_top, in the same paragraph."
+  },
+  {
+   "id": "home.on_top",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "A record on top means you can hear and buy right there. {n} records in stock today across the site.",
+   "fr": "Un disque au sommet\u00a0: on peut écouter et acheter sur place. {n} disques en stock aujourd’hui sur tout le site.",
+   "note": "{n} is on_sale: only what can be bought now, with or without a place on the map."
+  },
+  {
+   "id": "home.bright",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "note": "Instead of home.on_top while purchase is off.",
+   "en": "The bright ones have the most to hear.",
+   "fr": "Les plus colorées ont le plus de musique à écouter."
+  },
+  {
+   "id": "home.offline",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "You are offline. The map and your basket stay here.",
+   "fr": "Vous êtes hors ligne. La carte et votre panier restent ici."
+  },
+  {
+   "id": "home.left",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "That record is no longer in the shop.",
+   "fr": "Ce disque n’est plus dans la boutique."
+  },
+  {
+   "id": "home.failed",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "The map did not load.",
+   "fr": "La carte ne s’est pas chargée."
+  },
+  {
+   "id": "home.failed.text",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Check your connection, then try again. Search and the records in stock may still work.",
+   "fr": "Vérifiez votre connexion, puis réessayez. La recherche et les disques en stock fonctionnent peut-être encore."
+  },
+  {
+   "id": "home.flat",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "This browser cannot draw the 3D world, so here is the flat map.",
+   "fr": "Ce navigateur ne peut pas afficher le monde en 3D\u00a0: voici la carte à plat."
+  },
+  {
+   "id": "home.flat.stopped",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Here is the flat map instead.",
+   "fr": "Voici la carte à plat à la place."
+  },
+  {
+   "id": "home.flat.text",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Records, sound and basket work the same.",
+   "fr": "Les disques, le son et le panier fonctionnent de la même façon."
+  },
+  {
+   "id": "home.small",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "The map needs a larger window. The list holds the same places.",
+   "fr": "La carte a besoin d’une fenêtre plus grande. La liste contient les mêmes lieux."
+  },
+  {
+   "id": "bar.map",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Map",
+   "fr": "Carte",
+   "note": "Bar at the bottom, beside \"En stock\" and \"Panier\"."
+  },
+  {
+   "id": "bar.search",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Search",
+   "fr": "Recherche",
+   "note": "Same bar."
+  },
+  {
+   "id": "bar.menu",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Menu",
+   "fr": "Menu"
+  },
+  {
+   "id": "basket.title",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Basket",
+   "fr": "Panier"
+  },
+  {
+   "id": "basket.walk",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Your basket",
+   "fr": "Votre panier",
+   "note": "Title above a record opened from the basket."
+  },
+  {
+   "id": "basket.subtitle",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "One tap takes it all to yoyaku.io",
+   "fr": "Un seul geste envoie tout vers yoyaku.io"
+  },
+  {
+   "id": "basket.label.one",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Basket, 1 record",
+   "fr": "Panier, 1 disque",
+   "note": "Read aloud by a screen reader."
+  },
+  {
+   "id": "basket.label.many",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Basket, {n} records",
+   "fr": "Panier, {n} disques",
+   "note": "Read aloud by a screen reader."
+  },
+  {
+   "id": "basket.added.one",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "In your basket, 1 record",
+   "fr": "Dans votre panier, 1 disque",
+   "note": "Read aloud by a screen reader."
+  },
+  {
+   "id": "basket.added.many",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "In your basket, {n} records",
+   "fr": "Dans votre panier, {n} disques",
+   "note": "Read aloud by a screen reader."
+  },
+  {
+   "id": "basket.rules",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Copies are not held while they sit in this basket. It holds 20 records at most.",
+   "fr": "Les exemplaires ne sont pas mis de côté tant qu’ils sont dans ce panier. Il contient 20 disques au plus."
+  },
+  {
+   "id": "basket.silent",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "The shop is not answering. Your basket is kept on this device.",
+   "fr": "La boutique ne répond pas. Votre panier est gardé sur cet appareil."
+  },
+  {
+   "id": "basket.still_silent",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "The shop is still not answering",
+   "fr": "La boutique ne répond toujours pas",
+   "note": "Read aloud by a screen reader."
+  },
+  {
+   "id": "basket.gone.one",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "One record has sold.",
+   "fr": "Un disque a été vendu."
+  },
+  {
+   "id": "basket.gone.many",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{n} records have sold.",
+   "fr": "{n} disques ont été vendus."
+  },
+  {
+   "id": "basket.unavailable.one",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "One record cannot be bought right now.",
+   "fr": "Un disque ne peut pas être acheté pour le moment."
+  },
+  {
+   "id": "basket.unavailable.many",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{n} records cannot be bought right now.",
+   "fr": "{n} disques ne peuvent pas être achetés pour le moment."
+  },
+  {
+   "id": "basket.left.one",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "The other one is still here.",
+   "fr": "L’autre est toujours là."
+  },
+  {
+   "id": "basket.left.many",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "The other {n} are still here.",
+   "fr": "Les {n} autres sont toujours là."
+  },
+  {
+   "id": "basket.changed",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{title} is now {new}. It was {old}. Nothing was sent yet.",
+   "fr": "{title} est maintenant à {new}. Il était à {old}. Rien n’a encore été envoyé."
+  },
+  {
+   "id": "basket.changed.spoken",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Your basket has changed",
+   "fr": "Votre panier a changé",
+   "note": "Read aloud by a screen reader."
+  },
+  {
+   "id": "basket.row_gone",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{state}, not in your total",
+   "fr": "{state}, non compté dans votre total",
+   "note": "{state} is state.sold_out, state.held or another state, in the same language."
+  },
+  {
+   "id": "basket.sent.some.one",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "1 record already sent to yoyaku.io.",
+   "fr": "1 disque déjà envoyé vers yoyaku.io."
+  },
+  {
+   "id": "basket.sent.ask.one",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Ordered there? Take it out first.",
+   "fr": "Commande passée là-bas\u00a0? Retirez-le d’abord."
+  },
+  {
+   "id": "basket.sent.take.one",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Take it out",
+   "fr": "Le retirer"
+  },
+  {
+   "id": "basket.sent.some.many",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "{n} records already sent to yoyaku.io.",
+   "fr": "{n} disques déjà envoyés vers yoyaku.io."
+  },
+  {
+   "id": "basket.sent.ask.many",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Ordered there? Take them out first.",
+   "fr": "Commande passée là-bas\u00a0? Retirez-les d’abord."
+  },
+  {
+   "id": "basket.sent.take.many",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Take them out",
+   "fr": "Les retirer"
+  },
+  {
+   "id": "basket.sent.all",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Already sent to yoyaku.io.",
+   "fr": "Déjà envoyé vers yoyaku.io."
+  },
+  {
+   "id": "basket.out",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Taken out.",
+   "fr": "Retiré du panier."
+  },
+  {
+   "id": "basket.undo",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Undo",
+   "fr": "Annuler"
+  },
+  {
+   "id": "basket.remove",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Remove {title}",
+   "fr": "Retirer {title}"
+  },
+  {
+   "id": "basket.done",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Ordered there? Then empty this basket.",
+   "fr": "Commande passée là-bas\u00a0? Alors videz ce panier."
+  },
+  {
+   "id": "basket.clear",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Empty this basket",
+   "fr": "Vider ce panier"
+  },
+  {
+   "id": "basket.empty",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Nothing here yet. “+ Basket” beside Buy keeps a record while you walk on.",
+   "fr": "Rien ici pour l’instant. «\u00a0+ Panier\u00a0», à côté d’Acheter, garde un disque pendant que vous continuez la promenade."
+  },
+  {
+   "id": "basket.see_stock",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "See records in stock",
+   "fr": "Voir les disques en stock"
+  },
+  {
+   "id": "basket.retry",
+   "where": "basket",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Try again",
+   "fr": "Réessayer"
+  },
+  {
+   "id": "basket.buy.one",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Buy 1 record",
+   "fr": "Acheter 1 disque"
+  },
+  {
+   "id": "basket.buy.many",
+   "where": "basket",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "Buy {n} records",
+   "fr": "Acheter {n} disques"
+  },
+  {
+   "id": "youtube.ask.title_one",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "rights",
+    "design"
+   ],
+   "en": "Play this video from YouTube?",
+   "fr": "Lancer cette vidéo depuis YouTube\u00a0?"
+  },
+  {
+   "id": "youtube.ask.title_all",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "design"
+   ],
+   "en": "Play videos from YouTube?",
+   "fr": "Lancer des vidéos depuis YouTube\u00a0?"
+  },
+  {
+   "id": "youtube.ask.now_yes",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "design"
+   ],
+   "en": "Your choice now: allowed, {date}.",
+   "fr": "Votre choix actuel\u00a0: autorisé, le {date}."
+  },
+  {
+   "id": "youtube.ask.now_no",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "design"
+   ],
+   "en": "Your choice now: refused, {date}.",
+   "fr": "Votre choix actuel\u00a0: refusé, le {date}."
+  },
+  {
+   "id": "youtube.ask.what",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "rights",
+    "design"
+   ],
+   "en": "YouTube (Google) will receive your IP address and the video you play, and may store or read information on your device. YouTube uses this to play the video, measure use, prevent fraud and, depending on your settings, for advertising.",
+   "fr": "YouTube (Google) recevra votre adresse IP, saura quelle vidéo vous lancez, et pourra enregistrer ou lire des informations sur votre appareil. YouTube s’en sert pour lire la vidéo, mesurer l’usage, empêcher la fraude et, selon vos réglages, pour la publicité."
+  },
+  {
+   "id": "youtube.ask.if_no",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "rights",
+    "design"
+   ],
+   "en": "If you say no, YouTube videos do not play here. The rest of the map works.",
+   "fr": "Si vous dites non, les vidéos YouTube ne se lancent pas ici. Le reste de la carte fonctionne."
+  },
+  {
+   "id": "youtube.ask.terms",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "rights",
+    "design"
+   ],
+   "links": [
+    "youtube_terms",
+    "privacy",
+    "google_privacy"
+   ],
+   "en": "By playing, you accept the [YouTube Terms of Service] and our [Privacy page]. See also the [Google privacy policy].",
+   "fr": "En lançant une vidéo, vous acceptez les [conditions d’utilisation de YouTube] et notre [page Confidentialité]. Voir aussi les [règles de confidentialité de Google]."
+  },
+  {
+   "id": "youtube.ask.allow_play",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "rights",
+    "design"
+   ],
+   "en": "Allow and play",
+   "fr": "Autoriser et lancer"
+  },
+  {
+   "id": "youtube.ask.allow",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "design"
+   ],
+   "en": "Allow",
+   "fr": "Autoriser"
+  },
+  {
+   "id": "youtube.ask.refuse",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "rights",
+    "design"
+   ],
+   "en": "No thanks",
+   "fr": "Non merci"
+  },
+  {
+   "id": "youtube.ask.close",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Close",
+   "fr": "Fermer"
+  },
+  {
+   "id": "youtube.ask.change",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "rights",
+    "design"
+   ],
+   "en": "You can change your choice at the bottom of every screen.",
+   "fr": "Vous pouvez changer votre choix en bas de chaque écran."
+  },
+  {
+   "id": "youtube.choice",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "rights",
+    "pages"
+   ],
+   "en": "YouTube choice",
+   "fr": "Choix YouTube"
+  },
+  {
+   "id": "youtube.menu.yes",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "design"
+   ],
+   "en": "Allowed",
+   "fr": "Autorisé",
+   "note": "Agrees with \"Vidéos de YouTube\". Beside \"Choix YouTube\", write \"Autorisé\"."
+  },
+  {
+   "id": "youtube.menu.no",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "design"
+   ],
+   "en": "Refused",
+   "fr": "Refusé",
+   "note": "Agrees with \"Vidéos de YouTube\". Beside \"Choix YouTube\", write \"Refusé\"."
+  },
+  {
+   "id": "youtube.menu.none",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "design"
+   ],
+   "en": "Not asked yet",
+   "fr": "Pas encore demandé"
+  },
+  {
+   "id": "youtube.off",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "design"
+   ],
+   "en": "YouTube is off here.",
+   "fr": "YouTube est désactivé ici."
+  },
+  {
+   "id": "youtube.off.change",
+   "where": "youtube",
+   "why": "consent",
+   "source": [
+    "design"
+   ],
+   "en": "Change my choice",
+   "fr": "Changer mon choix"
+  },
+  {
+   "id": "youtube.play",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Play on YouTube",
+   "fr": "Lancer sur YouTube"
+  },
+  {
+   "id": "youtube.play.label",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Play on YouTube: {artist}, {title}",
+   "fr": "Lancer sur YouTube\u00a0: {artist}, {title}",
+   "note": "Read aloud by a screen reader."
+  },
+  {
+   "id": "youtube.play_list",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "rights"
+   ],
+   "en": "Play this list on YouTube",
+   "fr": "Lancer cette liste sur YouTube"
+  },
+  {
+   "id": "youtube.player",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "YouTube player",
+   "fr": "Lecteur YouTube"
+  },
+  {
+   "id": "youtube.selection",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "The selection, listening only",
+   "fr": "La sélection, à écouter seulement"
+  },
+  {
+   "id": "youtube.selection.position",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "The selection, {i} of {n}",
+   "fr": "La sélection, {i} sur {n}"
+  },
+  {
+   "id": "youtube.hear",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Hear the selection",
+   "fr": "Écouter la sélection"
+  },
+  {
+   "id": "youtube.hear.one",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "1 track on YouTube, not sold here",
+   "fr": "1 morceau sur YouTube, non vendu ici"
+  },
+  {
+   "id": "youtube.hear.many",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "{n} tracks on YouTube, not sold here",
+   "fr": "{n} morceaux sur YouTube, non vendus ici"
+  },
+  {
+   "id": "youtube.none",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "No video for this record.",
+   "fr": "Pas de vidéo pour ce disque."
+  },
+  {
+   "id": "youtube.gone",
+   "where": "youtube",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "This video is gone from YouTube.",
+   "fr": "Cette vidéo n’est plus sur YouTube."
+  },
+  {
+   "id": "pages.records",
+   "where": "plain_page",
+   "why": "law",
+   "source": [
+    "pages"
+   ],
+   "en": "Records in stock ({n})",
+   "fr": "Disques en stock ({n})"
+  },
+  {
+   "id": "pages.newer",
+   "where": "plain_page",
+   "why": "wise",
+   "source": [
+    "pages"
+   ],
+   "en": "Newer records",
+   "fr": "Disques plus récents"
+  },
+  {
+   "id": "pages.older",
+   "where": "plain_page",
+   "why": "wise",
+   "source": [
+    "pages"
+   ],
+   "en": "Older records",
+   "fr": "Disques plus anciens",
+   "note": "Older in the shop, not older music."
+  },
+  {
+   "id": "pages.more",
+   "where": "plain_page",
+   "why": "wise",
+   "source": [
+    "pages"
+   ],
+   "en": "More records",
+   "fr": "Plus de disques",
+   "note": "Read aloud by a screen reader."
+  },
+  {
+   "id": "pages.read_at",
+   "where": "plain_page",
+   "why": "law",
+   "source": [
+    "pages"
+   ],
+   "en": "Stock read at {time} UTC on {date}. You pay on yoyaku.io.",
+   "fr": "Stock relevé à {time} UTC le {date}. Vous payez sur yoyaku.io.",
+   "note": "The English shows 2026-12-25. In French write 25/12/2026."
+  },
+  {
+   "id": "pages.unsure",
+   "where": "plain_page",
+   "why": "law",
+   "source": [
+    "pages"
+   ],
+   "en": "Stock and prices are not confirmed at the moment.",
+   "fr": "Le stock et les prix ne sont pas confirmés pour le moment."
+  },
+  {
+   "id": "pages.offer",
+   "where": "plain_page",
+   "why": "law",
+   "source": [
+    "pages"
+   ],
+   "en": "In stock, {price}, French VAT included",
+   "fr": "En stock, {price}, TVA française comprise"
+  },
+  {
+   "id": "pages.reserve",
+   "where": "plain_page",
+   "why": "law",
+   "source": [
+    "pages"
+   ],
+   "en": "To reserve on yoyaku.io",
+   "fr": "À réserver sur yoyaku.io"
+  },
+  {
+   "id": "pages.preorder",
+   "where": "plain_page",
+   "why": "law",
+   "source": [
+    "pages"
+   ],
+   "en": "Pre-order on yoyaku.io",
+   "fr": "Précommande sur yoyaku.io",
+   "note": "A label here, not a link: a noun in French."
+  },
+  {
+   "id": "pages.soon",
+   "where": "plain_page",
+   "why": "law",
+   "source": [
+    "pages"
+   ],
+   "en": "Coming soon, not out yet",
+   "fr": "Bientôt disponible, pas encore sorti"
+  },
+  {
+   "id": "pages.later",
+   "where": "plain_page",
+   "why": "law",
+   "source": [
+    "pages"
+   ],
+   "en": "To reserve or coming soon",
+   "fr": "À réserver ou bientôt disponibles"
+  },
+  {
+   "id": "pages.map",
+   "where": "plain_page",
+   "why": "wise",
+   "source": [
+    "pages"
+   ],
+   "en": "See it on the map",
+   "fr": "Voir sur la carte"
+  },
+  {
+   "id": "pages.no_shop.title",
+   "where": "plain_page",
+   "why": "wise",
+   "source": [
+    "pages"
+   ],
+   "en": "We cannot show this record at the moment",
+   "fr": "Nous ne pouvons pas afficher ce disque pour le moment"
+  },
+  {
+   "id": "pages.no_shop.text",
+   "where": "plain_page",
+   "why": "wise",
+   "source": [
+    "pages"
+   ],
+   "en": "You may find it on yoyaku.io.",
+   "fr": "Vous le trouverez peut-être sur yoyaku.io."
+  },
+  {
+   "id": "pages.not_listed.title",
+   "where": "plain_page",
+   "why": "wise",
+   "source": [
+    "pages"
+   ],
+   "en": "This record is not in our list",
+   "fr": "Ce disque n’est pas dans notre liste"
+  },
+  {
+   "id": "pages.not_listed.text",
+   "where": "plain_page",
+   "why": "wise",
+   "source": [
+    "pages"
+   ],
+   "en": "The list holds the records in stock. This one may have been sold.",
+   "fr": "La liste contient les disques en stock. Celui-ci a peut-être été vendu."
+  },
+  {
+   "id": "pages.no_page.title",
+   "where": "plain_page",
+   "why": "wise",
+   "source": [
+    "pages"
+   ],
+   "en": "There is no such page",
+   "fr": "Cette page n’existe pas"
+  },
+  {
+   "id": "pages.no_page.text",
+   "where": "plain_page",
+   "why": "wise",
+   "source": [
+    "pages"
+   ],
+   "en": "The list of records may be shorter now.",
+   "fr": "La liste des disques est peut-être plus courte maintenant."
+  },
+  {
+   "id": "pages.go_shop",
+   "where": "plain_page",
+   "why": "wise",
+   "source": [
+    "pages"
+   ],
+   "en": "Go to yoyaku.io",
+   "fr": "Aller sur yoyaku.io"
+  },
+  {
+   "id": "shop.one_gone",
+   "where": "shop_message",
+   "why": "law",
+   "source": [
+    "shop"
+   ],
+   "en": "One record is no longer available and was not added.",
+   "fr": "Un disque n’est plus disponible et n’a pas été ajouté."
+  },
+  {
+   "id": "shop.sold_out",
+   "where": "shop_message",
+   "why": "law",
+   "source": [
+    "shop"
+   ],
+   "en": "\"%s\" is sold out and was not added.",
+   "fr": "«\u00a0%s\u00a0» est épuisé et n’a pas été ajouté."
+  },
+  {
+   "id": "shop.not_now",
+   "where": "shop_message",
+   "why": "law",
+   "source": [
+    "shop"
+   ],
+   "en": "\"%s\" cannot be added right now.",
+   "fr": "«\u00a0%s\u00a0» ne peut pas être ajouté pour le moment."
+  },
+  {
+   "id": "shop.reserve",
+   "where": "shop_message",
+   "why": "law",
+   "source": [
+    "shop"
+   ],
+   "en": "\"%s\" is a Reserve record: reserve it from its own page.",
+   "fr": "«\u00a0%s\u00a0» est un disque à réserver\u00a0: réservez-le depuis sa page."
+  },
+  {
+   "id": "shop.preorder",
+   "where": "shop_message",
+   "why": "law",
+   "source": [
+    "shop"
+   ],
+   "en": "\"%s\" is a pre-order: order it from its own page.",
+   "fr": "«\u00a0%s\u00a0» est en précommande\u00a0: commandez-le depuis sa page."
+  },
+  {
+   "id": "shop.soon",
+   "where": "shop_message",
+   "why": "law",
+   "source": [
+    "shop"
+   ],
+   "en": "\"%s\" is not on sale yet.",
+   "fr": "«\u00a0%s\u00a0» n’est pas encore en vente."
+  },
+  {
+   "id": "shop.failed",
+   "where": "shop_message",
+   "why": "law",
+   "source": [
+    "shop"
+   ],
+   "en": "\"%s\" could not be added.",
+   "fr": "«\u00a0%s\u00a0» n’a pas pu être ajouté."
+  },
+  {
+   "id": "shop.open",
+   "where": "shop_message",
+   "why": "law",
+   "source": [
+    "shop"
+   ],
+   "en": "Open the page",
+   "fr": "Ouvrir la page"
+  }
+ ]
+}

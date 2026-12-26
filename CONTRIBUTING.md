@@ -1,25 +1,43 @@
 # Contributing to DiscoWorld
 
-Welcome! DiscoWorld is a community-driven project to map all electronic music into an explorable 3D world. Whether you know music, code, or data — there's a way to help.
+DiscoWorld is YOYAKU's map of electronic music, at [world.yoyaku.io](https://world.yoyaku.io). You can help with the map or with the code.
 
 ---
 
-## Five Ways to Contribute
+## The map
 
-### 1. Genre Cartographers
-Refine genre boundaries, add missing sub-genres, describe genre characteristics, and fix connection links between genres.
+The map is the CSV tables of `packages/pipeline/world_map/tables/`:
 
-### 2. City Scouts
-Add cities and their musical scenes to Earth Mode. Document local genres, key labels, and the time periods when scenes were active.
+| File | One line is |
+|------|-------------|
+| `families.csv` | a family of genres |
+| `genres.csv` | a genre: name, year, family, text |
+| `links.csv` | one genre leading to another, and why |
+| `records.csv` | a record to listen to in a genre |
+| `walks.csv` | a stop of a walk |
+| `cities.csv` | a city and its genres |
+| `city_links.csv` | a route between two cities |
+| `shop_styles.csv` | a style of the shop and its genres |
+| `moved.csv` | a former genre address and its new one |
 
-### 3. Crate Curators
-Suggest tracks that define a genre neighborhood. These become the "landmark" releases that help orient explorers.
+The columns and their rules are in [the builder's README](packages/pipeline/world_map/README.md).
 
-### 4. Data Enrichers
-Improve release metadata, fix genre classifications, and help bridge the gap between Discogs styles and our taxonomy.
+### Propose a correction
 
-### 5. Visual Builders
-Build UI components, write shaders, improve 3D performance, design biome aesthetics, or create new visualizations.
+Open a [genre correction](https://github.com/yoyaku-group/disco-gy-world/issues/new?template=genre-correction.md) that says what to change and links a page that shows it. Or send a pull request:
+
+1. Change the table. Add the address of the page you used to the `evidence` column, and its site to `SOURCES.md` if it is not there. Write texts in your own words.
+2. Check, then build, from the repository root:
+
+```bash
+python -m packages.pipeline.world_map check --input packages/pipeline/world_map/tables
+python -m packages.pipeline.world_map build --input packages/pipeline/world_map/tables --output packages/web/public/data
+```
+
+3. If a genre was added, renamed or removed, give a removed address its successor in `moved.csv`, and make the preview pictures again: `python -m pip install Pillow && python -m packages.api.pages.make_images`.
+4. Commit the tables and the built files together.
+
+Contributed data is released under CC0 1.0: see [DATA-LICENSE.md](DATA-LICENSE.md).
 
 ---
 
@@ -27,7 +45,7 @@ Build UI components, write shaders, improve 3D performance, design biome aesthet
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 22
 - Python 3.11+
 - Git
 
@@ -35,20 +53,22 @@ Build UI components, write shaders, improve 3D performance, design biome aesthet
 
 ```bash
 # Clone the repo
-git clone https://github.com/benjaminbelaga/discoworld.git
-cd discoworld
+git clone https://github.com/yoyaku-group/disco-gy-world.git
+cd disco-gy-world
 
-# Frontend
-cd packages/web
-npm install
-npm run dev
-# → http://localhost:5173
-
-# API (in another terminal, from the repository root)
+# A Python environment for the API
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r packages/api/requirements.txt
-python -m uvicorn packages.api.main:app --reload --port 8787   # the port the web app expects
+python -m pip install -r packages/api/requirements.txt 'pillow>=12,<14'
+
+# The site with a pretend shop: the address is printed
+cd packages/web
+npm ci
+npm run dev:all
+
+# Or the API and the site apart, with your own map files in packages/web/public/data
+python -m uvicorn packages.api.main:app --reload --port 8787   # from the repository root
+npm run dev                                                     # in packages/web → http://localhost:5173
 
 # Data pipeline (optional — only if you need to rebuild the DB)
 cd packages/pipeline
@@ -70,15 +90,19 @@ python -m pytest packages/api/tests
 python -m pip install -r packages/pipeline/requirements-dev.txt
 python -m pytest packages/pipeline/tests
 
-# Web: lint, unit tests, build
+# Web: lint, the sentences, unit tests, build
 cd packages/web
 npm ci
 npm run lint
+python3 scripts/check_purchase.py   # a new visible sentence: in French too, or listed as English only
 npm test
 npm run build
 
-# End to end, in packages/web, on the build made above. It starts the API and
-# the site itself (ports 8787 and 4173), so keep the Python environment active.
+# End to end, in packages/web, on the build made above. It starts a pretend shop,
+# the API and the site itself (ports 8788, 8787 and 4173): keep the Python
+# environment active.
+# The tests read an example map; its pictures are drawn with Pillow:
+python -m pip install 'pillow>=12,<14'
 npx playwright install chromium
 npx playwright test --project=chromium          # computer
 npx playwright test --project=iphone-chromium   # iPhone size and touch
@@ -86,8 +110,8 @@ npx playwright test --project=iphone-chromium   # iPhone size and touch
 
 For the phone, CI runs the `iphone` project instead: the same tests in WebKit,
 Safari's engine (`npx playwright install webkit`). Set `E2E_WEB_PORT`,
-`E2E_API_PORT` or `E2E_PYTHON` if a port is taken or if `python3` is not the
-right interpreter.
+`E2E_API_PORT`, `E2E_SHOP_PORT` or `E2E_PYTHON` if a port is taken or if
+`python3` is not the right interpreter.
 
 ### Code Architecture
 
@@ -101,34 +125,30 @@ packages/
 │   ├── sessions.py       Sign-in sessions, accounts, checks the routes ask for
 │   ├── limits.py         Limits per visitor and work at the same time
 │   ├── discogs_client.py Discogs API client, shares of its call allowance
-│   └── routes/           API routers
-│       ├── releases.py       Release search + community stats
-│       ├── recommendations.py Content-based neighbors
-│       ├── search.py         Fuzzy unified search (genres, artists, labels)
-│       ├── auth.py           Sign-in with Discogs (OAuth 1.0a), sign-out
-│       ├── collection.py     The visitor's own collection
-│       └── ...               artists, artwork, cities, labels, shops, taste_profile, wantlist
-├── web/          React + Three.js frontend
+│   ├── routes/           API routers
+│   │   ├── releases.py       Release search + community stats
+│   │   ├── recommendations.py Content-based neighbors
+│   │   ├── search.py         Fuzzy unified search (genres, artists, labels)
+│   │   ├── auth.py           Sign-in with Discogs (OAuth 1.0a), sign-out
+│   │   ├── collection.py     The visitor's own collection
+│   │   └── ...               artists, artwork, cities, labels, shops, taste_profile, wantlist
+│   ├── shop/             The shop's records: prices, states, excerpts
+│   └── pages/            Plain pages (genres, records, legal), English and French
+├── web/          React app: the map, the places, the player, the basket
 │   ├── src/
-│   │   ├── App.jsx           Main app (3 views, progressive disclosure)
-│   │   ├── stores/           Zustand stores (main + audio)
-│   │   ├── components/       40+ React components
-│   │   ├── lib/              Core libraries
-│   │   │   ├── plugins/          RecordStoreAdapter plugin system
-│   │   │   ├── strudelPatterns.js Genre→music pattern generator
-│   │   │   ├── soundscape.js     Procedural biome ambient audio
-│   │   │   ├── shareCard.js      OG image generator
-│   │   │   ├── buildingSystem.js Procedural genre architecture
-│   │   │   └── driftEngine.js    Serendipity auto-navigation
+│   │   ├── App.jsx           The frame and the three views
+│   │   ├── shell/            Screens, navigation, search, menu
+│   │   ├── components/       The 3D views (hills, Earth, planet) and their parts
+│   │   ├── player/           Excerpts, YouTube consent, kept records
+│   │   ├── shop/             Prices, states and the basket
+│   │   ├── panels/           Walks, "Where next?", record shops
+│   │   ├── stores/           Zustand stores
+│   │   ├── lib/              Map drawing, data loading, words in French
 │   │   └── __tests__/        Unit tests
 │   └── e2e/              Playwright browser tests
-└── pipeline/     Python data processing
-    ├── build_db.py           Orchestrator (JSONL → SQLite)
-    ├── taxonomy_bridge.py    Discogs ↔ Ishkur mapping
-    ├── similarity_index.py   Content-based neighbors
-    ├── extract_label_locations.py  30K labels from dump
-    ├── musicbrainz_crossref.py     MusicBrainz enrichment
-    └── ...                   15+ pipeline scripts
+└── pipeline/     Python
+    ├── world_map/            tables and builder of the map
+    └── build_db.py           database of releases (optional)
 ```
 
 ---
@@ -144,37 +164,7 @@ packages/
 
 ### Data Contributions
 
-For genre edits, city additions, and taxonomy changes, use GitHub Issues with the appropriate template:
-
-**Genre correction format:**
-```yaml
-Genre: [name]
-Current state: [what's wrong]
-Proposed change: [your fix]
-Source: [Ishkur / RA / Wikipedia / Discogs / other]
-```
-
-**City addition format:**
-```yaml
-City: [name]
-Country: [code]
-Coordinates: [lat, lng]
-Genres: [genres associated with this city]
-Active period: [decade range]
-Key labels: [notable labels from this city]
-Source: [reference URL]
-```
-
-**Track suggestion format:**
-```yaml
-Genre: [target genre/neighborhood]
-Artist: [name]
-Title: [name]
-Label: [name]
-Year: [year]
-Discogs URL: [link]
-Why: [why this track defines this neighborhood]
-```
+See [The map](#the-map).
 
 ---
 
@@ -195,11 +185,11 @@ Why: [why this track defines this neighborhood]
 
 ## Genre Dispute Resolution
 
-Genre boundaries are inherently subjective. When there's disagreement:
+Genre boundaries are open to discussion. When there is disagreement:
 
-1. **Cite sources.** Acceptable references: [Ishkur's Guide](https://music.ishkur.com/), [Resident Advisor](https://ra.co/), Wikipedia, [Discogs](https://www.discogs.com/) style tags, academic papers.
-2. **Discuss in the Issue.** Keep it respectful. Multiple perspectives are valuable.
-3. **Maintainers decide** when consensus can't be reached, with reasoning documented in the Issue.
+1. **Cite sources:** Wikipedia, MusicBrainz, Wikidata, Discogs styles, label and press pages.
+2. **Discuss in the Issue.** Keep it respectful.
+3. **Maintainers decide** when there is no consensus, and write their reason in the Issue.
 
 The goal is accuracy and usefulness, not gatekeeping.
 
@@ -215,4 +205,4 @@ This project follows the [Contributor Covenant Code of Conduct](https://www.cont
 
 ## Questions?
 
-Open a [Discussion](https://github.com/benjaminbelaga/discoworld/discussions) or file an Issue. We're happy to help you get started.
+Open a [Discussion](https://github.com/yoyaku-group/disco-gy-world/discussions) or file an Issue. We're happy to help you get started.

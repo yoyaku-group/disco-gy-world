@@ -164,14 +164,14 @@ class TestGenreRanking:
 
     def test_deep_house(self):
         names = self.names("deep house")
-        assert names[:2] == ["US Deep House", "Euro Deep House"]
-        assert "World House" not in names[:10]
+        assert names[0] == "Deep House"
+        assert names.index("Deep House") < names.index("House")
 
     @pytest.mark.parametrize("q,name", [
-        ("Deep  HOUSE", "US Deep House"), ("acid", "Acid"), ("trance", "Trance"),
+        ("Deep  HOUSE", "Deep House"), ("acid", "Acid"), ("trance", "Trance"),
         ("dub-techno", "Dub Techno"), ("dubtechno", "Dub Techno"), ("trip-hop", "Trip Hop"),
-        ("drill and bass", "Drill n Bass"), ("uk garage", "2-Step Garage"),
-        ("minimal house", "Microhouse"), ("musique concrète", "Musique Concrete"),
+        ("drill and bass", "IDM"), ("uk garage", "UK Garage"),
+        ("microhouse", "Minimal House"), ("musique concrete", "Musique Concrète"),
         ("ambiant", "Ambient"), ("r&b", "R&B"), ("electro", "Electro"),
     ])
     def test_first_answer(self, q, name):
@@ -270,21 +270,17 @@ class TestStyleMap:
             for name in (s["slug"], s["name"]):
                 assert places.setdefault(compact(name), s["genres"]) == s["genres"], name
 
-    # Places on the map of today; the next map brings its own.
+    # Places on the map of today.
     @pytest.mark.parametrize("styles,genres", [
-        (["Deep House"], ["usdeephouse", "eurodeephouse"]),
-        (["deep-house"], ["usdeephouse", "eurodeephouse"]),
-        # The shop did not say which house, techno, drum & bass or jazz: nothing is announced.
-        (["House"], []), (["Techno"], []), (["House", "Techno"], []), (["House / Techno"], []),
-        (["Drum & Bass", "Techno"], []), (["Abstract", "House"], []), (["Folk"], []),
-        (["Big Band", "Jazz"], []), (["Latin Jazz", "Modal", "Soul-Jazz"], []),
-        (["Chicago House"], ["chicagohouse"]), (["House", "Tech House"], ["techhouse"]),
-        (["Ambient", "Breakbeat", "Drum & Bass", "Jungle"], ["raggajungle", "darkside", "ambient"]),
-        (["Acid", "Electro", "IDM", "Techno", "Trance"], ["trance", "braindance", "acid"]),
-        (["Minimal", "Minimal House"], ["microhouse", "minimaltech"]),
-        (["Acid", "Deep House", "Dub Techno", "Minimal"], ["dubtechno", "acid", "minimaltech"]),
-        (["Electro", "Hardcore", "New Wave", "Techno"], ["synthpop", "electro"]),
-        (["Lovers Rock"], ["dancehall"]),
+        (["Deep House"], ["deephouse"]), (["deep-house"], ["deephouse"]),
+        (["House"], ["house"]), (["Techno"], ["techno"]), (["House", "Techno"], ["techno", "house"]),
+        (["Folk"], []), (["Big Band", "Jazz"], ["jazz"]), (["Latin Jazz", "Modal", "Soul-Jazz"], ["jazz"]),
+        (["Chicago House"], ["chicagohouse"]), (["House", "Tech House"], ["techhouse", "house"]),
+        (["Ambient", "Breakbeat", "Drum & Bass", "Jungle"], ["jungle", "drumandbass", "ambient"]),
+        (["Acid", "Electro", "IDM", "Techno", "Trance"], ["trance", "idm", "acid"]),
+        (["Minimal", "Minimal House"], ["microhouse", "minimal"]),
+        (["Acid", "Deep House", "Dub Techno", "Minimal"], ["dubtechno", "acid", "minimal"]),
+        (["Lovers Rock"], ["reggae"]),
     ])
     def test_record(self, styles, genres):
         assert genres_of(styles) == genres

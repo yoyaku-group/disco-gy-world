@@ -1,24 +1,18 @@
-"""The map of genres: one object, whichever files it was read from.
+"""The map of genres: the files built by packages/pipeline/world_map.
 
-    map.json + genres.json    version 2, built by packages/pipeline/world_map
-    world.json                the map before it: its genres and links, not its texts
-    cities.json               beside either of them, in the same version
+    map.json + genres.json    the map
+    cities.json               the cities of the Earth view, beside them
 
-Version 2 is used as soon as its files are there. A name that leads nowhere
-stops the reading: better no start than half a map.
+A name that leads nowhere stops the reading: better no start than half a map.
 
 The plain pages take the facts of `genres`. The JSON routes answer `listed` and
-`records`: with world.json, what that file holds, as it did before.
+`records`.
 """
 
 import json
-import logging
-import re
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
-
-logger = logging.getLogger(__name__)
 
 _API = Path(__file__).resolve().parent
 _FOLDERS = (_API / "data", _API.parent / "web" / "public" / "data", _API.parent.parent / "data")
@@ -65,12 +59,8 @@ class GenreMap:
 
 
 def data_folder() -> Path:
-    """Where the map lies: version 2 first, wherever it is."""
-    for name in ("map.json", "world.json"):
-        for folder in _FOLDERS:
-            if (folder / name).exists():
-                return folder
-    return _FOLDERS[1]
+    """Where the map lies."""
+    return next((folder for folder in _FOLDERS if (folder / "map.json").exists()), _FOLDERS[1])
 
 
 @lru_cache(maxsize=1)
@@ -81,11 +71,7 @@ def current() -> GenreMap:
 
 def read_map(folder: Path) -> GenreMap:
     """The map whose files are in `folder`."""
-    if (folder / "map.json").exists():
-        world = _version_2(_read(folder / "map.json"), _read(folder / "genres.json")["genres"])
-    else:
-        logger.warning("map: no map.json in %s, world.json is read without its texts", folder)
-        world = _before_version_2(_read(folder / "world.json"))
+    world = _version_2(_read(folder / "map.json"), _read(folder / "genres.json")["genres"])
     cities = folder / "cities.json"
     return replace(world, cities=_read(cities)) if cities.exists() else world
 
@@ -109,7 +95,7 @@ def _version_2(drawn: dict, told: dict) -> GenreMap:
             colour=f"hsl({round(family['hue'])}, 30%, 45%)", x=g["x"], z=g["z"],
         )
         genre = genres[g["slug"]]
-        # The names of world.json, so that those who ask read one shape.
+        # What the JSON routes answer about a genre.
         listed[genre.slug] = {
             "slug": genre.slug, "name": genre.name, "scene": genre.family, "color": genre.colour,
             "year": genre.year, "emerged": genre.period, "period": genre.period,
@@ -137,34 +123,9 @@ def _why(genre: Genre, step: dict) -> str:
     return f"Led to {genre.name}: {reason}" if reason and step["kind"] == "before" else reason
 
 
-def _before_version_2(world: dict) -> GenreMap:
-    """Facts only. The descriptions, the nicknames and the remarks about dates are
-    the words of the author of the guide that file came from, not ours."""
-    genres = {
-        g["slug"]: Genre(
-            slug=g["slug"], name=g["name"], family=g["scene"], year=g["year"],
-            period=g["emerged"] if re.fullmatch(r"((early|mid|late) )?\d+s?", g["emerged"]) else "",
-            birthplace="", also=(), text="", colour=_hex(g["color"]), x=g["x"], z=g["z"],
-        ) for g in world["genres"]
-    }
-    return _map(
-        genres, [(name, "") for name in sorted({g.family for g in genres.values()})],
-        [(k["source"], k["target"]) for k in world["links"]], {}, {}, world["meta"]["generatedAt"],
-        listed={g["slug"]: g for g in world["genres"]}, records=world.get("tracks", {}),
-        meta=world["meta"],
-    )
-
-
 def _other_names(name: str, others: list) -> tuple:
     """Some genres repeat their own name among the others."""
     return tuple(n.strip() for n in others if n.strip() and n.strip().casefold() != name.casefold())
-
-
-def _hex(colour: str) -> str:
-    """It ends up in a style attribute: only a colour may."""
-    if not re.fullmatch("#[0-9a-fA-F]{6}", colour):
-        raise ValueError(f"{colour!r} is not a colour")
-    return colour
 
 
 def _map(genres: dict, families: list, links: list, reasons: dict, moved: dict, date: str,

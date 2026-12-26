@@ -1,0 +1,375 @@
+/* Owner: lot 1 (shell). Bars, home panel, flat map, stop, pages, search, menu, note. */
+
+/* ---- top bar */
+.app-top { background: linear-gradient(rgba(246, 249, 248, .96) 30%, rgba(246, 249, 248, 0)); }
+.app[data-layer='stop'] .app-top, .app[data-layer='page'] .app-top, .app[data-layout='small'] .app-top, .app[data-flat] .app-top { background: var(--paper); }
+.app-top, .app-bottom { container-type: inline-size; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 56px; padding: 0 var(--s2); }
+.wordmark {
+  /* "by YOYAKU" leaves first: it wraps out of sight where the bar has no room for it. */
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; min-width: 0; height: var(--tap); overflow: hidden;
+  padding: 0 var(--s3); font-weight: 700; font-size: 1.125rem; line-height: var(--tap); letter-spacing: -.01em;
+}
+.wordmark small { font-weight: 500; font-size: var(--t-small); color: var(--soft); }
+@container (max-width: 22em) { .wordmark small { display: none; } }
+.top-tools { display: flex; flex: none; margin-left: auto; }
+.menu { min-width: var(--tap); min-height: 46px; padding: 0 var(--s3); font-weight: 600; }
+.tool { position: relative; min-width: 46px; min-height: 46px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.back { display: inline-flex; align-items: center; gap: 2px; min-width: var(--tap); min-height: 46px; padding: 0 var(--s3) 0 var(--s1); font-weight: 600; text-align: left; }
+.back span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.15; overflow-wrap: anywhere; }
+.icon { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon.icon-full { fill: currentColor; stroke: none; } /* over the .icon of any sheet */
+/* The design draws these signs at 24 px, the bar at 22: the plain .icon of a later sheet
+   would shrink them. */
+.top .icon, .stop-tools .icon, .stop-nav > button .icon, .keep .icon, .player-strip .icon { width: 24px; height: 24px; }
+.bar .icon { width: 22px; height: 22px; }
+.app[data-layout='computer'] .bar .icon { width: 19px; height: 19px; }
+
+/* ---- bottom bar */
+.bar { display: flex; flex-wrap: wrap; border-top: 1px solid var(--line); }
+.bar button {
+  position: relative; flex: 1; min-width: min-content; min-height: 58px; padding: 0 var(--s1); margin-top: -1px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  font-size: var(--t-small); font-weight: 500; color: var(--soft); border-top: 3px solid transparent;
+}
+.bar button[aria-current] { color: var(--ink); font-weight: 700; border-color: var(--ink); }
+@container (max-width: 19.9em) { .bar .icon { display: none; } }
+.bar .count, .tool .count {
+  position: absolute; top: 3px; left: calc(50% + 4px); min-width: 1.43em; padding: 0 .36em; border-radius: 1em;
+  background: var(--ink); color: var(--paper); font-size: var(--t-small); font-weight: 600; line-height: 1.43; text-align: center;
+}
+.tool .count { left: auto; right: 0; top: 2px; }
+
+/* ---- home: the view switch and the panel over the map */
+.home { min-height: 0; max-height: 100%; overflow: auto; overscroll-behavior: contain; }
+.app-content > .home:not(.home-page) { pointer-events: none; }
+.home:not(.home-page) .home-panel, .map-buttons > * { pointer-events: auto; }
+.map-buttons { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--s2); padding: 0 calc(var(--m) + var(--sr)) 14px calc(var(--m) + var(--sl)); }
+.view-switch, .zoom { display: inline-flex; flex-wrap: wrap; max-width: 100%; background: var(--paper); border: 1px solid var(--edge); }
+.view-switch button, .zoom button { min-width: var(--tap); min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; }
+.view-switch button { padding: 0 14px; font-weight: 500; font-size: var(--t-second); white-space: nowrap; }
+.view-switch button + button, .zoom button + button { border-left: 1px solid var(--line); }
+.view-switch button[aria-current] { background: var(--ink); color: var(--paper); font-weight: 600; }
+.zoom button { width: 45px; }
+.zoom .icon { width: 20px; height: 20px; }
+@media (max-width: 389px) { .view-switch button { padding: 0 11px; } }
+@media (max-width: 359px) { .view-switch button { padding: 0 7px; font-size: var(--t-small); } }
+.home-panel {
+  position: relative; background: var(--paper);
+  padding: var(--s1) calc(var(--m) + var(--sr)) var(--s1) calc(var(--m) + var(--sl));
+}
+.home:not(.home-page) .home-panel::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 36px; pointer-events: none;
+  background: linear-gradient(rgba(252, 253, 252, 0), var(--paper));
+}
+.home:not(.home-page) .map-buttons { position: relative; z-index: 1; }
+.home h1 { font-size: var(--t-home); line-height: 1.08; text-wrap: balance; }
+.home p { margin-top: 6px; max-width: 40ch; color: var(--soft); }
+.home h2 { margin-top: var(--s5); }
+.home .home-acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) 14px; margin-top: 14px; color: var(--ink); }
+.home-acts .link { font-weight: 600; }
+.home .btn-dark .icon { width: 18px; height: 18px; }
+.walk-sleeves { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.walk-sleeves button { display: block; width: 48px; height: 48px; }
+.walk-sleeves img, .walk-sleeves .plain-sleeve { width: 48px; height: 48px; object-fit: cover; box-shadow: 0 1px 3px rgba(21, 32, 30, .3); }
+.plain-sleeve { display: block; background: radial-gradient(circle, var(--ink) 0 3%, var(--line) 4% 20%, var(--ink) 21% 46%, #fff 47%); }
+
+/* ---- links of the site */
+.site-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; max-width: 440px; margin-top: var(--s2); }
+.site-links > * {
+  min-width: var(--tap); min-height: var(--tap); display: inline-flex; align-items: center;
+  font-size: var(--t-small); font-weight: 500; color: var(--soft); text-decoration: none; white-space: nowrap;
+}
+.layer-page > .site-links, .sheet .site-links, .where-next > .site-links { margin-top: 18px; padding-top: var(--s1); border-top: 1px solid var(--line); max-width: none; justify-content: flex-start; }
+.site-rows { display: block; }
+.site-rows a { display: flex; align-items: center; min-height: 50px; border-bottom: 1px solid var(--hair); font-weight: 500; text-decoration: none; }
+
+/* ---- the home without the map, and in a very small window */
+.app-content > .home.home-page { max-height: none; padding: 0 0 var(--s5); pointer-events: auto; }
+.home-page .home-panel { padding: var(--s4) calc(var(--m) + var(--sr)) 0 calc(var(--m) + var(--sl)); }
+.home-page h2 + .family h3 { margin-top: var(--s3); }
+.flat-map { position: relative; width: min(100%, 560px); margin: 0 auto; aspect-ratio: 1 / .94; max-height: 52dvh; }
+.flat-map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.flat-map button, .flat-map span {
+  position: absolute; height: 44px; text-align: center; white-space: nowrap; font-weight: 700; font-size: var(--t-second);
+  text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 8px var(--paper);
+}
+.flat-map span { line-height: 44px; }
+
+/* ---- lists: rows of places and names */
+.rows > li { border-bottom: 1px solid var(--hair); }
+.row { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 50px; padding: var(--s1) 0; text-align: left; font-weight: 500; }
+.row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row em { flex: none; font-style: normal; font-size: var(--t-small); font-weight: 600; }
+.row em.soft { font-weight: 400; }
+label.row { min-height: 50px; cursor: pointer; }
+.row input[type='checkbox'] { width: 24px; height: 24px; flex: none; accent-color: var(--ink); }
+.dot { flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(21, 32, 30, .3), inset 0 0 0 4px rgba(255, 255, 255, .4); }
+.dot-stock { background-image: radial-gradient(circle, var(--ink) 0 1.5px, rgba(21, 32, 30, .28) 2px 6px, transparent 6.5px); }
+.dot-city { background: var(--ink); box-shadow: inset 0 0 0 5px #fff, 0 0 0 1.5px var(--ink); }
+.family h3 { margin: 22px 0 6px; }
+.family > p { font-size: var(--t-second); }
+
+/* ---- pages */
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); }
+.page-head h1 { padding: var(--s1) 0 var(--s2); font-size: 1.75rem; line-height: 1.12; }
+.page-sub { font-size: var(--t-second); max-width: 44ch; margin: -4px 0 var(--s2); }
+.page h2 { margin: 22px 0 6px; font-size: var(--t-body); font-weight: 700; }
+.page[data-page='menu'] .walk-list h2 { margin-top: 10px; }
+.menu-preview { margin: var(--s2) 0; }
+.menu-preview .link { font-weight: 600; }
+.keys > div { display: flex; gap: var(--s4); padding: 11px 0; border-bottom: 1px solid var(--hair); }
+.keys dt { min-width: 86px; font-weight: 600; white-space: pre-wrap; }
+
+/* ---- search */
+.search-form { position: sticky; top: 0; z-index: 2; padding: var(--s1) 0; background: var(--paper); }
+.search-form input {
+  width: 100%; height: 52px; padding: 0 52px 0 14px; border: 1.5px solid var(--edge); border-radius: var(--radius);
+  background: #fff; font-size: 1.0625rem; -webkit-appearance: none; appearance: none;
+}
+.search-form input::-webkit-search-cancel-button { display: none; }
+.search-form input::placeholder { color: var(--soft); opacity: 1; }
+.search-form input:focus-visible { outline-offset: 0; }
+.search-clear { position: absolute; right: 3px; top: 7px; }
+.search-results:focus { outline: none; }
+.search-said { margin: 14px 0; max-width: 52ch; }
+.search-best .btn { margin-top: var(--s2); }
+.search-best .btn .icon { width: 18px; height: 18px; }
+
+/* ---- an open place */
+.stop { display: flex; flex-direction: column; --sleeve: clamp(180px, calc(100dvh - 543px - var(--st) - var(--sb)), min(calc(100vw - 72px), 414px)); }
+.stop > * { flex: none; }
+.stop-head, .stop-row, .stop > .sheet { animation: rise var(--rise) var(--ease); }
+@keyframes rise { from { transform: translateY(48px); opacity: 0; } }
+.stop-head {
+  display: flex; align-items: center; justify-content: space-between; min-height: 104px;
+  padding: 6px calc(var(--m) + var(--sr)) var(--s2) calc(var(--m) + var(--sl));
+  background: linear-gradient(90deg, rgba(250, 252, 251, .98) 40%, rgba(250, 252, 251, .8) 54%, rgba(250, 252, 251, 0) 70%);
+}
+.stop-head > div { max-width: 68%; min-width: 0; }
+.stop-head h1 { line-height: 1.05; }
+.stop-line { margin-top: 3px; font-size: var(--t-second); line-height: 1.3; }
+.stop-line > span { margin-right: var(--s4); }
+.stop-line .link { color: var(--ink); font-weight: 600; margin: -12px 0; }
+.stop-row {
+  overflow: hidden; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none;
+  padding: 0 calc(var(--m) + var(--sr)) 14px calc(var(--m) + var(--sl)); margin-bottom: -14px;
+  background: linear-gradient(transparent calc(var(--sleeve) * .4), var(--paper) 0);
+}
+.stop-track { position: relative; display: flex; align-items: flex-start; gap: 14px; transition: transform var(--slide) var(--ease); }
+.slot { flex: none; }
+.slot > * { transition: opacity .2s; }
+.slot:not([data-front]) > * { opacity: .6; }
+.slot-record { min-width: var(--sleeve); }
+.slot-track { width: var(--sleeve); height: var(--sleeve); }
+.slot-track > * { width: 100%; height: 100%; }
+/* On a phone a card of the selection takes the width and the height of its words and
+   button: a square of the sleeve is too small for them on a short screen. */
+.app:is([data-layout='portrait'], [data-layout='small']) .slot-track:not(:has([data-video])) { width: min(calc(100vw - 2 * var(--m)), 480px); height: auto; min-height: var(--sleeve); }
+.app:is([data-layout='portrait'], [data-layout='small']) .slot-track:not([data-front]) { height: var(--sleeve); overflow: hidden; }
+.slot-track:has([data-video]) { width: min(calc(100vw - 2 * var(--m)), 480px); height: auto; }
+/* Under a video the row is as high as the video: the neighbours show their edge at that height. */
+.app:is([data-layout='computer'], [data-layout='portrait']) .stop-track:has([data-video]) .slot:not([data-front]) { height: 206px; min-height: 0; overflow: hidden; }
+.slot-end { width: min(calc(100vw - 2 * var(--m)), 480px); min-height: var(--sleeve); } /* the end card draws its own paper */
+.slot-end:not([data-front]) { height: var(--sleeve); overflow: hidden; }
+.slot-loading .cover, .stop-failed { width: var(--sleeve); height: var(--sleeve); }
+.stop-failed { background: var(--paper); box-shadow: 0 1px 3px rgba(21, 32, 30, .25); }
+.stop-failed { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s3); padding: var(--s4); text-align: center; }
+.stop-wait { display: grid; gap: var(--s3); padding: var(--s5) var(--m) var(--s2); background: var(--paper); }
+.stop-wait span { display: block; width: 66%; height: 14px; background: var(--hair); }
+.stop-wait span + span { width: 40%; }
+.stop > .stop-wait { flex: 1 0 auto; align-content: start; }
+.stop > .stop-rest { flex: 1 0 auto; background: var(--paper); }
+
+/* The sheet fills what is left; the dock stands at the bottom of the screen, unless the
+   sheet let it go (.tall): then it stays after the track line. */
+.stop > .sheet { display: flex; flex-direction: column; flex: 1 0 auto; background: var(--paper); }
+.stop > .sheet > :is(.link, a.btn, button.btn) { align-self: flex-start; }
+.dock { background: var(--paper); }
+.stop > .sheet:not(.tall) > .dock { order: 99; margin-block-start: auto; position: sticky; bottom: 0; z-index: 2; }
+.stop > .sheet:not(.tall) > .site-links { margin-bottom: var(--s4); }
+.stop > .dock {
+  position: sticky; bottom: 0; z-index: 2; margin-top: auto; border-top: 1px solid var(--line);
+  padding: var(--s2) calc(var(--m) + var(--sr)) calc(6px + var(--sb)) calc(var(--m) + var(--sl));
+}
+.stop-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 9px; }
+.stop-nav button[aria-disabled='true'] { opacity: .35; cursor: default; }
+.stop-previous { display: inline-flex; align-items: center; justify-content: center; width: 52px; min-height: var(--control); margin-left: -14px; }
+.stop-play { display: flex; justify-content: center; min-width: var(--control); min-height: var(--control); }
+.stop-next {
+  justify-self: end; display: inline-flex; align-items: center; gap: var(--s1); max-width: 100%; min-width: var(--tap);
+  min-height: var(--control); margin-right: -6px; padding-left: var(--s4); font-weight: 600; font-size: 1.0625rem;
+}
+.stop-next span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.15; text-align: right; }
+.stop-tools { display: flex; align-self: flex-start; }
+
+/* ---- the one note: at the top of the content, under whatever the top bar carries */
+.notes { grid-area: 2 / 1; align-self: start; z-index: 20; display: flex; justify-content: center; padding: var(--s1) var(--m) 0; pointer-events: none; }
+.note {
+  pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s1) var(--s3);
+  width: max-content; max-width: 100%; background: var(--paper); border: 1px solid var(--line);
+  padding: 10px var(--s4); font-size: var(--t-second); font-weight: 500;
+}
+.note .link { font-weight: 600; margin: -10px 0; }
+
+/* ---- short screens: in-app browsers, small phones */
+@media (max-height: 720px) and (orientation: portrait) {
+  .stop { --sleeve: clamp(168px, calc(100dvh - 489px - var(--st) - var(--sb)), calc(100vw - 72px)); }
+  .stop-head { min-height: 80px; }
+  .stop-head h1 { font-size: 1.4375rem; }
+  .home h1 { font-size: 1.625rem; }
+  .home p { margin-top: var(--s1); }
+  .home .home-acts { margin-top: 10px; }
+  .map-buttons { padding-bottom: 10px; }
+  .stop-nav { margin-top: 7px; }
+}
+/* Narrow phones: the start button and "List of places" keep one row. */
+@media (max-width: 389px) {
+  .home .home-acts { column-gap: 10px; }
+  .home-acts .btn { padding: 0 14px; }
+}
+@media (max-width: 359px) {
+  .home .home-acts { gap: 2px var(--s2); }
+  .home-acts .btn { padding: 0 10px; gap: 7px; font-size: var(--t-second); }
+  .home-acts .link { font-size: var(--t-second); }
+  .site-links { gap: 0 var(--s2); }
+  /* Read aloud still; on screen "Source" keeps the links in two rows. */
+  .site-code { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* ---- phone held sideways: map or sleeve on the left, words and buttons on the right */
+.app[data-layout='sideways'] .top { min-height: 48px; }
+.app[data-layout='sideways'][data-layer='map']:not([data-flat]) .app-content > .home {
+  position: static; width: 46%; height: 100%; display: flex; flex-direction: column; justify-content: safe center;
+  background: linear-gradient(90deg, var(--paper) 90%, rgba(250, 252, 251, 0));
+}
+/* The bar takes only the left part: the buttons of the map stand in the true corner. */
+.app[data-layout='sideways']:not([data-flat]) .home .map-buttons { position: fixed; left: calc(46% + 16px); right: calc(var(--sr) + var(--m)); bottom: calc(14px + var(--sb)); padding: 0; }
+.app[data-layout='sideways']:not([data-flat]) .home .home-panel { background: none; padding-right: var(--s5); }
+/* The text takes one side: a note stands over the map, not over its words. */
+.app[data-layout='sideways'][data-layer='map']:not([data-flat]) .notes { padding-left: calc(46% + var(--s2)); }
+.app[data-layout='sideways'][data-layer='map'][data-flat] .notes { padding-right: calc(50% + var(--s2)); }
+.app[data-layout='sideways'] .home:not(.home-page) .home-panel::before { display: none; }
+.app[data-layout='sideways'] .home h1 { font-size: 1.5rem; }
+.app[data-layout='sideways'] .home p { margin-top: 3px; }
+.app[data-layout='sideways'] .home .home-acts { margin-top: var(--s2); }
+.app[data-layout='sideways'] .home .btn { min-height: 46px; }
+.app[data-layout='sideways'] .walk-sleeves { display: none; }
+.app[data-layout='sideways'][data-layer='map']:not([data-flat]) .app-bottom { width: 46%; border-right: 1px solid var(--line); }
+.app[data-layout='sideways'] .bar button { flex-direction: row; gap: 6px; min-height: 50px; }
+.app[data-layout='sideways'] .bar .count { position: static; }
+.app[data-layout='sideways'][data-layer='map'] .bar .icon { display: none; }
+.app[data-layout='sideways'] .home-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; }
+.app[data-layout='sideways'] .home-page .flat-map { position: sticky; top: 0; align-self: start; width: 100%; height: calc(100dvh - 108px - var(--sb)); max-height: none; aspect-ratio: auto; }
+.app[data-layout='sideways'] .stop {
+  display: grid; grid-template-columns: 42% minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow: hidden;
+  container-type: size; /* the sleeve fits what the strip of the player leaves */
+}
+.app[data-layout='sideways'] .stop, .app[data-layout='sideways'] .stop .sleeve { --sleeve: min(calc(100cqh - 92px - var(--sb)), 34vw); }
+/* Above the sleeve: "See all" keeps its whole tap area when the line wraps. */
+.app[data-layout='sideways'] .stop-head { grid-column: 1; grid-row: 1; position: relative; z-index: 1; min-height: 0; padding-right: var(--s4); background: rgba(250, 252, 251, .94); }
+.app[data-layout='sideways'] .stop-head > div { max-width: 100%; }
+.app[data-layout='sideways'] .stop-head h1 { font-size: 1.25rem; }
+.app[data-layout='sideways'] .stop-row { grid-column: 1; grid-row: 2; align-self: end; margin: 0; padding-bottom: calc(var(--s4) + var(--sb)); background: none; }
+.app[data-layout='sideways'] .stop > .sheet, .app[data-layout='sideways'] .stop > .stop-wait {
+  grid-column: 2; grid-row: 1 / span 2; min-height: 0; overflow: auto; overscroll-behavior: contain; padding-top: var(--s1);
+}
+.app[data-layout='sideways'] .stop > .sheet > * { flex: none; }
+.app[data-layout='sideways'] .stop > .stop-rest { grid-column: 2; grid-row: 1 / span 2; }
+.app[data-layout='sideways'] .stop > .dock { grid-column: 2; grid-row: 2; align-self: end; position: static; }
+.app[data-layout='sideways'] .slot-end { width: calc(42vw - 2 * var(--m)); min-height: var(--sleeve); }
+.app[data-layout='sideways'] .slot-end[data-front] { max-height: calc(100dvh - 170px); overflow: auto; }
+/* The end card has no words beside it: it takes the width, and the arrows go under it. */
+.app[data-layout='sideways'] .stop:has([data-front] [data-part='WhereNext']) { grid-template-rows: auto minmax(0, 1fr) auto; background: rgba(250, 252, 251, .9); }
+.app[data-layout='sideways'] .stop:has([data-front] [data-part='WhereNext']) > .stop-head { grid-column: 1 / -1; background: none; }
+.app[data-layout='sideways'] .stop:has([data-front] [data-part='WhereNext']) > .stop-row { grid-column: 1 / -1; align-self: stretch; min-height: 0; padding-bottom: 0; }
+.app[data-layout='sideways'] .stop:has([data-front] [data-part='WhereNext']) > .dock { grid-column: 1 / -1; grid-row: 3; }
+.app[data-layout='sideways'] .stop:has([data-front] [data-part='WhereNext']) .stop-track { height: 100%; }
+.app[data-layout='sideways'] .slot-end[data-front]:has([data-part='WhereNext']) { width: min(calc(100vw - 2 * var(--m) - var(--sl) - var(--sr)), 640px); min-height: 0; max-height: 100%; }
+.app[data-layout='sideways'] .slot-end[data-front] [data-part='WhereNext'] { max-width: none; }
+.app[data-layout='sideways'] .stop:has([data-front] [data-part='WhereNext']) > .stop-rest { display: none; }
+.app[data-layout='sideways'] .slot-track { width: calc(42vw - 40px); height: auto; min-height: var(--sleeve); }
+.app[data-layout='sideways'] .slot-track:has([data-video]) { min-height: 200px; }
+.app[data-layout='sideways'] .stop-nav { margin-top: 7px; }
+.app[data-layout='sideways'] .stop-nav button { min-height: 46px; }
+/* A page is one column of 700 px. Its title and sentence share a line, the rest starts below. */
+.app[data-layout='sideways'] .layer-page {
+  padding-inline: max(var(--m) + var(--sl), 50% - 350px + var(--m)) max(var(--m) + var(--sr), 50% - 350px + var(--m));
+}
+.app[data-layout='sideways'] .page[data-page='basket'] { display: block; }
+.app[data-layout='sideways'] .page-head { float: left; margin-right: var(--s4); }
+.app[data-layout='sideways'] .page-head h1 { font-size: 1.375rem; padding: var(--s1) 0; }
+.app[data-layout='sideways'] .layer-page :is(.sub, .page-sub) { margin: 0; padding-top: 9px; }
+.app[data-layout='sideways'] .layer-page :is(.sub, .page-sub) + *,
+.app[data-layout='sideways'] .basket-body > :first-child:not(.sub),
+.app[data-layout='sideways'] .page-head + * > :first-child:not(.sub, .page-sub, .basket-body) { clear: left; }
+.app[data-layout='sideways'] .search-form input { height: 46px; }
+.app[data-layout='sideways'] .search-clear { top: 4px; }
+
+/* ---- computer: the home panel bottom left, a place or a list in a column at the right */
+.app[data-layout='computer'] { --m: 28px; }
+.app[data-layout='computer'][data-layer='stop'] .app-top,
+.app[data-layout='computer'][data-layer='page'] .app-top { margin-right: 536px; background: linear-gradient(rgba(246, 249, 248, .96) 30%, rgba(246, 249, 248, 0)); }
+.app[data-layout='computer'] .top { padding: 0 var(--s4); min-height: 64px; }
+.app[data-layout='computer'] .app-content > .home { width: 448px; padding-left: 28px; }
+.app[data-layout='computer'] .home:not(.home-page) .home-side { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--line); border-bottom: 0; }
+.app[data-layout='computer'] .home:not(.home-page) .map-buttons { padding: 22px 24px 0; }
+.app[data-layout='computer'] .home:not(.home-page) .home-panel { padding: 14px 24px var(--s3); background: none; }
+.app[data-layout='computer'] .home:not(.home-page) .home-panel::before { display: none; }
+.app[data-layout='computer'] .home h1 { font-size: 2.125rem; }
+.app[data-layout='computer'] .zoom { position: fixed; z-index: 5; right: 28px; bottom: 28px; pointer-events: auto; }
+.app[data-layout='computer']:not([data-layer='map']) .zoom { right: 564px; }
+/* A small computer: beside an open column the bar takes the width of the map, so the zoom stands above it. */
+@media (max-width: 1119px) {
+  .app[data-layout='computer']:not([data-layer='map']) .zoom { bottom: calc(42px + 3.5rem); }
+  .app[data-layout='computer']:not([data-layer='map']):has(.app-bottom > .player-strip) .zoom { bottom: calc(101px + 3.5rem); } /* the player too */
+}
+.app[data-layout='computer'] .app-bottom { width: 420px; margin: 0 0 28px 28px; padding: 0; border: 1px solid var(--line); }
+.app[data-layout='computer'] .app-bottom:empty { border: 0; }
+.app[data-layout='computer'] .bar { border: 0; }
+.app[data-layout='computer'] .bar button { flex: 1 1 auto; flex-direction: row; gap: 7px; min-height: 54px; margin-top: 0; padding: 0 var(--s2); white-space: nowrap; }
+.app[data-layout='computer'] .bar .count { position: static; }
+.app[data-layout='computer'] .app-content > .layer:not(.home-page) {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 536px; z-index: 4; background: var(--paper); border-left: 1px solid var(--line);
+}
+.app[data-layout='computer'] .layer-page { padding-top: var(--s4); }
+.app[data-layout='computer'] .stop { --sleeve: clamp(200px, calc(100dvh - 500px), 400px); padding-top: var(--s4); }
+.app[data-layout='computer'] .stop-head { position: relative; min-height: 84px; padding-right: 122px; background: none; }
+.app[data-layout='computer'] .stop-head > div { max-width: 100%; }
+.app[data-layout='computer'] .stop-head h1 { font-size: 1.75rem; }
+.app[data-layout='computer'] .stop-tools { position: absolute; right: 14px; top: 10px; }
+.app[data-layout='computer'] .stop-row { background: none; }
+.app[data-layout='computer'] .slot-end, .app[data-layout='computer'] .slot-track { width: 480px; }
+.app[data-layout='computer'] .slot-track:not(:has([data-video])) { height: auto; min-height: var(--sleeve); }
+/* Notes stand over the map, not over the column of a page, or of the home without 3D. */
+.app[data-layout='computer']:is(:not([data-layer='map']), [data-flat]) .notes { margin-right: 536px; }
+.app[data-layout='computer'] .home-page { display: grid; grid-template-columns: minmax(0, 1fr) 536px; align-content: start; }
+.app[data-layout='computer'] .app-content > .home.home-page { width: 100%; padding: 0; }
+.app[data-layout='computer'] .home-page .flat-map { position: sticky; top: 0; align-self: start; width: 100%; height: calc(100dvh - 164px); max-height: none; aspect-ratio: auto; }
+.app[data-layout='computer'][data-flat] .bar { display: flex; }
+/* The flat home takes the window down to its edge; the bar stands over it, as over the map. */
+.app[data-layout='computer'][data-flat][data-layer='map'] .app-content { grid-row: 2 / 4; }
+/* Without 3D, the flat map stands beside an open place or page, between the two bars. */
+.app[data-layout='computer'] .app-map > .flat-map { width: calc(100% - 592px); height: calc(100% - 180px); margin: 72px 28px 0; max-height: none; aspect-ratio: auto; }
+/* While something plays, the player stands on the bar: the drawing ends above it. */
+.app[data-layout='computer'][data-flat]:has(.app-bottom > .player-strip) .home-page .flat-map { height: calc(100dvh - 222px); }
+.app[data-layout='computer'][data-flat]:has(.app-bottom > .player-strip) .app-map > .flat-map { height: calc(100% - 238px); }
+
+/* ---- a very small window: everything stands in the flow */
+.app[data-layout='small'] .stop { --sleeve: min(62vw, 220px); }
+.app[data-layout='small'] .stop-head { min-height: 0; background: none; }
+.app[data-layout='small'] .stop-head > div { max-width: 100%; }
+.app[data-layout='small'] .stop-row { background: none; }
+.app[data-layout='small'] .stop > .sheet > .dock, .app[data-layout='small'] .stop > .dock, .app[data-layout='small'] .search-form { position: static; }
+.app[data-layout='small'] .stop > .sheet > .dock { order: 0; }
+.app[data-layout='small'] .home-page { padding-bottom: var(--s4); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* On a computer the field of the search and the Close of the column share a row. */
+.app[data-layout='computer'] .page[data-page='search'] { position: relative; }
+.app[data-layout='computer'] .page[data-page='search'] .page-head { position: absolute; top: var(--s4); right: var(--s3); z-index: 3; }
+.app[data-layout='computer'] .page[data-page='search'] .search-form { padding-right: 52px; }
+.app[data-layout='computer'] .page[data-page='search'] .search-clear { right: 55px; }

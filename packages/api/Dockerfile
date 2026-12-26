@@ -11,11 +11,11 @@ COPY packages/__init__.py packages/__init__.py
 COPY packages/api packages/api
 
 # Static datasets the API reads at import / runtime.
-# world.json (genres) lives under the web package; copy the whole
-# data dir so shop/city/label routes find their JSON too.
+# The map (map.json, genres.json, cities.json) lives under the web package; copy the
+# whole data dir so that the shop list is found too.
 COPY packages/web/public/data packages/web/public/data
 
-# style_cooccurrence.json + (optional) pipeline-built discoworld.db.
+# The databases, when there are some (discoworld.db is built by the pipeline).
 # The runtime ./data volume mount shadows this at compose up.
 COPY data data
 

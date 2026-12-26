@@ -49,9 +49,6 @@ def use_map(tmp_path):
     pages.init_pages(WORLD)
 
 
-FORMATS = pytest.mark.parametrize("files", [small_map.before, small_map.version_2])
-
-
 class Page(HTMLParser):
     """What a search engine or a link preview keeps of a page. Fails on a tag left open."""
 
@@ -163,14 +160,13 @@ class TestGenre:
             check_sharing(page, address(slug))
         assert len(titles) == len(GENRES)
 
-    @FORMATS
-    def test_both_formats_of_the_map(self, client, use_map, files):
-        use_map(files())
+    def test_a_small_map(self, client, use_map):
+        use_map(small_map.version_2())
         page = get(client, "/genre/harbourhouse")
         assert "Harbour House Family House Period mid 1980s " in page.text
         assert "Neighbours on the map Tin Techno" in page.text and "/genre/tintechno" in page.hrefs
         page = get(client, "/genre/tintechno")
-        assert "Also called" not in page.text and "Born in" not in page.text
+        assert "Related names" not in page.text and "Born in" not in page.text
         assert {"/genre/harbourhouse", "/genre/kettle%252f%26dub"} <= set(page.hrefs)
         page = get(client, "/genres")
         assert re.search("House .*Harbour House mid 1980s Techno .*Tin Techno early 1990s Kettle/Dub late", page.text)
@@ -182,7 +178,7 @@ class TestGenre:
     def test_what_version_2_adds(self, client, use_map):
         use_map(small_map.version_2())
         page = get(client, "/genre/harbourhouse")
-        assert ("Period mid 1980s Born in Port Lune Also called Dock House, D/H Open the map here "
+        assert ("Period mid 1980s Born in Port Lune Related names Dock House, D/H Open the map here "
                 "Slow drums by the water. Later a little faster.") in page.text
         assert page.meta["description"] == "Slow drums by the water. Later a little faster."
         assert "Neighbours on the map Tin Techno Harder, without the voice Kettle/Dub" in page.text
@@ -191,27 +187,20 @@ class TestGenre:
                 "Harbour House Led to Tin Techno: Harder, without the voice") in get(client, "/genre/tintechno").text
         assert "Techno Machines first. Tin Techno" in get(client, "/genres").text
 
-    def test_words_of_the_map_before_are_not_published(self, client, use_map):
-        """They are those of another author: our pages give the facts."""
-        use_map(small_map.before(also=["Shed Music"], period="who knows"))
-        for path in ("/genre/tintechno", "/genre/harbourhouse", "/genres"):
-            answer = client.get(path).text
-            for words in ("Machines in a shed", "Shed Music", "who knows", "Slow drums", "Dock House"):
-                assert words not in answer
+    def test_without_text_the_description_gives_the_facts(self, client, use_map):
+        use_map(small_map.version_2(text="", period=""))
         page = get(client, "/genre/tintechno")
         assert page.meta["description"] == (
-            "Tin Techno on the map of electronic music. Neighbours: Harbour House, Kettle/Dub.")
+            "Tin Techno on the map of electronic music. Neighbours: Kettle/Dub, Harbour House.")
         assert "Period" not in page.text
 
-    @FORMATS
-    def test_address_decoded_on_the_way(self, client, use_map, files):
-        use_map(files())
+    def test_address_decoded_on_the_way(self, client, use_map):
+        use_map(small_map.version_2())
         for path in ("/genre/kettle%252f%26dub", "/genre/kettle%2f&dub"):
             assert get(client, path).links["canonical"] == SITE + "/genre/kettle%252f%26dub"
 
-    @FORMATS
-    def test_without_text(self, client, use_map, files):
-        use_map(files(text=""))
+    def test_without_text(self, client, use_map):
+        use_map(small_map.version_2(text=""))
         description = get(client, "/genre/tintechno").meta["description"]
         assert description.startswith("Tin Techno on the map of electronic music. Period: early 1990s. Neighbours: ")
 
@@ -333,14 +322,13 @@ class TestGenre:
     def test_other_names(self, client, use_map):
         """A genre whose only other name is its own has none."""
         use_map(small_map.version_2(also=["TIN Techno", " "]))
-        assert "Also called" not in get(client, "/genre/tintechno").text
+        assert "Related names" not in get(client, "/genre/tintechno").text
         use_map(small_map.version_2(also=["Shed Music", "Tin Techno"]))
-        assert "Also called Shed Music Open the map here" in get(client, "/genre/tintechno").text
+        assert "Related names Shed Music Open the map here" in get(client, "/genre/tintechno").text
 
-    @FORMATS
-    def test_genre_without_its_image(self, client, use_map, files):
+    def test_genre_without_its_image(self, client, use_map):
         """A new map, before make_images.py was run."""
-        use_map(files())
+        use_map(small_map.version_2())
         page = get(client, "/genre/harbourhouse")
         assert page.meta["og:image"] == SITE + "/social-preview.png"
         check_sharing(page, "/genre/harbourhouse")
@@ -562,9 +550,8 @@ class TestAlmostTheAddress:
         ("/Genres", "/genres"), ("/LEGAL/", "/legal"), ("/Privacy?x=1", "/privacy"),
         ("/FR/Legal", "/fr/legal"), ("/fr/PRIVACY/", "/fr/privacy"),
     ])
-    @FORMATS
-    def test_page(self, client, use_map, files, asked, exact):
-        use_map(files())
+    def test_page(self, client, use_map, asked, exact):
+        use_map(small_map.version_2())
         self.check_moved(client, asked, exact)
         assert client.get(exact.partition("?")[0], follow_redirects=False).status_code == 200
 
@@ -648,9 +635,8 @@ class TestEscaping:
             assert response.status_code == 200 and "ABC D\u200d🎵é" in response.text
             assert not re.search("[\0-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ufffe]", response.text)
 
-    @FORMATS
-    def test_text_of_the_map(self, client, use_map, files):
-        files = files(name=NASTY, also=[NASTY + "2"], period=NASTY, family=NASTY, text=NASTY)
+    def test_text_of_the_map(self, client, use_map):
+        files = small_map.version_2(name=NASTY, also=[NASTY + "2"], period=NASTY, family=NASTY, text=NASTY)
         shown = 3  # the way here, the title, the family
         if "genres.json" in files:
             shown = 10  # and period, birthplace, other name, text, one reason, "Led to NAME: REASON"
@@ -772,7 +758,7 @@ class TestTexts:
     def test_who_wrote_the_descriptions(self):
         """The site may call them its own only once those of the first map are gone."""
         text = (TEXTS / "credits.md").read_text(encoding="utf-8")
-        assert "written by YOYAKU" not in text or (WEB / "public" / "data" / "map.json").exists()
+        assert "written by YOYAKU" in text
 
 
 class TestEveryPage:
@@ -926,9 +912,8 @@ class TestNumberOfGenres:
         for path in files:
             assert not self.COUNT.search(path.read_text(encoding="utf-8")), path
 
-    @FORMATS
-    def test_pages(self, client, use_map, files):
-        use_map(files())  # three genres in two families, and no other 2 or 3
+    def test_pages(self, client, use_map):
+        use_map(small_map.version_2())  # three genres in two families, and no other 2 or 3
         for path in ("/genres", "/genre/tintechno", "/legal", "/fr/legal", "/privacy", "/fr/privacy",
                      "/credits"):
             page = get(client, path)

@@ -339,12 +339,12 @@ class TestDiscogsAllowance:
         assert discogs.paths() == ["GET /releases/6100"]
 
     def test_the_releases_the_pages_bring_are_in_our_catalogue(self, discogs, new_browser):
-        """GenrePanel takes them from the preview, which is not a part of the corpus."""
+        """Those of the map need not be a part of the corpus."""
         with db.get_db() as conn:
             corpus = {row[0] for row in conn.execute("SELECT discogs_id FROM releases")}
-        preview = sorted(db._preview_ids() - corpus)[0]
-        new_browser().get(cover_path([preview]))
-        assert discogs.paths() == [f"GET /releases/{preview}"]
+        chosen = sorted(db._map_ids() - corpus)[0]
+        new_browser().get(cover_path([chosen]))
+        assert discogs.paths() == [f"GET /releases/{chosen}"]
 
     def test_one_visitor_leaves_enough_for_another(self, discogs, new_browser, covers):
         """The first one takes all there is to take, in the same minute."""

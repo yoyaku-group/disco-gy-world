@@ -37,6 +37,10 @@
 
 ## Completed (v2.0)
 
+History. In December 2026 the map was replaced by our own
+([`packages/pipeline/world_map`](packages/pipeline/world_map/README.md)) and the site was
+rebuilt around it.
+
 ### Phase 0: Data Foundation
 - [x] Taxonomy bridge (Discogs styles ↔ Ishkur genres)
 - [x] Style co-occurrence matrix (4.87M releases)
@@ -88,7 +92,7 @@
 - [x] Mystery "?" genre node
 - [x] Progressive disclosure onboarding
 - [x] README, CONTRIBUTING.md, LICENSE (AGPL-3.0)
-- [x] Data license (CC0)
+- [x] Data licence (corrected since: see [DATA-LICENSE.md](DATA-LICENSE.md))
 - [x] Issue templates + seed issues
 
 ## Up Next
@@ -99,7 +103,6 @@
 - [ ] Create GitHub org `discoworld`
 - [ ] Transfer repo to org
 - [ ] Show HN launch
-- [ ] Contact Ishkur for genre shepherd role
 - [ ] Run first community mapathon
 
 ### Technical Improvements

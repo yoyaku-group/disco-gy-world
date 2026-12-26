@@ -1,0 +1,46 @@
+/* Owner: lot 3 (player). The question about YouTube: a sheet at the bottom of a
+   phone, in the middle of a computer screen. */
+.youtube-choice {
+  width: 100%;
+  max-width: 520px;
+  max-height: 100dvh;
+  margin: auto auto 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+.youtube-choice::backdrop { background: rgba(21, 32, 30, .45); }
+.youtube-choice-sheet {
+  padding: 22px calc(var(--m) + var(--sr)) calc(var(--s4) + var(--sb)) calc(var(--m) + var(--sl));
+}
+.youtube-choice h2 { font-size: var(--t-title); line-height: 1.15; outline: none; }
+.youtube-choice p { margin-top: 10px; }
+.youtube-choice a { color: inherit; text-underline-offset: 3px; }
+.youtube-choice-terms { font-size: var(--t-small); }
+.youtube-choice-close {
+  float: right;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  margin: -12px -12px 0 var(--s2);
+}
+/* Both answers look the same: neither is suggested. */
+.youtube-choice-answers { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
+.youtube-choice-answers .btn { flex: 1 1 140px; }
+
+@media (min-width: 1000px) {
+  .youtube-choice { margin: auto; border: 1px solid var(--line); }
+}
+
+/* A phone held sideways: less air, so that both answers stay on the screen. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .youtube-choice { max-width: 720px; }
+  .youtube-choice-sheet { padding-top: var(--s3); padding-bottom: calc(var(--s2) + var(--sb)); }
+  .youtube-choice h2 { font-size: 1.125rem; }
+  .youtube-choice p { margin-top: 6px; font-size: var(--t-small); }
+  .youtube-choice-answers { margin-top: var(--s2); }
+  .youtube-choice-answers .btn { min-height: var(--tap); }
+}

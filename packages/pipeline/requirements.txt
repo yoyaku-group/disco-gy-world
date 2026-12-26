@@ -2,9 +2,8 @@
 numpy>=1.26,<3
 scipy>=1.11,<2
 scikit-learn>=1.4,<2
-# noise and implicit may be compiled at install time: this needs a C compiler
-# and the Python headers.
-noise>=1.2.2,<2
+# implicit may be compiled at install time: this needs a C compiler and the
+# Python headers.
 implicit>=0.7.2,<0.8
 lxml>=5,<7
 tqdm>=4.66,<5

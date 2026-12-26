@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from packages.api import map_data
 from packages.api.routes import cities, crate_neighbors
 
 CITIES_JSON = (
@@ -34,7 +35,7 @@ class TestHealth:
 
     def test_health_genre_count(self, client):
         r = client.get("/api/health")
-        assert r.json()["genres"] == 166
+        assert r.json()["genres"] == len(map_data.current().genres)
 
 
 # ============================================================================
@@ -49,7 +50,7 @@ class TestGenres:
         data = r.json()
         assert "meta" in data
         assert "genres" in data
-        assert len(data["genres"]) == 166
+        assert len(data["genres"]) == len(map_data.current().genres)
 
     def test_genres_meta_keys(self, client):
         r = client.get("/api/genres")
@@ -59,7 +60,7 @@ class TestGenres:
     def test_genre_item_structure(self, client):
         r = client.get("/api/genres")
         genre = r.json()["genres"][0]
-        for key in ("slug", "name", "scene", "biome", "color"):
+        for key in ("slug", "name", "scene", "color"):
             assert key in genre, f"Missing key: {key}"
 
 
@@ -128,13 +129,8 @@ class TestStats:
         assert r.status_code == 200
         data = r.json()
         assert "sceneCount" in data
-        assert "biomeCount" in data
         assert "scenes" in data
-        assert "biomes" in data
-        assert isinstance(data["scenes"], list)
-        assert isinstance(data["biomes"], list)
-        assert data["sceneCount"] > 0
-        assert data["biomeCount"] > 0
+        assert data["sceneCount"] == len(data["scenes"]) > 0
 
 
 # ============================================================================
@@ -408,7 +404,7 @@ class TestCityById:
 
 @pytest.fixture()
 def known_city(monkeypatch):
-    """A city with artists and labels: pipeline/enrich_cities.py adds them to cities.json."""
+    """A city with artists and labels, which the cities of the map do not have."""
     monkeypatch.setitem(cities._cities_by_id, "testville", {
         "id": "testville",
         "name": "Testville",

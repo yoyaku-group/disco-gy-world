@@ -1,0 +1,22 @@
+/* Owner: lot 4 (views3d). The scene fills the map layer; names are drawn over it. */
+[data-part='WorldCanvas'] { position: relative; background: linear-gradient(var(--sky-1), var(--sky-2)); }
+.world-scene, .world-3d { position: absolute; inset: 0; overflow: hidden; }
+.world-3d > canvas { display: block; }
+.world-overlay {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+.world-overlay:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+
+.world-year {
+  position: absolute; z-index: 1; right: var(--m); top: calc(var(--free-top, 56px) + var(--s2));
+  display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); padding: 0 var(--s3);
+  background: var(--paper); border: 1px solid var(--edge); font-size: var(--t-second); white-space: nowrap;
+}
+.world-year-slider { top: auto; right: 134px; bottom: 28px; width: 300px; height: 46px; font-variant-numeric: tabular-nums; }
+.world-year-slider input { flex: 1; min-width: 0; height: var(--tap); accent-color: var(--ink); }
+/* The name of the site and "Menu" stay readable over the hills. */
+.world-3d::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 96px; pointer-events: none;
+  background: linear-gradient(var(--sky-1) 20%, transparent);
+}

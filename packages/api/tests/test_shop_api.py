@@ -174,7 +174,7 @@ class TestShapes:
         client = start()
         data = client.get("/api/shop/genres").json()
         # Folk, drum & bass, and four records of plain techno: the fifth is to reserve.
-        assert data["unplaced"] == 6
+        assert data["unplaced"] == 1
         for slug, count in data["counts"].items():
             wanted = {"genre": slug, "state": "buy"}
             assert client.get("/api/shop/in-stock", params=wanted).json()["total"] == count
@@ -224,7 +224,7 @@ class TestShapes:
         client = start()
         data = client.get("/api/shop/record/ZZT001").json()
         assert set(data) == {"mode", "record"} and set(data["record"]) == RECORD_KEYS
-        assert data["record"]["genres"] == ["usdeephouse", "eurodeephouse"]
+        assert data["record"]["genres"] == ["deephouse", "house"]
         assert client.get("/api/shop/record/zzt001").json() == data
         for path in ("9/Z", "9%2FZ"):
             assert client.get(f"/api/shop/record/{path}").json()["record"]["id"] == 1010
@@ -436,7 +436,7 @@ class TestMerchandise:
         assert listed["total"] == 3 and {r["sku"] for r in listed["items"]} == music
         found = client.get("/api/search?q=first light").json()["records"]
         assert {r["sku"] for r in found} == music
-        assert client.get("/api/shop/genres").json()["unplaced"] == 8
+        assert client.get("/api/shop/genres").json()["unplaced"] == 3
         for sku in ("ZZSHIRT", "ZZMAT"):
             assert client.get(f"/api/shop/record/{sku}").status_code == 404
             assert client.get(f"/api/shop/tracks/{sku}").status_code == 404
@@ -446,7 +446,7 @@ class TestMerchandise:
 class TestGeneralSearch:
     def test_deep_house(self, start):
         data = start().get("/api/search?q=deep house").json()
-        assert data["genres"][0]["name"] == "US Deep House"
+        assert data["genres"][0]["name"] == "Deep House"
         assert data["query"] == "deep house" and data["count"] == len(data["genres"])
         assert set(data) == {"query", "count", "genres", "records"}
 
@@ -466,7 +466,7 @@ class TestGeneralSearch:
     @pytest.mark.parametrize("q", ["d&b", "dnb", "D'n'B", "drum & bass", "Drum n Bass"])
     def test_drum_and_bass(self, start, q):
         genres = start().get("/api/search", params={"q": q}).json()["genres"]
-        assert len(genres) >= 12 and {g["scene"] for g in genres} == {"Drum n Bass"}
+        assert genres[0]["name"] == "Drum & Bass" and {g["scene"] for g in genres} == {"Breaks, Drum & Bass"}
 
     def test_short_text_starts_a_word(self, start):
         client = start()
@@ -477,7 +477,7 @@ class TestGeneralSearch:
 
     def test_unified_ranking(self, start):
         data = start().get("/api/search/unified?q=deep house").json()
-        assert [g["name"] for g in data["genres"][:2]] == ["US Deep House", "Euro Deep House"]
+        assert data["genres"][0]["name"] == "Deep House"
 
 
 class TestPretendShop:

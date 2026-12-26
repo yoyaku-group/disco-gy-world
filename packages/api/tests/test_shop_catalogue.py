@@ -598,7 +598,7 @@ class TestCleaning:
     def test_good_item(self):
         assert self.clean() == {
             **self.GOOD, "title": "Fish & Chips", "styles": ["Drum & Bass"],
-            "genres": [],
+            "genres": ["drumandbass"],
         }
 
     @pytest.mark.parametrize("sent,shown", [

@@ -119,7 +119,7 @@ app.include_router(pulse_router)
 @app.get("/api/health")
 def health():
     # `releases` names the source behind every DB-backed route: "corpus" (the
-    # full offline build), "preview" (the 5k-release fallback), or "none".
+    # full offline build), "map" (the records of the map), or "none".
     # Health used to report only the genre count, which is served from
     # the map files and is therefore green even when every DB route is 503 — which
     # is exactly what happened, unnoticed, since launch.
@@ -163,18 +163,6 @@ def search_genres(q: Optional[str] = Query(None, min_length=1, max_length=100)):
 @app.get("/api/stats")
 def stats():
     """Return meta stats about the dataset."""
-    scenes = set()
-    biomes = set()
-    for g in _genres:
-        if g.get("scene"):
-            scenes.add(g["scene"])
-        if g.get("biome"):
-            biomes.add(g["biome"])
+    scenes = sorted({g["scene"] for g in _genres})
 
-    return {
-        **_world.meta,
-        "sceneCount": len(scenes),
-        "biomeCount": len(biomes),
-        "scenes": sorted(scenes),
-        "biomes": sorted(biomes),
-    }
+    return {**_world.meta, "sceneCount": len(scenes), "scenes": scenes}

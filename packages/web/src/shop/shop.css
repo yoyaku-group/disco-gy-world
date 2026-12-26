@@ -1,0 +1,202 @@
+/* Owner: lot 2 (shop). Sleeves, sheet, dock of a record, lists, basket. */
+
+/* The plain sleeve of the map: white paper, a disc, a label in the family's colour. The
+   shop's cover lies over it. */
+.cover {
+  position: relative; display: block; flex: none; aspect-ratio: 1; width: 100%; overflow: hidden;
+  background: radial-gradient(circle closest-side, var(--paper) 0 9%, var(--tint, var(--line)) 10% 50%, var(--ink) 51% 68%, #fff 69%), #fff;
+  box-shadow: 0 1px 3px rgba(21, 32, 30, .28);
+}
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+.sleeve {
+  --sleeve: clamp(180px, calc(100dvh - 543px - var(--st) - var(--sb)), min(calc(100vw - 72px), 414px));
+  width: var(--sleeve); max-width: 100%;
+}
+.sleeve .cover { box-shadow: 0 1px 2px rgba(21, 32, 30, .25), 0 8px 14px -6px rgba(21, 32, 30, .35); }
+@media (max-height: 720px) and (orientation: portrait) {
+  .sleeve { --sleeve: clamp(168px, calc(100dvh - 489px - var(--st) - var(--sb)), calc(100vw - 72px)); }
+}
+@media (orientation: landscape) and (min-width: 560px) and (max-width: 999px) and (max-height: 520px) {
+  .sleeve { --sleeve: min(calc(42vw - 40px), calc(100dvh - 140px)); }
+}
+@media (min-width: 1000px) {
+  .sleeve { --sleeve: clamp(200px, calc(100dvh - 500px), 400px); }
+}
+
+/* ---- the sheet of a record */
+.sheet { padding: 0 calc(var(--m) + var(--sr)) 0 calc(var(--m) + var(--sl)); background: var(--paper); }
+.sheet .meta { font-size: var(--t-small); color: var(--soft); margin-top: var(--s2); }
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); padding-top: var(--s3); }
+.sheet-head h2 { flex: 1; min-width: 0; line-height: 1.18; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.sheet-head > button { flex: none; margin: -9px -10px -9px 0; position: relative; z-index: 2; }
+/* The names are 44 px high: they sit close under the title, and the track close under
+   them. What overlaps stays theirs to tap (only the names take a tap, not their row),
+   and the heart stays above them. */
+.by { display: flex; flex-wrap: wrap; column-gap: 18px; margin: -1px 0 -5px; position: relative; z-index: 1; pointer-events: none; }
+.by > * { pointer-events: auto; }
+.sheet .track-line { margin-top: 0; }
+.by button, .by > span { display: inline-flex; align-items: center; min-width: var(--tap); min-height: var(--tap); max-width: 100%; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.by button { text-decoration: underline; text-decoration-color: var(--edge); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.by .by-label { font-size: var(--t-second); color: var(--soft); }
+.sheet .dock { margin: 0 calc(-1 * var(--m)); padding: var(--s2) var(--m) calc(6px + var(--sb)); border-top: 1px solid var(--line); }
+.sheet.tall .dock { position: static; border-bottom: 1px solid var(--line); }
+.sheet h3, .place-list h3 { margin: 22px 0 6px; line-height: 1.3; }
+.sheet .block { color: var(--copy); }
+.sheet .block h3 { color: var(--ink); }
+/* Short screens and a phone held sideways: the title starts higher. */
+@media (max-height: 720px) and (orientation: portrait) {
+  .sheet-head { padding-top: 10px; }
+  .sheet-head h2 { font-size: 1.25rem; }
+}
+.app[data-layout='sideways'] .sheet-head { padding-top: 2px; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s5); margin-top: var(--s3); }
+.links a, .shop-link {
+  display: inline-flex; align-items: center; gap: var(--s1); min-width: var(--tap); min-height: var(--tap);
+  font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
+}
+.icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* ---- price and buttons */
+.price { font-size: var(--t-price); font-weight: 600; line-height: 1.1; letter-spacing: -.02em; }
+/* The whole line opens the delivery prices: a finger needs more than the height of the words. */
+.price-line { display: block; position: relative; min-height: var(--tap); align-content: center; font-size: var(--t-small); color: var(--soft); line-height: 1.3; }
+.price-line a { text-underline-offset: 3px; }
+.price-line a::after { content: ''; position: absolute; inset: 0; }
+.cost { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); }
+.cost .price-line { flex: 1 1 11.5em; }
+.deal { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; min-height: var(--buy); margin-top: var(--s1); }
+.deal .add { min-height: var(--buy); flex: 0 0 auto; padding: 0 var(--s3); white-space: nowrap; }
+.buy { flex-direction: column; gap: 0; line-height: 1.2; padding: 6px 10px; }
+.deal .buy { flex: 1 1 170px; }
+.buy b { font-weight: 700; }
+.buy small { font-size: var(--t-small); font-weight: 500; }
+.buy[aria-disabled='true'] { opacity: 1; background: var(--way-press); cursor: default; }
+.deal-state { align-items: center; justify-content: space-between; }
+.deal-state > div { flex: 1 1 8.2em; min-width: 0; }
+.deal-state b { display: block; font-size: 1.125rem; font-weight: 600; line-height: 1.2; }
+.deal-state small { display: block; font-size: var(--t-small); color: var(--soft); }
+.notice { padding: 10px 12px; font-size: var(--t-second); line-height: 1.35; margin-bottom: 10px; }
+.notice b { font-weight: 700; }
+.notice.warn { background: var(--warn); color: var(--warn-ink); }
+.notice.done { background: var(--done); color: var(--ink); }
+.notice:focus-visible { outline-offset: -2px; }
+.notice .btn { margin-top: 10px; min-height: var(--tap); }
+
+/* ---- lists */
+.sub { color: var(--soft); font-size: var(--t-second); margin-top: 3px; }
+/* The price line is a finger high, its words are not: it takes less room among the lines. */
+.sheet .meta:has(> .price-line) { margin-block: -4px -8px; }
+.after { margin: var(--s3) 0; max-width: 52ch; }
+.seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--edge); background: var(--paper); margin-top: var(--s2); }
+.seg button { min-width: var(--tap); min-height: var(--tap); padding: 0 var(--s3); font-size: var(--t-second); font-weight: 500; white-space: nowrap; text-align: center; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed='true'] { background: var(--ink); color: var(--paper); font-weight: 600; }
+.list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s3); }
+.list-head h3 { margin: var(--s3) 0 var(--s1); }
+.records > li, .lines > li { border-bottom: 1px solid var(--hair); }
+.record-row > button, .line-open {
+  display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: var(--s3); align-items: center;
+  width: 100%; padding: 10px 0; line-height: 1.28; text-align: left;
+}
+.record-words { min-width: 0; display: block; }
+.record-words b, .record-words > span, .record-words > small {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+}
+.record-words b { font-weight: 600; }
+.record-words > small { font-size: var(--t-small); color: var(--soft); }
+.tag { font-style: normal; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tag-state { font-size: var(--t-small); }
+.list-end { height: 1px; }
+.grey-rows li { display: flex; gap: var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--hair); }
+.grey-rows i { width: 72px; height: 72px; flex: none; background: var(--hair); }
+.grey-rows span { flex: 1; padding-top: var(--s2); }
+.grey-rows b { display: block; height: 12px; width: 70%; background: var(--hair); margin-bottom: var(--s3); }
+.grey-rows b + b { width: 42%; }
+.list-failed { margin: var(--s3) 0; }
+.list-failed .btn { margin-top: var(--s2); }
+
+/* ---- a strip of records */
+.strip-block .strip {
+  display: flex; gap: var(--s3); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  margin: 0 calc(-1 * var(--m)); padding: var(--s1) var(--m) var(--s2); scroll-padding: 0 var(--m);
+}
+.strip::-webkit-scrollbar { display: none; }
+.strip > li { flex: none; width: clamp(116px, 7.25rem, 180px); }
+.strip button { display: flex; flex-direction: column; width: 100%; height: 100%; line-height: 1.3; text-align: left; }
+.strip .cover { margin-bottom: 7px; }
+.strip b, .strip small {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+}
+.strip b { font-weight: 600; font-size: var(--t-second); }
+.strip small { font-size: var(--t-small); color: var(--soft); }
+.strip .tag { margin-top: auto; font-size: var(--t-second); }
+.strip-wait { min-height: 210px; }
+.strip-wait i { display: block; aspect-ratio: 1; background: var(--hair); margin-bottom: var(--s2); }
+.strip-wait b { display: block; height: 12px; width: 70%; background: var(--hair); }
+.bin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s3); margin-top: var(--s3); }
+.bin-head h3, .place-list .bin-head h3 { display: flex; align-items: center; gap: 9px; margin: var(--s2) 0; }
+.bin-head .link { font-weight: 600; font-size: var(--t-second); }
+
+/* ---- the basket. Its foot sticks to the bottom of the page, under the site links. */
+.page[data-page='basket'] { display: flex; flex-direction: column; padding-bottom: 0; }
+.page[data-page='basket'] > * { flex: none; }
+.basket { display: contents; }
+.line { display: flex; align-items: center; gap: var(--s1); }
+.line-open { flex: 1; min-width: 0; grid-template-columns: 72px minmax(0, 1fr); }
+.line-x { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); margin-right: -10px; text-align: center; }
+.line-x .icon { width: 20px; height: 20px; }
+.line .tag { display: block; margin-top: var(--s1); }
+.line .snt { color: var(--ink); font-weight: 500; }
+.line-out .cover { opacity: .5; filter: grayscale(1); }
+.line-out b { text-decoration: line-through; color: var(--soft); font-weight: 500; }
+.line .record-words > small.out { color: var(--way-ink); -webkit-line-clamp: none; line-clamp: none; }
+.line.taken { justify-content: space-between; min-height: 64px; padding-left: 86px; }
+.notice.taken { display: flex; align-items: center; justify-content: space-between; }
+.abroad-list { display: none; }
+.basket-foot {
+  order: 1; position: sticky; bottom: 0; margin: auto calc(-1 * var(--m) - var(--sr)) 0 calc(-1 * var(--m) - var(--sl));
+  padding: var(--s3) calc(var(--m) + var(--sr)) var(--s3) calc(var(--m) + var(--sl));
+  background: var(--paper); border-top: 1px solid var(--line);
+}
+.basket-foot.flow { position: static; }
+.basket-foot .wide { width: 100%; }
+.basket-foot .buy { margin-top: var(--s2); }
+.basket-foot .fines { flex: 1 1 11.5em; }
+.basket-foot .abroad-foot { font-size: var(--t-small); color: var(--soft); line-height: 1.3; }
+/* On the narrowest phones "Other countries" takes the whole width, under the total. */
+@media (max-width: 359px) {
+  .basket-foot .fines { display: contents; }
+  .basket-foot .abroad-foot { flex: 1 1 100%; margin-top: -4px; }
+}
+.foot-off b { display: block; }
+.foot-off small { font-size: var(--t-small); color: var(--soft); }
+
+/* Phone held sideways: the total and Buy share a row, "Other countries" goes under the list. */
+@media (orientation: landscape) and (min-width: 560px) and (max-width: 999px) and (max-height: 520px) {
+  .basket-foot { display: flex; align-items: center; gap: var(--s3); padding-block: var(--s2); }
+  .basket-foot .cost { flex: 1; }
+  .basket-foot .buy { flex: 0 1 260px; margin-top: 0; width: auto; }
+  .basket-foot .abroad-foot { display: none; }
+  .abroad-list { display: block; font-size: var(--t-small); margin-top: var(--s2); }
+}
+
+/* Very small window: everything stands in the flow. */
+.app[data-layout='small'] .sheet .dock, .app[data-layout='small'] .basket-foot { position: static; }
+.app[data-layout='small'] .page[data-page='basket'] { display: block; }
+
+/* The count beside "Basket". */
+.count {
+  display: inline-block; min-width: 20px; height: 20px; margin-left: var(--s1); padding: 0 5px; border-radius: 10px;
+  background: var(--ink); color: #fff; font-size: var(--t-small); font-weight: 600; line-height: 20px; text-align: center; vertical-align: middle;
+}
+
+/* Sideways: in a strip the sleeve lies beside its words. */
+@media (orientation: landscape) and (min-width: 560px) and (max-width: 999px) and (max-height: 520px) {
+  .strip-block .strip > li { width: 16rem; }
+  .strip button { display: grid; grid-template-columns: 72px minmax(0, 1fr); column-gap: var(--s3); align-content: start; }
+  .strip .cover { grid-row: span 3; align-self: start; margin-bottom: 0; }
+  .strip .tag { margin-top: 0; }
+  .strip-wait { min-height: 0; }
+  .strip-wait i { width: 72px; }
+}

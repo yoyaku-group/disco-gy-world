@@ -1,0 +1,281 @@
+from,to,year,reason,evidence
+disco,house,1984,Chicago DJs rebuild disco with drum machines,https://en.wikipedia.org/wiki/House_music|https://musicbrainz.org/genre/a2782cb6-1cd0-477c-a61d-b3f8b42dd1b3
+boogie,house,1984,Boogie's heavy synth bass points the way to house,https://en.wikipedia.org/wiki/Boogie_(genre)|https://en.wikipedia.org/wiki/House_music
+chicagohouse,house,1984,Chicago gives house its sound and its name,https://en.wikipedia.org/wiki/Chicago_house|https://en.wikipedia.org/wiki/House_music
+disco,chicagohouse,1984,Chicago DJs re-edit disco on tape for their dancers,https://en.wikipedia.org/wiki/Chicago_house
+italodisco,chicagohouse,1984,Italian records on Chicago's radio mix shows,https://en.wikipedia.org/wiki/Chicago_house|https://en.wikipedia.org/wiki/House_music|https://musicbrainz.org/genre/eb815795-3ac3-4433-b957-b14e7ccf112d
+jazzfunk,deephouse,1985,Jazz-funk chords over a house kick,https://en.wikipedia.org/wiki/Deep_house
+house,deephouse,1985,"Slower, lusher, closer to jazz and soul",https://en.wikipedia.org/wiki/Deep_house|https://musicbrainz.org/genre/7fa479e7-3d35-40d1-96f7-b619a5ca9d9f|https://www.wikidata.org/wiki/Q874038
+disco,garage,1983,"After disco, New York carries on with drum machines",https://daily.redbullmusicacademy.com/2016/05/the-music-got-me-a-brief-history-of-the-birth-of-house-in-new-york-city|https://en.wikipedia.org/wiki/Garage_house|https://musicbrainz.org/genre/092f40b5-9157-41f2-8243-68b704cd0ed1
+soul,garage,1983,Gospel and soul voices lift New York's club sound,https://daily.redbullmusicacademy.com/2016/05/the-music-got-me-a-brief-history-of-the-birth-of-house-in-new-york-city|https://en.wikipedia.org/wiki/Garage_house
+house,hiphouse,1987,Rappers take over the house beat,https://en.wikipedia.org/wiki/Hip_house|https://musicbrainz.org/genre/b99d935b-cc28-404f-a306-50b7d468304f|https://www.wikidata.org/wiki/Q601235
+hiphop,hiphouse,1987,"Rap at house tempo, in Chicago and London",https://en.wikipedia.org/wiki/Hip_house|https://musicbrainz.org/genre/b99d935b-cc28-404f-a306-50b7d468304f|https://www.wikidata.org/wiki/Q601235
+house,latinhouse,1985,House sung in Spanish,https://en.wikipedia.org/wiki/Latin_house|https://musicbrainz.org/genre/14e05f33-e086-4232-8e62-ef4b2ae05c38|https://www.wikidata.org/wiki/Q3056538
+salsa,latinhouse,1985,New York producers raised on salsa make house,https://www.beatportal.com/articles/23399-how-latin-and-afro-sounds-conquered-house-music
+house,tribalhouse,1989,House joined to rhythms from around the world,https://en.wikipedia.org/wiki/Tribal_house|https://musicbrainz.org/genre/57159d7c-faa8-4266-abe1-7504e312fc88|https://www.wikidata.org/wiki/Q202925
+detroittechno,detroithouse,1994,House grows up beside techno in Detroit,https://en.wikipedia.org/wiki/Detroit_techno
+deephouse,detroithouse,1994,Moodymann rebuilds deep house from loops and samples,https://wdet.org/2020/12/14/detroit-deep-house-defined-by-moodymanns-signature-style/|https://www.juno.co.uk/junodaily/2014/04/16/separate-mind-detroit-home-of-house/
+italodisco,italohouse,1988,Italian disco producers turn to house,https://en.wikipedia.org/wiki/Italo_house|https://en.wikipedia.org/wiki/Italo_disco|https://musicbrainz.org/genre/0abc808d-5d95-4839-8d60-f48ca244d68a
+house,italohouse,1988,"House with bright pianos, made in Italy",https://en.wikipedia.org/wiki/Italo_house|https://musicbrainz.org/genre/0abc808d-5d95-4839-8d60-f48ca244d68a|https://www.wikidata.org/wiki/Q2702280
+house,frenchhouse,1994,"American house hooks, filtered in France",https://en.wikipedia.org/wiki/French_house|https://musicbrainz.org/genre/5acda04e-995d-4f79-9a66-5fe6a977ce15|https://www.wikidata.org/wiki/Q1455292
+eurodisco,frenchhouse,1994,French producers update 1970s Euro disco,https://en.wikipedia.org/wiki/French_house|https://en.wikipedia.org/wiki/Eurodisco
+house,progressivehouse,1992,British house turns tuneful and trancey,https://en.wikipedia.org/wiki/Progressive_house|https://musicbrainz.org/genre/70adb285-e1f7-458a-823f-5cbda5e291c4|https://www.wikidata.org/wiki/Q915152
+italohouse,progressivehouse,1992,Italian house feeds a British sound,https://en.wikipedia.org/wiki/Progressive_house
+electroclash,electrohouse,2002,"Electroclash hits point to bigger, buzzing riffs",https://en.wikipedia.org/wiki/Electro_house
+techhouse,electrohouse,2002,Tech house takes in synth-pop melodies and rock riffs,https://en.wikipedia.org/wiki/Electro_house
+deephouse,lofihouse,2015,1990s deep house with a layer of tape dust,https://en.wikipedia.org/wiki/Outsider_house|https://musicbrainz.org/genre/6de95c7c-b404-4e2a-8571-739b9ae0c5ed|https://www.wikidata.org/wiki/Q108555812|https://musicbrainz.org/genre/09a7573a-1bf2-4f8e-aadb-b582780746a0
+vaporwave,lofihouse,2015,Vaporwave's irony and melancholy reach house,https://en.wikipedia.org/wiki/Outsider_house
+house,acidhouse,1986,Chicago discovers the squelch of the TB-303,https://en.wikipedia.org/wiki/Acid_house|https://musicbrainz.org/genre/54c01942-22fd-4184-9877-1db0089b18f1|https://www.wikidata.org/wiki/Q341364
+minimaltechno,minimal,1998,Detroit's bare techno settles in Berlin,https://en.wikipedia.org/wiki/Detroit_techno|https://daily.redbullmusicacademy.com/2018/09/berlin-minimal-techno-oral-history
+dubtechno,minimal,1998,Basic Channel show how little a track needs,https://en.wikipedia.org/wiki/Basic_Channel|https://en.wikipedia.org/wiki/Minimal_techno|https://daily.redbullmusicacademy.com/2018/09/berlin-minimal-techno-oral-history
+minimaltechno,microhouse,1999,Minimal techno picks up a house groove,https://en.wikipedia.org/wiki/Microhouse|https://daily.bandcamp.com/lists/microhouse-guide|https://musicbrainz.org/genre/bbce54eb-a477-4b23-ac81-d3b9aac43756
+glitch,microhouse,1999,Glitch's clicks and pops join a house beat,https://en.wikipedia.org/wiki/Glitch_(music)|https://daily.bandcamp.com/lists/microhouse-guide|https://musicbrainz.org/genre/bbce54eb-a477-4b23-ac81-d3b9aac43756
+house,microhouse,1999,House pared down to tiny sounds,https://www.villagevoice.com/glitchy-glitchy-ya-ya/|https://www.vice.com/en/article/a-bullshitters-guide-to-microhouse|https://musicbrainz.org/genre/bbce54eb-a477-4b23-ac81-d3b9aac43756|https://www.wikidata.org/wiki/Q1931555|https://www.wikidata.org/wiki/Q750811
+minimal,microhouse,1999,Cologne's Kompakt label joins minimal to house,https://en.wikipedia.org/wiki/Kompakt|https://daily.bandcamp.com/lists/microhouse-guide|https://www.wikidata.org/wiki/Q1931555|https://www.wikidata.org/wiki/Q750811
+techhouse,microhouse,1999,Tech house rebuilt from tiny scraps of sound,https://www.vice.com/en/article/a-bullshitters-guide-to-microhouse|https://www.miaminewtimes.com/music/micromanagement-6345562/
+idm,microhouse,1999,IDM's tiny details move to the dance floor,https://daily.bandcamp.com/lists/microhouse-guide|https://musicbrainz.org/genre/bbce54eb-a477-4b23-ac81-d3b9aac43756
+detroittechno,minimaltechno,1991,Detroit techno stripped to the essentials,https://en.wikipedia.org/wiki/Minimal_techno|https://en.wikipedia.org/wiki/Robert_Hood|https://musicbrainz.org/genre/c1313278-b276-4a79-9fc1-770dd62a8b83
+techno,minimaltechno,1991,An answer to ever faster rave techno,https://en.wikipedia.org/wiki/Minimal_techno|https://musicbrainz.org/genre/c1313278-b276-4a79-9fc1-770dd62a8b83|https://www.wikidata.org/wiki/Q1430587
+microhouse,rominimal,2007,Minimal house takes root in Bucharest,https://xlr8r.com/features/romania-exquisitely-elusive/|https://meoko.net/news/how-romania-help-change-the-face-of-house-music|https://musicbrainz.org/genre/d706c066-a33d-49e8-ad7e-d456234854f7|https://www.wikidata.org/wiki/Q122474257
+minimal,rominimal,2007,Ricardo Villalobos backs Bucharest's young minimal DJs,https://meoko.net/news/how-romania-help-change-the-face-of-house-music|https://xlr8r.com/features/a-deep-dive-into-the-present-and-history-of-romanian-house-and-techno/|https://reference-global.com/article/10.2478/medok-2026-0005
+techhouse,rominimal,2007,A Romanian branch of tech house,https://meoko.net/news/how-romania-help-change-the-face-of-house-music|https://musicbrainz.org/genre/d706c066-a33d-49e8-ad7e-d456234854f7|https://www.wikidata.org/wiki/Q122474257
+house,techhouse,1994,House dressed in techno's darker drums,https://en.wikipedia.org/wiki/Tech_house|https://musicbrainz.org/genre/1f9c4b4a-c43d-40bd-b806-357153641fd0|https://www.wikidata.org/wiki/Q598593
+techno,techhouse,1994,Techno slowed down to a house tempo,https://en.wikipedia.org/wiki/Tech_house|https://articles.roland.com/the-tech-house-story/|https://musicbrainz.org/genre/1f9c4b4a-c43d-40bd-b806-357153641fd0|https://www.wikidata.org/wiki/Q598593
+garage,techhouse,1994,"American garage dubs, sped up, meet techno in London",https://articles.roland.com/the-tech-house-story/
+deephouse,techhouse,1994,Deep house swaps its jazz touches for raw machine sounds,https://en.wikipedia.org/wiki/Tech_house|https://www.beatportal.com/articles/60692-beatports-definitive-history-of-tech-house
+detroittechno,techno,1988,A British compilation makes the word techno known,https://en.wikipedia.org/wiki/Techno
+house,techno,1988,House clubs in northern England welcome techno first,https://en.wikipedia.org/wiki/Techno
+electro,techno,1988,British electro fans turn to making techno,https://en.wikipedia.org/wiki/Techno
+electro,detroittechno,1985,Cybotron's electro leads to techno,https://en.wikipedia.org/wiki/Electro_(music)|https://en.wikipedia.org/wiki/Detroit_techno
+synthpop,detroittechno,1985,Detroit hears the future in synth-pop,https://en.wikipedia.org/wiki/Detroit_techno|https://en.wikipedia.org/wiki/Synth-pop
+funk,detroittechno,1985,P-Funk's science fiction inspires Juan Atkins,https://en.wikipedia.org/wiki/Detroit_techno
+chicagohouse,detroittechno,1985,Detroit producers fall for Chicago's clubs,https://en.wikipedia.org/wiki/Detroit_techno|https://en.wikipedia.org/wiki/Chicago_house
+ebm,detroittechno,1985,Belgian machine rhythms reach Detroit,https://en.wikipedia.org/wiki/Techno
+acidhouse,acid,1988,"From Chicago to Europe, the TB-303 joins harder techno",https://en.wikipedia.org/wiki/Acid_techno|https://www.wikidata.org/wiki/Q106528337|https://musicbrainz.org/genre/ba64013e-27bb-4f14-a530-8d25b296e0da
+techno,acid,1988,Techno drums under the acid squelch,https://en.wikipedia.org/wiki/Acid_techno|https://musicbrainz.org/genre/ba64013e-27bb-4f14-a530-8d25b296e0da|https://www.wikidata.org/wiki/Q341395
+detroittechno,bleeptechno,1988,Detroit records inspire the north of England,https://en.wikipedia.org/wiki/Bleep_techno
+dub,bleeptechno,1988,Reggae sound system bass under tiny bleeps,https://en.wikipedia.org/wiki/Bleep_techno
+newbeat,belgiantechno,1990,New beat speeds up and turns hard,https://en.wikipedia.org/wiki/Belgian_hardcore_techno|https://en.wikipedia.org/wiki/New_beat|https://musicbrainz.org/genre/576ebd6b-d72f-4311-b445-cd30a1b6cb5c
+techno,belgiantechno,1990,Techno's influence grows in Belgium's clubs,https://en.wikipedia.org/wiki/Belgian_hardcore_techno|https://musicbrainz.org/genre/576ebd6b-d72f-4311-b445-cd30a1b6cb5c|https://www.wikidata.org/wiki/Q112663444
+ambienthouse,ambienttechno,1991,Ambient house opens the door to softer techno,https://en.wikipedia.org/wiki/Ambient_techno
+techno,ambienttechno,1991,Techno made for listening at home,https://en.wikipedia.org/wiki/Ambient_techno|https://en.wikipedia.org/wiki/Techno|https://musicbrainz.org/genre/1c6e4eae-915d-4662-a7ff-038920b67d9e
+ambient,ambienttechno,1991,Ambient textures over techno rhythms,https://en.wikipedia.org/wiki/Ambient_techno|https://musicbrainz.org/genre/1c6e4eae-915d-4662-a7ff-038920b67d9e|https://www.wikidata.org/wiki/Q9149801
+dub,dubtechno,1993,Jamaican echo reaches Berlin techno,https://en.wikipedia.org/wiki/Dub_techno|https://en.wikipedia.org/wiki/Basic_Channel|https://musicbrainz.org/genre/16aab171-3dce-454e-bb96-2636f15813fc|https://www.wikidata.org/wiki/Q1262781
+techno,dubtechno,1993,Berlin lets techno's rhythms dissolve into echo,https://en.wikipedia.org/wiki/Dub_techno
+dubtechno,deeptechno,1995,Basic Channel's depth becomes a wider style,https://blacksine.org/guide-to-deep-techno/
+techno,deeptechno,1995,"Techno that counts on texture, not on force",https://blacksine.org/guide-to-deep-techno/|https://musicbrainz.org/genre/6d9ae1bf-be62-4cf4-aa70-f6f831eea80f|https://www.wikidata.org/wiki/Q106521662
+techno,hardtechno,1995,Techno pushed harder and faster,https://www.hardcultr.com/guides/hard-techno-explained/|https://musicbrainz.org/genre/ed2e5e6b-2af6-4c7c-a9fb-e2e886bfda38|https://www.wikidata.org/wiki/Q3084222
+acid,hardtechno,1995,Acid lines ride on the heavier drums,https://www.hardcultr.com/guides/hard-techno-explained/|https://musicbrainz.org/genre/ed2e5e6b-2af6-4c7c-a9fb-e2e886bfda38
+industrial,industrialtechno,1990,Industrial noise joins the techno beat,https://en.wikipedia.org/wiki/Industrial_techno|https://musicbrainz.org/genre/39b5ca66-873c-4a3d-94a3-3d31176b545e
+detroittechno,industrialtechno,1990,Final Cut take Detroit techno into industrial,https://en.wikipedia.org/wiki/Industrial_techno
+progressivehouse,melodictechno,2010,Techno borrows progressive house's emotion,https://en.wikipedia.org/wiki/Melodic_techno
+trance,melodictechno,2010,Trance melodies return at techno's pace,https://en.wikipedia.org/wiki/Melodic_techno|https://musicbrainz.org/genre/7fc914c1-a44e-43fd-ace8-63a2c6550057|https://www.wikidata.org/wiki/Q110185782
+acidhouse,freetekno,1993,Acid house moves to free parties,https://en.wikipedia.org/wiki/Free_tekno
+hardcore,freetekno,1993,Travelling sound systems play it harder,https://en.wikipedia.org/wiki/Free_tekno|https://en.wikipedia.org/wiki/Hardcore_(electronic_dance_music_genre)
+techno,trance,1990,Frankfurt techno turns hypnotic,https://en.wikipedia.org/wiki/Trance_music|https://en.wikipedia.org/wiki/Techno|https://musicbrainz.org/genre/2afc2320-384f-43a4-a71e-1b763c485045
+ebm,trance,1990,Frankfurt's EBM clubs give birth to trance,https://en.wikipedia.org/wiki/Trance_music|https://musicbrainz.org/genre/2afc2320-384f-43a4-a71e-1b763c485045
+acid,trance,1990,The acid squelch finds its way into trance,https://en.wikipedia.org/wiki/Acid_trance|https://en.wikipedia.org/wiki/Acid_house
+trance,goatrance,1992,German trance travels to the beaches of Goa,https://en.wikipedia.org/wiki/Goa_trance|https://en.wikipedia.org/wiki/Trance_music|https://musicbrainz.org/genre/ade8f293-c049-438a-a5f0-b51e6776d9c5
+goatrance,psychedelictrance,1997,Goa's sound leaves the beach and spreads worldwide,https://en.wikipedia.org/wiki/Goa_trance|https://en.wikipedia.org/wiki/Psychedelic_trance|https://musicbrainz.org/genre/b3cccf71-e843-4546-87fa-728055ba3147
+trance,psychedelictrance,1997,"Trance with squelchy, twisting sounds",https://en.wikipedia.org/wiki/Goa_trance|https://musicbrainz.org/genre/b3cccf71-e843-4546-87fa-728055ba3147|https://www.wikidata.org/wiki/Q622871
+trance,progressivetrance,1995,"Smoother trance with longer breakdowns, for British clubs",https://en.wikipedia.org/wiki/Trance_music|https://www.theransomnote.com/commentary/featured-commentary/mass-appeal-how-trance-took-over-britain|https://musicbrainz.org/genre/6bd228be-3374-4c4e-bc0a-46779fafe8f1|https://www.wikidata.org/wiki/Q2260696
+progressivehouse,progressivetrance,1995,Sasha and Digweed blend house and trance,https://en.wikipedia.org/wiki/Trance_music|https://www.theransomnote.com/commentary/featured-commentary/mass-appeal-how-trance-took-over-britain|https://musicbrainz.org/genre/6bd228be-3374-4c4e-bc0a-46779fafe8f1
+trance,hardtrance,1993,Trance gets a heavier kick,https://en.wikipedia.org/wiki/Hard_trance|https://musicbrainz.org/genre/c8acb78a-8337-4eae-9d19-48220dba03ac|https://www.wikidata.org/wiki/Q832665
+trance,vocaltrance,1998,Trance makes room for a singer,https://en.wikipedia.org/wiki/Trance_music|https://musicbrainz.org/genre/f4dec9c1-abe2-4f3f-adee-5aa8f395d5ce|https://www.wikidata.org/wiki/Q1027999
+progressivetrance,vocaltrance,1998,Progressive trance opens up to pop songs,https://en.wikipedia.org/wiki/Trance_music
+trance,neotrance,2004,Trance's slow-building emotion in a minimal frame,https://xlr8r.com/features/border-community-future-frontiers/|https://ra.co/reviews/3193|https://musicbrainz.org/genre/1c0ee5c1-2ee7-4eed-989f-8c0a7b62b7f8|https://www.wikidata.org/wiki/Q2460288
+minimal,neotrance,2004,The minimal scene rediscovers melody,https://en.wikipedia.org/wiki/Kompakt|https://ra.co/reviews/3193|https://www.wikidata.org/wiki/Q2460288
+belgiantechno,hardcore,1991,Belgian rave stabs get faster and harder,https://en.wikipedia.org/wiki/Hardcore_(electronic_dance_music_genre)|https://en.wikipedia.org/wiki/Belgian_hardcore_techno
+hardcore,gabber,1992,Rotterdam makes hardcore its own,https://en.wikipedia.org/wiki/Gabber|https://musicbrainz.org/genre/2f2118d7-315b-4241-bf40-d5d6ca11348d|https://www.wikidata.org/wiki/Q820049
+newbeat,gabber,1992,New beat leaves its mark on Rotterdam,https://en.wikipedia.org/wiki/New_beat|https://musicbrainz.org/genre/2f2118d7-315b-4241-bf40-d5d6ca11348d
+breakbeathardcore,happyhardcore,1993,The side of rave that kept its pianos,https://en.wikipedia.org/wiki/Happy_hardcore|https://en.wikipedia.org/wiki/Breakbeat_hardcore
+hardcore,happyhardcore,1993,Continental hardcore meets the British rave,https://en.wikipedia.org/wiki/Happy_hardcore|https://musicbrainz.org/genre/bd477a3e-9235-4597-9ce5-3caa994baef7|https://www.wikidata.org/wiki/Q339906
+hardtrance,hardstyle,2000,Hard trance lends its reverse bass,https://en.wikipedia.org/wiki/Hardstyle|https://musicbrainz.org/genre/4a74a604-f702-424c-984f-93c5b04360ea
+hardcore,hardstyle,2000,Hardcore's distorted kick at a slower tempo,https://en.wikipedia.org/wiki/Hardstyle|https://musicbrainz.org/genre/4a74a604-f702-424c-984f-93c5b04360ea
+house,ukhardhouse,1993,House turns fast and hard in London,https://en.wikipedia.org/wiki/UK_hard_house|https://musicbrainz.org/genre/9c5052e0-36ff-4b92-9447-58f44ffdf682|https://www.wikidata.org/wiki/Q1585015
+hinrg,ukhardhouse,1993,"Tony De Vit, once a hi-NRG DJ, shapes hard house",https://djmag.com/features/dont-ever-stop-tony-de-vit-trade-and-infinite-energy-hard-house|https://musicbrainz.org/genre/9c5052e0-36ff-4b92-9447-58f44ffdf682
+hiphop,breaks,1988,Hip hop DJs loop the drum break,https://en.wikipedia.org/wiki/Hip-hop|https://en.wikipedia.org/wiki/Breakbeat
+funk,breaks,1988,"Old funk drum breaks, sampled and looped",https://en.wikipedia.org/wiki/Breakbeat|https://en.wikipedia.org/wiki/Funk
+electro,breaks,1988,Electro's syncopated beats pass into breakbeat,https://en.wikipedia.org/wiki/Electro_(music)|https://en.wikipedia.org/wiki/Breakbeat
+breaks,breakbeathardcore,1990,Breakbeats speed up for the rave,https://en.wikipedia.org/wiki/Breakbeat_hardcore|https://musicbrainz.org/genre/1c5db6d3-9ce6-48c0-9bff-e29f7d7cb1af|https://www.wikidata.org/wiki/Q1585075
+acidhouse,breakbeathardcore,1990,Acid house producers add breakbeats,https://en.wikipedia.org/wiki/Breakbeat
+hiphouse,breakbeathardcore,1990,British hip house crews lead the way,https://en.wikipedia.org/wiki/Breakbeat_hardcore|https://en.wikipedia.org/wiki/Hip_house
+breakbeathardcore,jungle,1992,Rave splits and jungle goes its own way,https://en.wikipedia.org/wiki/Jungle_music|https://en.wikipedia.org/wiki/Breakbeat_hardcore
+reggae,jungle,1992,Reggae basslines under racing drums,https://en.wikipedia.org/wiki/Jungle_music|https://en.wikipedia.org/wiki/Breakbeat_hardcore
+dancehall,jungle,1992,Ragga voices ride the breaks,https://en.wikipedia.org/wiki/Jungle_music
+jungle,drumandbass,1994,"Jungle's next chapter, with a new name",https://en.wikipedia.org/wiki/Jungle_music
+techno,drumandbass,1994,Detroit's heavy Reese bass goes under the breaks,https://en.wikipedia.org/wiki/Drum_and_bass
+jungle,atmosphericjungle,1993,Jungle puts mood and melody first,https://en.wikipedia.org/wiki/Jungle_music
+ambient,atmosphericjungle,1993,Ambient pads drift over fast breaks,https://en.wikipedia.org/wiki/Drum_and_bass|https://musicbrainz.org/genre/1e215463-ccf8-413a-b281-bd83ed2246bb
+drumandbass,neurofunk,1997,Drum and bass turns dark and precise,https://en.wikipedia.org/wiki/Neurofunk|https://en.wikipedia.org/wiki/Drum_and_bass|https://musicbrainz.org/genre/9094f251-8379-4ced-9541-a1c91045c327|https://www.wikidata.org/wiki/Q967654
+belgiantechno,neurofunk,1997,"Belgian techno's harshness, by way of techstep",https://en.wikipedia.org/wiki/Techstep
+drumandbass,liquidfunk,1999,Drum and bass grows smooth and melodic,https://en.wikipedia.org/wiki/Drum_and_bass|https://musicbrainz.org/genre/f1eaf2fd-46de-4ee3-81b8-5c064a33ce82|https://www.wikidata.org/wiki/Q2082572
+soul,liquidfunk,1999,Soul and jazz soften the breaks,https://en.wikipedia.org/wiki/Liquid_drum_and_bass
+jungle,breakcore,1996,Jungle's breaks cut up into chaos,https://en.wikipedia.org/wiki/Breakcore|https://musicbrainz.org/genre/8aad8a03-be38-48e4-aa43-5ca0f826c569
+hardcore,breakcore,1996,Hardcore's noise and speed join the breaks,https://en.wikipedia.org/wiki/Breakcore|https://musicbrainz.org/genre/8aad8a03-be38-48e4-aa43-5ca0f826c569|https://www.wikidata.org/wiki/Q903735
+breaks,bigbeat,1995,Breakbeats get loud and heavy,https://en.wikipedia.org/wiki/Big_beat|https://musicbrainz.org/genre/aac07ae0-8acf-4249-b5c0-2762b53947a2|https://www.wikidata.org/wiki/Q858579
+hiphop,bigbeat,1995,Hip hop samples meet rave energy,https://en.wikipedia.org/wiki/Big_beat|https://en.wikipedia.org/wiki/Nu_skool_breaks
+breaks,nuskoolbreaks,1998,Breakbeat swaps samples for new technology,https://en.wikipedia.org/wiki/Nu_skool_breaks|https://musicbrainz.org/genre/5338e516-5d65-48d5-b7ee-5fd82f3387ea|https://www.wikidata.org/wiki/Q1756101
+drumandbass,nuskoolbreaks,1998,Drum and bass sounds at a slower pace,https://en.wikipedia.org/wiki/Nu_skool_breaks|https://en.wikipedia.org/wiki/Drum_and_bass|https://musicbrainz.org/genre/5338e516-5d65-48d5-b7ee-5fd82f3387ea
+garage,ukgarage,1994,New York garage finds a second home in London,https://en.wikipedia.org/wiki/UK_garage|https://en.wikipedia.org/wiki/Garage_house|https://musicbrainz.org/genre/95c57cd7-7fb8-4405-ade1-775c2d27e54e
+jungle,ukgarage,1994,Jungle's energy meets the garage beat,https://en.wikipedia.org/wiki/UK_garage
+garage,speedgarage,1996,London DJs play American garage at a higher speed,https://en.wikipedia.org/wiki/Speed_garage|https://musicbrainz.org/genre/59c7776f-fd87-4cfb-a7a5-9fe66ec02b1b
+ukgarage,2-stepgarage,1997,R&B voices and a shuffled beat,https://en.wikipedia.org/wiki/UK_garage|https://musicbrainz.org/genre/db325bd7-ae64-40bd-966a-a3af3cef8bb9|https://www.wikidata.org/wiki/Q1751409
+speedgarage,2-stepgarage,1997,Two kicks out of four are taken away,https://en.wikipedia.org/wiki/Speed_garage
+2-stepgarage,grime,2002,Darker garage leaves room for the MCs,https://en.wikipedia.org/wiki/Grime_music|https://en.wikipedia.org/wiki/2-step_garage|https://musicbrainz.org/genre/51cfaac4-6696-480b-8f1b-27cfc789109c
+jungle,grime,2002,Jungle feeds a new generation in east London,https://en.wikipedia.org/wiki/Grime_music|https://musicbrainz.org/genre/51cfaac4-6696-480b-8f1b-27cfc789109c|https://www.wikidata.org/wiki/Q1166726
+2-stepgarage,dubstep,2002,2-step sheds its vocals and follows the bass,https://en.wikipedia.org/wiki/2-step_garage|https://en.wikipedia.org/wiki/Dubstep|https://www.wikidata.org/wiki/Q20474
+dub,dubstep,2002,Dub's space and bass return in London,https://en.wikipedia.org/wiki/Dubstep|https://en.wikipedia.org/wiki/Dub_music|https://www.wikidata.org/wiki/Q20474
+ukgarage,ukfunky,2006,Garage producers move to a house tempo,https://en.wikipedia.org/wiki/UK_garage|https://en.wikipedia.org/wiki/UK_funky|https://musicbrainz.org/genre/31ec78f2-15c9-464b-a9e4-19e531028544
+tribalhouse,ukfunky,2006,Tribal house drums reach London,https://en.wikipedia.org/wiki/UK_funky|https://musicbrainz.org/genre/31ec78f2-15c9-464b-a9e4-19e531028544
+brokenbeat,ukfunky,2006,Broken beat's London rhythms join in,https://en.wikipedia.org/wiki/UK_funky
+2-stepgarage,futuregarage,2007,"2-step's swing comes back, softer",https://en.wikipedia.org/wiki/UK_garage|https://en.wikipedia.org/wiki/Future_garage|https://musicbrainz.org/genre/ad6d7f8d-2224-4708-8a00-0fdd838d4676
+dubstep,futuregarage,2007,Dubstep producers look back to garage,https://en.wikipedia.org/wiki/Dubstep|https://en.wikipedia.org/wiki/Future_garage
+dubstep,bassmusic,2007,Dubstep branches out into many beats,https://en.wikipedia.org/wiki/UK_bass|https://en.wikipedia.org/wiki/Dubstep|https://www.wikidata.org/wiki/Q2346991
+ukfunky,bassmusic,2007,UK funky's drums feed the bass scene,https://en.wikipedia.org/wiki/UK_bass
+grime,bassmusic,2007,Grime joins the mix of British bass music,https://en.wikipedia.org/wiki/UK_bass
+r&b,ska,1959,Jamaica answers American R&B,https://en.wikipedia.org/wiki/Ska|https://en.wikipedia.org/wiki/Rhythm_and_blues
+jazz,ska,1959,American jazz mixes with Jamaican mento,https://en.wikipedia.org/wiki/Ska
+ska,rocksteady,1966,Ska slows down and sings of love,https://en.wikipedia.org/wiki/Rocksteady|https://en.wikipedia.org/wiki/Ska|https://en.wikipedia.org/wiki/Reggae|https://www.wikidata.org/wiki/Q573484|https://musicbrainz.org/genre/81638671-c67c-47cf-b21d-e92261068cf6
+soul,rocksteady,1966,American soul wins over Jamaica,https://en.wikipedia.org/wiki/Rocksteady|https://musicbrainz.org/genre/81638671-c67c-47cf-b21d-e92261068cf6
+rocksteady,reggae,1968,An organ shuffle turns rocksteady into reggae,https://en.wikipedia.org/wiki/Reggae|https://en.wikipedia.org/wiki/Rocksteady|https://musicbrainz.org/genre/02b2f720-d06e-42ce-85c2-1ecd4191ffcb
+reggae,dub,1970,"Reggae songs stripped to drums, bass and echo",https://en.wikipedia.org/wiki/Dub_music|https://musicbrainz.org/genre/c72a5d45-75a8-4b35-9f48-67e49eb4b5e5
+reggae,dancehall,1979,Reggae made for the dance hall,https://en.wikipedia.org/wiki/Dancehall|https://musicbrainz.org/genre/6c3503e3-bae3-42de-9e4c-7861f2053fbe|https://www.wikidata.org/wiki/Q474027
+dub,dancehall,1979,Deejays talk over old rhythm tracks,https://en.wikipedia.org/wiki/Dancehall
+experimental,minimalism,1960,Experimental composers discover repetition,https://en.wikipedia.org/wiki/Experimental_music|https://en.wikipedia.org/wiki/Minimal_music
+minimalism,drone,1962,Minimalism holds on to one long tone,https://en.wikipedia.org/wiki/Drone_music|https://www.wikidata.org/wiki/Q650316
+krautrock,berlinschool,1974,The electronic side of krautrock,https://en.wikipedia.org/wiki/Krautrock|https://en.wikipedia.org/wiki/Phaedra_(album)|https://musicbrainz.org/genre/ae93e318-c563-4bb7-9a48-eb2f4e4df96f
+minimalism,berlinschool,1974,Riley and Reich inspire Berlin's electronic players,https://en.wikipedia.org/wiki/Inventions_for_Electric_Guitar|https://en.wikipedia.org/wiki/Tangerine_Dream
+minimalism,newage,1975,"Repeating patterns turn into calm, meditative music",https://en.wikipedia.org/wiki/New-age_music
+berlinschool,newage,1975,Berlin synthesizers reach new age listeners,https://en.wikipedia.org/wiki/New-age_music
+minimalism,ambient,1978,Repetition becomes a quiet background,https://en.wikipedia.org/wiki/Ambient_music
+berlinschool,ambient,1978,Long sequencer pieces prepare the ground for ambient,https://en.wikipedia.org/wiki/Ambient_music
+drone,ambient,1978,Long tones drift into ambient music,https://en.wikipedia.org/wiki/Drone_music|https://en.wikipedia.org/wiki/Ambient_music
+experimental,ambient,1978,Ambient grows out of 1970s experiments,https://en.wikipedia.org/wiki/Ambient_music
+ambient,darkambient,1985,Ambient takes on a darker mood,https://en.wikipedia.org/wiki/Dark_ambient|https://www.wikidata.org/wiki/Q756956
+industrial,darkambient,1985,Industrial artists slow down to a rumble,https://en.wikipedia.org/wiki/Dark_ambient
+ambient,ambienthouse,1989,Ambient sounds settle over a soft house beat,https://en.wikipedia.org/wiki/Ambient_house|https://musicbrainz.org/genre/cc2327cf-88a3-476b-950c-296c382eabd9|https://www.wikidata.org/wiki/Q2465085
+acidhouse,ambienthouse,1989,Acid house calms down for the chill-out room,https://en.wikipedia.org/wiki/Ambient_house
+ambient,downtempo,1989,Ambient picks up a slow beat,https://en.wikipedia.org/wiki/Chill-out_music|https://musicbrainz.org/genre/cc38aba3-48ed-439a-83b9-f81a34a66598
+hiphop,downtempo,1989,"Hip hop beats, slowed for listening",https://en.wikipedia.org/wiki/Downtempo
+balearic,downtempo,1989,Ibiza sunsets call for slower music,https://en.wikipedia.org/wiki/Downtempo|https://en.wikipedia.org/wiki/Balearic_beat
+hiphop,triphop,1991,Bristol slows hip hop down,https://en.wikipedia.org/wiki/Trip_hop|https://en.wikipedia.org/wiki/Downtempo|https://musicbrainz.org/genre/45eb1d9c-588c-4dc8-9394-a14b7c8f02bc|https://www.wikidata.org/wiki/Q205560
+dub,triphop,1991,Dub bass fills Bristol's sound,https://en.wikipedia.org/wiki/Trip_hop|https://en.wikipedia.org/wiki/Dub_music
+downtempo,triphop,1991,Bristol's slow beats find a sound of their own,https://en.wikipedia.org/wiki/Downtempo|https://musicbrainz.org/genre/45eb1d9c-588c-4dc8-9394-a14b7c8f02bc|https://www.wikidata.org/wiki/Q205560
+minimalism,modernclassical,2004,Steve Reich's patterns inspire new composers,https://en.wikipedia.org/wiki/Contemporary_classical_music
+ambient,modernclassical,2004,Strings and piano meet ambient electronics,https://en.wikipedia.org/wiki/Contemporary_classical_music|https://www.classical-music.com/features/articles/what-post-classical-music/
+newwave,balearic,1985,Ibiza DJs play Talking Heads under the open sky,https://testpressing.org/magazine/alfredo-an-interview|https://djhistory.com/read/what-is-balearic/
+reggae,balearic,1985,An Ibiza DJ plays reggae beside rock and soul,https://testpressing.org/magazine/alfredo-an-interview|https://djhistory.com/read/what-is-balearic/
+noise,musiqueconcrete,1948,Pierre Schaeffer composes studies of noises,https://en.wikipedia.org/wiki/Noise_music|https://en.wikipedia.org/wiki/Musique_concr%C3%A8te|https://musicbrainz.org/genre/edc96a6f-e8d0-4006-b065-d0fe188191c9
+musiqueconcrete,experimental,1953,Schaeffer gives the new music a name,https://en.wikipedia.org/wiki/Experimental_music
+musiqueconcrete,electroacoustic,1956,Recorded sound joins electronic sound,https://en.wikipedia.org/wiki/Electroacoustic_music
+musiqueconcrete,fieldrecording,1970,Raw recordings accepted as music,https://en.wikipedia.org/wiki/Field_recording
+noise,fieldrecording,1970,Russolo's idea lives on: everyday noise is music,https://en.wikipedia.org/wiki/Field_recording
+synthpop,chiptune,1980,Yellow Magic Orchestra play with arcade sounds,https://en.wikipedia.org/wiki/Chiptune
+techno,electronica,1992,Electronic music that need not fill a dance floor,https://en.wikipedia.org/wiki/Electronica|https://en.wikipedia.org/wiki/Techno
+ambienttechno,electronica,1992,Ambient techno under a broader name,https://en.wikipedia.org/wiki/Electronica
+ambienttechno,idm,1993,Warp's home-listening techno goes further,https://en.wikipedia.org/wiki/Ambient_techno|https://en.wikipedia.org/wiki/Intelligent_dance_music
+acidhouse,idm,1993,"Acid house sounds, remade for the armchair",https://en.wikipedia.org/wiki/Intelligent_dance_music
+noise,glitch,1994,Noise artists play with damaged CDs,https://en.wikipedia.org/wiki/Glitch_(music)|https://en.wikipedia.org/wiki/Noise_music
+indie,vaporwave,2011,An ironic reply to chillwave,https://en.wikipedia.org/wiki/Vaporwave|https://en.wikipedia.org/wiki/Chillwave
+r&b,vaporwave,2011,1980s R&B slowed down into a daydream,https://en.wikipedia.org/wiki/Vaporwave
+electroacoustic,krautrock,1969,Stockhausen's pupils form a rock band,https://en.wikipedia.org/wiki/Krautrock|https://en.wikipedia.org/wiki/Can_(band)
+minimalism,krautrock,1969,Hypnotic repetition moves into rock,https://en.wikipedia.org/wiki/Krautrock|https://en.wikipedia.org/wiki/Can_(band)
+noise,industrial,1976,Russolo's Art of Noises finds its heirs,https://en.wikipedia.org/wiki/Industrial_music|https://en.wikipedia.org/wiki/Noise_music|https://musicbrainz.org/genre/060beed7-e597-4c42-8e25-5bf8bd5dd3cb
+krautrock,industrial,1976,Faust and Neu! inspire a harsher sound,https://en.wikipedia.org/wiki/Industrial_music|https://musicbrainz.org/genre/060beed7-e597-4c42-8e25-5bf8bd5dd3cb
+experimental,industrial,1976,John Cage's ideas inspire Throbbing Gristle,https://en.wikipedia.org/wiki/Industrial_music|https://www.wikidata.org/wiki/Q487965
+krautrock,newwave,1977,Kraftwerk's ideas travel into new wave,https://en.wikipedia.org/wiki/New_wave_music
+disco,newwave,1977,New wave bands borrow the disco beat,https://en.wikipedia.org/wiki/Disco
+krautrock,postpunk,1978,"After punk, bands look to Can and Neu!",https://en.wikipedia.org/wiki/Post-punk
+dub,postpunk,1978,Post-punk bands borrow dub's echo and space,https://en.wikipedia.org/wiki/Post-punk|https://en.wikipedia.org/wiki/Dub_music
+krautrock,synthpop,1978,Kraftwerk's machines inspire pop,https://en.wikipedia.org/wiki/Synth-pop
+eurodisco,synthpop,1978,I Feel Love shows what a synth can do,https://en.wikipedia.org/wiki/Synth-pop
+newwave,synthpop,1978,New wave bands swap guitars for synths,https://en.wikipedia.org/wiki/Synth-pop
+postpunk,coldwave,1980,French bands give post-punk an icy edge,https://en.wikipedia.org/wiki/Cold_wave_(music)|https://musicbrainz.org/genre/6f411023-a59f-4546-b8a3-ae8127911cec|https://www.wikidata.org/wiki/Q2343562
+newwave,coldwave,1980,New wave takes a colder turn in France,https://en.wikipedia.org/wiki/New_wave_music|https://en.wikipedia.org/wiki/Cold_wave_(music)|https://www.wikidata.org/wiki/Q2343562
+newwave,darkwave,1980,New wave turns to darker moods,https://en.wikipedia.org/wiki/Dark_wave|https://en.wikipedia.org/wiki/New_wave_music|https://musicbrainz.org/genre/c4a72fcd-e291-43c8-a546-9ce1764ff31b
+postpunk,darkwave,1980,"Post-punk goes gothic, with synthesizers",https://en.wikipedia.org/wiki/Post-punk|https://en.wikipedia.org/wiki/Dark_wave|https://www.wikidata.org/wiki/Q3840596
+industrial,ebm,1981,Industrial music finds a dance beat,https://en.wikipedia.org/wiki/Electronic_body_music|https://musicbrainz.org/genre/f3818817-6235-48d5-82f7-b223eb0261d9|https://www.wikidata.org/wiki/Q372103
+synthpop,ebm,1981,Synth-pop hardens for the dance floor,https://en.wikipedia.org/wiki/Electronic_body_music
+ebm,newbeat,1987,Belgian clubs slow EBM down,https://en.wikipedia.org/wiki/New_beat|https://en.wikipedia.org/wiki/Techno|https://musicbrainz.org/genre/637d81ef-90b2-4385-9726-5ecf47daf4e4|https://www.wikidata.org/wiki/Q1890098
+newwave,newbeat,1987,New wave feeds Belgium's slow dance beat,https://en.wikipedia.org/wiki/New_beat
+synthpop,indie,1993,Indie bands pick up synthesizers,https://en.wikipedia.org/wiki/Electronic_music|https://en.wikipedia.org/wiki/Synth-pop
+electronica,indie,1993,Indie rock takes in electronica,https://en.wikipedia.org/wiki/Electronic_music|https://www.wikidata.org/wiki/Q325397
+synthpop,electroclash,1998,1980s synth-pop meets punk and performance,https://en.wikipedia.org/wiki/Electroclash|https://en.wikipedia.org/wiki/Synth-pop
+electro,electroclash,1998,1980s electro returns to the clubs,https://en.wikipedia.org/wiki/Electroclash
+frenchhouse,synthwave,2006,French house acts dream up 1980s film scores,https://en.wikipedia.org/wiki/Synthwave
+berlinschool,synthwave,2006,Tangerine Dream's film music inspires it,https://en.wikipedia.org/wiki/Synthwave
+funk,electro,1982,Funk hands the groove to the machines,https://en.wikipedia.org/wiki/Electro_(music)|https://en.wikipedia.org/wiki/Funk
+boogie,electro,1982,"Less singing than boogie, more machine rhythm",https://en.wikipedia.org/wiki/Electro_(music)|https://en.wikipedia.org/wiki/Boogie_(genre)
+hiphop,electro,1982,The Bronx meets Kraftwerk in Planet Rock,https://en.wikipedia.org/wiki/Electro_(music)
+synthpop,electro,1982,German and Japanese synths reach New York,https://en.wikipedia.org/wiki/Electro_(music)
+chiptune,electro,1982,Arcade game sounds feed early electro,https://en.wikipedia.org/wiki/Electro_(music)
+electro,freestyle,1983,Planet Rock's beat with singing on top,https://en.wikipedia.org/wiki/Freestyle_music|https://musicbrainz.org/genre/c37edb66-6712-46e2-b5fd-c4d386cf844f
+electro,miamibass,1985,Electro's 808 beat travels down to Miami,https://en.wikipedia.org/wiki/Roland_TR-808|https://musicbrainz.org/genre/432290bd-f667-4871-9fdc-127996f3ad93
+hiphop,miamibass,1985,Miami makes its own hip hop,https://en.wikipedia.org/wiki/Miami_bass|https://musicbrainz.org/genre/432290bd-f667-4871-9fdc-127996f3ad93|https://www.wikidata.org/wiki/Q546206
+miamibass,bailefunk,1989,Miami bass records reach Rio de Janeiro,https://en.wikipedia.org/wiki/Funk_carioca|https://musicbrainz.org/genre/dfdf3e46-3b2b-417e-9346-86f9a5bac360|https://musicbrainz.org/genre/62619990-1f83-4043-9cd5-df3e8110f2dc
+freestyle,bailefunk,1989,Rio chops up freestyle melodies,https://en.wikipedia.org/wiki/Funk_carioca
+samba,bailefunk,1989,Rio's samba rhythms meet Miami bass,https://en.wikipedia.org/wiki/Funk_carioca
+house,baltimoreclub,1991,Baltimore cuts house into short loops,https://en.wikipedia.org/wiki/Baltimore_club|https://www.wikidata.org/wiki/Q4852979
+breaks,baltimoreclub,1991,Two classic breaks drive Baltimore club,https://en.wikipedia.org/wiki/Baltimore_club|https://musicbrainz.org/genre/6889a005-a736-4131-b399-510094d86db0|https://www.wikidata.org/wiki/Q4852979
+chicagohouse,ghettohouse,1992,Chicago house stripped to drums and a short chant,https://en.wikipedia.org/wiki/Ghetto_house|https://en.wikipedia.org/wiki/House_music
+ghettohouse,ghettotech,1994,Chicago's raw house goes to Detroit,https://en.wikipedia.org/wiki/Ghettotech|https://musicbrainz.org/genre/511a3aa8-abdb-4e63-b11c-2d50ab19b373|https://www.wikidata.org/wiki/Q1521688
+miamibass,ghettotech,1994,Miami bass meets Detroit techno,https://en.wikipedia.org/wiki/Ghettotech|https://en.wikipedia.org/wiki/Miami_bass|https://musicbrainz.org/genre/511a3aa8-abdb-4e63-b11c-2d50ab19b373
+ghettohouse,footwork,1998,Faster rhythms for faster feet,https://en.wikipedia.org/wiki/Footwork_(genre)|https://en.wikipedia.org/wiki/Ghetto_house|https://musicbrainz.org/genre/405b97cf-e1d9-48aa-97cd-53212730589c|https://musicbrainz.org/genre/36cdb9a1-a19e-4c8f-a887-c451e71cca46|https://www.wikidata.org/wiki/Q24885387
+hiphop,footwork,1998,Hip hop joins Chicago's fastest drums,https://en.wikipedia.org/wiki/Footwork_(genre)|https://musicbrainz.org/genre/405b97cf-e1d9-48aa-97cd-53212730589c
+baltimoreclub,jerseyclub,1999,Newark DJs adapt Baltimore's club sound,https://en.wikipedia.org/wiki/Jersey_club|https://en.wikipedia.org/wiki/Baltimore_club|https://musicbrainz.org/genre/526c7a1e-d9da-4050-a567-be44c3cf1066
+hiphop,jerseyclub,1999,Rap vocals chopped over bouncing kicks,https://en.wikipedia.org/wiki/Jersey_club
+jazz,r&b,1948,Big-city jazz and blues with a harder beat,https://en.wikipedia.org/wiki/Rhythm_and_blues
+afrocuban,r&b,1948,New Orleans takes up Cuban rhythms,https://en.wikipedia.org/wiki/Rhythm_and_blues
+r&b,soul,1959,R&B meets the voices of gospel,https://en.wikipedia.org/wiki/Soul_music|https://musicbrainz.org/genre/1b5e7b16-336b-473e-a364-5120413a9827|https://www.wikidata.org/wiki/Q131272
+soul,funk,1965,James Brown puts the rhythm first,https://en.wikipedia.org/wiki/Funk|https://musicbrainz.org/genre/fe4ba6a1-9873-4fd0-a12b-a70c81818514
+r&b,funk,1965,New Orleans rhythms lead to funk,https://en.wikipedia.org/wiki/Funk|https://en.wikipedia.org/wiki/Rhythm_and_blues|https://www.wikidata.org/wiki/Q164444|https://musicbrainz.org/genre/fe4ba6a1-9873-4fd0-a12b-a70c81818514
+jazz,jazzfusion,1968,Jazz plugs in,https://en.wikipedia.org/wiki/Jazz_fusion|https://en.wikipedia.org/wiki/Jazz|https://musicbrainz.org/genre/2377ff19-83e7-4873-b425-dce6d1ad4ef4|https://www.wikidata.org/wiki/Q105527
+funk,jazzfusion,1968,Jazz players take up the funk beat,https://en.wikipedia.org/wiki/Jazz_fusion
+jazz,jazzfunk,1970,Jazz with a strong back beat,https://en.wikipedia.org/wiki/Jazz_fusion|https://en.wikipedia.org/wiki/Jazz-funk|https://musicbrainz.org/genre/f3c43ae8-839a-4523-b295-cfa4eba6c911|https://www.wikidata.org/wiki/Q38656
+funk,jazzfunk,1970,Herbie Hancock turns to funk,https://en.wikipedia.org/wiki/Funk|https://musicbrainz.org/genre/f3c43ae8-839a-4523-b295-cfa4eba6c911|https://www.wikidata.org/wiki/Q38656
+funk,hiphop,1973,The Bronx loops the funk break,https://en.wikipedia.org/wiki/Hip-hop|https://musicbrainz.org/genre/52faa157-6bad-4d86-a0ab-d4dec7d2513c
+disco,hiphop,1973,Hip hop DJs take up the tricks of disco DJs,https://en.wikipedia.org/wiki/Hip-hop|https://en.wikipedia.org/wiki/Disco|https://musicbrainz.org/genre/52faa157-6bad-4d86-a0ab-d4dec7d2513c
+dub,hiphop,1973,Jamaican sound system ideas reach the Bronx,https://en.wikipedia.org/wiki/Hip-hop|https://en.wikipedia.org/wiki/Dub_music|https://en.wikipedia.org/wiki/DJ_Kool_Herc
+jazzfunk,acidjazz,1987,London DJs revive old jazz-funk,https://en.wikipedia.org/wiki/Acid_jazz
+hiphop,acidjazz,1987,Hip hop beats under live jazz and funk,https://en.wikipedia.org/wiki/Acid_jazz|https://musicbrainz.org/genre/7dc2b20f-3953-4874-b9bf-41b8ba06d20c|https://www.wikidata.org/wiki/Q221772
+jazz,nujazz,1995,Jazz improvises with electronics,https://en.wikipedia.org/wiki/Nu_jazz|https://en.wikipedia.org/wiki/Jazz|https://musicbrainz.org/genre/848ecccf-e7fa-4439-a8ab-9dd3c31b4cf6|https://www.wikidata.org/wiki/Q1136331
+acidjazz,nujazz,1995,Acid jazz moves closer to electronics,https://en.wikipedia.org/wiki/Nu_jazz
+hiphop,instrumentalhiphop,1996,"The beat stands alone, without the rapper",https://en.wikipedia.org/wiki/Hip-hop_production|https://musicbrainz.org/genre/24695813-4a26-4872-bc95-b3378e0ae1b4|https://www.wikidata.org/wiki/Q1077172
+triphop,instrumentalhiphop,1996,DJ Shadow builds an album from samples,https://en.wikipedia.org/wiki/Endtroducing.....
+jazzfunk,brokenbeat,1997,1970s jazz-funk with fractured drums,https://en.wikipedia.org/wiki/Broken_beat
+drumandbass,brokenbeat,1997,Drum and bass turns more abstract,https://en.wikipedia.org/wiki/Broken_beat
+hiphop,trap,2000,Southern hip hop builds a new beat,https://en.wikipedia.org/wiki/Trap_music|https://musicbrainz.org/genre/9a339aa8-a0e5-450c-95a7-b11517bb508f|https://www.wikidata.org/wiki/Q2913982
+miamibass,trap,2000,Miami's deep bass spreads across the South,https://en.wikipedia.org/wiki/Miami_bass|https://en.wikipedia.org/wiki/Hip-hop|https://en.wikipedia.org/wiki/Trap_music
+jazz,bossanova,1958,Some of jazz's harmony finds its way into Rio's songs,https://en.wikipedia.org/wiki/Bossa_nova|https://musicbrainz.org/genre/573a284f-2ae3-4636-af36-10fc1078d295|https://www.wikidata.org/wiki/Q486263
+samba,bossanova,1958,João Gilberto puts samba's beat on a quiet guitar,https://en.wikipedia.org/wiki/Bossa_nova|https://musicbrainz.org/genre/573a284f-2ae3-4636-af36-10fc1078d295
+funk,afrobeat,1968,James Brown's funk reaches Lagos,https://en.wikipedia.org/wiki/Funk|https://en.wikipedia.org/wiki/Afrobeat|https://musicbrainz.org/genre/fcc58a18-9326-4c92-8b29-c294d44379c3
+jazz,afrobeat,1968,Fela Kuti's band first plays highlife mixed with jazz,https://en.wikipedia.org/wiki/Afrobeat|https://musicbrainz.org/genre/fcc58a18-9326-4c92-8b29-c294d44379c3
+highlife,afrobeat,1968,Fela Kuti turns West African highlife towards funk,https://en.wikipedia.org/wiki/Afrobeat|https://musicbrainz.org/genre/fcc58a18-9326-4c92-8b29-c294d44379c3
+jazz,salsa,1970,Cuban rhythms meet jazz in New York,https://en.wikipedia.org/wiki/Salsa_music
+afrocuban,salsa,1970,New York's Latin bands build on Cuban son and mambo,https://en.wikipedia.org/wiki/Salsa_music|https://en.wikipedia.org/wiki/Son_cubano|https://musicbrainz.org/genre/717f442d-59d1-4349-a14e-c4874acd3509
+afrobeat,worldbeat,1985,Afrobeat enters Western pop,https://en.wikipedia.org/wiki/Worldbeat
+highlife,worldbeat,1985,Highlife joins rock and pop beyond West Africa,https://en.wikipedia.org/wiki/Worldbeat
+house,kuduro,1996,Luanda's MCs take the microphone over Chicago house,https://afropop.org/articles/stefanie-alisch-the-hip-deep-intervie|https://musicbrainz.org/genre/8134acbd-8822-4042-8e17-276599a3a843
+techno,kuduro,1996,"Techno loops meet batida, zouk and soca in Luanda",https://en.wikipedia.org/wiki/Kuduro|https://xlr8r.com/features/what-is-it-kuduro/|https://musicbrainz.org/genre/8134acbd-8822-4042-8e17-276599a3a843|https://www.wikidata.org/wiki/Q1191544
+house,kwaito,1990,House slows down in South Africa's townships,https://en.wikipedia.org/wiki/Kwaito|https://en.wikipedia.org/wiki/Afro_house|https://musicbrainz.org/genre/8894628d-7f01-4936-913f-949fcf6ae91b|https://www.wikidata.org/wiki/Q956717
+dancehall,reggaeton,1992,Panama and Puerto Rico sing dancehall in Spanish,https://en.wikipedia.org/wiki/Reggaeton|https://musicbrainz.org/genre/bb14fb18-af6b-4547-9130-47fc4b208f48
+hiphop,reggaeton,1992,Puerto Rico adds hip hop,https://en.wikipedia.org/wiki/Reggaeton|https://en.wikipedia.org/wiki/Hip-hop|https://musicbrainz.org/genre/bb14fb18-af6b-4547-9130-47fc4b208f48
+kwaito,afrohouse,1996,South Africa blends kwaito with house,https://en.wikipedia.org/wiki/Afro_house|https://musicbrainz.org/genre/07041357-bba4-415f-8b9b-5423ae05f907
+deephouse,afrohouse,1996,Deep house with South African voices,https://en.wikipedia.org/wiki/Afro_house|https://musicbrainz.org/genre/07041357-bba4-415f-8b9b-5423ae05f907
+kwaito,gqom,2011,Durban strips kwaito to the bone,https://en.wikipedia.org/wiki/Gqom|https://en.wikipedia.org/wiki/Kwaito|https://musicbrainz.org/genre/51183839-ce7a-4d3b-9e04-78bd9de8c8d5
+afrohouse,gqom,2011,Afro house gets raw and minimal,https://en.wikipedia.org/wiki/Gqom
+kwaito,amapiano,2014,Kwaito meets piano melodies and log drums,https://en.wikipedia.org/wiki/Amapiano|https://musicbrainz.org/genre/de3f8f85-1d8a-499f-9a1e-edad65a26dad
+deephouse,amapiano,2014,"Deep house gains wide, percussive basslines",https://en.wikipedia.org/wiki/Amapiano|https://musicbrainz.org/genre/de3f8f85-1d8a-499f-9a1e-edad65a26dad
+soul,disco,1973,Soul turns glossy and leads to disco,https://en.wikipedia.org/wiki/Soul_music|https://en.wikipedia.org/wiki/Philadelphia_soul
+funk,disco,1973,Many early disco performers come from funk,https://en.wikipedia.org/wiki/Funk|https://en.wikipedia.org/wiki/Disco|https://musicbrainz.org/genre/a04d680b-b5c5-4f6a-87a3-f9f1ff98e3ea
+disco,eurodisco,1975,Disco goes electronic in Europe,https://en.wikipedia.org/wiki/Eurodisco|https://musicbrainz.org/genre/b8881630-243e-4c9b-b091-fc79ef3a16d3|https://www.wikidata.org/wiki/Q1374731
+disco,boogie,1979,Disco's heirs turn to synthesizers,https://en.wikipedia.org/wiki/Disco|https://en.wikipedia.org/wiki/Boogie_(genre)|https://musicbrainz.org/genre/10fd28e3-51aa-4110-a3dd-032d8a141f99
+funk,boogie,1979,Funk gets an electronic shine,https://en.wikipedia.org/wiki/Funk|https://en.wikipedia.org/wiki/Boogie_(genre)|https://musicbrainz.org/genre/10fd28e3-51aa-4110-a3dd-032d8a141f99
+disco,hinrg,1980,Disco gets faster and fully electronic,https://en.wikipedia.org/wiki/Hi-NRG
+eurodisco,italodisco,1980,Moroder's sound inspires Italy,https://en.wikipedia.org/wiki/Italo_disco
+synthpop,italodisco,1980,Italian producers fall for synth-pop,https://en.wikipedia.org/wiki/Italo_disco
+hinrg,eurodance,1989,Hi-NRG's energy returns in the charts,https://en.wikipedia.org/wiki/Eurodance
+hiphouse,eurodance,1989,The rap and chorus formula goes pop,https://en.wikipedia.org/wiki/Hip_house
+disco,nudisco,1996,Disco comes back as re-edits,https://en.wikipedia.org/wiki/Nu-disco|https://musicbrainz.org/genre/351424dd-91a3-4cf2-9edb-5df647743ec0|https://www.wikidata.org/wiki/Q4045538
+italodisco,nudisco,1996,Italo disco mixes inspire a revival,https://en.wikipedia.org/wiki/Nu-disco

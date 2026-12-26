@@ -4,7 +4,8 @@ import json
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
-from ..db import db_available, releases_of
+from .. import map_data
+from ..db import db_available, genres_of_release, releases_of
 from ..inputs import Name, Offset
 from ..limits import limited
 
@@ -47,8 +48,7 @@ def artist_releases(
 # being readable and starts being a payload, so the query is bounded.
 #
 # The bound is not cosmetic at corpus scale: `artist LIKE '%a%'` matches 648,042
-# of the 954,703 rows, and the loop below used to issue one taxonomy query per
-# style per row. Unbounded, that single request would have run for minutes and
+# of the 954,703 rows, and each row is read and placed on the map. Unbounded, that single request would have run for minutes and
 # returned tens of megabytes. On the 5,000-row preview the same code was
 # harmless, which is exactly why it survived to be found here.
 TIMELINE_MAX_RELEASES = 500
@@ -66,16 +66,6 @@ def artist_timeline(request: Request, name: Name):
             (value, TIMELINE_MAX_RELEASES),
         ).fetchall()
 
-        # One query for the whole bridge instead of one per style per row. The
-        # table holds a few dozen mappings; the loop below reads it thousands of
-        # times.
-        style_genres: dict[str, list[dict]] = {}
-        for style, gname, gslug in conn.execute(
-            "SELECT tb.discogs_style, g.name, g.slug FROM taxonomy_bridge tb "
-            "JOIN genres g ON tb.genre_id = g.id"
-        ):
-            style_genres.setdefault(style, []).append({"name": gname, "slug": gslug})
-
         timeline = []
         all_genres = set()
 
@@ -87,19 +77,14 @@ def artist_timeline(request: Request, name: Name):
             except (json.JSONDecodeError, TypeError):
                 pass
 
-            # Map styles to genres via taxonomy bridge
-            genres = []
-            for style in styles:
-                for genre_entry in style_genres.get(style, ()):
-                    if genre_entry not in genres:
-                        genres.append(genre_entry)
-                    all_genres.add((genre_entry["name"], genre_entry["slug"]))
+            world = map_data.current()
+            genres = [{"name": world.genres[slug].name, "slug": slug} for slug in genres_of_release(styles)]
+            all_genres.update((genre["name"], genre["slug"]) for genre in genres)
 
             timeline.append({
                 # discogs_id first: `id` is the table's AUTOINCREMENT rowid, which
                 # means nothing outside this database. The old order read `id` ||
-                # `discogs_id`, which is correct for releases_preview.json (where
-                # `id` IS the Discogs id) but backwards for the schema — so the
+                # `discogs_id`, which is backwards for the schema — so the
                 # timeline was emitting rowids. Consumers need the Discogs id to
                 # resolve artwork and to link out.
                 "id": r.get("discogs_id") or r.get("id"),

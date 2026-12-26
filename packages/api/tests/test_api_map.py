@@ -1,4 +1,4 @@
-"""The API started with the three files of the second map, and no world.json."""
+"""The API started with the three files of the map."""
 
 import json
 import os
@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import quote
 
 import pytest
 
@@ -27,12 +28,16 @@ for address in json.loads(sys.argv[1]):
     answers[address] = [r.status_code, body, r.headers.get("location")]
 print(json.dumps(answers))
 """
+# A label of a record of Deep Quay: without a corpus, the release routes answer from
+# the records of the map.
+LABEL = quote(next(r["label"] for r in json.loads((BUILT / "genres.json").read_text(encoding="utf-8"))
+                   ["genres"]["deepquay"]["records"] if "/" not in r["label"]))
 ADDRESSES = [
     "/api/health", "/api/genres", "/api/genres/deepquay", "/api/genres/euro-deepquay",
     "/api/genres/nowhere", "/api/search?q=deep+quay", "/api/search?q=harbor",
     "/api/search/unified?q=deep+quay", "/api/stats", "/api/cities", "/api/cities?genre=deepquay",
     "/api/cities?genre=euro-deepquay", "/api/cities/portamber", "/api/cities/portamber/artists",
-    "/api/cities/portamber/labels", "/api/labels/Tiny%20Label/genres", "/genre/euro-deepquay",
+    "/api/cities/portamber/labels", f"/api/labels/{LABEL}/genres", "/genre/euro-deepquay",
     "/genre/deepquay", "/genres", "/api/crate-neighbors/1",
 ]
 
@@ -54,9 +59,6 @@ def answers(tmp_path_factory):
         shutil.copy(BUILT / name, data)
     # The build writes the shop's styles with the map; the releases are not part of it.
     shutil.copy(BUILT / "style_map.json", root / "packages" / "api" / "shop")
-    (data / "releases_preview.json").write_text(json.dumps([
-        {"id": "7", "title": "Paper", "artist": "Nobody", "label": "Tiny Label",
-         "styles": ["Deep Quay"], "year": 1990}]), encoding="utf-8")
     environment = {
         k: v for k, v in os.environ.items()
         if not k.startswith(("DISCO", "WORLD", "SHOP", "PULSE"))
@@ -115,8 +117,8 @@ def test_cities(answers):
 
 
 def test_releases_are_placed_on_this_map(answers):
-    assert body(answers, "/api/labels/Tiny%20Label/genres")["genres"] == [
-        {"name": "Deep Quay", "slug": "deepquay"}]
+    found = body(answers, f"/api/labels/{LABEL}/genres")["genres"]
+    assert {"name": "Deep Quay", "slug": "deepquay"} in found
 
 
 def test_neighbours_stay_switched_off(answers):

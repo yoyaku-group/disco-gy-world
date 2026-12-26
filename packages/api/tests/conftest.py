@@ -37,9 +37,9 @@ for _name in ("DISCOGS_SIGN_IN", "DISCOWORLD_ORIGIN", "WORLD_DEV", "WORLD_SECRET
 # Corpus
 # ---------------------------------------------------------------------------
 # The full corpus is built offline and is not in the repository. Without it the
-# API serves the browser preview, whose content changes each time it is
-# regenerated. The tests use this small corpus, in the real schema, so they
-# know what the answers must be. test_preview_fallback.py covers the other source.
+# API serves the records of the map, which change with it. The tests use this small
+# corpus, in the real schema, so they know what the answers must be.
+# test_map_fallback.py covers the other source.
 
 _NAMED_RELEASES = [
     # discogs_id, title, artist, label, catno, country, year, styles
@@ -63,8 +63,6 @@ def _build_corpus(path: Path) -> Path:
         [(*row[:-1], json.dumps(row[-1])) for row in _NAMED_RELEASES + _FILLER_RELEASES],
     )
     conn.execute("INSERT INTO release_neighbors VALUES (1, 2, 0.9), (1, 3, 0.4)")
-    conn.execute("INSERT INTO genres (id, name, slug) VALUES (1, 'Deep House', 'deephouse')")
-    conn.execute("INSERT INTO taxonomy_bridge (discogs_style, genre_id) VALUES ('Deep House', 1)")
     conn.commit()
     conn.close()
     return path

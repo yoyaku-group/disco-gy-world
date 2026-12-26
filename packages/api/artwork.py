@@ -1,7 +1,7 @@
 """Release artwork resolution, cached.
 
 The Discogs monthly data dumps carry no image URLs — not in `discoworld.db`, not
-in `releases_preview.json`, not in any dump-derived corpus. Cover art exists only
+in the files of the map, not in any dump-derived corpus. Cover art exists only
 behind the live Discogs API, which is capped at 60 requests/minute
 (25 unauthenticated). A ten-row genre panel would burn a fifth of that budget per
 view, so the cache is not an optimization here: it is what makes the feature

@@ -90,8 +90,9 @@ would show a YOYAKU commerce hint, even after catalogue-number matching.
 
 ## Boundaries that must remain
 
-- Preserve the 166-node Ishkur presentation taxonomy. Use a bridge for joins;
-  do not flatten it into shop genres.
+- The site stands on its own genre map since December 2026
+  (`packages/pipeline/world_map`). The shop's styles lead to it through a table; do not
+  flatten it into shop genres.
 - Keep the player implementations separate by platform. Share audio contracts,
   not player code.
 - Keep private YOYAKU commerce logic out of this AGPL repository. The public

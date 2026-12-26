@@ -1,411 +1,238 @@
+// Owner: lot 1 (shell). Navigation: the view, the open stop, the page over it, and the map.
+//
+// Three layers: the map with its home panel, a stop (an open place) and a page (a
+// full list). Actions only change the state and say in `nav` how the change enters
+// the history; hooks/useUrlState.js writes the address. Nothing else touches history.
 import { create } from 'zustand'
-import { enrichGenresWithAtlasColor } from '../lib/colorPalette'
+import { city as findCity, fetchData, place as findPlace } from '../lib/mapData'
+import { pulse } from '../lib/pulse'
+import usePlayerStore from './usePlayerStore'
 
-// Load favorites from localStorage
-function loadFavorites() {
+/** Names of the pages, and what the back button calls them. */
+export const PAGES = {
+  stock: 'In stock', search: 'Search', basket: 'Basket', place: 'List', places: 'All places',
+  kept: 'Kept', walk: 'Walk', shops: 'Record shops', menu: 'Menu', keys: 'Keyboard',
+}
+const BAR_PAGES = ['stock', 'search', 'basket']
+const TRAIL_KEY = 'world-trail'
+const HEARD_KEY = 'world-heard'
+const TRAIL_LENGTH = 50
+
+function kept(key) {
   try {
-    const raw = localStorage.getItem('discoworld-favorites')
-    return raw ? JSON.parse(raw) : []
-  } catch { return [] }
+    const list = JSON.parse(sessionStorage.getItem(key))
+    return Array.isArray(list) ? list : []
+  } catch {
+    return [] // damaged or no storage counts as empty
+  }
 }
 
-function saveFavorites(favorites) {
-  try { localStorage.setItem('discoworld-favorites', JSON.stringify(favorites)) } catch { /* storage unavailable */ }
+function keep(key, list) {
+  try { sessionStorage.setItem(key, JSON.stringify(list)) } catch { /* for this page only */ }
+  return list
 }
 
-const useStore = create((set, get) => ({
-  // Timeline
-  year: 2026,
-  setYear: (year) => set({ year }),
+/** A name the site gives a view, not one from the data: it has its French. */
+export const isSiteName = (name) => name === 'Map' || name === 'Kept records' || Object.values(PAGES).includes(name)
 
-  // Filters
-  activeGenre: null,
-  setActiveGenre: (genre) => set((s) => genre === s.activeGenre ? {} : {
-    activeGenre: genre,
-    autoPlayed: { list: 0, queue: s.playerQueue, track: s.currentTrack },
-  }),
+/** The title of a full list, its h1. A place, a walk and a list of shops are named by their data. */
+export function titleOfPage({ page, details }) {
+  if (page.name === 'place') return findPlace(page.id)?.name ?? findCity(page.id)?.name ?? PAGES.place
+  if (page.name === 'walk') {
+    if (page.id === 'mine') return 'Your walk'
+    if (page.id === 'path') return 'A shared walk'
+    return details?.walks?.find((w) => w.id === page.id)?.title ?? PAGES.walk
+  }
+  if (page.name === 'shops') {
+    const name = findCity(page.id)?.name
+    return name ? `Record shops near ${name}` : PAGES.shops
+  }
+  if (page.name === 'kept') return 'Kept records'
+  if (page.name === 'menu') return 'DiscoWorld'
+  return PAGES[page.name]
+}
 
-  // Selection
-  selectedRelease: null,
-  setSelectedRelease: (release) => set({ selectedRelease: release }),
-  hoveredRelease: null,
-  setHoveredRelease: (release) => set({ hoveredRelease: release }),
+/** The back button names where it leads. */
+export function nameOf(state) {
+  const { page, stop } = state
+  if (page) return page.name === 'menu' ? PAGES.menu : titleOfPage(state)
+  return stop ? stop.title || 'Record' : 'Map'
+}
 
-  // View mode
-  viewMode: 'genre', // 'genre' | 'earth' | 'planet'
-  setViewMode: (mode) => set({ viewMode: mode }),
+function titleOf({ kind, id }) {
+  if (kind === 'genre') return findPlace(id)?.name ?? id
+  if (kind === 'city') return findCity(id)?.name ?? id
+  return id
+}
 
-  // Genre Planet state
-  activePlanetTerritory: null,
-  setActivePlanetTerritory: (territory) => set({ activePlanetTerritory: territory }),
+/** The tracks of our selection for a place, in the shape of genres.json records. */
+function selectionOf({ kind, id }) {
+  const details = useStore.getState().details
+  if (!details) return []
+  if (kind === 'genre') return details.genres[id]?.records ?? []
+  if (kind === 'city') return (findCity(id)?.genres ?? []).flatMap((slug) => details.genres[slug]?.records ?? [])
+  return []
+}
 
-  // Playback
-  playing: false,
-  currentTrack: null,
-  playerQueue: [],
-  playerIndex: 0,
-  shuffleMode: false,
-  playerCollapsed: false,
-  setPlayerCollapsed: (collapsed) => set({ playerCollapsed: collapsed }),
-  toggleShuffle: () => set(s => ({ shuffleMode: !s.shuffleMode })),
-  setPlaying: (playing) => set({ playing }),
-  setCurrentTrack: (track) => set((s) => {
-    // If track is in current queue, just update index
-    if (track && s.playerQueue.length > 0) {
-      const idx = s.playerQueue.findIndex(
-        t => t.artist === track.artist && t.title === track.title
-      )
-      if (idx >= 0) {
-        return { currentTrack: track, playing: true, playerIndex: idx }
-      }
-    }
-    // Otherwise set single track (clears queue context)
-    return { currentTrack: track, playing: !!track, playerQueue: track ? [track] : [], playerIndex: 0 }
-  }),
-  setPlayerQueue: (queue, startIndex = 0) => set({
-    playerQueue: queue,
-    playerIndex: startIndex,
-    currentTrack: queue[startIndex] || null,
-    playing: queue.length > 0,
-  }),
+function walked(trail, { kind, id }) {
+  const last = trail[trail.length - 1]
+  if ((kind !== 'genre' && kind !== 'city') || (last?.kind === kind && last.id === id)) return trail
+  return keep(TRAIL_KEY, [...trail, { kind, id }].slice(-TRAIL_LENGTH))
+}
 
-  // Records that a genre starts by itself: the classics (list 1) when it opens,
-  // the Discogs list (2) once it has arrived. Each list starts once per opening,
-  // even if the panel is mounted again. `autoPlayed` keeps what was playing at
-  // the opening, or what was started here since: anything else was chosen by the
-  // visitor and is left alone.
-  autoPlayed: { list: 0, queue: null, track: null },
-  autoPlayGenre: (list, queue) => set((s) => {
-    const last = s.autoPlayed
-    if (list <= last.list || s.playerQueue !== last.queue || s.currentTrack !== last.track) return {}
-    return {
-      playerQueue: queue, playerIndex: 0, currentTrack: queue[0], playing: true,
-      autoPlayed: { list, queue, track: queue[0] },
-    }
-  }),
+const rowLength = (stop) => stop.skus.length + (stop.sel ? stop.tracks.length : 0) + 1 // the end card
 
-  playNext: () => set((s) => {
-    if (s.shuffleMode && s.playerQueue.length > 1) {
-      let rand, attempts = 0
-      do { rand = Math.floor(Math.random() * s.playerQueue.length); attempts++ } while (rand === s.playerIndex && attempts < 20)
-      return { playerIndex: rand, currentTrack: s.playerQueue[rand], playing: true }
-    }
-    const next = s.playerIndex + 1
-    if (next >= s.playerQueue.length) {
-      // Loop back to the beginning of the queue
-      return { playerIndex: 0, currentTrack: s.playerQueue[0], playing: true }
-    }
-    return { playerIndex: next, currentTrack: s.playerQueue[next], playing: true }
-  }),
-  playPrev: () => set((s) => {
-    const prev = s.playerIndex - 1
-    if (prev < 0) return {}
-    return { playerIndex: prev, currentTrack: s.playerQueue[prev], playing: true }
-  }),
+const atTop = { y: 0, strips: {}, focus: null }
 
-  // Favorites
-  favorites: loadFavorites(),
-  toggleFavorite: (track) => set((s) => {
-    const exists = s.favorites.some(
-      f => f.artist === track.artist && f.title === track.title
-    )
-    const updated = exists
-      ? s.favorites.filter(f => !(f.artist === track.artist && f.title === track.title))
-      : [...s.favorites, {
-          artist: track.artist || '',
-          title: track.title || '',
-          year: track.year || null,
-          genre: track.genre || null,
-          youtube: track.youtube || null,
-          discogsId: track.discogsId || null,
-          addedAt: new Date().toISOString(),
-        }]
-    saveFavorites(updated)
-    return { favorites: updated }
-  }),
-  isFavorite: (track) => {
-    if (!track) return false
-    return get().favorites.some(
-      f => f.artist === track.artist && f.title === track.title
-    )
-  },
-  exportFavorites: () => {
-    return JSON.stringify(get().favorites, null, 2)
-  },
+const useStore = create((set, get) => {
+  const enter = (mode, state, more) => set({ ...state, nav: { n: get().nav.n + 1, mode, ...more } })
 
-  // Discogs wantlist mirror — { [discogsReleaseId]: true }. Loaded once per
-  // session from /api/wantlist/ids; mutated optimistically by the player heart.
-  wantlistIds: {},
-  wantlistLoaded: false,
-  setWantlistIds: (ids) => set({
-    wantlistIds: Object.fromEntries((ids || []).map(id => [String(id), true])),
-    wantlistLoaded: true,
-  }),
-  markWant: (id, wanted) => set((s) => {
-    const next = { ...s.wantlistIds }
-    if (wanted) next[String(id)] = true
-    else delete next[String(id)]
-    return { wantlistIds: next }
-  }),
-
-  // UI
-  sidebarOpen: false,
-  setSidebarOpen: (open) => set({ sidebarOpen: open }),
-  filterBarOpen: false,
-  setFilterBarOpen: (open) => set({ filterBarOpen: open }),
-
-  // Login modal
-  showYoyakuLogin: false,
-  setShowYoyakuLogin: (v) => set({ showYoyakuLogin: v }),
-
-  // Camera fly-to target (null = orbit freely)
-  cameraTarget: null,
-  setCameraTarget: (target) => set({ cameraTarget: target }),
-
-  // Reset camera to default position
-  resetCamera: () => set({ cameraTarget: { x: 0, y: 0, z: 0, size: 10, _reset: true }, activeGenre: null }),
-
-  // Auto tour
-  autoTour: false,
-  toggleAutoTour: () => set(s => ({ autoTour: !s.autoTour })),
-
-  // Row of buttons at the bottom left (element set by ExploreButton). DriftMode,
-  // which is downloaded later, adds its own button there.
-  buttonRow: null,
-  setButtonRow: (element) => set({ buttonRow: element }),
-
-  // Discogs releases (from preview dataset)
-  discogsReleases: [],
-  setDiscogsReleases: (r) => set({ discogsReleases: r }),
-
-  // Data
-  genres: [],
-  releases: {}, // tracks keyed by genre slug (world.json "tracks"), not a list
-  links: [],
-  setGenres: (genres) => set({ genres: enrichGenresWithAtlasColor(genres) }),
-  setReleases: (releases) => set({ releases }),
-  setLinks: (links) => set({ links }),
-
-  // Earth Globe state
-  selectedCity: null,
-  setSelectedCity: (city) => set({ selectedCity: city }),
-
-  globeCenter: { lat: 30, lng: 0 },
-  setGlobeCenter: (center) => set({ globeCenter: center }),
-
-  heatmapVisible: true,
-  setHeatmapVisible: (v) => set({ heatmapVisible: v }),
-
-  arcsVisible: true,
-  setArcsVisible: (v) => set({ arcsVisible: v }),
-
-  // Globe data (loaded from API or static JSON)
-  citiesData: [],
-  setCitiesData: (data) => set({ citiesData: data }),
-
-  arcsData: [],
-  setArcsData: (data) => set({ arcsData: data }),
-
-  heatmapData: [],
-  setHeatmapData: (data) => set({ heatmapData: data }),
-
-  // Record shops data (loaded from static JSON)
-  shopsData: [],
-  setShopsData: (data) => set({ shopsData: data }),
-
-  // Globe layers (for layer toggle controls)
-  globeLayers: { cities: true, arcs: true, heatmap: true, shops: false },
-  setGlobeLayer: (layer, value) => set(s => ({
-    globeLayers: { ...s.globeLayers, [layer]: value }
-  })),
-
-  // Collection Passport
-  discogsUsername: null,
-  setDiscogsUsername: (u) => set({ discogsUsername: u }),
-  tasteProfile: null,
-  setTasteProfile: (p) => {
-    set({ tasteProfile: p })
-    // Compute collection genre/country mappings when profile changes
-    if (p && p.genres) {
-      const { genres } = useStore.getState()
-      const collectionGenres = {}
-      const nameLookup = {}
-      genres.forEach(g => {
-        nameLookup[g.name.toLowerCase()] = g.slug
-        nameLookup[g.slug.toLowerCase()] = g.slug
-        if (g.aka) {
-          g.aka.split(',').forEach(alias => {
-            nameLookup[alias.trim().toLowerCase()] = g.slug
-          })
-        }
-      })
-      // Map genres from profile to world slugs
-      const genreList = Array.isArray(p.genres) ? p.genres : []
-      genreList.forEach(pg => {
-        const slug = nameLookup[pg.name.toLowerCase()]
-        if (slug) {
-          collectionGenres[slug] = (collectionGenres[slug] || 0) + pg.count
-        }
-      })
-      // Also map styles (more specific Discogs styles) for better coverage
-      const styleList = Array.isArray(p.styles) ? p.styles : []
-      styleList.forEach(ps => {
-        const slug = nameLookup[ps.name.toLowerCase()]
-        if (slug) {
-          collectionGenres[slug] = (collectionGenres[slug] || 0) + ps.count
-        }
-      })
-      const collectionCountries = {}
-      if (p.top_labels) {
-        const labelCountry = {
-          'tresor': 'DE', 'mille plateaux': 'DE', 'chain reaction': 'DE',
-          'basic channel': 'DE', 'warp': 'GB', 'hyperdub': 'GB',
-          'ghostly': 'US', 'kompakt': 'DE', 'ninja tune': 'GB',
-          'ed banger': 'FR', 'raster-noton': 'DE', 'pan': 'DE',
-          'planet mu': 'GB', 'mute': 'GB', 'xl recordings': 'GB',
-          'def jam': 'US', 'stones throw': 'US', 'brainfeeder': 'US',
-          'cocoon': 'DE', 'drumcode': 'SE', 'ostgut ton': 'DE',
-          'r&s': 'BE', 'apollo': 'GB', 'erased tapes': 'GB',
-          'kranky': 'US', 'dial': 'DE', 'hospital': 'GB',
-          'metalheadz': 'GB', 'rush hour': 'NL', 'clone': 'NL',
-          'delsin': 'NL', 'perlon': 'DE', 'mego': 'AT',
-          'editions mego': 'AT', 'type': 'GB', 'touch': 'GB',
-          'deep medi musik': 'GB', 'tempa': 'GB', 'hessle audio': 'GB',
-          'r & s': 'BE', 'sahko': 'FI', 'hardwax': 'DE',
-          'berceuse heroique': 'GB',
-        }
-        p.top_labels.forEach(l => {
-          const country = labelCountry[l.name.toLowerCase()]
-          if (country) {
-            collectionCountries[country] = (collectionCountries[country] || 0) + l.count
-          }
-        })
-      }
-      set({ collectionGenres, collectionCountries, collectionLoaded: true })
-    } else {
-      set({ collectionGenres: {}, collectionCountries: {}, collectionLoaded: false })
-    }
-  },
-  collectionLoaded: false,
-  setCollectionLoaded: (v) => set({ collectionLoaded: v }),
-  passportOpen: false,
-  setPassportOpen: (v) => set({ passportOpen: v }),
-  recommendationsOpen: false,
-  setRecommendationsOpen: (v) => set({ recommendationsOpen: v }),
-
-  // Collection overlay state
-  collectionGenres: {},
-  collectionCountries: {},
-  showCollectionOverlay: false,
-  setShowCollectionOverlay: (v) => set({ showCollectionOverlay: v }),
-
-  // Onboarding progressive disclosure
-  onboardingStep: (() => {
+  const load = (name, key) => async () => {
+    if (get()[key]) return get()[key]
     try {
-      // Dev bypass: skip the welcome/login wall on local access. Covers both
-      // `vite dev` and the docker (prod build) stack served on localhost.
-      const host = typeof window !== 'undefined' ? window.location.hostname : ''
-      const isLocal = import.meta.env.DEV ||
-        /^(localhost|127\.0\.0\.1|0\.0\.0\.0|::1|\[::1\])$/.test(host)
-      if (isLocal) return 'complete'
-      return localStorage.getItem('discoworld-onboarded') ? 'complete' : 'vibe'
-    } catch { return 'vibe' }
-  })(),
-  onboardingInteractions: 0,
-  onboardingStartTime: null,
-  setOnboardingStep: (step) => set({ onboardingStep: step }),
-  advanceOnboarding: () => set((s) => {
-    const interactions = s.onboardingInteractions + 1
-    const elapsed = s.onboardingStartTime ? Date.now() - s.onboardingStartTime : 0
-    const twoMinutes = 2 * 60 * 1000
-
-    // After 5 interactions or 2 minutes: full UI
-    if (interactions >= 5 || elapsed >= twoMinutes) {
-      try { localStorage.setItem('discoworld-onboarded', '1') } catch { /* storage unavailable */ }
-      return { onboardingInteractions: interactions, onboardingStep: 'complete' }
+      const data = await fetchData(name)
+      set({ [key]: data, ...(key === 'map' && { mapError: false }) })
+      return data
+    } catch {
+      if (key === 'map') set({ mapError: true })
+      return null
     }
+  }
 
-    // After 3 genre interactions: show discogs import prompt
-    if (interactions >= 3 && s.onboardingStep === 'tooltip') {
-      return { onboardingInteractions: interactions, onboardingStep: 'discogs' }
-    }
+  return {
+    view: 'genres', // 'genres' | 'earth' (cities) | 'planet'
+    // null | { kind: 'genre'|'city'|'artist'|'label'|'list'|'selection', id, title,
+    //          skus: [] (records of the row), tracks: null|[], sel: false }
+    stop: null,
+    index: 0, // position in the row of the stop
+    sku: null, // reference of the record in front, or asked by the address
+    page: null, // null | { name (see PAGES), id?, q? }
+    from: 'Map', // name of the back button
+    depth: 0, // entries of this visit under the current one
+    year: null,
+    walk: null, // { id, i } while following a walk
+    sound: false, // the opening asked for sound and the records have not arrived yet
+    y: 0, // scroll of the stop or page
+    strips: {}, // sideways scroll of each strip, by genre
+    focus: null, // the control that opened the next step
+    trail: kept(TRAIL_KEY), // [{ kind, id }] places opened in this visit
+    heard: kept(HEARD_KEY), // [{ sku, title, artists, image }] records heard in this visit
+    map: null, // map.json
+    details: null, // genres.json
+    cities: null, // cities.json
+    mapError: false,
+    nav: { n: 0, mode: 'replace' },
+    restored: 0, // counts the states brought back by the history (Back, Forward, reload)
 
-    return { onboardingInteractions: interactions }
-  }),
-  completeOnboarding: () => {
-    try { localStorage.setItem('discoworld-onboarded', '1') } catch { /* storage unavailable */ }
-    set({ onboardingStep: 'complete' })
-  },
-  startOnboardingTimer: () => set({ onboardingStartTime: Date.now() }),
+    loadMap: load('map', 'map'),
+    loadDetails: load('genres', 'details'),
+    loadCities: load('cities', 'cities'),
 
-  // Label Constellation
-  activeLabel: null,
-  setActiveLabel: (label) => set({ activeLabel: label }),
-  labelReleases: [],
-  setLabelReleases: (r) => set({ labelReleases: r }),
+    /**
+     * Open a place or a list. `sound` must be asked inside the tap. `push` forces a
+     * new history entry, or forbids it; by default a place reached from a place
+     * replaces it, and one reached from the map or a page is a new step. A city
+     * shows on the Earth; a genre leaves the Earth for the hills. `index` is the
+     * position in the row that stands in front; without it, the record `sku` when
+     * the stop comes with its row.
+     */
+    open: (asked, { sound = false, sku = null, push, walk = null, index } = {}) => {
+      const state = get()
+      const entry = push ?? (!state.stop || !!state.page)
+      const stop = {
+        sel: false, tracks: null, skus: [], ...asked, title: asked.title ?? titleOf(asked),
+      }
+      if (sound) usePlayerStore.getState().unlock()
+      const view = stop.kind === 'city' ? 'earth'
+        : stop.kind === 'genre' && state.view === 'earth' ? 'genres' : state.view
+      enter(entry ? 'push' : 'replace', {
+        view,
+        stop,
+        page: null,
+        index: index ?? Math.max(stop.skus.indexOf(sku), 0),
+        sku,
+        walk,
+        sound,
+        ...atTop,
+        from: entry ? nameOf(state) : state.from,
+        depth: entry ? state.depth + 1 : state.depth,
+        trail: walked(state.trail, stop),
+      })
+      if (stop.kind === 'genre') pulse('genre_open')
+    },
 
-  // Artist Thread
-  activeArtist: null,
-  setActiveArtist: (artist) => set({ activeArtist: artist }),
-  artistTimeline: [],
-  setArtistTimeline: (t) => set({ artistTimeline: t }),
+    /** The records of the open stop have arrived: they make the row. */
+    setRow: (skus) => {
+      const { stop, sku, index } = get()
+      if (!stop || (stop.skus.length === skus.length && stop.skus.every((s, i) => s === skus[i]))) return
+      const at = skus.indexOf(sku)
+      const next = at >= 0 ? at : Math.min(index, skus.length)
+      enter('replace', { stop: { ...stop, skus }, index: next, sku: skus[next] ?? null })
+    },
 
-  // Dig Paths — curated genre journeys
-  digPathMode: null, // null | 'record' | 'playback'
-  digPathWaypoints: [], // [{ slug, note, timestamp }]
-  digPathTitle: '',
-  digPathDescription: '',
-  digPathPlaying: false,
-  digPathPlaybackIndex: 0,
-  setDigPathMode: (mode) => set({ digPathMode: mode }),
-  addDigPathWaypoint: (waypoint) => set(s => ({
-    digPathWaypoints: [...s.digPathWaypoints, { ...waypoint, timestamp: Date.now() }]
-  })),
-  removeDigPathWaypoint: (index) => set(s => ({
-    digPathWaypoints: s.digPathWaypoints.filter((_, i) => i !== index)
-  })),
-  moveDigPathWaypoint: (from, to) => set(s => {
-    const arr = [...s.digPathWaypoints]
-    const [item] = arr.splice(from, 1)
-    arr.splice(to, 0, item)
-    return { digPathWaypoints: arr }
-  }),
-  updateDigPathNote: (index, note) => set(s => ({
-    digPathWaypoints: s.digPathWaypoints.map((w, i) => i === index ? { ...w, note } : w)
-  })),
-  setDigPathTitle: (title) => set({ digPathTitle: title }),
-  setDigPathDescription: (desc) => set({ digPathDescription: desc }),
-  setDigPathPlaying: (playing) => set({ digPathPlaying: playing }),
-  setDigPathPlaybackIndex: (index) => set({ digPathPlaybackIndex: index }),
-  clearDigPath: () => set({
-    digPathMode: null,
-    digPathWaypoints: [],
-    digPathTitle: '',
-    digPathDescription: '',
-    digPathPlaying: false,
-    digPathPlaybackIndex: 0,
-  }),
-  loadDigPath: (path) => set({
-    digPathWaypoints: path.waypoints.map(w => ({ slug: w.slug, note: w.note || '', timestamp: Date.now() })),
-    digPathTitle: path.title || '',
-    digPathDescription: path.description || '',
-    digPathMode: 'playback',
-    digPathPlaying: false,
-    digPathPlaybackIndex: 0,
-  }),
+    soundDone: () => set({ sound: false }),
 
-  // Globe instance ref (set by EarthGlobe, read by Minimap/search)
-  globeInstance: null,
-  setGlobeInstance: (g) => set({ globeInstance: g }),
+    /** Stand the selection of the place in the row and open its track `i`, in the same tap. */
+    hearSelection: (i = 0) => {
+      const { stop } = get()
+      if (!stop) return
+      const tracks = stop.tracks ?? selectionOf(stop)
+      if (!tracks[i]) return
+      enter('replace', {
+        stop: { ...stop, tracks, sel: true }, index: stop.skus.length + i, sku: null,
+      })
+      usePlayerStore.getState().playVideo(tracks[i])
+    },
 
-  // Fly globe to lat/lng
-  flyToCity: (lat, lng) => {
-    const globe = useStore.getState().globeInstance
-    if (globe) {
-      globe.pointOfView({ lat, lng, altitude: 1.8 }, 1200)
-    }
-    set({ globeCenter: { lat, lng } })
-  },
-}))
+    openPage: (page) => {
+      const state = get()
+      const same = state.page?.name === page.name && state.page?.id === page.id
+      const swap = same || (BAR_PAGES.includes(state.page?.name) && BAR_PAGES.includes(page.name))
+      enter(swap ? 'replace' : 'push', {
+        page,
+        sound: false,
+        ...(!same && atTop),
+        from: swap ? state.from : nameOf(state),
+        depth: swap ? state.depth : state.depth + 1,
+      })
+    },
+
+    /** One step back in the history; to the map when the visit started here. */
+    back: () => (get().depth > 0 ? enter('back') : get().home()),
+
+    home: () => {
+      const steps = get().depth
+      enter('home', {
+        stop: null, page: null, walk: null, sku: null, index: 0, sound: false, depth: 0,
+        from: 'Map', ...atTop,
+      }, { steps })
+    },
+
+    /** Previous or next in the row; the last position is the end card. */
+    step: (d) => {
+      const { stop, index } = get()
+      if (!stop) return
+      const next = Math.min(Math.max(index + d, 0), rowLength(stop) - 1)
+      if (next !== index) enter('replace', { index: next, sku: stop.skus[next] ?? null, sound: false })
+    },
+
+    setView: (view) => enter('replace', { view, stop: null, page: null, walk: null, sku: null, index: 0 }),
+
+    setYear: (year) => enter('replace', { year }),
+
+    /**
+     * What a reload or a Back must bring again: scrolls and focus. Written in the
+     * entry of the history, without counting as a move of the visitor.
+     */
+    remember: ({ y = get().y, strips = get().strips, focus = get().focus }) =>
+      set({ y, strips, focus, nav: { n: get().nav.n, mode: 'keep' } }),
+
+    addHeard: ({ sku, title, artists, image }) => {
+      const { heard } = get()
+      if (heard.some((r) => r.sku === sku)) return
+      set({ heard: keep(HEARD_KEY, [...heard, { sku, title, artists, image }]) })
+    },
+  }
+})
 
 export default useStore

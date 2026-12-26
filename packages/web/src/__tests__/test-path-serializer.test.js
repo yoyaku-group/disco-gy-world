@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { serializePath, deserializePath, pathToUrl, pathFromUrl } from '../lib/pathSerializer'
+import { serializePath, deserializePath } from '../lib/pathSerializer'
 
 describe('pathSerializer — serializePath / deserializePath', () => {
   it('round-trips a simple path', () => {
@@ -81,39 +81,5 @@ describe('pathSerializer — serializePath / deserializePath', () => {
     const binary = Array.from(bytes, b => String.fromCharCode(b)).join('')
     const encoded = btoa(binary)
     expect(deserializePath(encoded)).toBeNull()
-  })
-})
-
-describe('pathSerializer — pathToUrl', () => {
-  it('generates URL with #path= hash', () => {
-    const path = {
-      title: 'Test',
-      description: '',
-      waypoints: [{ slug: 'techno', note: '' }],
-    }
-    const url = pathToUrl(path)
-    expect(url).toContain('#path=')
-  })
-})
-
-describe('pathSerializer — pathFromUrl', () => {
-  it('returns null when no path hash', () => {
-    // jsdom default hash is empty
-    window.location.hash = ''
-    expect(pathFromUrl()).toBeNull()
-  })
-
-  it('parses path from hash', () => {
-    const path = {
-      title: 'Shared',
-      description: 'A shared path',
-      waypoints: [{ slug: 'house', note: 'Go' }],
-    }
-    const encoded = serializePath(path)
-    window.location.hash = `#path=${encoded}`
-    const result = pathFromUrl()
-    expect(result).not.toBeNull()
-    expect(result.title).toBe('Shared')
-    expect(result.waypoints[0].slug).toBe('house')
   })
 })

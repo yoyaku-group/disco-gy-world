@@ -1,237 +1,235 @@
-import { useEffect, useRef } from 'react'
+// Owner: lot 1 (shell). The only writer of the address and of the history.
+//
+// Addresses: view=earth|planet, genre=slug, city=id, record=SKU, year=, lat,lng,zoom
+// (Earth, after the visitor moved it), drift=1, #path=, #preview=KEY, #youtube-choice.
+// Pages add nothing to the address: they live in history.state, which a reload restores.
+import { useEffect } from 'react'
 import useStore from '../stores/useStore'
+import usePlayerStore from '../stores/usePlayerStore'
+import useSceneStore from '../stores/useSceneStore'
+import useShopStore from '../stores/useShopStore'
+import { note } from '../lib/announce'
+import { shopApi } from '../lib/shopApi'
+import { t } from '../lib/words'
 
-/**
- * URL deep linking hook — syncs view state to/from URL search params.
- *
- * Supported params: view, genre, city, drift, lat, lng, zoom, year
- * Does NOT touch the hash (#) — dig paths use #path= via pathSerializer.
- */
+const KEPT = ['view', 'year', 'stop', 'index', 'sku', 'page', 'from', 'depth', 'walk', 'y', 'strips', 'focus']
+const WAIT = 300 // a slider, or typing, must not fill the history of Safari
+const AGAIN = 5000 // while the shop has not been read yet
 
-const VIEW_MAP = { genre: 'genre', earth: 'earth', planet: 'planet' }
-const VIEW_REVERSE = { genre: 'genre', earth: 'earth', planet: 'planet' }
+const snapshot = (state) => Object.fromEntries(KEPT.map((key) => [key, state[key]]))
+const isOurs = (state) => Number.isInteger(state?.depth)
 
-// Debounce timer ref (module-level to survive re-renders)
-let pushTimer = null
+/** The path and query of a state. A SKU may hold spaces and / : # + & : always encoded. */
+export function addressOf(state, { earth = null, auto = false, hash = '', pathname = '/' } = {}) {
+  const { view, stop, index, sku, year } = state
+  const query = []
+  const add = (name, value) => query.push(`${name}=${encodeURIComponent(value)}`)
+  if (view !== 'genres') add('view', view)
+  if (stop?.kind === 'genre') add('genre', stop.id)
+  if (stop?.kind === 'city') add('city', stop.id)
+  const record = stop ? stop.skus[index] ?? (stop.skus.length ? null : sku) : null
+  if (record) add('record', record)
+  if (year) add('year', year)
+  if (view === 'earth' && earth) {
+    add('lat', earth.lat.toFixed(2))
+    add('lng', earth.lng.toFixed(2))
+    add('zoom', earth.zoom.toFixed(2))
+  }
+  if (auto) add('drift', 1)
+  return `${pathname}${query.length ? `?${query.join('&')}` : ''}${hash}`
+}
 
-/**
- * Read URL params on mount and apply to store.
- * Then subscribe to store changes and push to URL (debounced).
- */
-export default function useUrlState() {
-  const initialized = useRef(false)
+/** What an address asks for. Unknown values are ignored. */
+export function readAddress({ search = '', hash = '' } = {}) {
+  const params = new URLSearchParams(search)
+  const number = (name) => (params.has(name) && Number.isFinite(+params.get(name)) ? +params.get(name) : null)
+  const fragment = (name) => (hash.startsWith(`#${name}=`) ? hash.slice(name.length + 2) : null)
+  const [lat, lng, zoom, year] = ['lat', 'lng', 'zoom', 'year'].map(number)
+  const view = params.get('view')
+  return {
+    view: view === 'earth' || view === 'planet' ? view : 'genres',
+    genre: params.get('genre') || null,
+    city: params.get('city') || null,
+    record: params.get('record') || null,
+    year: year === null ? null : Math.round(year),
+    earth: lat !== null && lng !== null ? { lat, lng, zoom: zoom ?? 1 } : null,
+    drift: params.get('drift') === '1',
+    path: fragment('path'),
+    preview: fragment('preview'),
+  }
+}
 
-  // On mount: read URL → store
-  useEffect(() => {
-    if (initialized.current) return
-    initialized.current = true
+const later = (ms) => new Promise((done) => setTimeout(done, ms))
 
-    const params = new URLSearchParams(window.location.search)
-    const state = {}
-
-    const view = params.get('view')
-    if (view && VIEW_MAP[view]) {
-      state.viewMode = VIEW_MAP[view]
-    }
-
-    const genre = params.get('genre')
-    if (genre) {
-      // Defer genre selection until genres are loaded
-      const trySelectGenre = () => {
-        const { genres, setActiveGenre, setCameraTarget } = useStore.getState()
-        if (!genres.length) return false
-        const match = genres.find(
-          g => g.slug === genre || g.name?.toLowerCase() === genre.toLowerCase()
-        )
-        if (match) {
-          setActiveGenre(match)
-          setCameraTarget(match)
-        }
-        return true
-      }
-      if (!trySelectGenre()) {
-        // Genres not loaded yet — retry via subscription.
-        // IMPORTANT: unsubscribe BEFORE calling trySelectGenre, otherwise the
-        // inner set() calls re-fire this subscriber synchronously → infinite
-        // recursion ("Maximum call stack size exceeded").
-        const unsub = useStore.subscribe((s) => {
-          if (s.genres.length) {
-            unsub()
-            trySelectGenre()
-          }
-        })
-      }
-    }
-
-    const city = params.get('city')
-    const viewExplicit = !!params.get('view')
-    if (city) {
-      // Defer city selection until cities are loaded
-      const trySelectCity = () => {
-        const { citiesData, setSelectedCity, flyToCity, setViewMode } = useStore.getState()
-        if (!citiesData.length) return false
-        const match = citiesData.find(
-          c => c.name?.toLowerCase() === city.toLowerCase() || c.slug === city
-        )
-        if (match) {
-          // Only switch to earth if no explicit view param was given
-          if (!viewExplicit) setViewMode('earth')
-          setSelectedCity(match)
-          if (match.lat != null && match.lng != null) {
-            flyToCity(match.lat, match.lng)
-          }
-        }
-        return true
-      }
-      if (!trySelectCity()) {
-        // Unsub BEFORE calling trySelectCity — the inner setSelectedCity / flyToCity
-        // synchronously re-fire this listener otherwise, recursing to stack overflow.
-        const unsub = useStore.subscribe((s) => {
-          if (s.citiesData.length) {
-            unsub()
-            trySelectCity()
-          }
-        })
-      }
-    }
-
-    const drift = params.get('drift')
-    if (drift === '1') {
-      state.autoTour = true
-    }
-
-    const lat = params.get('lat')
-    const lng = params.get('lng')
-    if (lat != null && lng != null) {
-      const latN = parseFloat(lat)
-      const lngN = parseFloat(lng)
-      if (!isNaN(latN) && !isNaN(lngN)) {
-        state.globeCenter = { lat: latN, lng: lngN }
-        // Also fly there once globe is ready
-        const tryFly = () => {
-          const { globeInstance } = useStore.getState()
-          if (!globeInstance) return false
-          const zoom = params.get('zoom')
-          const alt = zoom ? parseFloat(zoom) : 1.8
-          globeInstance.pointOfView({ lat: latN, lng: lngN, altitude: isNaN(alt) ? 1.8 : alt }, 0)
-          return true
-        }
-        if (!tryFly()) {
-          const unsub = useStore.subscribe((s) => {
-            if (s.globeInstance) {
-              unsub()
-              tryFly()
-            }
-          })
-        }
-      }
-    }
-
-    const year = params.get('year')
-    if (year) {
-      const y = parseInt(year, 10)
-      if (!isNaN(y) && y >= 1960 && y <= 2026) {
-        state.year = y
-      }
-    }
-
-    if (Object.keys(state).length) {
-      useStore.setState(state)
-    }
-  }, [])
-
-  // Subscribe to store → push URL (debounced)
-  useEffect(() => {
-    const unsub = useStore.subscribe((state, prev) => {
-      // Only react to relevant changes
-      const changed =
-        state.viewMode !== prev.viewMode ||
-        state.activeGenre !== prev.activeGenre ||
-        state.selectedCity !== prev.selectedCity ||
-        state.autoTour !== prev.autoTour ||
-        state.globeCenter !== prev.globeCenter ||
-        state.year !== prev.year
-
-      if (!changed) return
-
-      if (pushTimer) clearTimeout(pushTimer)
-      pushTimer = setTimeout(() => {
-        const s = useStore.getState()
-        const params = new URLSearchParams()
-
-        if (s.viewMode && s.viewMode !== 'genre') {
-          params.set('view', VIEW_REVERSE[s.viewMode] || s.viewMode)
-        }
-
-        if (s.activeGenre?.slug) {
-          params.set('genre', s.activeGenre.slug)
-        }
-
-        if (s.selectedCity?.name) {
-          params.set('city', s.selectedCity.name.toLowerCase())
-        }
-
-        if (s.autoTour) {
-          params.set('drift', '1')
-        }
-
-        if (s.viewMode === 'earth' && s.globeCenter) {
-          params.set('lat', s.globeCenter.lat.toFixed(1))
-          params.set('lng', s.globeCenter.lng.toFixed(1))
-        }
-
-        if (s.year !== 2026) {
-          params.set('year', String(s.year))
-        }
-
-        const search = params.toString()
-        const newUrl = search
-          ? `${window.location.pathname}?${search}${window.location.hash}`
-          : `${window.location.pathname}${window.location.hash}`
-
-        if (newUrl !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
-          window.history.replaceState(null, '', newUrl)
-        }
-      }, 300)
+/** The map, waited for: one that did not load can be asked again by the visitor. */
+function theMap() {
+  return useStore.getState().loadMap().then((map) => map ?? new Promise((done) => {
+    const unfollow = useStore.subscribe((state) => {
+      if (state.map) { unfollow(); done(state.map) }
     })
-
-    return () => {
-      unsub()
-      if (pushTimer) clearTimeout(pushTimer)
-    }
-  }, [])
+  }))
 }
 
 /**
- * Build a shareable URL from the current store state.
- * @returns {string}
+ * A link to a record alone. The record that left the shop says so; while the shop
+ * has not been read yet, it opens when the catalogue arrives.
  */
-export function buildShareUrl() {
-  const s = useStore.getState()
-  const params = new URLSearchParams()
+async function openRecord(sku, untouched) {
+  let told = false
+  for (;;) {
+    const found = await shopApi.record(sku)
+    if (!untouched()) return
+    if (found.outcome !== 'refused') {
+      const record = found.data?.record
+      const map = await useStore.getState().loadMap()
+      const genre = map?.genres.find((g) => g.slug === record?.genres?.[0])
+      if (!untouched()) return
+      const title = genre?.name ?? record?.styles?.[0] ?? record?.title ?? t('Record')
+      useStore.getState().open({ kind: 'list', id: 'record', title, skus: [sku] }, { push: false, sku })
+      return
+    }
+    const status = await shopApi.status()
+    if (!untouched()) return
+    if (status.outcome === 'answer' && status.data.catalogue?.updated_at) {
+      note(t('That record is no longer in the shop.'))
+      return
+    }
+    if (!told) note(t('The shop is not answering, so no prices right now. The music still plays.'))
+    told = true
+    await later(AGAIN)
+    if (!untouched()) return
+  }
+}
 
-  if (s.viewMode && s.viewMode !== 'genre') {
-    params.set('view', s.viewMode)
+/** Open what the address names, once the data it needs is there. */
+async function openAddress(asked, untouched) {
+  const { loadCities, open } = useStore.getState()
+  if (asked.city) {
+    await Promise.all([theMap(), loadCities()])
+    const wanted = asked.city.toLowerCase()
+    const found = useStore.getState().cities?.cities
+      .find((c) => c.id === asked.city || c.name.toLowerCase() === wanted)
+    if (found) {
+      if (untouched()) open({ kind: 'city', id: found.id }, { push: false, sku: asked.record })
+      return
+    }
+  } else if (asked.genre) {
+    const map = await theMap()
+    const slug = map.moved?.[asked.genre] ?? asked.genre
+    if (map.genres.some((g) => g.slug === slug)) {
+      if (untouched()) open({ kind: 'genre', id: slug }, { push: false, sku: asked.record })
+      return
+    }
   }
-  if (s.activeGenre?.slug) {
-    params.set('genre', s.activeGenre.slug)
+  // An unknown place is ignored; the record named beside it still opens.
+  if (asked.record && untouched()) await openRecord(asked.record, untouched)
+}
+
+const decoded = (text) => {
+  try { return decodeURIComponent(text) } catch { return text }
+}
+
+/** Start following the store; returns the stop function. */
+export function startHistory(win = window) {
+  const { history, location } = win
+  let pending = null // { timer, state }: a replace that waits
+  let goingHome = false
+
+  const address = (state = useStore.getState()) => addressOf(state, {
+    earth: useSceneStore.getState().earth,
+    auto: usePlayerStore.getState().auto,
+    hash: location.hash === '#youtube-choice' ? location.hash : '',
+    pathname: location.pathname,
+  })
+  const drop = () => { clearTimeout(pending?.timer); pending = null }
+  const write = (method, state = useStore.getState()) => {
+    drop()
+    history[method](snapshot(state), '', address(state))
   }
-  if (s.selectedCity?.name) {
-    params.set('city', s.selectedCity.name.toLowerCase())
-  }
-  if (s.autoTour) {
-    params.set('drift', '1')
-  }
-  if (s.viewMode === 'earth' && s.globeCenter) {
-    params.set('lat', s.globeCenter.lat.toFixed(1))
-    params.set('lng', s.globeCenter.lng.toFixed(1))
-  }
-  if (s.year !== 2026) {
-    params.set('year', String(s.year))
+  const soon = () => {
+    clearTimeout(pending?.timer)
+    pending = { timer: setTimeout(() => write('replaceState'), WAIT) }
   }
 
-  const search = params.toString()
-  return search
-    ? `${window.location.origin}${window.location.pathname}?${search}`
-    : `${window.location.origin}${window.location.pathname}`
+  const asked = readAddress(location)
+  if (asked.preview !== null) useShopStore.getState().setPreview(decoded(asked.preview))
+  if (asked.drift) usePlayerStore.getState().setAuto(true)
+  if (asked.earth) useSceneStore.setState({ earth: asked.earth })
+
+  const reloaded = isOurs(history.state)
+  if (reloaded) {
+    useStore.setState({ ...history.state, restored: useStore.getState().restored + 1 })
+  } else {
+    useStore.setState({
+      view: asked.city ? 'earth' : asked.view,
+      year: asked.year,
+      ...(asked.path && { page: { name: 'walk', id: 'path', q: asked.path } }),
+    })
+  }
+  // Written at once: the key of a preview leaves the address before anything else.
+  // An address still to be opened stays as it is and is not yet an entry of ours: a
+  // reload before the data arrives must open it again.
+  let waiting = !reloaded && !!(asked.genre || asked.city || asked.record)
+  if (waiting) {
+    const hash = location.hash === '#youtube-choice' ? location.hash : ''
+    history.replaceState(null, '', `${location.pathname}${location.search}${hash}`)
+  } else {
+    history.replaceState(snapshot(useStore.getState()), '', address())
+  }
+
+  let alive = true
+  if (!reloaded) {
+    const at = useStore.getState().nav.n
+    // The visitor who has already moved keeps where they are.
+    openAddress(asked, () => alive && useStore.getState().nav.n === at)
+      .then(() => {
+        if (!alive || useStore.getState().nav.n !== at) return
+        waiting = false
+        write('replaceState')
+      })
+  }
+
+  const unfollow = [
+    useStore.subscribe((state, before) => {
+      if (state.nav === before.nav) return
+      const { mode, steps } = state.nav
+      if (mode === 'keep' && waiting) return
+      waiting = false
+      // What still waits belongs to the entry that is being left.
+      if (pending && (mode === 'push' || mode === 'back' || mode === 'home')) write('replaceState', before)
+      if (mode === 'back') history.back()
+      else if (mode === 'home' && steps > 0) {
+        goingHome = true
+        history.go(-steps)
+      } else if (mode === 'push') write('pushState')
+      else if (state.year !== before.year) soon()
+      else if (state.page?.name === 'search' && before.page?.name === 'search' && state.page.q !== before.page.q) soon()
+      else write('replaceState')
+    }),
+    usePlayerStore.subscribe((state, before) => { if (state.auto !== before.auto) write('replaceState') }),
+    useSceneStore.subscribe((state, before) => { if (state.earth !== before.earth) write('replaceState') }),
+  ]
+
+  const popped = (event) => {
+    if (goingHome) {
+      goingHome = false
+      write('replaceState') // the entry we landed on becomes the map
+    } else if (isOurs(event.state)) {
+      drop()
+      // no `nav`: already in the history
+      useStore.setState({ ...event.state, sound: false, restored: useStore.getState().restored + 1 })
+    }
+  }
+  win.addEventListener('popstate', popped)
+
+  return () => {
+    alive = false
+    drop()
+    unfollow.forEach((stop) => stop())
+    win.removeEventListener('popstate', popped)
+  }
+}
+
+export function useUrlState() {
+  useEffect(() => startHistory(), [])
 }

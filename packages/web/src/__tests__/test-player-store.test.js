@@ -1,0 +1,311 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('../lib/shopApi', () => ({ shopApi: { record: vi.fn(), tracks: vi.fn(), live: vi.fn() } }))
+
+const record = (sku, more = {}) => ({ id: Number(sku.slice(1)), sku, title: `Title ${sku}`, artists: ['Someone'], ...more })
+const excerpts = (sku, ...names) => names.map((name) => ({ title: name, url: `https://audio.test/${sku}-${name}.mp3`, duration: 60 }))
+const answer = (data) => Promise.resolve({ outcome: 'answer', data })
+const [A, B, C, D] = ['r1', 'r2', 'r3', 'r4'].map((sku) => record(sku))
+const ROW = [A, B, C, D]
+
+let player, engine, shopApi, notes, store, shop
+let played // the addresses asked to play, in order
+let hold // what play() does next: null, or the name of the error it is refused with
+const state = () => player.getState()
+const settle = () => vi.advanceTimersByTimeAsync(0)
+const element = () => engine.audio()
+const emit = (type) => element().dispatchEvent(new Event(type))
+/** The sound really advances. */
+const advance = (seconds = 1) => { element().clock += seconds; emit('timeupdate') }
+const media = window.HTMLMediaElement.prototype
+
+beforeEach(async () => {
+  vi.useFakeTimers()
+  vi.resetModules()
+  localStorage.clear()
+  played = []
+  hold = null
+  // jsdom plays nothing: an element that says what it was told to do.
+  Object.defineProperty(media, 'paused', { configurable: true, get() { return this.stopped ?? true } })
+  Object.defineProperty(media, 'currentTime', { configurable: true, get() { return this.clock ?? 0 }, set(v) { this.clock = v } })
+  vi.spyOn(media, 'play').mockImplementation(function () {
+    if (this.src.startsWith('data:')) return Promise.resolve()
+    if (hold) {
+      const error = Object.assign(new Error(hold), { name: hold })
+      hold = null
+      return Promise.reject(error)
+    }
+    this.stopped = false
+    // A new address starts at zero; the same one goes on where it was.
+    if (this.playing !== this.src) Object.assign(this, { playing: this.src, clock: 0 })
+    played.push(this.src)
+    return Promise.resolve()
+  })
+  vi.spyOn(media, 'pause').mockImplementation(function () { this.stopped = true })
+  vi.spyOn(media, 'load').mockImplementation(function () { Object.assign(this, { stopped: true, clock: 0, playing: null }) })
+  vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(true)
+  vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('no network in this test'))))
+
+  ;({ shopApi } = await import('../lib/shopApi'))
+  shopApi.tracks.mockReset().mockImplementation((sku) => answer({ sku, tracks: excerpts(sku, 'A1', 'B1') }))
+  shopApi.record.mockReset().mockImplementation((sku) => answer({ record: record(sku) }))
+  engine = await import('../player/audio')
+  player = (await import('../stores/usePlayerStore')).default
+  notes = (await import('../lib/announce')).useNote
+  store = (await import('../stores/useStore')).default
+  shop = (await import('../stores/useShopStore')).default
+  shop.setState({ checking: null, notice: null })
+})
+
+afterEach(() => {
+  state().quit()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  delete media.paused
+  delete media.currentTime
+})
+
+async function start(more) {
+  state().play(A, 0, ROW)
+  await settle()
+  more?.()
+}
+
+describe('the button tells the truth', () => {
+  it('says playing only when the time advances', async () => {
+    await start()
+    expect(state().status).toBe('loading')
+    emit('playing')
+    expect(state().status).toBe('loading')
+    advance()
+    expect(state().status).toBe('playing')
+  })
+
+  it('says loading again when the sound waits', async () => {
+    await start(advance)
+    emit('waiting')
+    expect(state().status).toBe('loading')
+  })
+
+  it('says blocked when the browser holds the sound back, and a tap tries again', async () => {
+    hold = 'NotAllowedError'
+    await start()
+    expect(state().status).toBe('blocked')
+    state().toggle()
+    advance()
+    expect(state().status).toBe('playing')
+  })
+
+  it('says paused when a call or another application takes the sound', async () => {
+    await start(advance)
+    element().pause()
+    emit('pause')
+    expect(state().status).toBe('paused')
+    state().toggle()
+    advance()
+    expect(state().status).toBe('playing')
+  })
+})
+
+describe('one sound at a time', () => {
+  it('plays every record in the same element', async () => {
+    await start(advance)
+    const first = element()
+    state().play(C, 0, ROW)
+    await settle()
+    expect(element()).toBe(first)
+    expect(first.src).toBe('https://audio.test/r3-A1.mp3')
+  })
+
+  it('does not start twice the excerpt that already plays', async () => {
+    await start(advance)
+    state().play(A, 0, ROW)
+    await settle()
+    expect(played).toHaveLength(1)
+  })
+
+  it('drops an excerpt that arrives after another record was asked', async () => {
+    let late
+    shopApi.tracks.mockImplementationOnce(() => new Promise((done) => { late = done }))
+    state().play(A, 0, ROW)
+    state().play(B, 0, ROW)
+    await settle()
+    late({ outcome: 'answer', data: { tracks: excerpts('r1', 'A1') } })
+    await settle()
+    expect(state().current.sku).toBe('r2')
+    expect(element().src).toBe('https://audio.test/r2-A1.mp3')
+  })
+
+  it('stops, and keeps nothing to resume, when the player is closed', async () => {
+    await start(advance)
+    state().quit()
+    expect(element().getAttribute('src')).toBeNull()
+    expect(element().paused).toBe(true)
+    expect(state()).toMatchObject({ current: null, record: null, status: 'off' })
+  })
+})
+
+describe('an opening that waits for its list', () => {
+  it('stays silent once the visitor has paused or closed the player', async () => {
+    await start(advance)
+    for (const stop of [() => state().toggle(), () => state().quit()]) {
+      store.setState({ sound: true }) // a place was tapped, its records are not there yet
+      stop()
+      expect(store.getState().sound).toBe(false)
+    }
+  })
+
+  it('still sounds when the excerpt that played ends by itself', async () => {
+    await start(advance)
+    store.setState({ sound: true })
+    emit('ended')
+    await settle()
+    expect(store.getState().sound).toBe(true)
+  })
+})
+
+describe('an excerpt that fails moves on', () => {
+  it('says so and plays the next track', async () => {
+    await start()
+    emit('error')
+    await settle()
+    expect(notes.getState().note.text).toBe('That excerpt did not play. Next one.')
+    expect(state().current).toEqual({ sku: 'r1', k: 1 })
+  })
+
+  it('gives up on one that never starts', async () => {
+    await start()
+    await vi.advanceTimersByTimeAsync(engine.GIVE_UP_AFTER + engine.CHECK_EVERY)
+    expect(state().current).toEqual({ sku: 'r1', k: 1 })
+  })
+
+  it('stops trying after three in a row', async () => {
+    await start()
+    for (let i = 0; i < 5; i += 1) { emit('error'); await settle() }
+    expect(played).toHaveLength(3)
+    expect(state().status).not.toBe('playing')
+  })
+
+  it('does not skip while the device is offline', async () => {
+    await start(advance)
+    vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false)
+    emit('error')
+    await settle()
+    expect(notes.getState().note.text).toBe('You are offline. The map and your basket stay here.')
+    expect(state()).toMatchObject({ current: { sku: 'r1', k: 0 }, status: 'failed' })
+    expect(played).toHaveLength(1)
+  })
+
+  it('never takes a silent shop for a record without excerpt', async () => {
+    shopApi.tracks.mockImplementation(() => Promise.resolve({ outcome: 'silent', reason: 'server' }))
+    await state().prepare('r1')
+    expect(state().tracks.r1.status).toBe('failed')
+    shopApi.tracks.mockImplementation(() => answer({ tracks: excerpts('r1', 'A1') }))
+    await state().prepare('r1')
+    expect(state().tracks.r1.status).toBe('ok')
+  })
+
+  it('knows a record without excerpt', async () => {
+    shopApi.tracks.mockImplementation(() => Promise.resolve({ outcome: 'refused', status: 404 }))
+    await state().prepare('r1')
+    expect(state().tracks.r1.status).toBe('none')
+  })
+})
+
+describe('at the end of an excerpt', () => {
+  const end = async () => { emit('ended'); await settle() }
+
+  it('plays the next track, then stops', async () => {
+    await start(advance)
+    await end()
+    expect(state().current).toEqual({ sku: 'r1', k: 1 })
+    advance()
+    await end()
+    expect(state()).toMatchObject({ current: { sku: 'r1', k: 0 }, status: 'paused' })
+    expect(played).toHaveLength(2)
+  })
+
+  it('goes to the next record with "Walk on by itself"', async () => {
+    state().setAuto(true)
+    await start(advance)
+    await end()
+    advance()
+    await end()
+    expect(state().current).toEqual({ sku: 'r2', k: 0 })
+  })
+
+  it('does not change the record while a purchase is under way', async () => {
+    state().setAuto(true)
+    shop.setState({ checking: 1 })
+    await start(advance)
+    await end()
+    advance()
+    await end()
+    expect(state()).toMatchObject({ current: { sku: 'r1' }, status: 'paused' })
+  })
+})
+
+describe('the heart', () => {
+  const kept = () => JSON.parse(localStorage.getItem('world-kept')).map((k) => k.sku)
+
+  it('keeps on the device and calls nobody', () => {
+    state().keep({ ...A, price: { amount_minor: 1 }, state: 'buy' })
+    expect(kept()).toEqual(['r1'])
+    expect(Object.keys(JSON.parse(localStorage.getItem('world-kept'))[0])).toEqual(['id', 'sku', 'title', 'artists'])
+    expect(notes.getState().note).toMatchObject({ text: 'Kept on this device. Find it in the Menu.', label: 'See kept records' })
+    state().keep(B)
+    expect(notes.getState().note.text).toBe('Kept')
+    state().keep(A)
+    expect(notes.getState().note.text).toBe('Removed')
+    expect(kept()).toEqual(['r2'])
+    expect(fetch).not.toHaveBeenCalled()
+    expect(shopApi.record).not.toHaveBeenCalled()
+  })
+
+  it('loses nothing that another tab kept', () => {
+    localStorage.setItem('world-kept', JSON.stringify([{ id: 9, sku: 'r9' }]))
+    state().keep(A)
+    expect(kept()).toEqual(['r1', 'r9'])
+  })
+
+  it('counts a damaged list as empty', () => {
+    localStorage.setItem('world-kept', '{"sku"')
+    state().keep(A)
+    expect(kept()).toEqual(['r1'])
+  })
+})
+
+describe('a video', () => {
+  const track = { artist: 'Someone', title: 'A song', video: 'abcdefghijk' }
+  const scripts = () => [...document.querySelectorAll('script[src*="youtube"]')]
+
+  it('loads nothing before the yes, and nothing after a no', async () => {
+    state().playVideo(track)
+    expect(state().asking).toEqual({ track })
+    expect(scripts()).toEqual([])
+    state().choose('no')
+    state().playVideo(track)
+    expect(state()).toMatchObject({ video: null, asking: null, youtube: 'no' })
+    expect(scripts()).toEqual([])
+  })
+
+  it('stops the excerpt before it shows', async () => {
+    await start(advance)
+    state().choose('yes')
+    state().playVideo(track)
+    expect(element().paused).toBe(true)
+    expect(state()).toMatchObject({ current: null, video: track, status: 'loading' })
+    scripts().forEach((s) => s.remove())
+  })
+
+  it('is left, and paused, when the visitor moves on', async () => {
+    store.setState({ stop: { kind: 'genre', id: 'x', title: 'X', skus: [], tracks: [track], sel: true }, index: 0, page: null })
+    state().choose('yes')
+    state().playVideo(track)
+    state().videoState('playing')
+    store.setState({ page: { name: 'search' } })
+    expect(state()).toMatchObject({ video: null, status: 'off' })
+    scripts().forEach((s) => s.remove())
+  })
+})

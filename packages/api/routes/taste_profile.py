@@ -10,8 +10,8 @@ from collections import Counter, defaultdict
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from .. import library
-from ..db import get_db, select_in
+from .. import library, map_data
+from ..db import genres_of_release, get_db, select_in
 from ..limits import count
 from ..sessions import OPEN_AND_PRIVATE, Visitor, signed_in
 
@@ -65,7 +65,7 @@ def taste_profile(visitor: Visitor = Depends(signed_in)):
     """Analyze the visitor's collection and return a full taste profile.
 
     Returns:
-    - genres: genre, count, share (via taxonomy_bridge mapping)
+    - genres: genre, count, share (genres of the map)
     - styles: top Discogs styles weighted by rating
     - diversity_score: 0-10 Shannon entropy across genres
     - rarity_score: % of collection from labels with < 100 releases in DB
@@ -104,29 +104,13 @@ def taste_profile(visitor: Visitor = Depends(signed_in)):
                     "message": "No releases matched our database (vinyl electronic only).",
                 }
 
-            # Load taxonomy bridge: Discogs style -> genre(s)
-            bridge_rows = conn.execute(
-                """SELECT tb.discogs_style, g.name as genre_name, tb.confidence
-                   FROM taxonomy_bridge tb
-                   JOIN genres g ON g.id = tb.genre_id"""
-            ).fetchall()
-            style_to_genres: dict[str, list[tuple[str, float]]] = defaultdict(list)
-            for row in bridge_rows:
-                style_to_genres[row["discogs_style"]].append(
-                    (row["genre_name"], row["confidence"])
-                )
-
-            # Load genre links for gap analysis
-            link_rows = conn.execute(
-                """SELECT gs.name as source_name, gt.name as target_name
-                   FROM genre_links gl
-                   JOIN genres gs ON gs.id = gl.source_id
-                   JOIN genres gt ON gt.id = gl.target_id"""
-            ).fetchall()
+            # Neighbouring genres, for the gap analysis
+            world = map_data.current()
             genre_neighbors: dict[str, list[str]] = defaultdict(list)
-            for row in link_rows:
-                genre_neighbors[row["source_name"]].append(row["target_name"])
-                genre_neighbors[row["target_name"]].append(row["source_name"])
+            for start, end in world.links:
+                source, target = world.genres[start].name, world.genres[end].name
+                genre_neighbors[source].append(target)
+                genre_neighbors[target].append(source)
 
             # Aggregate stats
             genre_counts: Counter = Counter()
@@ -147,13 +131,9 @@ def taste_profile(visitor: Visitor = Depends(signed_in)):
                 for style in styles:
                     style_counts[style] += rating
 
-                    # Map to genre via taxonomy bridge
-                    if style in style_to_genres:
-                        for genre_name, confidence in style_to_genres[style]:
-                            genre_counts[genre_name] += rating * confidence
-                    else:
-                        # Fallback: use style as-is
-                        genre_counts[style] += rating
+                    # The genres of the map for this style, else the style itself
+                    for name in [world.genres[slug].name for slug in genres_of_release([style])] or [style]:
+                        genre_counts[name] += rating
 
                 # Timeline
                 decade = _decade_bucket(year)
