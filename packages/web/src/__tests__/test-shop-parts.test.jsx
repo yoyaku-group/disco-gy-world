@@ -188,9 +188,9 @@ describe('lists', () => {
   it('says the time on the day of sending, then the date', () => {
     const at = new Date(2026, 11, 24, 14, 5).toISOString()
     vi.useFakeTimers({ now: new Date(2026, 11, 24, 23, 0) })
-    expect(render(<Sent at={at} />).container.textContent).toBe('Sent to yoyaku.io at 14:05.')
+    expect(render(<Sent at={at} />).container.textContent).toBe('You left for yoyaku.io at 14:05.')
     vi.setSystemTime(new Date(2026, 11, 25, 0, 1))
-    expect(render(<Sent at={at} />).container.textContent).toBe('Sent to yoyaku.io on 24 December.')
+    expect(render(<Sent at={at} />).container.textContent).toBe('You left for yoyaku.io on 24 December.')
     vi.useRealTimers()
   })
 })

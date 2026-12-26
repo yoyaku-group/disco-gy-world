@@ -135,7 +135,7 @@ function SentNotice({ sent, all }) {
   if (all) {
     return (
       <div className="notice done">
-        <p><Say as="b" english="Already sent to yoyaku.io." /> <Say english="Ordered there? Then empty this basket." /></p>
+        <p><Say as="b" english="You already left for yoyaku.io with this basket." /> <Say english="Ordered there? Then empty this basket." /></p>
         <button type="button" className="btn btn-outline" onClick={() => useShopStore.getState().empty()}>
           <Say english="Empty this basket" />
         </button>
@@ -145,7 +145,7 @@ function SentNotice({ sent, all }) {
   return (
     <div className="notice done">
       <p>
-        <Say as="b" english={one ? '1 record already sent to yoyaku.io.' : '{n} records already sent to yoyaku.io.'} values={{ n: count(sent) }} />{' '}
+        <Say as="b" english={one ? 'You left for yoyaku.io with 1 record.' : 'You left for yoyaku.io with {n} records.'} values={{ n: count(sent) }} />{' '}
         <Say english={one ? 'Ordered there? Take it out first.' : 'Ordered there? Take them out first.'} />
       </p>
       <button type="button" className="btn btn-outline" onClick={() => useShopStore.getState().takeOutSent()}>

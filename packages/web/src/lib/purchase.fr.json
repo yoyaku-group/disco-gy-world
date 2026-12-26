@@ -23,7 +23,7 @@
    }
   },
   "format": [
-   "The English sentence is the key: t(\"Undo\"), t(\"Sent to yoyaku.io at {time}.\", { time }). Without French for it, the English is shown. The ids pages.* and shop.* belong to the plain pages and to the shop: t() leaves them out.",
+   "The English sentence is the key: t(\"Undo\"), t(\"You left for yoyaku.io at {time}.\", { time }). Without French for it, the English is shown. The ids pages.* and shop.* belong to the plain pages and to the shop: t() leaves them out.",
    "Words in {braces} and %s are filled in by the code. Both languages hold the same ones.",
    "[Words in brackets] are links. `links` gives their addresses in the same order. Without brackets, the link goes on the sentence or right beside it.",
    "Prices in French: 12,90\u00a0€, written by Intl.NumberFormat(\"fr-FR\", { style: \"currency\", currency: \"EUR\" }). Above 999, prices and counts get the character U+202F, which Space Grotesk does not have: replace it with U+00A0.",
@@ -319,8 +319,8 @@
    "source": [
     "design"
    ],
-   "en": "Sent to yoyaku.io at {time}.",
-   "fr": "Envoyé vers yoyaku.io à {time}.",
+   "en": "You left for yoyaku.io at {time}.",
+   "fr": "Vous avez quitté ce site pour yoyaku.io à {time}.",
    "note": "The same day. Also on a line of the basket."
   },
   {
@@ -331,8 +331,8 @@
     "design"
    ],
    "note": "From the next day on. {date} is 25 December, 25 décembre.",
-   "en": "Sent to yoyaku.io on {date}.",
-   "fr": "Envoyé vers yoyaku.io le {date}."
+   "en": "You left for yoyaku.io on {date}.",
+   "fr": "Vous avez quitté ce site pour yoyaku.io le {date}."
   },
   {
    "id": "buy.gone.title",
@@ -1574,8 +1574,8 @@
    "source": [
     "design"
    ],
-   "en": "1 record already sent to yoyaku.io.",
-   "fr": "1 disque déjà envoyé vers yoyaku.io."
+   "en": "You left for yoyaku.io with 1 record.",
+   "fr": "Vous avez quitté ce site pour yoyaku.io avec 1 disque."
   },
   {
    "id": "basket.sent.ask.one",
@@ -1604,8 +1604,8 @@
    "source": [
     "design"
    ],
-   "en": "{n} records already sent to yoyaku.io.",
-   "fr": "{n} disques déjà envoyés vers yoyaku.io."
+   "en": "You left for yoyaku.io with {n} records.",
+   "fr": "Vous avez quitté ce site pour yoyaku.io avec {n} disques."
   },
   {
    "id": "basket.sent.ask.many",
@@ -1634,8 +1634,8 @@
    "source": [
     "design"
    ],
-   "en": "Already sent to yoyaku.io.",
-   "fr": "Déjà envoyé vers yoyaku.io."
+   "en": "You already left for yoyaku.io with this basket.",
+   "fr": "Vous avez déjà quitté ce site pour yoyaku.io avec ce panier."
   },
   {
    "id": "basket.out",
