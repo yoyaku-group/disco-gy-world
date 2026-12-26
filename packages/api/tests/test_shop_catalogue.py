@@ -33,7 +33,10 @@ def fake(server):
 @pytest.fixture
 def settings(server, tmp_path):
     def make(**changes):
-        values = {"enabled": True, "base_url": server.url, "snapshot": tmp_path / "shop.json"}
+        values = {
+            "enabled": True, "base_url": server.url, "snapshot": tmp_path / "shop.json",
+            "tracks_ahead": 0,  # only the readings
+        }
         return ShopSettings(**{**values, **changes})
     return make
 
@@ -360,6 +363,49 @@ class TestSnapshot:
             assert shop.catalogue.shop_mode == "off" == shop.catalogue.last_mode
 
         with_shop(settings(), after)
+
+    def test_records_without_an_excerpt_are_known_after_a_restart(self, fake, settings):
+        def silent(shop):
+            return [r["sku"] for r in shop.show(shop.catalogue.current.records)
+                    if not r["has_audio"] and int(r["id"]) % 4 != 0]
+
+        async def ask(shop):
+            await shop.catalogue.refresh()
+            assert silent(shop) == []
+            await shop.tracks.of("9/Z", "visitor")
+            await shop.catalogue.refresh()
+
+        with_shop(settings(), ask)
+
+        async def after(shop):
+            assert silent(shop) == ["9/Z"]
+            assert 0 <= time.monotonic() - shop.catalogue.silent["9/Z"] < 60, "as old as it is"
+            # Sold: nothing is remembered about it.
+            fake.control({"sell_out": 1010})
+            await shop.catalogue.refresh()
+            assert shop.catalogue.silent == {}
+
+        with_shop(settings(), after)
+
+    @pytest.mark.parametrize("saved", [
+        None, [], ["9/Z"], {"9/Z": "no"}, {"9/Z": None}, {"9/Z": -1}, {"9/Z": 4e9}, {"NOPE": 1},
+        {"9/Z": 10**400}, {"9/Z": float("nan")}, "absent",
+    ], ids=range(11))
+    def test_damaged_memory_of_the_excerpts(self, fake, settings, saved):
+        async def read(shop):
+            await shop.catalogue.refresh()
+
+        with_shop(settings(), read)
+        chosen = settings()
+        data = {**json.loads(chosen.snapshot.read_text()), "silent": saved}
+        if saved == "absent":  # a file written before this was remembered
+            del data["silent"]
+        chosen.snapshot.write_text(json.dumps(data))
+
+        async def scenario(shop):
+            assert len(shop.catalogue.current) == 40 and shop.catalogue.silent == {}
+
+        with_shop(chosen, scenario)
 
     @pytest.mark.parametrize("heard", [
         None, [], {"x": []}, {"1001": "no"}, {"1001": [1]}, {"1001": [-1, "buy", None]},

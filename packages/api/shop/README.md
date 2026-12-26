@@ -36,10 +36,19 @@ Shapes: `models.py`, published in `/api/openapi.json`. A shop that does not answ
   500 places. Every other route shows what it learned (sold, new price) until a reading of the catalogue that started
   later. It is written to the file at once, so a restart does not forget it.
 - **Excerpts** (`tracks.py`). Only for records of the catalogue: the shop is never asked about another reference. A
-  reference may hold spaces or a slash (`9%2FX`). Remembered one hour, for as many records as a catalogue can hold: a
-  record costs the shop one call per hour. At most 20 per record, https, on the listed hosts only. 2 calls at a time; a
-  question waits 4 seconds at most for a turn, then the shop has 4 seconds. One visitor has 2 questions under way at
-  most: the next ones wait behind these, not in front of other visitors. Answer or refusal within 8 seconds in all.
+  reference may hold spaces or a slash (`9%2FX`). Remembered one hour, "no excerpt" three hours, for as many records as a
+  catalogue can hold: a record costs the shop one call per hour. At most 20 per record, https, on the listed hosts only.
+  2 calls at a time; a question waits 4 seconds at most for a turn, then the shop has 4 seconds. One visitor has 2
+  questions under way at most: the next ones wait behind these, not in front of other visitors. Answer or refusal within
+  8 seconds in all.
+- **What can be heard** (`ahead.py`). The shop says `has_audio` of a record that has a list of tracks, even when their
+  files are on another host, or when its route refuses the reference. So a record whose answer held nothing to play is
+  shown with `has_audio: false`, until another answer brings an excerpt; the file of the catalogue remembers it. A 404
+  about a reference that the route takes is a route that is away: it says nothing about the record.
+  After each reading the site asks by itself about the first records on sale of each genre, until 3 of them can be
+  heard, and about the 20 newest ones: one question at a time, a second apart, only while no visitor asks anything, and
+  none during a pause or in mode `off`. For 1,950 records that is about 190 questions after a start, then about 170 an
+  hour. Their failures are not counted by the pause of the visitors: after 5 in a row the site waits for the next reading.
 - **One visitor** is one address (a /64 for IPv6), read from the `X-Real-IP` header that the proxy on the same machine
   sets. With a proxy elsewhere (another container), give its address to uvicorn in `FORWARDED_ALLOW_IPS`; without that,
   all visitors share the limits of one.
@@ -95,7 +104,8 @@ catalogue. To list the records without selling, set `SHOP_MODE=off`.
 | `SHOP_LIVE_TIMEOUT` | 4 | seconds |
 | `SHOP_LIVE_GAP` | 0.5 | seconds between two live calls |
 | `SHOP_BREAKER_FAILURES` / `SHOP_BREAKER_PAUSE` | 5 / 30 | failures in a row, then seconds without any call |
-| `SHOP_TRACKS_MEMORY` | 3600 | seconds |
+| `SHOP_TRACKS_MEMORY` | 3600 | seconds; "no excerpt" is believed three times as long |
+| `SHOP_TRACKS_AHEAD` | 3 | records to hear per genre, asked before anybody does; 0 = the site asks nothing by itself |
 | `SHOP_TRACKS_PER_MINUTE` | 600 | most calls per minute to the audio route; keep it several times the next one |
 | `SHOP_TRACKS_PER_VISITOR` | 120 | the same, for one visitor |
 | `SHOP_AUDIO_HOSTS` | yoyaku.io and its CDN | hosts, separated by commas |

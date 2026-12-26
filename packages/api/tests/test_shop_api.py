@@ -52,7 +52,9 @@ def start(server, monkeypatch, tmp_path):
         stop()
         values = {
             "SHOP_BASE_URL": server.url, "SHOP_MODE": "on", "SHOP_AUDIO_HOSTS": AUDIO_HOST,
-            "SHOP_SNAPSHOT": str(tmp_path / "shop.json"), **environment,
+            "SHOP_SNAPSHOT": str(tmp_path / "shop.json"),
+            "SHOP_TRACKS_AHEAD": "0",  # only the visitors ask
+            **environment,
         }
         for name, value in values.items():
             if value is None:
@@ -284,6 +286,30 @@ class TestShapes:
         # The shop's route refuses such references today: asked all the same, no excerpt.
         assert response.status_code == 200 and response.json() == {"sku": sku, "tracks": []}
         assert [c["path"].rsplit("/tracks/")[1] for c in fake.calls_to("audio")] == [sku]
+
+    def test_every_list_says_which_records_can_be_heard(self, start, fake):
+        client = start()
+        fake.control({"raw": {"audio/tracks/ZZT001": json.dumps({"tracks": [
+            {"title": "A1", "preview_url": "https://elsewhere.invalid/a.mp3"}]})}})
+
+        def heard():
+            lists = {
+                path: {r["sku"]: r["has_audio"] for r in client.get(path).json()[name]}
+                for path, name in (
+                    ("/api/shop/in-stock?limit=100", "items"), ("/api/search?q=nora", "records"),
+                    ("/api/shop/records?sku=ZZT001&sku=ZZT003", "records"))
+            }
+            lists["record"] = {
+                sku: client.get(f"/api/shop/record/{sku}").json()["record"]["has_audio"]
+                for sku in ("ZZT001", "ZZT003")
+            }
+            return [answers["ZZT001"] for answers in lists.values()], [
+                answers["ZZT003"] for name, answers in lists.items() if "search" not in name]
+
+        assert heard() == ([True] * 4, [True] * 3)
+        assert client.get("/api/shop/tracks/ZZT001").json() == {"sku": "ZZT001", "tracks": []}
+        assert heard() == ([False] * 4, [True] * 3)
+        assert client.get("/api/shop/genres").json()["counts"], "still on sale"
 
     def test_tracks_of_unknown_records_never_reach_the_shop(self, start, fake):
         client = start(SHOP_TRACKS_PER_MINUTE="5")

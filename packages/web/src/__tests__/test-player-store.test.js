@@ -246,6 +246,92 @@ describe('at the end of an excerpt', () => {
   })
 })
 
+describe('a record without an excerpt in the row', () => {
+  const NONE = Promise.resolve({ outcome: 'refused', status: 404 })
+  /** The shop has no excerpt of these, and only its answer says so. */
+  const silent = (...skus) => shopApi.tracks.mockImplementation((sku) => (
+    skus.includes(sku) ? NONE : answer({ sku, tracks: excerpts(sku, 'A1') })))
+  const open = (id = 'house', skus = ['r1', 'r2', 'r3', 'r4']) => store.setState({
+    stop: { kind: 'genre', id, title: id, skus, tracks: null, sel: false }, index: 0, sku: skus[0], page: null,
+  })
+  const step = async (d) => { store.getState().step(d); await settle() }
+  const front = () => store.getState().stop.skus[store.getState().index]
+
+  it.each([
+    ['known by the shop', () => [A, record('r2', { has_audio: false }), record('r3', { has_audio: false }), D]],
+    ['found out on the way', () => { silent('r2', 'r3'); return ROW }],
+  ])('is shown in silence, and Next goes on with the sound: %s', async (_, row) => {
+    open()
+    state().play(A, 0, row()); await settle(); advance()
+    await step(1)
+    expect([front(), state().status, state().current]).toEqual(['r2', 'off', null])
+    await step(1)
+    expect([front(), state().status]).toEqual(['r3', 'off'])
+    await step(1); advance()
+    expect(state()).toMatchObject({ current: { sku: 'r4' }, status: 'playing' })
+    await step(-1)
+    await step(-1)
+    await step(-1); advance()
+    expect(state()).toMatchObject({ current: { sku: 'r1' }, status: 'playing' })
+  })
+
+  it('starts nothing by itself once the visitor has gone elsewhere', async () => {
+    silent('r2')
+    for (const leave of [
+      () => { store.getState().openPage({ name: 'search' }); store.getState().openPage({ name: 'kept' }); store.setState({ page: null }) },
+      () => { open('techno', ['r5', 'r6']); open() },
+      () => state().quit(),
+    ]) {
+      open()
+      state().play(A, 0, ROW); await settle(); advance()
+      await step(1)
+      leave()
+      store.setState({ index: 1, sku: 'r2' })
+      played = []
+      await step(1)
+      expect([front(), state().status, played]).toEqual(['r3', 'off', []])
+    }
+  })
+
+  it('is passed over when a place is opened to be heard', async () => {
+    silent('r1', 'r2')
+    open()
+    state().play(A, 0, ROW); await settle(); advance()
+    expect(state()).toMatchObject({ current: { sku: 'r3' }, status: 'playing' })
+    expect(front()).toBe('r3')
+  })
+
+  it.each([
+    ['the lock screen and the strip', () => state().next(), 'r4'],
+    ['Previous there', () => state().previous(), 'r1'],
+    ['"Walk on by itself"', () => { state().setAuto(true); emit('ended') }, 'r4'],
+  ])('is passed over by %s', async (_, go, sku) => {
+    silent('r2')
+    open()
+    store.setState({ index: 2, sku: 'r3' })
+    state().play(C, 0, ROW); await settle(); advance()
+    state().tracks.r2 = undefined // nobody has asked yet
+    silent('r2', 'r5')
+    if (sku === 'r4') {
+      open('house', ['r1', 'r2', 'r3', 'r5', 'r4'])
+      store.setState({ index: 2, sku: 'r3' })
+      player.setState({ list: [A, B, C, record('r5'), D], tracks: { ...state().tracks, r5: undefined } })
+    }
+    go(); await settle(); await settle(); advance()
+    expect(state()).toMatchObject({ current: { sku }, status: 'playing' })
+    expect(front()).toBe(sku)
+  })
+
+  it('stays in front when its own button was pressed', async () => {
+    silent('r1')
+    open()
+    state().play(A); await settle()
+    expect([front(), state().status, played]).toEqual(['r1', 'off', []])
+    state().playSku('r1'); await settle()
+    expect([front(), state().status, played]).toEqual(['r1', 'off', []])
+  })
+})
+
 describe('the heart', () => {
   const kept = () => JSON.parse(localStorage.getItem('world-kept')).map((k) => k.sku)
 

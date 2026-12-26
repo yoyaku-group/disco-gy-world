@@ -39,7 +39,10 @@ class Record(BaseModel):
     url: str
     image: Image
     added_at: Optional[str]
-    has_audio: bool
+    has_audio: bool = Field(
+        description="false when the shop has no excerpt, or none that can be played as far as "
+        "is known; /tracks/{sku} says it for sure"
+    )
 
 
 class SearchResult(BaseModel):
