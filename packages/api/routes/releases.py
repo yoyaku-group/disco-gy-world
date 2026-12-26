@@ -1,21 +1,10 @@
 """Release search endpoint — filter by style, country, year, label, text."""
 
-import json
-from pathlib import Path
-
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from ..db import get_db, like, whole_table
 from ..inputs import Offset, Text, Year
 from ..limits import limited
-
-# Load community stats if available
-_community_stats = {}
-_community_path = Path(__file__).parent.parent.parent.parent / "data" / "processed" / "community_stats.json"
-if _community_path.exists():
-    with open(_community_path) as f:
-        _data = json.load(f)
-        _community_stats = _data.get("stats", {})
 
 router = APIRouter(
     prefix="/api/releases", tags=["releases"], dependencies=[Depends(limited("catalogue"))]
@@ -73,59 +62,11 @@ def search_releases(
             params.extend([limit, offset])
             releases = conn.execute(query, params).fetchall()
 
-            # Enrich with community stats
-            results = []
-            for r in releases:
-                row = dict(r)
-                rid = str(row.get("id"))
-                if rid in _community_stats:
-                    row["community"] = _community_stats[rid]
-                results.append(row)
-
             return {
-                "releases": results,
+                "releases": [dict(r) for r in releases],
                 "total": total,
                 "limit": limit,
                 "offset": offset,
             }
     except FileNotFoundError:
         raise HTTPException(503, "Database not available.")
-
-
-@router.get("/community-rankings")
-def community_rankings(
-    sort: str = Query("wanted", pattern="^(wanted|owned|rated)$"),
-    limit: int = Query(20, ge=1, le=100),
-):
-    """Get releases ranked by community stats (most wanted/owned/highest rated)."""
-    if not _community_stats:
-        return {"rankings": [], "sort": sort, "total": 0}
-
-    items = [(k, v) for k, v in _community_stats.items() if v is not None]
-
-    if sort == "wanted":
-        items.sort(key=lambda x: -x[1]["want"])
-    elif sort == "owned":
-        items.sort(key=lambda x: -x[1]["have"])
-    elif sort == "rated":
-        items = [(k, v) for k, v in items if v["rating_count"] >= 5]
-        items.sort(key=lambda x: -x[1]["rating_average"])
-
-    top = items[:limit]
-
-    # Enrich with release info from DB
-    try:
-        with get_db() as conn:
-            results = []
-            for rid, stats in top:
-                row = conn.execute(
-                    "SELECT * FROM releases WHERE id = ?", (int(rid),)
-                ).fetchone()
-                if row:
-                    r = dict(row)
-                    r["community"] = stats
-                    results.append(r)
-
-            return {"rankings": results, "sort": sort, "total": len(_community_stats)}
-    except FileNotFoundError:
-        return {"rankings": [], "sort": sort, "total": 0}

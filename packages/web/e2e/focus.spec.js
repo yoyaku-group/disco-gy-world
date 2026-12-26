@@ -168,8 +168,8 @@ test('a focus inside the dock or the basket total leaves the screen where it is'
 
 test('a record opened from the search stands at the top of its place', async ({ page }) => {
   await open(page)
-  await page.goto('/') // a phone has the bar of sections at home only
-  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Search/ }).click()
+  await expect(title(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Search', exact: true }).click() // the bar at the foot, or at the top
   await page.locator('#search-field').fill('study 3')
   await page.locator('[data-part="RecordResults"] button').first().click()
   await expect(page.locator('[data-part="RecordDock"]')).toBeVisible()

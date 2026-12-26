@@ -148,7 +148,7 @@ export const test = base.extend({
     await run(control)
   }, { auto: true }],
 
-  page: async ({ page }, run) => {
+  page: async ({ page, baseURL }, run) => {
     const problems = []
     // Leaving a page cuts its downloads and workers. WebKit reports that as errors
     // of the page, but nobody sees them.
@@ -157,8 +157,12 @@ export const test = base.extend({
       if (request.isNavigationRequest() && request.frame() === page.mainFrame()) leaving = true
     })
     page.on('framenavigated', (frame) => { if (frame === page.mainFrame()) leaving = false })
+    // Its report of a download that was cut can come once the next page is there, as a
+    // refusal of access. An address of our own site is never refused for that reason.
+    const ours = `/${new URL(baseURL).host}/`
+    const cut = (message) => message.endsWith('due to access control checks.') && message.startsWith(ours)
     page.on('pageerror', (error) => {
-      if (!leaving) problems.push(`uncaught: ${error.message}`)
+      if (!leaving && !cut(error.message)) problems.push(`uncaught: ${error.message}`)
     })
     page.on('console', (message) => {
       if (message.type() === 'error' && message.text().startsWith('[ErrorBoundary]')) {

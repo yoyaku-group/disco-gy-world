@@ -44,7 +44,6 @@ and `data/discoworld.db` now carries 954,703 releases built from it.
 import json
 import sqlite3
 from contextlib import contextmanager
-from functools import lru_cache
 from pathlib import Path
 
 from fastapi import Request
@@ -219,15 +218,6 @@ def db_source() -> str:
     return "map" if _memory_db() is not None else "none"
 
 
-def select_in(conn: sqlite3.Connection, sql: str, values: list) -> list[sqlite3.Row]:
-    """Run `sql`, whose `IN ({})` receives `values`, in parts SQLite accepts."""
-    rows: list[sqlite3.Row] = []
-    for start in range(0, len(values), 500):
-        part = values[start: start + 500]
-        rows += conn.execute(sql.format(",".join("?" * len(part))), part).fetchall()
-    return rows
-
-
 def like(text: str) -> str:
     """`text` as plain characters in a pattern. The SQL says LIKE ? ESCAPE '!'."""
     return text.replace("!", "!!").replace("%", "!%").replace("_", "!_")
@@ -258,25 +248,3 @@ def whole_table(request: Request):
     count("whole_table", visitor_address(request))
     with turn("whole_table", request):
         yield
-
-
-# ---------------------------------------------------------------------------
-# What is in our catalogue
-# ---------------------------------------------------------------------------
-
-
-@lru_cache(maxsize=1)
-def _map_ids() -> frozenset[int]:
-    """Discogs ids of the records the pages bring themselves."""
-    return frozenset(record["discogsId"] for record, _ in _map_records())
-
-
-def known_releases(discogs_ids: list[int]) -> set[int]:
-    """Those of these Discogs ids that the site can show."""
-    known = set(_map_ids().intersection(discogs_ids))
-    if db_available():
-        with get_db() as conn:
-            known.update(row["discogs_id"] for row in select_in(
-                conn, "SELECT discogs_id FROM releases WHERE discogs_id IN ({})", discogs_ids
-            ))
-    return known

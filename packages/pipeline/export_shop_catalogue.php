@@ -7,7 +7,7 @@
  *     eval-file export_shop_catalogue.php > shop_catalogue.json
  *
  * One row per published product carrying `_discogs_release_id` — the join key
- * the rest of the pipeline already uses (artwork cache, by-discogs, corpus
+ * the rest of the pipeline already uses (by-discogs, corpus
  * `discogs_id`). Products without it cannot be placed in the world and are
  * skipped rather than guessed at.
  *

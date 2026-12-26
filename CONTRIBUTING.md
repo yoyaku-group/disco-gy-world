@@ -86,7 +86,7 @@ Python 3.11 virtual environment (the two requirements files can share one):
 python -m pip install -r packages/api/requirements-dev.txt
 python -m pytest packages/api/tests
 
-# Pipeline (may compile two packages: needs a C compiler)
+# Pipeline
 python -m pip install -r packages/pipeline/requirements-dev.txt
 python -m pytest packages/pipeline/tests
 
@@ -126,12 +126,11 @@ packages/
 │   ├── limits.py         Limits per visitor and work at the same time
 │   ├── discogs_client.py Discogs API client, shares of its call allowance
 │   ├── routes/           API routers
-│   │   ├── releases.py       Release search + community stats
+│   │   ├── releases.py       Release search
 │   │   ├── recommendations.py Content-based neighbors
 │   │   ├── search.py         Fuzzy unified search (genres, artists, labels)
 │   │   ├── auth.py           Sign-in with Discogs (OAuth 1.0a), sign-out
-│   │   ├── collection.py     The visitor's own collection
-│   │   └── ...               artists, artwork, cities, labels, shops, taste_profile, wantlist
+│   │   └── ...               artists, cities, labels, shops
 │   ├── shop/             The shop's records: prices, states, excerpts
 │   └── pages/            Plain pages (genres, records, legal), English and French
 ├── web/          React app: the map, the places, the player, the basket

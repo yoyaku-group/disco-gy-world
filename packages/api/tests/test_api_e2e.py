@@ -5,13 +5,12 @@ records they expect: an empty answer has the right shape too.
 """
 
 import json
-import sqlite3
 from pathlib import Path
 
 import pytest
 
 from packages.api import map_data
-from packages.api.routes import cities, crate_neighbors
+from packages.api.routes import cities
 
 CITIES_JSON = (
     Path(__file__).resolve().parents[2] / "web" / "public" / "data" / "cities.json"
@@ -483,34 +482,3 @@ class TestShops:
         for shop in data["shops"]:
             assert abs(shop["lat"] - 52.5) < 0.1
             assert abs(shop["lng"] - 13.4) < 0.16
-
-
-# ============================================================================
-# 18. GET /api/crate-neighbors/{id}
-# ============================================================================
-
-
-class TestCrateNeighbors:
-    def test_crate_neighbors(self, client, monkeypatch, tmp_path):
-        # Computed offline and not in the repository, like the corpus. Discogs ids.
-        path = tmp_path / "cf.db"
-        conn = sqlite3.connect(path)
-        conn.execute("CREATE TABLE cf_neighbors (release_id INTEGER, neighbor_id INTEGER, score REAL)")
-        conn.execute("INSERT INTO cf_neighbors VALUES (1, 1000, 0.2), (1, 3, 0.8), (3, 1, 0.8)")
-        conn.commit()
-        conn.close()
-        monkeypatch.setattr(crate_neighbors, "_CF_DB_PATHS", [path])
-
-        r = client.get("/api/crate-neighbors/1")
-        assert r.status_code == 200
-        data = r.json()
-        assert data["release"]["title"] == "Stockholm"
-        assert [(n["title"], n["cf_score"]) for n in data["crate_neighbors"]] == [
-            ("Profound Sounds Vol. 1", 0.8), ("Untitled 0", 0.2),
-        ]
-
-    def test_crate_neighbors_without_their_data(self, client, monkeypatch, tmp_path):
-        monkeypatch.setattr(crate_neighbors, "_CF_DB_PATHS", [tmp_path / "absent.db"])
-        r = client.get("/api/crate-neighbors/1")
-        assert r.status_code == 503
-        assert "not available" in r.json()["detail"].lower()

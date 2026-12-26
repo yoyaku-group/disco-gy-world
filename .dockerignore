@@ -18,7 +18,6 @@ data/discogs-dump
 data/processed
 # What a running site keeps, and its settings
 data/discoworld_users.db*
-data/artwork_cache.db*
 .env
 **/*.xml
 **/*.xml.gz

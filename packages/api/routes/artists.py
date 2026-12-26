@@ -86,7 +86,7 @@ def artist_timeline(request: Request, name: Name):
                 # means nothing outside this database. The old order read `id` ||
                 # `discogs_id`, which is backwards for the schema — so the
                 # timeline was emitting rowids. Consumers need the Discogs id to
-                # resolve artwork and to link out.
+                # link out.
                 "id": r.get("discogs_id") or r.get("id"),
                 "title": r.get("title", ""),
                 "label": r.get("label", ""),

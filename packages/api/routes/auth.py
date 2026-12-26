@@ -149,6 +149,6 @@ def logout_everywhere(response: Response, visitor: Visitor = Depends(signed_in))
 
 @router.delete("/me", dependencies=[Depends(own_pages_only)])
 def delete_my_data(response: Response, visitor: Visitor = Depends(signed_in)):
-    """Erase the account, its sessions and the copy of its collection and wantlist."""
+    """Erase the account, its sessions and any records kept by earlier versions."""
     sessions.delete_account(visitor, response)
     return {"status": "deleted"}

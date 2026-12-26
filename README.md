@@ -96,7 +96,7 @@ This builds two containers:
 | `api`   | FastAPI / uvicorn | `8787` | Bundles the map files and the record shop list |
 
 Mount a pipeline-built `data/discoworld.db` (via the `./data` volume) to enable
-recommendations and collection features; without it the release routes answer
+the full release search and recommendations; without it the release routes answer
 from the records of the map.
 
 > **Local development only.** This Compose setup is for running the app on your

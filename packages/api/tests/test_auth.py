@@ -5,6 +5,7 @@ import re
 
 import pytest
 from cryptography.fernet import Fernet
+from fastapi import HTTPException
 
 from packages.api import discogs_client, sessions, user_db
 from packages.api.tests.conftest import SITE
@@ -16,6 +17,21 @@ SIGN_IN_COOKIE = "__Host-world_sign_in"
 def rows(sql, *params):
     with user_db.get_user_db() as conn:
         return [tuple(r) for r in conn.execute(sql, params)]
+
+
+def keep_a_record(user_id, release_id):
+    """A row as earlier versions kept them: it still goes with its account."""
+    with user_db.get_user_db() as conn:
+        conn.execute(
+            "INSERT INTO user_collection (user_id, release_id, discogs_release_id) VALUES (?, ?, ?)",
+            (user_id, release_id, release_id))
+        conn.commit()
+
+
+def kept_access():
+    """The one visitor of the database, as a route would find them."""
+    [(number, sealed)] = rows("SELECT id, discogs_access FROM users")
+    return sessions.Visitor(number, "digger", "", "203.0.113.7", sealed)
 
 
 def set_cookie(answer, name):
@@ -110,29 +126,28 @@ class TestAccounts:
     def test_a_new_name_is_the_same_account(self, discogs, new_browser):
         browser = new_browser()
         browser.sign_in(discogs, "digger")
-        browser.put("/api/wantlist/1005")
+        [(number,)] = rows("SELECT id FROM users")
         discogs.numbers["archivist"] = discogs.numbers["digger"]
         phone = new_browser()
         phone.sign_in(discogs, "archivist")
         assert rows("SELECT discogs_username FROM users") == [("archivist",)]
-        assert phone.get("/api/wantlist/ids").json() == {"ids": [1005]}
+        assert rows("SELECT id FROM users") == [(number,)]
         assert browser.me["user"]["discogs_username"] == "archivist"
 
     @pytest.mark.parametrize("name", ["digger", "Digger"])
     def test_a_name_that_passes_to_somebody_else(self, discogs, new_browser, name):
         before, friend, after = new_browser(), new_browser(), new_browser()
         before.sign_in(discogs, "digger")
-        before.put("/api/wantlist/1005")
         friend.sign_in(discogs, "friend")
         [(old_id,)] = rows("SELECT id FROM users WHERE discogs_username = 'digger'")
+        keep_a_record(old_id, 1005)
 
         discogs.numbers[name] = 777
         after.sign_in(discogs, name)
-        assert after.get("/api/wantlist/ids").json() == {"ids": []}
         assert after.me["user"]["discogs_username"] == name
         # Nothing is left of the first account, and its session ends with it.
         assert before.me["authenticated"] is False
-        assert before.put("/api/wantlist/1006").status_code == 401
+        assert before.post("/api/auth/logout-everywhere").status_code == 401
         assert rows("SELECT COUNT(*) FROM users WHERE id = ?", old_id) == [(0,)]
         assert rows("SELECT COUNT(*) FROM sessions WHERE user_id = ?", old_id) == [(0,)]
         assert rows("SELECT COUNT(*) FROM user_collection") == [(0,)]
@@ -268,7 +283,7 @@ class TestSessionLifetime:
         browser = new_browser()
         browser.sign_in(discogs, "digger")
         clock(days=91)
-        assert browser.put("/api/wantlist/1").status_code == 401
+        assert browser.post("/api/auth/logout-everywhere").status_code == 401
         assert browser.delete("/api/auth/me").status_code == 401
         assert rows("SELECT COUNT(*) FROM users") == [(1,)]
 
@@ -342,15 +357,13 @@ class TestAnswersAndLogs:
         session = browser.cookies[SESSION_COOKIE]
         [access] = discogs.access_tokens.items()
         for method, path in [
-            ("GET", "/api/auth/me"), ("GET", "/api/wantlist/ids"), ("PUT", "/api/wantlist/5"),
-            ("DELETE", "/api/wantlist/5"), ("GET", "/api/recommendations/personal"),
-            ("GET", "/api/collection"), ("GET", "/api/taste-profile"),
-            ("POST", "/api/auth/logout-everywhere"),
+            ("GET", "/api/auth/me"), ("GET", "/api/auth/config"), ("POST", "/api/auth/logout-everywhere"),
+            ("POST", "/api/auth/logout"), ("DELETE", "/api/auth/me"),
         ]:
             browser.request(method, path)
 
         everything = "\n".join(seen) + caplog.text
-        assert len(seen) > 8
+        assert len(seen) == 7
         for secret in (session, access[0], access[1]["secret"], discogs_client.DISCOGS_CONSUMER_SECRET):
             assert secret not in everything
         assert "digger" not in caplog.text
@@ -360,7 +373,7 @@ class TestAnswersAndLogs:
         browser.sign_in(discogs, "digger")
         params = {"session_token": browser.cookies[SESSION_COOKIE]}
         assert new_browser().get("/api/auth/me", params=params).json()["authenticated"] is False
-        assert new_browser().get("/api/wantlist/ids", params=params).status_code == 401
+        assert new_browser().post("/api/auth/logout-everywhere", params=params).status_code == 401
 
     def test_the_database_file_holds_no_readable_token(self, discogs, new_browser):
         browser = new_browser()
@@ -383,9 +396,19 @@ class TestAnswersAndLogs:
     def test_answers_about_the_visitor_are_not_kept_by_caches(self, discogs, new_browser):
         browser = new_browser()
         assert browser.sign_in(discogs, "digger").headers["cache-control"] == "no-store"
-        for path in ("/api/auth/me", "/api/auth/config", "/api/wantlist/ids",
-                     "/api/recommendations/personal", "/api/collection", "/api/taste-profile"):
+        for path in ("/api/auth/me", "/api/auth/config"):
             assert browser.get(path).headers["cache-control"] == "no-store", path
+        for method, path in (("POST", "/api/auth/logout"), ("DELETE", "/api/auth/me")):
+            browser.sign_in(discogs, "digger")
+            assert browser.request(method, path).headers["cache-control"] == "no-store", path
+
+    def test_who_is_asked_does_not_come_from_the_address(self, discogs, new_browser):
+        digger, friend = new_browser(), new_browser()
+        digger.sign_in(discogs, "digger")
+        friend.sign_in(discogs, "friend")
+        params = {"discogs_username": "friend", "username": "friend", "user_id": 2}
+        assert digger.get("/api/auth/me", params=params).json() == digger.me
+        assert digger.me["user"]["discogs_username"] == "digger"
 
 
 class TestLeaving:
@@ -420,10 +443,8 @@ class TestLeaving:
         digger.sign_in(discogs, "digger")
         laptop.sign_in(discogs, "digger")
         friend.sign_in(discogs, "friend")
-        for browser in (digger, friend):
-            discogs.collections[browser.me["user"]["discogs_username"]] = [{"id": 1}]
-            browser.get("/api/recommendations/personal")
-            browser.put("/api/wantlist/3")
+        for number, name in rows("SELECT id, discogs_username FROM users"):
+            keep_a_record(number, 1 if name == "digger" else 3)
 
         answer = digger.delete("/api/auth/me")
         assert answer.json() == {"status": "deleted"}
@@ -431,10 +452,7 @@ class TestLeaving:
         assert digger.me["authenticated"] is laptop.me["authenticated"] is False
         assert rows("SELECT discogs_username FROM users") == [("friend",)]
         assert rows("SELECT COUNT(*) FROM sessions") == [(1,)]
-        assert rows("SELECT discogs_release_id FROM user_collection ORDER BY 1") == [(1,), (3,)]
-        assert friend.get("/api/wantlist/ids").json() == {"ids": [3]}
-        # Only our copy goes: the wantlist on Discogs is the visitor's own.
-        assert discogs.wants["digger"] == [{"id": 3}]
+        assert rows("SELECT discogs_release_id FROM user_collection") == [(3,)]
 
     def test_deleted_data_is_gone_from_the_file(self, discogs, new_browser):
         browser = new_browser()
@@ -460,7 +478,7 @@ class TestLeaving:
 class TestOwnPagesOnly:
     WRITES = [
         ("POST", "/api/auth/logout"), ("POST", "/api/auth/logout-everywhere"),
-        ("DELETE", "/api/auth/me"), ("PUT", "/api/wantlist/5"), ("DELETE", "/api/wantlist/5"),
+        ("DELETE", "/api/auth/me"),
     ]
 
     @pytest.mark.parametrize("method,path", WRITES)
@@ -478,7 +496,6 @@ class TestOwnPagesOnly:
         browser.sign_in(discogs, "digger")
         assert browser.request(method, path, headers=headers).status_code == 403
         assert browser.me["authenticated"] is True
-        assert "digger" not in discogs.wants
 
     @pytest.mark.parametrize("method,path", WRITES)
     def test_no_reading_method_changes_anything(self, discogs, new_browser, method, path):
@@ -520,9 +537,7 @@ class TestSwitchedOff:
     def test_sign_in_is_not_there(self, off, discogs, new_browser):
         browser = new_browser()
         assert browser.get("/api/auth/config").json() == {"discogs": False}
-        for path in ("/api/auth/discogs/login", "/api/auth/discogs/callback?oauth_token=a&oauth_verifier=b",
-                     "/api/wantlist/ids", "/api/recommendations/personal", "/api/collection",
-                     "/api/taste-profile"):
+        for path in ("/api/auth/discogs/login", "/api/auth/discogs/callback?oauth_token=a&oauth_verifier=b"):
             assert browser.get(path).status_code == 404, path
         assert browser.me == {"authenticated": False, "user": None}
         assert discogs.requests == []
@@ -539,13 +554,14 @@ class TestSwitchedOff:
         browser = new_browser()
         browser.sign_in(discogs, "digger")
         monkeypatch.setenv("WORLD_SECRET_KEY", Fernet.generate_key().decode())
-        assert browser.put("/api/wantlist/1005").status_code == 409
+        with pytest.raises(HTTPException) as refusal:
+            kept_access().access()
+        assert refusal.value.status_code == 409
         assert browser.me["authenticated"] is True
         browser.sign_in(discogs, "digger")
-        assert browser.put("/api/wantlist/1005").status_code == 200
+        assert kept_access().access().token in discogs.access_tokens
 
     def test_the_token_forms_are_gone(self, discogs, new_browser, monkeypatch):
-        monkeypatch.setattr(discogs_client, "DISCOGS_TOKEN", "site-token")
         monkeypatch.setattr(discogs_client, "DISCOGS_CONSUMER_SECRET", "")
         browser = new_browser()
         assert browser.get("/api/auth/discogs/login").status_code == 404

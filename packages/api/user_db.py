@@ -14,7 +14,8 @@ _USER_DB_PATHS = [settings.database("discoworld_users.db", "DISCOWORLD_USERS_DB"
 
 # AUTOINCREMENT: the number of a deleted account is never given to a new one.
 # An account is found by discogs_user_id; the name is what the visitor sees.
-# synced_at and wants_synced_at: when the collection and the wantlist were read.
+# synced_at, wants_synced_at and the table user_collection come from earlier
+# versions: nothing reads them, the records are erased with their account.
 _USERS = """
 CREATE TABLE {name} (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

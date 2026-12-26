@@ -113,7 +113,6 @@ def test_an_upgraded_account_starts_again(old_db, monkeypatch, discogs, new_brow
     assert _rows(old_db, "SELECT id, discogs_username FROM users ORDER BY id") == [
         (9, "crate_owner"), (10, "digger")]
     assert _rows(old_db, "SELECT COUNT(*) FROM user_collection") == [(0,)]
-    assert browser.get("/api/wantlist/ids").json() == {"ids": []}
 
 
 def test_a_shape_of_this_year_is_upgraded_too(tmp_path, monkeypatch):
@@ -136,8 +135,8 @@ def test_a_shape_of_this_year_is_upgraded_too(tmp_path, monkeypatch):
 
 
 def test_the_databases_can_live_outside_the_project(tmp_path):
-    show = ("from packages.api import artwork, db, user_db; "
-            "print(user_db._get_user_db_path(), artwork._cache_path(), db.DB_PATHS[0], sep='\\n')")
+    show = ("from packages.api import db, user_db; "
+            "print(user_db._get_user_db_path(), db.DB_PATHS[0], sep='\\n')")
 
     def paths(**settings):
         environment = {"PATH": "/usr/bin:/bin", "HOME": str(Path.home()), **settings}
@@ -146,12 +145,12 @@ def test_the_databases_can_live_outside_the_project(tmp_path):
         assert done.returncode == 0, done.stderr
         return done.stdout.splitlines()
 
-    names = ["discoworld_users.db", "artwork_cache.db", "discoworld.db"]
+    names = ["discoworld_users.db", "discoworld.db"]
     assert paths() == [str(ROOT / "data" / name) for name in names]
     assert paths(DISCOWORLD_DATA=str(tmp_path)) == [str(tmp_path / name) for name in names]
     assert paths(DISCOWORLD_DATA=str(tmp_path), DISCOWORLD_DB="/a/releases.db",
                  DISCOWORLD_USERS_DB=str(tmp_path / "b.db")) == [
-        str(tmp_path / "b.db"), str(tmp_path / "artwork_cache.db"), "/a/releases.db"]
+        str(tmp_path / "b.db"), "/a/releases.db"]
 
 
 def test_two_workers_starting_together(old_db):

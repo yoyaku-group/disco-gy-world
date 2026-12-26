@@ -38,7 +38,7 @@ ADDRESSES = [
     "/api/search/unified?q=deep+quay", "/api/stats", "/api/cities", "/api/cities?genre=deepquay",
     "/api/cities?genre=euro-deepquay", "/api/cities/portamber", "/api/cities/portamber/artists",
     "/api/cities/portamber/labels", f"/api/labels/{LABEL}/genres", "/genre/euro-deepquay",
-    "/genre/deepquay", "/genres", "/api/crate-neighbors/1",
+    "/genre/deepquay", "/genres",
 ]
 
 
@@ -119,7 +119,3 @@ def test_cities(answers):
 def test_releases_are_placed_on_this_map(answers):
     found = body(answers, f"/api/labels/{LABEL}/genres")["genres"]
     assert {"name": "Deep Quay", "slug": "deepquay"} in found
-
-
-def test_neighbours_stay_switched_off(answers):
-    assert answers["/api/crate-neighbors/1"][0] == 404

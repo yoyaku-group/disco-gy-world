@@ -223,19 +223,22 @@ test('under the top bar of an open place no name or sleeve is drawn', async ({ p
   expect(boxes.filter((b) => b.y < bar).map((b) => b.id)).toEqual([])
 })
 
-test('under an end card the paper goes on down to the dock', async ({ page }) => {
-  await page.setViewportSize({ width: 820, height: 1180 }) // a tablet: much room under the card
-  await page.goto('/?genre=darktunnel')
-  const card = page.locator('[data-part="WhereNext"]')
-  await expect(card).toBeVisible()
-  const [a, b] = await Promise.all([card.boundingBox(), page.locator('[data-part="Stop"] > .dock').boundingBox()])
-  const background = await page.evaluate(([x, y]) => {
-    let element = document.elementFromPoint(x, y)
-    while (element && getComputedStyle(element).backgroundColor === 'rgba(0, 0, 0, 0)') element = element.parentElement
-    return element?.className
-  }, [a.x + 4, (a.y + a.height + b.y) / 2])
-  expect(background).toBe('stop-rest')
-})
+// A genre without records says under the card what it is; a city without records has nothing more to say.
+for (const [address, paper] of [['/?genre=darktunnel', 'sheet'], ['/?city=orrin', 'stop-rest']]) {
+  test(`under an end card the paper goes on down to the dock: ${address}`, async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 }) // a tablet: much room under the card
+    await page.goto(address)
+    const card = page.locator('[data-part="WhereNext"]')
+    await expect(card).toBeVisible()
+    const [a, b] = await Promise.all([card.boundingBox(), page.locator('[data-part="Stop"] .dock').boundingBox()])
+    const background = await page.evaluate(([x, y]) => {
+      let element = document.elementFromPoint(x, y)
+      while (element && getComputedStyle(element).backgroundColor === 'rgba(0, 0, 0, 0)') element = element.parentElement
+      return element?.className
+    }, [a.x + 4, (a.y + a.height + b.y) / 2])
+    expect(background).toBe(paper)
+  })
+}
 
 test('the signs of the bars and of a record keep the size of the design', async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 1180 })

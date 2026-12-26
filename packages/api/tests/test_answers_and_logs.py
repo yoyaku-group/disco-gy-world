@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 @pytest.mark.parametrize("path", [
     "/api/genres/zz-unknown-zz", "/api/cities/zz-unknown-zz", "/api/cities/zz-unknown-zz/artists",
-    "/api/artwork?ids=zz-unknown-zz", "/api/releases?limit=zz-unknown-zz", "/api/recommendations/zz-unknown-zz",
+    "/api/releases?limit=zz-unknown-zz", "/api/recommendations/zz-unknown-zz",
     "/api/zz-unknown-zz",
 ])
 def test_an_error_does_not_repeat_the_question(client, path):
@@ -48,6 +48,20 @@ def test_routes_the_site_does_not_use_are_gone(client, path):
     assert client.get(path).status_code in (404, 405, 422)
     from packages.api.main import app
     assert path.split("?")[0] not in app.openapi()["paths"]
+
+
+@pytest.mark.parametrize("method,path", [
+    ("GET", "/api/artwork?ids=1"),
+    ("GET", "/api/collection"), ("GET", "/api/collection/wantlist"), ("GET", "/api/collection/stats"),
+    ("GET", "/api/wantlist/ids"), ("PUT", "/api/wantlist/5"), ("DELETE", "/api/wantlist/5"),
+    ("GET", "/api/taste-profile"), ("GET", "/api/recommendations/personal"),
+    ("GET", "/api/crate-neighbors/1"), ("GET", "/api/releases/community-rankings"),
+])
+def test_a_removed_address_answers_like_an_unknown_one(client, method, path):
+    answer = client.request(method, path)
+    unknown = client.request(method, "/api/zz-unknown-zz")
+    assert (answer.status_code, answer.json()) == (unknown.status_code, unknown.json())
+    assert (answer.status_code, answer.json()) == (404, {"detail": "Not Found"})
 
 
 # Run in a new process: the mode is chosen when the app starts.
