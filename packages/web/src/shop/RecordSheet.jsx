@@ -87,7 +87,7 @@ export default function RecordSheet({ record, stop, dock }) {
         {sold && genre && (
           <RecordStrip genre={genre} except={record.sku} title={t('{genre} you can buy today', { genre: genreName })} />
         )}
-        <TrackList sku={record.sku} />
+        <TrackList sku={record.sku} awaited={record.has_audio} />
         {(genre || stop.kind === 'city') && <PlaceText stop={stop} genre={genre} />}
         {!genre && (
           <section className="block">

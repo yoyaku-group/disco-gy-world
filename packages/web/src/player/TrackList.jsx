@@ -1,5 +1,5 @@
 // "Tracks" of a record.
-// Props: sku. States: none, list, the one that plays.
+// Props: sku, awaited (the record has excerpts). States: on its way, none, list, the one that plays.
 import { useEffect } from 'react'
 import usePlayerStore from '../stores/usePlayerStore'
 import { langOf, t, useLanguage } from '../lib/words'
@@ -7,7 +7,7 @@ import { langOf, t, useLanguage } from '../lib/words'
 /** "A1 Opening" in its two parts: the position, and the name. */
 const parts = (title) => title.match(/^([A-Z]{1,2}\d{0,2}) (.+)$/)?.slice(1) ?? ['', title]
 
-export default function TrackList({ sku }) {
+export default function TrackList({ sku, awaited = false }) {
   useLanguage()
   const entry = usePlayerStore((s) => s.tracks[sku])
   const playing = usePlayerStore((s) => (s.current?.sku === sku ? s.current.k : -1))
@@ -23,6 +23,10 @@ export default function TrackList({ sku }) {
 
   return (
     <div className="track-list" data-part="TrackList" data-sku={sku}>
+      {/* Its place is kept: the list would push down what the visitor reads. */}
+      {awaited && !entry && (
+        <div className="track-wait" aria-hidden="true"><p>{t('Tracks')}</p><i /><i /><i /><i /></div>
+      )}
       {entry?.status === 'ok' && (
         <>
           <h3 lang={langOf('Tracks')}>{t('Tracks')}</h3>
