@@ -15,6 +15,7 @@ import PriceLine from './PriceLine'
 import { Say } from './RecordDock'
 import { useStopRecords } from './records'
 import Sent from './Sent'
+import useSettle from './useSettle'
 
 const FRESH = 60_000 // an answer younger than this, when the basket opens, still counts
 
@@ -23,7 +24,7 @@ const FRESH = 60_000 // an answer younger than this, when the basket opens, stil
  * what the shop has just said, never the price a line was kept with, nor that of a list.
  */
 function useLines() {
-  const [since] = useState(() => Date.now() - FRESH)
+  const [since] = useState(() => performance.now() - FRESH)
   const basket = useShopStore((s) => s.basket)
   const sent = useShopStore((s) => s.sent)
   const offers = useShopStore((s) => s.offers)
@@ -203,6 +204,8 @@ export default function BasketPage() {
     amount_minor: toBuy.reduce((sum, l) => sum + l.view.price.amount_minor, 0),
     currency: toBuy[0].view.price.currency,
   }
+
+  useSettle(lines.map((l) => l.line.id).join(), total ? total.amount_minor : null)
 
   const buy = () => useShopStore.getState().buyAll(new Map(toBuy.map((l) => [l.line.id, l.view.price])))
   const tryAgain = async () => {

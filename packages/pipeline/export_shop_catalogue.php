@@ -2,9 +2,8 @@
 /**
  * Export the YOYAKU catalogue as JSON, for the DiscoWorld corpus build.
  *
- * Run on the shop host:
- *   sudo -u www-data -- wp --path=/var/www/yoyaku.io/public_html \
- *     eval-file export_shop_catalogue.php > shop_catalogue.json
+ * Run where the shop stands:
+ *   wp eval-file export_shop_catalogue.php > shop_catalogue.json
  *
  * One row per published product carrying `_discogs_release_id` — the join key
  * the rest of the pipeline already uses (by-discogs, corpus

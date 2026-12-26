@@ -194,11 +194,7 @@ const useShopStore = create((set, get) => {
   /** Nothing was sent: say why, and count it. */
   function refused(notice = null) {
     if (notice) set({ notice })
-    if (notice?.kind === 'price' || notice?.kind === 'changed') {
-      set({ settling: true })
-      clearTimeout(settlingTimer)
-      settlingTimer = setTimeout(() => set({ settling: false }), SETTLES)
-    }
+    if (notice?.kind === 'price' || notice?.kind === 'changed') get().settle()
     pulse('handoff_refused')
   }
 
@@ -362,6 +358,13 @@ const useShopStore = create((set, get) => {
       }
     },
 
+    /** Another price has just come on screen: a tap that was on its way meant the old one. */
+    settle: () => {
+      set({ settling: true })
+      clearTimeout(settlingTimer)
+      settlingTimer = setTimeout(() => set({ settling: false }), SETTLES)
+    },
+
     /**
      * State and price of these ids, asked to the shop itself (20 at a time).
      * { ok: true, items: Map by id, handoff }, { ok: false } when it did not answer,
@@ -374,7 +377,7 @@ const useShopStore = create((set, get) => {
       lastAsked = wanted.slice(0, PER_CHECK)
       const parts = []
       for (let i = 0; i < wanted.length; i += PER_CHECK) parts.push(wanted.slice(i, i + PER_CHECK))
-      const at = Date.now()
+      const at = performance.now() // the clock of the device may be put right meanwhile
       const asked = nextTurn()
       const answers = await Promise.all(parts.map((part) => shopApi.live(part)))
       // An answer without its list says nothing either.

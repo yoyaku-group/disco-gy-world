@@ -12,6 +12,7 @@ import PriceLine from './PriceLine'
 import Sent from './Sent'
 import useOnline from './useOnline'
 import useView from './useView'
+import useSettle from './useSettle'
 
 /** A sentence about buying, marked as French when it is shown in French. */
 export function Say({ as = 'span', english, values, ...props }) {
@@ -76,6 +77,7 @@ export default function RecordDock({ record }) {
   const kept = useShopStore((s) => s.basket.some((l) => l.id === record.id))
   const sent = useShopStore((s) => s.sent.find((x) => x.id === record.id)?.at)
   const shown = noticeOf(notice, view, sent)
+  useSettle(record.sku, view.price?.amount_minor)
 
   // Focus never falls on nothing: a notice that replaces Buy takes it, and so does
   // the title of the place when a button leaves without a word.

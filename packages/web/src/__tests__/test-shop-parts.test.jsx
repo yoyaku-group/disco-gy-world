@@ -51,6 +51,20 @@ describe('the dock of a record', () => {
     expect(screen.getByRole('button', { name: 'In basket' })).toBeInTheDocument()
   })
 
+  it('lets a price that changed by itself stand a second before Buy takes a tap', () => {
+    vi.useFakeTimers()
+    render(<RecordDock record={record(1)} />)
+    const buy = () => screen.getByRole('button', { name: /^Buy/ })
+    set({ offers: { ZZT001: { state: 'buy', price: eur(1000) } } })
+    expect(buy()).not.toHaveAttribute('aria-disabled', 'true')
+    set({ offers: { ZZT001: { state: 'buy', price: eur(1650) } } })
+    expect(dock()).toHaveTextContent('€16.50')
+    expect(buy()).toHaveAttribute('aria-disabled', 'true')
+    act(() => vi.advanceTimersByTime(1000))
+    expect(buy()).not.toHaveAttribute('aria-disabled', 'true')
+    vi.useRealTimers()
+  })
+
   it.each([
     ['reserve', ['To reserve', '€10.00, French VAT included', 'Reserve on yoyaku.io']],
     ['soon', ['Coming soon', 'Not out yet', 'See it on yoyaku.io']],

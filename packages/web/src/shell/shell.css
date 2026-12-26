@@ -170,7 +170,7 @@ label.row { min-height: 50px; cursor: pointer; }
 .app:is([data-layout='portrait'], [data-layout='small']) .slot-track:not([data-front]) { height: var(--sleeve); overflow: hidden; }
 .slot-track:has([data-video]) { width: min(calc(100vw - 2 * var(--m)), 480px); height: auto; }
 /* Under a video the row is as high as the video: the neighbours show their edge at that height. */
-.app:is([data-layout='computer'], [data-layout='portrait']) .stop-track:has([data-video]) .slot:not([data-front]) { height: 206px; min-height: 0; overflow: hidden; }
+.app:is([data-layout='computer'], [data-layout='portrait'], [data-layout='sideways']) .stop-track:has([data-video]) .slot:not([data-front]) { height: 206px; min-height: 0; overflow: hidden; }
 .slot-end { width: min(calc(100vw - 2 * var(--m)), 480px); min-height: var(--sleeve); } /* the end card draws its own paper */
 .slot-end:not([data-front]) { height: var(--sleeve); overflow: hidden; }
 .slot-loading .cover, .stop-failed { width: var(--sleeve); height: var(--sleeve); }

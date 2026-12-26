@@ -338,6 +338,23 @@ test('without the borders the Earth keeps its cities and can ask again', async (
   await expect(note).toBeHidden()
 })
 
+test('without the code of the map the flat map stands, and the world can be asked again', async ({ page }) => {
+  let broken = true
+  await page.route(/\/(assets|src\/components)\/WorldCanvas/, (route) => (broken ? route.abort() : route.continue()))
+  await page.route('**/index.html?now=*', (route) => (broken ? route.abort() : route.continue()))
+  await page.goto('/?view=earth')
+  const note = page.locator('[data-part="Note"]')
+  await expect(note).toContainText('The map did not load.')
+  await expect(page.getByRole('button', { name: /^Start with/ })).toBeVisible()
+  // Still out of reach: the page stays, and says it again.
+  await note.getByRole('button', { name: 'Try again' }).click()
+  await expect(note).toContainText('The map did not load.')
+  broken = false
+  await note.getByRole('button', { name: 'Try again' }).click()
+  await ready(page, 'earth')
+  await expect(note).toBeHidden()
+})
+
 test('a year in the address fades what came later, and can be left', async ({ page, isMobile }) => {
   await page.goto('/?year=1980')
   await ready(page)

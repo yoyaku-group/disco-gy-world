@@ -5,10 +5,27 @@
 
 const BUILD = typeof __BUILD__ === 'undefined' ? 'dev' : __BUILD__ // eslint-disable-line no-undef
 
-/** Does the server give another version than this page? Asked past the service worker. */
+/** The page as the server gives it now. Asked past the service worker. */
+const served = () => fetch(`/index.html?now=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(10_000) })
+
+/** Does the server give another version than this page? */
 async function isOlder() {
-  const answer = await fetch(`/index.html?now=${Date.now()}`, { cache: 'no-store' })
+  const answer = await served()
   return answer.ok && !(await answer.text()).includes(`map.json?v=${BUILD}"`)
+}
+
+/**
+ * A browser remembers that a part of the page did not come and does not ask for it again.
+ * Another load does; Safari's engine must have fetched the part by itself before.
+ * Answers false, and loads nothing, while the site is out of reach.
+ */
+export async function loadAgain() {
+  const answer = await served().catch(() => null)
+  if (!answer?.ok) return false
+  const parts = [...document.querySelectorAll('link[rel="modulepreload"]')]
+  await Promise.allSettled(parts.map(async ({ href }) => (await fetch(href, { cache: 'reload', signal: AbortSignal.timeout(20_000) })).arrayBuffer()))
+  window.location.reload()
+  return true
 }
 
 /**

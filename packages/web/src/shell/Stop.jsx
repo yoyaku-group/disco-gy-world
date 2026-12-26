@@ -187,7 +187,7 @@ export default function Stop() {
   const said = useRef(null)
   const waited = useRef(false) // the records came after the place
   const held = useHeldFocus()
-  useStickyRoom(() => held.ref.current.querySelector('.dock'))
+  useStickyRoom(() => held.ref.current.querySelector('.sheet.tall .stop-nav') ?? held.ref.current.querySelector('.dock'))
   useEffect(() => {
     if (loading || waiting) {
       waited.current = true

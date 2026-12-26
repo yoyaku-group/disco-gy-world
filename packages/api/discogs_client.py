@@ -156,10 +156,7 @@ def _json(resp: httpx.Response) -> dict:
 #
 # Discogs officially supports the PLAINTEXT signature method over HTTPS
 # (oauth_signature = "consumer_secret&token_secret"), which lets us sign
-# requests with stdlib + httpx only. The previous implementation imported
-# requests_oauthlib lazily — a dependency that was absent from
-# requirements.txt AND from the production host, so every OAuth login
-# 502'd at import time.
+# requests with stdlib + httpx only.
 # ---------------------------------------------------------------------------
 
 

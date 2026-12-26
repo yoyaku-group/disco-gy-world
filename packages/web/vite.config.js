@@ -90,8 +90,7 @@ export default defineConfig({
         // The page has just loaded these files: the service worker takes them from the
         // browser's own store. Their name changes with their content; a font never changes.
         dontCacheBustURLsMatching: /^(assets|fonts)\//,
-        // The Cities and Planet views arrive when first opened, not with the first visit.
-        globIgnores: ['**/{EarthGlobe,GenrePlanet}-*.js', 'take-over.js'],
+        globIgnores: ['take-over.js'],
         // The map lives at "/" only. Without this the service worker also answers
         // with it for the plain pages, the licences and the files to download.
         navigateFallbackAllowlist: [/^\/(\?|$)/],
@@ -115,14 +114,13 @@ export default defineConfig({
             }
           },
           {
-            // Those two views, kept once opened: the name of a file changes with its content.
-            // The borders of the countries (/geo/) go with the Cities view, and do not change.
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/(assets|geo)\//.test(url.pathname),
+            // The borders of the countries arrive when Cities is first opened, and do not change.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/geo/'),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'views',
+              cacheName: 'borders',
               plugins: [wholeFile],
-              expiration: { maxEntries: 12 },
+              expiration: { maxEntries: 2 },
               cacheableResponse: { statuses: [200] }
             }
           }

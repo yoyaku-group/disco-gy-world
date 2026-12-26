@@ -20,6 +20,7 @@ import Page from './shell/Page'
 import Note from './shell/Note'
 import SceneNote from './shell/SceneNote'
 import useFreeArea from './shell/useFreeArea'
+import { mapMissing } from './lib/mapFailed'
 import useKeys from './shell/useKeys'
 import useKeepPlace from './shell/useKeepPlace'
 import useNeverLost from './shell/useNeverLost'
@@ -29,7 +30,7 @@ import YouTubeChoice from './player/YouTubeChoice'
 // The 3D code comes after the text and the first button are on screen.
 const WorldCanvas = optional(
   () => import('./components/WorldCanvas'),
-  () => useSceneStore.setState({ status: 'none' }),
+  () => { useSceneStore.setState({ status: 'none' }); mapMissing() },
 )
 
 const TOO_SLOW = 30_000

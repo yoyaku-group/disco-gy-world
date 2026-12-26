@@ -134,17 +134,17 @@ site('a new version waits for a yes, then stands', async ({ page, online }) => {
   await expect(start(page)).toBeVisible()
 })
 
-site('a view that left with the old version opens in the new one', async ({ page, online }) => {
+site('a page still loading when the site changes takes the new version', async ({ page, online }) => {
   const one = build()
   online.is(one)
-  await visited(page, online.address)
-  const first = await version(page)
-  online.is(later(one))
-  await page.goto(online.address)
-  await expect(start(page)).toBeVisible()
-  await press(page.getByRole('button', { name: 'Cities', exact: true }))
-  await expect.poll(() => version(page).catch(() => first)).not.toBe(first)
-  await expect(page).toHaveURL(/view=earth/)
+  let first = null
+  await page.route('**/assets/WorldCanvas-*.js', async (route) => {
+    first ??= new URL(route.request().url()).pathname
+    if (one[first]) online.is(later(one))
+    await route.continue()
+  })
+  await page.goto(`${online.address}?view=earth`)
+  await expect.poll(() => version(page).catch(() => '')).toMatch(/next\.js$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tap a city. Hear it.')
   await expect(page.getByText('This browser cannot draw the 3D world')).toHaveCount(0)
 })
@@ -164,17 +164,4 @@ site('a tab of the first visit takes the new version too', async ({ page, online
   await press(page.locator('[data-part="Note"]').getByRole('button', { name: 'Reload' }))
   await expect.poll(() => version(page).catch(() => first)).not.toBe(first)
   await expect(start(page)).toBeVisible()
-})
-
-site('a view that left opens in a tab of the first visit', async ({ page, online }) => {
-  const one = build()
-  online.is(one)
-  await page.goto(online.address)
-  await expect(start(page)).toBeVisible()
-  await page.evaluate(async () => { await navigator.serviceWorker.ready })
-  const first = await version(page)
-  online.is(later(one))
-  await press(page.getByRole('button', { name: 'Cities', exact: true }))
-  await expect.poll(() => version(page).catch(() => first)).not.toBe(first)
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tap a city. Hear it.')
 })

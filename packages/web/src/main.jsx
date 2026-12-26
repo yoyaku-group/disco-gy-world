@@ -29,17 +29,23 @@ for (const key of ['discoworld-discogs-cache', 'discoworld-favorites', 'discowor
 }
 
 // A new version waits for the visitor's yes: nothing changes under their feet.
+const isReady = () => note('A new version is ready.', { label: 'Reload', run: takeNew })
 registerSW({
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return
+    // A page of the first visit came before any worker: the next one does not wait for it,
+    // and `onNeedRefresh` hears only of one that waits.
+    registration.addEventListener('updatefound', () => {
+      const next = registration.installing
+      if (navigator.serviceWorker.controller || !registration.active) return
+      next?.addEventListener('statechange', () => { if (next.state === 'activated') isReady() })
+    })
     // Looking for a new version fails without the network: the next look will tell.
     const look = () => { registration.update().catch(() => {}) }
     look()
     setInterval(look, 60 * 60 * 1000)
   },
-  onNeedRefresh() {
-    note('A new version is ready.', { label: 'Reload', run: takeNew })
-  },
+  onNeedRefresh: isReady,
 })
 
 createRoot(document.getElementById('root')).render(

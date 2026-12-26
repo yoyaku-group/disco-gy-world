@@ -10,20 +10,18 @@ import useSceneSlot from '../hooks/useSceneSlot'
 import useDevice from '../hooks/useDevice'
 import afterResize from '../lib/afterResize'
 import { createStage } from '../lib/mapStage'
-import { clearNote, note } from '../lib/announce'
 import { langOf, t, useLanguage } from '../lib/words'
 import { canDraw } from '../lib/webgl'
+import { mapFailed } from '../lib/mapFailed'
+import createHills from './GenreWorld'
+import createEarth from './EarthGlobe'
+import createPlanet from './GenrePlanet'
 import Credit from './Credit'
 import Timeline from './Timeline'
 
-const VIEWS = {
-  genres: () => import('./GenreWorld'),
-  earth: () => import('./EarthGlobe'),
-  planet: () => import('./GenrePlanet'),
-}
-
-/** The borders did not come: the sea and the cities stay, and they can be asked again. */
-const mapFailed = (again) => note(t('The map did not load.'), { label: t('Try again'), run: () => { clearNote(); again() } })
+// All three come at once: together they are small beside three.js, and a view that would
+// come by itself can be cut off by the network or by a new version.
+const VIEWS = { genres: createHills, earth: createEarth, planet: createPlanet }
 
 async function loadCities() {
   if (!await useStore.getState().loadCities()) mapFailed(loadCities)
@@ -44,8 +42,8 @@ function Scene({ name, device, watch, credit, onMissing }) {
     let unwatch = null
     let waiting = null
 
-    // A world that was drawn once can be drawn: a view that does not come (no network, a
-    // file gone) says so and can be asked again. The others are still there.
+    // A world that was drawn once can be drawn: a view that fails says so and can be asked
+    // again. The others are still there.
     const fail = () => {
       if (dead) return
       if (useSceneStore.getState().firstFrame) mapFailed(onMissing)
@@ -53,10 +51,10 @@ function Scene({ name, device, watch, credit, onMissing }) {
     }
 
     const make = async () => {
-      const { default: createView } = await VIEWS[name]()
+      await null // a view left at once is not built
       if (dead) return
       if (name === 'earth') loadCities()
-      view = createView({
+      view = VIEWS[name]({
         host: box,
         data: { map: useStore.getState().map },
         cities: () => useStore.getState().cities?.cities ?? [],

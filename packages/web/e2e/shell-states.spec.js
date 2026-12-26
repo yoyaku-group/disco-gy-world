@@ -109,7 +109,7 @@ test('a style of the 3D part that cannot be downloaded gives the flat map', asyn
 test('a network lost while the 3D still loads never loads the page again into nothing', async ({ page, context }) => {
   let drop
   const lost = new Promise((resolve) => { drop = resolve })
-  await page.route(/\/assets\/GenreWorld.*\.js/, async (route) => {
+  await page.route(/\/assets\/WorldCanvas.*\.js/, async (route) => {
     await lost
     await route.abort('internetdisconnected')
   })
@@ -130,9 +130,9 @@ test('leaving while the 3D still loads goes where the visitor goes', async ({ pa
   const failed = new Promise((resolve) => { told = resolve })
   await page.exposeFunction('partFailed', () => told())
   await page.addInitScript(() => window.addEventListener('vite:preloadError', () => window.partFailed()))
-  await page.route(/\/assets\/GenreWorld.*\.js/, async (route) => { await left; await route.abort() })
+  await page.route(/\/assets\/WorldCanvas.*\.js/, async (route) => { await left; await route.abort() })
   await page.route('**/legal', async (route) => { cancel(); await failed; await route.continue().catch(() => {}) })
-  const asked = page.waitForRequest(/GenreWorld/)
+  const asked = page.waitForRequest(/WorldCanvas.*\.js/)
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await asked
   await press(page.getByRole('button', { name: 'Menu' }).filter({ visible: true }))
