@@ -31,7 +31,13 @@ describe('the line of a stop', () => {
 
   it('gives no number of stock when the shop says nothing', () => {
     expect(at({ shop: { silent: true, off: false }, index: 2 })).toBe('Record 3')
-    expect(at({ shop: { silent: false, off: true } })).toBe('Record 1 of 4')
+  })
+
+  it('says the length of the whole list of a genre when purchase is off, not of the page read so far', () => {
+    const off = { shop: { silent: false, off: true } }
+    expect(at(off)).toBe('Record 1 of 9')
+    expect(at({ ...off, total: undefined })).toBe('Record 1 of 4')
+    expect(at({ ...off, stop: { kind: 'city', id: 'portamber' } })).toBe('Record 1 of 4')
   })
 
   it('counts the selection and names the end', () => {

@@ -76,7 +76,7 @@ describe('the dock of a record', () => {
   })
 
   it('shows no price and no button when the shop is silent or off', () => {
-    render(<RecordDock record={record(1, { url: 'https://shop.invalid/release/1/' })} />)
+    render(<RecordDock record={record(1, { url: 'https://shop.invalid/release/1/', has_audio: true })} />)
     set({ health: 'silent' })
     expect(dock()).toHaveTextContent('No price right now')
     expect(dock()).not.toHaveTextContent('€')
@@ -84,6 +84,13 @@ describe('the dock of a record', () => {
     expect(dock()).toHaveTextContent('Listening here')
     expect(dock()).not.toHaveTextContent('€')
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('does not say "Listening here" of a record without an excerpt', () => {
+    render(<RecordDock record={record(1, { url: 'https://shop.invalid/release/1/', has_audio: false })} />)
+    set({ health: 'ok', mode: 'off' })
+    expect(dock()).toHaveTextContent('Price and stock are on yoyaku.io')
+    expect(dock()).not.toHaveTextContent('Listening here')
   })
 
   it('forgets that the price has changed once it is the old one again', () => {

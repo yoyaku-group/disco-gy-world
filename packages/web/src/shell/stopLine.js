@@ -35,7 +35,11 @@ export default function stopLine({ stop, row, record, track, index, loading, tot
   if (shop.silent) return said('Record {i}', { i: index + 1 })
   const stateOf = (r) => offers[r.sku]?.state ?? r.state
   const state = stateOf(record)
-  if (shop.off || stop.kind === 'list') return said('Record {i} of {n}', { i: index + 1, n: row.length })
+  if (shop.off || stop.kind === 'list') {
+    // The row holds a page of the list so far: a genre says how long the whole list is.
+    const n = stop.kind === 'genre' ? Math.max(total ?? 0, row.length) : row.length
+    return said('Record {i} of {n}', { i: index + 1, n })
+  }
   if (state !== 'buy') {
     const reason = offers[record.sku]?.reason ?? record.reason
     return said(STATES[state] ?? (reason === 'held' ? 'Held right now' : 'Not available right now'))

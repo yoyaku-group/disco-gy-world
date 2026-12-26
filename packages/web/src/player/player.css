@@ -27,6 +27,8 @@
 .tap-to-play { min-height: var(--tap); min-width: var(--tap); margin: -12px 0; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
 .track-list h3 { margin-top: var(--s4); }
+.track-wait p { margin-top: var(--s4); font-weight: 600; }
+.track-wait i { display: block; height: 46px; border-bottom: 1px solid var(--hair); }
 .track-list button { display: flex; align-items: center; gap: var(--s3); width: 100%; min-height: 46px; border-bottom: 1px solid var(--hair); }
 .track-list b { min-width: 28px; font-weight: 500; color: var(--soft); }
 .track-list [aria-current] span { font-weight: 700; }
