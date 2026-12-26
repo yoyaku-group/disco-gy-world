@@ -11,23 +11,33 @@ async function isOlder() {
   return answer.ok && !(await answer.text()).includes(`map.json?v=${BUILD}"`)
 }
 
+/**
+ * Loads the page again once the worker of the new version answers for it. An older kind of
+ * worker takes over by itself; ours waits for the word. A page as old as the first visit has
+ * no worker at all: nothing tells it of a change, so it follows the new one until it stands.
+ */
+export async function takeNew() {
+  const workers = navigator.serviceWorker
+  const registration = await workers?.getRegistration()
+  const next = registration?.installing ?? registration?.waiting
+  const load = () => window.location.reload()
+  if (!next) return load()
+  workers.addEventListener('controllerchange', load, { once: true })
+  const go = () => {
+    if (next.state === 'installed') next.postMessage({ type: 'SKIP_WAITING' })
+    if (next.state === 'activated' && !workers.controller) load()
+  }
+  next.addEventListener('statechange', go)
+  go()
+}
+
 export async function renew() {
   try {
     if (!(await isOlder())) return
-    const workers = navigator.serviceWorker
-    const registration = await workers?.getRegistration()
+    const registration = await navigator.serviceWorker?.getRegistration()
     if (registration?.active) {
       await registration.update().catch(() => {})
-      const next = registration.installing ?? registration.waiting
-      if (next) {
-        // The page is loaded again once the new worker answers for it. An older kind of
-        // worker takes over by itself; ours waits for the word.
-        workers.addEventListener('controllerchange', () => window.location.reload(), { once: true })
-        const go = () => { if (next.state === 'installed') next.postMessage({ type: 'SKIP_WAITING' }) }
-        next.addEventListener('statechange', go)
-        go()
-        return
-      }
+      if (registration.installing ?? registration.waiting) return await takeNew()
     }
     // Once only: if the page that comes is still an old one, another load changes nothing.
     if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') window.location.reload()

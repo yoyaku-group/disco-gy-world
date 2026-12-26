@@ -116,7 +116,8 @@ export default defineConfig({
           },
           {
             // Those two views, kept once opened: the name of a file changes with its content.
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/assets/'),
+            // The borders of the countries (/geo/) go with the Cities view, and do not change.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && /^\/(assets|geo)\//.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'views',

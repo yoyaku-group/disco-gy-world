@@ -163,7 +163,8 @@ export default function Stop() {
   const gestures = useSleeveGestures(row, index)
   const steady = useSteadyThumb()
 
-  useEffect(() => {
+  // Before the picture: when a record ahead of this one has gone, the same one stays in front.
+  useLayoutEffect(() => {
     if (status !== 'ok') return
     useStore.getState().setRow(records.map((r) => r.sku))
     // The opening asked for sound: the record in front plays, or the first with an excerpt.

@@ -219,6 +219,13 @@ test.describe('a second visit', () => {
     // The first visit came before the service worker: the second one keeps the map.
     await page.reload()
     await expect(page.getByRole('button', { name: /^Start with / })).toBeVisible()
+    // The Cities view is kept once opened, with the borders of the countries.
+    const cities = page.getByRole('button', { name: 'Cities', exact: true })
+    const kept = () => page.evaluate(async () => !!await caches.match('/geo/countries-110m.json'))
+    await cities.click()
+    await expect.poll(kept).toBe(true)
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: /^Start with / })).toBeVisible()
     await page.evaluate(() => localStorage.setItem('world-basket', JSON.stringify(
       [{ id: 1001, sku: 'ZZT001', title: 'First Light', artists: ['Nora Plume'], price: null, image: null }])))
     await context.addCookies([{ name: 'no-network', value: '1', url: page.url() }])
@@ -228,5 +235,10 @@ test.describe('a second visit', () => {
     await expect(page.locator('[data-part="Note"]')).toHaveText('You are offline. The map and your basket stay here.')
     await page.locator('[data-part="BottomBar"]').getByRole('button', { name: /^Basket/ }).click()
     await expect(page.locator('[data-part="BasketPage"]')).toContainText('First Light')
+    await page.locator('[data-part="BottomBar"]').getByRole('button', { name: 'Map', exact: true }).click()
+    await cities.click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tap a city. Hear it.')
+    await expect(page.locator('.world-scene[data-view="earth"][data-ready]')).toBeVisible()
+    await expect(page.getByText('The map did not load.')).toHaveCount(0)
   })
 })

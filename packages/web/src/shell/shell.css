@@ -268,7 +268,7 @@ label.row { min-height: 50px; cursor: pointer; }
   display: grid; grid-template-columns: 42% minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); overflow: hidden;
   container-type: size; /* the sleeve fits what the strip of the player leaves */
 }
-.app[data-layout='sideways'] .stop, .app[data-layout='sideways'] .stop .sleeve { --sleeve: min(calc(100cqh - 92px - var(--sb)), 34vw); }
+.app[data-layout='sideways'] .stop, .app[data-layout='sideways'] .stop .sleeve { --sleeve: min(calc(100cqh - 5.75rem - var(--sb)), 34vw); } /* 92 px, more when the text of the head is larger */
 /* Above the sleeve: "See all" keeps its whole tap area when the line wraps. */
 .app[data-layout='sideways'] .stop-head { grid-column: 1; grid-row: 1; position: relative; z-index: 1; min-height: 0; padding-right: var(--s4); background: rgba(250, 252, 251, .94); }
 .app[data-layout='sideways'] .stop-head > div { max-width: 100%; }

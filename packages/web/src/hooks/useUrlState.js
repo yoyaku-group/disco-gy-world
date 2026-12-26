@@ -62,14 +62,14 @@ export function readAddress({ search = '', hash = '' } = {}) {
 
 const later = (ms) => new Promise((done) => setTimeout(done, ms))
 
-/** The map, waited for: one that did not load can be asked again by the visitor. */
-function theMap() {
-  return useStore.getState().loadMap().then((map) => map ?? new Promise((done) => {
-    const unfollow = useStore.subscribe((state) => {
-      if (state.map) { unfollow(); done(state.map) }
-    })
-  }))
-}
+/** A file of the map, waited for: one that did not load can be asked again by the visitor. */
+const waited = (load, name) => useStore.getState()[load]().then((data) => data ?? new Promise((done) => {
+  const unfollow = useStore.subscribe((state) => {
+    if (state[name]) { unfollow(); done(state[name]) }
+  })
+}))
+const theMap = () => waited('loadMap', 'map')
+const theCities = () => waited('loadCities', 'cities')
 
 /**
  * A link to a record alone. The record that left the shop says so; while the shop
@@ -104,12 +104,11 @@ async function openRecord(sku, untouched) {
 
 /** Open what the address names, once the data it needs is there. */
 async function openAddress(asked, untouched) {
-  const { loadCities, open } = useStore.getState()
+  const { open } = useStore.getState()
   if (asked.city) {
-    await Promise.all([theMap(), loadCities()])
+    const [, { cities }] = await Promise.all([theMap(), theCities()])
     const wanted = asked.city.toLowerCase()
-    const found = useStore.getState().cities?.cities
-      .find((c) => c.id === asked.city || c.name.toLowerCase() === wanted)
+    const found = cities.find((c) => c.id === asked.city || c.name.toLowerCase() === wanted)
     if (found) {
       if (untouched()) open({ kind: 'city', id: found.id }, { push: false, sku: asked.record })
       return

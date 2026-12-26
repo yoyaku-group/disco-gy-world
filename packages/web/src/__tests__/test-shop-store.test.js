@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { shopApi } from '../lib/shopApi'
-import useShopStore, { BASKET_KEY, FIRST, PREVIEW_KEY, SENT_KEY } from '../stores/useShopStore'
+import useShopStore, { BASKET_KEY, FIRST, PREVIEW_KEY, SENT_KEY, watch } from '../stores/useShopStore'
 import useStore from '../stores/useStore'
 import { forgetSeen } from '../shop/seen'
 import { viewOf } from '../shop/offer'
@@ -362,6 +362,38 @@ describe('health', () => {
     await vi.advanceTimersByTimeAsync(15_000) // asked again by itself
     expect(state().health).toBe('ok')
     expect(state().epoch).toBe(before + 1)
+  })
+
+  it('has the lists on screen read again once the shop itself was read again', async () => {
+    vi.useFakeTimers()
+    const answer = (data) => ({ outcome: 'answer', data })
+    const at = (updated_at) => answer({ mode: 'on', catalogue: { stale: false, updated_at, on_sale: 3 } })
+    vi.spyOn(shopApi, 'genres').mockResolvedValue(answer({ counts: { meadow: 3 }, unplaced: 0 }))
+    const status = vi.spyOn(shopApi, 'status').mockResolvedValue(at('2026-12-25T10:00:00Z'))
+    const stop = state().start()
+    await vi.advanceTimersByTimeAsync(1000)
+    const before = state().epoch
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(state().epoch).toBe(before)
+    status.mockResolvedValue(at('2026-12-25T10:10:00Z'))
+    const over = watch([1001]) // a sheet, or a line of the basket
+    live.mockClear()
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(state().epoch).toBe(before + 1)
+    expect(live).toHaveBeenCalledWith([1001])
+    over()
+    stop()
+  })
+
+  it('takes back the mark of a purchase that ended in a reload of this very page', () => {
+    const mark = (id, ms) => ({ id, at: new Date(performance.timeOrigin + ms).toISOString() })
+    localStorage.setItem(SENT_KEY, JSON.stringify([mark(1001, 30), mark(1002, -300)]))
+    const type = vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: 'back_forward' }])
+    state().start()()
+    expect(state().sent.map((s) => s.id)).toEqual([1001, 1002])
+    type.mockReturnValue([{ type: 'reload' }])
+    state().start()()
+    expect(state().sent.map((s) => s.id)).toEqual([1002])
   })
 
   it('keeps the counts it has when the minute after brings the same, so nothing is drawn again', async () => {

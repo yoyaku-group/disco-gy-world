@@ -49,6 +49,17 @@ const readBasket = () => {
 const readSent = () => readList(SENT_KEY, isSent)
   .map((s) => (Date.parse(s.at) > Date.now() ? { ...s, at: new Date().toISOString() } : s))
 
+/**
+ * The order form did not come and the visitor reloaded this page: that left the page too,
+ * and wrote a mark after the reload had begun. Nothing was sent.
+ */
+function reloaded() {
+  if (performance.getEntriesByType?.('navigation')[0]?.type !== 'reload') return
+  const sent = readSent()
+  const real = sent.filter((s) => Date.parse(s.at) < Math.floor(performance.timeOrigin))
+  if (real.length < sent.length) writeList(SENT_KEY, real)
+}
+
 const previewKey = () => {
   try { return localStorage.getItem(PREVIEW_KEY) } catch { return null }
 }
@@ -247,6 +258,9 @@ const useShopStore = create((set, get) => {
       return
     }
     const { mode, catalogue } = status.data
+    // The shop has been read again: a list, a sheet or a basket left on screen holds what
+    // was sold since.
+    const again = !!get().updatedAt && !!catalogue.updated_at && catalogue.updated_at !== get().updatedAt
     judge({
       ready: true,
       failed: false,
@@ -260,6 +274,9 @@ const useShopStore = create((set, get) => {
         ? { counts: kept(get().counts, counts), unplaced: genres.data.unplaced, counted: true }
         : { counted: get().counted ?? false }),
     })
+    if (!again) return
+    set({ epoch: get().epoch + 1 })
+    if (!get().checking) get().check(onScreen())
   }
 
   /** Take out the lines that `is` picks; Undo stands where they were, or above (`top`). */
@@ -294,6 +311,7 @@ const useShopStore = create((set, get) => {
         if (ids.length) get().check(ids)
       }
 
+      reloaded()
       stored()
       read()
       const timer = setInterval(read, EVERY)

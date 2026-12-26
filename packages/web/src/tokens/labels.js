@@ -4,7 +4,7 @@
 export const TYPE = {
   family: '"Space Grotesk", system-ui, sans-serif',
   name: 15, // weight 500, with stock 700
-  small: 13, // a small genre without stock, when its name has no room at `name`
+  small: 14, // a small genre without stock, when its name has no room at `name`
   area: 17, // family names between the hills, in capitals; on a phone `areaSmall`
   areaSmall: 15,
   areaSpacing: 1.5,

@@ -10,7 +10,7 @@ import './panels/panels.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary'
 import { note } from './lib/announce'
-import { renew } from './lib/renew'
+import { renew, takeNew } from './lib/renew'
 
 // Stash the last unhandled error on window so prod crashes are diagnosable
 // without source maps. Future ops can read `window.__lastError` in DevTools.
@@ -29,7 +29,7 @@ for (const key of ['discoworld-discogs-cache', 'discoworld-favorites', 'discowor
 }
 
 // A new version waits for the visitor's yes: nothing changes under their feet.
-const updateSW = registerSW({
+registerSW({
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return
     // Looking for a new version fails without the network: the next look will tell.
@@ -38,7 +38,7 @@ const updateSW = registerSW({
     setInterval(look, 60 * 60 * 1000)
   },
   onNeedRefresh() {
-    note('A new version is ready.', { label: 'Reload', run: () => updateSW(true) })
+    note('A new version is ready.', { label: 'Reload', run: takeNew })
   },
 })
 

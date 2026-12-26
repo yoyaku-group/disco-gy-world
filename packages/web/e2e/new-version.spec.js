@@ -148,3 +148,33 @@ site('a view that left with the old version opens in the new one', async ({ page
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tap a city. Hear it.')
   await expect(page.getByText('This browser cannot draw the 3D world')).toHaveCount(0)
 })
+
+// The page of a first visit came before the service worker: nothing answers for it.
+site('a tab of the first visit takes the new version too', async ({ page, online }) => {
+  const one = build()
+  online.is(one)
+  await page.goto(online.address)
+  await expect(start(page)).toBeVisible()
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  const first = await version(page)
+  expect(await page.evaluate(() => navigator.serviceWorker.controller)).toBe(null)
+  const two = later(one)
+  online.is(two)
+  await page.evaluate(async () => { await (await navigator.serviceWorker.getRegistration()).update() })
+  await press(page.locator('[data-part="Note"]').getByRole('button', { name: 'Reload' }))
+  await expect.poll(() => version(page).catch(() => first)).not.toBe(first)
+  await expect(start(page)).toBeVisible()
+})
+
+site('a view that left opens in a tab of the first visit', async ({ page, online }) => {
+  const one = build()
+  online.is(one)
+  await page.goto(online.address)
+  await expect(start(page)).toBeVisible()
+  await page.evaluate(async () => { await navigator.serviceWorker.ready })
+  const first = await version(page)
+  online.is(later(one))
+  await press(page.getByRole('button', { name: 'Cities', exact: true }))
+  await expect.poll(() => version(page).catch(() => first)).not.toBe(first)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tap a city. Hear it.')
+})
