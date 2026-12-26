@@ -555,7 +555,7 @@
     "design"
    ],
    "en": "Reserve",
-   "fr": "Réserve",
+   "fr": "À réserver",
    "note": "Short label in the place of the price. Same word as the blue badge of the shop, RÉSERVE."
   },
   {
@@ -1064,7 +1064,7 @@
     "design"
    ],
    "en": "Nothing by {name} in stock today",
-   "fr": "{name} : rien en stock aujourd’hui",
+   "fr": "{name}\u00a0: rien en stock aujourd’hui",
    "note": "The sentence of list.none, for an artist."
   },
   {
@@ -1075,8 +1075,28 @@
     "design"
    ],
    "en": "Nothing on {name} in stock today",
-   "fr": "{name} : rien en stock aujourd’hui",
+   "fr": "{name}\u00a0: rien en stock aujourd’hui",
    "note": "The sentence of list.none, for a label."
+  },
+  {
+   "id": "list.later",
+   "where": "list",
+   "why": "law",
+   "source": [
+    "design"
+   ],
+   "en": "To reserve or coming soon",
+   "fr": "À réserver ou bientôt disponibles"
+  },
+  {
+   "id": "list.and_more",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "and more",
+   "fr": "et d’autres"
   },
   {
    "id": "list.closest",
@@ -1315,7 +1335,7 @@
     "design"
    ],
    "en": "Here is the flat map instead.",
-   "fr": "Voici la carte à plat à la place."
+   "fr": "À la place, voici la carte à plat."
   },
   {
    "id": "home.flat.text",

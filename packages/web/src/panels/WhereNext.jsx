@@ -88,9 +88,11 @@ export default function WhereNext({ stop, none = false }) {
   const empty = none && (!!counts || (off && videos > 0)) && !stop.sel
   let closest = NONE
   if (empty) {
-    closest = stop.kind === 'genre' || inCity
-      ? nearest(stop, 3, stock).map((row) => ({ ...row, reason: row.reason || t('Close on the map') }))
-      : places.filter((row) => stock[row.id] > 0).slice(0, 3)
+    const linked = inCity ? NONE : places.filter((row) => stock[row.id] > 0)
+    const near = stop.kind === 'genre' || inCity
+      ? nearest(stop, 3, stock).map((row) => ({ ...row, reason: row.reason || t('Nearby on the map') })) : NONE
+    // First where the lines of a hill lead, as Next does: the hill beside it may be another music.
+    closest = [...linked, ...near.filter(({ id }) => !linked.some((row) => row.id === id))].slice(0, 3)
   }
 
   const open = (row) => useStore.getState().open(

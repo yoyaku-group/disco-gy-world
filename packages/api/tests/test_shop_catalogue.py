@@ -649,7 +649,7 @@ class TestCleaning:
 
     @pytest.mark.parametrize("sent,shown", [
         ("A &amp; B &#39;C&#x27;", "A & B 'C'"), ("Love&not Hate", "Love&not Hate"),
-        ("R&reg", "R&reg"), ("AT&T; X", "AT&T; X"), ("Half \ud83d emoji", "Half emoji"),
+        ("R&reg", "R&reg"), ("AT&T; X", "AT&T; X"), ("Half \ud83d emoji", "Half emoji"), ("Rone \u200e", "Rone"),
         ("Whole \U0001f600", "Whole \U0001f600"), ("&#xd83d;", "\ufffd"),
     ])
     def test_text(self, sent, shown):

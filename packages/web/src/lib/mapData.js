@@ -91,7 +91,7 @@ function fromGenre(stop) {
       id: to,
       reason: kind === 'after' ? reason
         : kind === 'before' ? t('Led to {genre}: {reason}', { genre: name, reason })
-          : t('Close on the map'),
+          : t('Nearby on the map'),
     }))
   }
   return (useStore.getState().map?.links ?? []).flatMap(({ from, to, year }) => {
@@ -185,5 +185,5 @@ export function nearest(stop, n, counts = {}) {
     .slice(0, n)
     .map((p) => (isCity
       ? { kind: 'city', id: p.id, reason: '' }
-      : { kind: 'genre', id: p.slug, reason: t('Close on the map') }))
+      : { kind: 'genre', id: p.slug, reason: t('Nearby on the map') }))
 }

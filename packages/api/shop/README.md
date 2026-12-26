@@ -71,18 +71,26 @@ Shapes: `models.py`, published in `/api/openapi.json`. A shop that does not answ
 | Field | Meaning |
 |---|---|
 | `slug`, `name`, `records` | as in the shop's public list (`/wp-json/wp/v2/musicstyle`; `records` is its `count`) |
-| `genres` | genre slugs of the map, 3 at most, the best one first |
+| `genres` | genre slugs of the map, 3 at most |
 | `use` | `exact`, `wide` (counts only when no `exact` style is there) or `none` (no genre) |
 
 A record keeps 3 genres at most. The style with the fewest records in the shop speaks first, because it says more than a
 common one; with the same number, the longer name, which is the narrower kind. The order in which the shop sends the
 styles and the order of the file play no part.
 
-The genres of a style are given together, or not at all when there is no room left: this map cuts Deep House in two, US
-and Euro, and nobody said which one a record is. So give a style several genres only when its name covers them all.
+Two styles are read with the others of the record beside them, on the map itself (`neighbours` in `styles.py`: the same
+genre, the same region, or a line between the two):
 
-This map has no House, Techno, Drum & Bass or Jazz, only precise kinds of them: these styles are `none`. A record without
-any genre is `unplaced` and stays in the general list. So does a record whose styles are new in the shop: add a line here.
+- A style that names several genres (Hardcore: Breakbeat Hardcore and Hardcore) means those that have a neighbour among
+  the other genres of the record. Alone, it means them all; beside other music only, none.
+- A record with styles for more than 5 genres has some that hardly belong to it, and the rarest are the least sure. There
+  a style also counts for the number of other genres of the record that are its neighbours.
+
+The genres of a style are given together, or not at all when there is no room left: nobody said which one a record is.
+So give a style several genres only when its name covers them all.
+
+Pop, Folk, Vocal and the like say nothing about a hill: these styles are `none`. A record without any genre is
+`unplaced` and stays in the general list. So does a record whose styles are new in the shop: add a line here.
 When the map changes, only `genres` and `use` change.
 
 ## Settings

@@ -23,6 +23,7 @@ function copyBySelection(text) {
   field.readOnly = true // a phone opens no keyboard
   field.style.cssText = 'position:fixed;top:0;left:0;opacity:0'
   document.body.append(field)
+  field.focus({ preventScroll: true }) // select() alone does not everywhere
   field.select()
   const copied = document.execCommand?.('copy')
   field.remove()

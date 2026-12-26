@@ -8,6 +8,7 @@
 3. No sentence of the file that has French is written straight into the page: it goes through t().
 4. Every sentence of the file has its French.
 5. The copy of the sentences that the API keeps for its plain pages says the same.
+6. No sentence of the web app has its French only under pages.* or shop.*: t() leaves these out.
 It reads the whole web app and the plain pages of the API at once: with a part of the code only,
 direction 1 would report the rest as gone.
 """
@@ -76,22 +77,22 @@ ENGLISH = {
         |Who publishes and hosts DiscoWorld, how buying a record works, and the terms of use
         |What DiscoWorld knows about a visit, what stays on your device, and your rights
         |Where the genres, records, shops, pictures, sounds, fonts and code of DiscoWorld come from""",
-    "moving on the map and walks": """Skip the map|Close on the map|A sound of|a sound of|Where this record lives|The fullest hill today|Stop
+    "moving on the map and walks": """Skip the map|Nearby on the map|A sound of|a sound of|Where this record lives|The fullest hill today|Stop
         |Grew out of|Led to|Back|List|Walk|Kept|Close|Views|Genres|Cities|Planet|City|List of places|All places|All in|Start with Funk
         |Places|Places to start|Your walk|Where next?|See it as a list|Tap a place. Hear it|Tap a city. Hear it
         |Tap a land. Hear it|Pick a place. Hear it|The scenes behind the records, from Detroit to Tbilisi
         |The same genres, as lands on one planet|Start with|Start in|Record shops|Record shops near
-        |Addresses, from OpenStreetMap|Website|on the open map, closest first. Check the hours before you go
-        |No record shop on the open map within|km of|The closest|are listed|This city is not on the map|The sounds of
+        |Addresses, from OpenStreetMap|Website|on OpenStreetMap, closest first. Check the hours before you go
+        |OpenStreetMap shows no record shop within|km of|The closest|are listed|This city is not on the map|The sounds of
         |Or stay here|End of this visit|See the whole walk|Start this walk|Share this walk|Walks|A shared walk
         |Tap a place on the map. Your walk keeps it here|This walk could not be read|Take me anywhere
         |Go there|Go there and listen|On the map|Back to|Next|Previous
         |Electronic music as a place. Made by YOYAKU, the record shop in Paris|The bright ones have the most to hear
         |Drawing the world…|The 3D world is coming back…|The 3D world stopped on this device|Start it again
-        |See all genres without the map|The map in|Show all years|Zoom in|Zoom out|This text did not load|Birthplace
+        |See all genres without the map|The map in|The map today|Show all years|Zoom in|Zoom out|This text did not load|Birthplace
         |Related names""",
     "sound, sharing, kept records, search, keyboard": """Play|Tap to play|Pause|No excerpt to play|No video to play|Next record|Player|Close the player|Clear
-        |open this record|Listening|Walk on by itself when a record ends|Share|Link copied|The link was not copied
+        |open this record|Listening|Go on to the next record automatically|Share|Link copied|The link was not copied
         |Sleeve of|Keep this record on this device|Kept on this device. Tap to remove|Removed
         |Artist, record, label or genre|Searching…|Nothing is spelled “ ”. Closest matches
         |Nothing found for “ ”. Try an artist, a label or a genre
@@ -99,10 +100,12 @@ ENGLISH = {
         |Use these keys|Genres, Cities, Planet|Arrows|On the map: move. On a record: previous, next|Zoom|Enter
         |Open the place in the middle of the map|Arrows move the map. Plus and minus zoom. Enter opens the place in the middle|Space|Play or pause|Esc|This list|This site|Loading…
         |That excerpt did not play. Next one|That excerpt did not play|This screen stopped working|A new version is ready|Reload|Leave
-        |Shop preview is on for this device|Put DiscoWorld on your home screen|and more|About""",
+        |Shop preview is on for this device|Put DiscoWorld on your home screen|About""",
     "genres on the plain pages and their pictures": """A map of electronic music|The map of electronic music|On the map of electronic music
         |on the map of electronic music|Period|Neighbours|Neighbours on the map|Family|Families|Born in|Also called
-        |a genre of electronic music|This genre is not on the map|The address may be old or incomplete|Open the map
+        |what it is and records to know|Records to know
+        |To hear them, open the map: it plays a YouTube video of each, when there is one
+        |This genre is not on the map|The address may be old or incomplete|Open the map
         |Open the map here|All genres of electronic music on the map
         |Every genre on our map of electronic music, family by family, with its period
         |Everything here can be read without the 3D map|more records, page|Cover of|Genre not found""",
@@ -206,13 +209,14 @@ def main() -> int:
         if p.suffix in (".js", ".jsx") and "__tests__" not in p.parts and p.name != "test-setup.js"
     ) + sorted(PAGES.glob("*.py"))
 
-    pieces, straight = [], []
+    pieces, straight, app = [], [], set()
     for path in code:
         if path.suffix == ".py":
             pieces += from_python(path)
             continue
         found, written = from_js(path, str(Path(args.parser).resolve()))
         pieces += found
+        app |= {text.strip() for text in found}
         short = f"{path.parent.name}/{path.name}"
         straight += [(short, line, text) for text, line in written if text not in AS_IS.get(short, ())]
     pieces = [re.sub(r"\{\w+\}", VALUE, p) for p in pieces]  # t("... {time}.", { time }) counts like `... ${time}.`
@@ -221,6 +225,8 @@ def main() -> int:
     sentences = [s for s in every if {"design", "pages"} & set(s["source"])]
     translated = {re.sub(r"[\[\]]", "", s["en"]) for s in every
                   if not s["id"].startswith(("pages.", "shop.")) and s["en"] != s["fr"]}
+    own = {s["en"] for s in every if not s["id"].startswith(("pages.", "shop."))}
+    unheard = [(s["id"], s["en"]) for s in every if s["en"] in app - own]
     as_is = sorted((name, line, text) for name, line, text in straight if text in translated)
 
     gone, known, english_used = [], set(), set()
@@ -251,6 +257,8 @@ def main() -> int:
         print(f"NOT TRANSLATED   {name}:{line}: “{text}” has French: show it through t()")
     for name in bare:
         print(f"NO FRENCH        {name}")
+    for name, en in unheard:
+        print(f"NOT SHOWN        {name}: “{en}” is in the web app, where t() leaves this id out")
     for name in apart:
         print(f"NOT THE SAME     {name}: api/pages/purchase.fr.json differs from the web copy")
     for name, en in sorted(set(gone)):
@@ -259,7 +267,7 @@ def main() -> int:
         print(f"NOT IN THE FILE  {text}")
     print(f"{len(sentences) - len({n for n, _ in gone})} of {len(sentences)} sentences found in the code, "
           f"{len(missing)} visible sentence(s) without a decision.")
-    return 1 if gone or missing or apart or as_is or bare else 0
+    return 1 if gone or missing or apart or as_is or bare or unheard else 0
 
 
 if __name__ == "__main__":

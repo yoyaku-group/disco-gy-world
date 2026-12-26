@@ -33,7 +33,7 @@ test('the list of a city keeps the credit on screen at every scroll position', a
   const shops = part(page, 'RecordShopsPage')
   await expect(page.getByRole('heading', { name: 'Record shops near Port Amber' })).toHaveCount(1)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Record shops near Port Amber')
-  await expect(shops).toContainText('72 on the open map, closest first. Check the hours before you go.')
+  await expect(shops).toContainText('72 on OpenStreetMap, closest first. Check the hours before you go.')
   await expect(shops.locator('li')).toHaveCount(30)
 
   for (const i of [0, 9, 19, 29]) {
@@ -57,7 +57,7 @@ test('the list comes from our own route', async ({ page }) => {
   const { total } = await response.json()
   const shops = part(page, 'RecordShopsPage')
   if (total) await expect(shops.locator('li').first()).toBeVisible()
-  else await expect(shops).toContainText('No record shop on the open map within 15 km of Port Amber.')
+  else await expect(shops).toContainText('OpenStreetMap shows no record shop within 15 km of Port Amber.')
   await expect(credit(page)).toBeInViewport()
 })
 

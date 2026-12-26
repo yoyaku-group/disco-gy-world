@@ -316,6 +316,8 @@ const useShopStore = create((set, get) => {
       }
 
       reloaded()
+      // The marks of 30 days or more leave the device too, as the privacy page says.
+      if (readSent().length < readList(SENT_KEY).length) writeList(SENT_KEY, readSent())
       stored()
       read()
       const timer = setInterval(read, EVERY)

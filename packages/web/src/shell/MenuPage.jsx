@@ -44,7 +44,7 @@ export default function MenuPage() {
       <h2>Listening</h2>
       <label className="row">
         <input type="checkbox" checked={auto} onChange={(e) => usePlayerStore.getState().setAuto(e.target.checked)} />
-        <span>Walk on by itself when a record ends</span>
+        <span>Go on to the next record automatically</span>
       </label>
       <ul className="rows">
         <Row label="Kept records" value={kept} onClick={() => openPage({ name: 'kept' })} />

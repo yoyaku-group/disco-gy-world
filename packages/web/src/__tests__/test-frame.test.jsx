@@ -7,6 +7,7 @@ import useShopStore from '../stores/useShopStore'
 import usePlayerStore from '../stores/usePlayerStore'
 import useSceneStore from '../stores/useSceneStore'
 import { setLang } from '../lib/words'
+import { STOP_PAGE } from '../shop/records'
 import * as data from './fixtures'
 
 const empty = useStore.getState()
@@ -156,12 +157,13 @@ describe('the frame', () => {
   it('lets Next wait for the records of a place, and names no other place meanwhile', async () => {
     let answer
     const list = new Promise((resolve) => { answer = resolve })
+    const first = Array.from({ length: STOP_PAGE }, (_, i) => data.record(i + 1))
     vi.stubGlobal('fetch', vi.fn(async (url) => {
       const [path, query] = url.split('?')
       if (path !== '/api/shop/in-stock') return new Response(JSON.stringify(answers[path] ?? {}))
       if (query.includes('cursor')) return new Promise(() => {}) // the next page never comes
       await list
-      return new Response(JSON.stringify({ total: 3, items: records, next: 'more' }))
+      return new Response(JSON.stringify({ total: first.length + 1, items: first, next: 'more' }))
     }))
     const next = () => document.querySelector('[data-part="StopNav"] [data-key="next"]')
     const line = () => document.querySelector('.stop-line').textContent
@@ -180,9 +182,9 @@ describe('the frame', () => {
     await act(async () => answer())
     await shows('RecordSheet')
     expect(next().getAttribute('aria-disabled')).toBe('false')
-    await go((s) => { s.step(1); s.step(1) })
+    await go((s) => first.forEach(() => s.step(1)))
     waits()
-    expect(line()).toContain(about) // two of three records seen: not the end of the visit
+    expect(line()).toContain(about) // one record is still to come: not the end of the visit
   })
 
   it('says the end of the visit, and the record again on the way back', async () => {
