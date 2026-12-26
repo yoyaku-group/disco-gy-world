@@ -210,9 +210,13 @@ const useShopStore = create((set, get) => {
     gone = null
   }
 
+  /** Opened from the home screen, where yoyaku.io comes in a sheet above this page. */
+  const installed = () => !!navigator.standalone || !!window.matchMedia?.('(display-mode: standalone)').matches
+
   /**
    * Same tab. What was sent is written down when the page is left, not before: the
-   * order form may never come. The button stays busy until then.
+   * order form may never come. The button stays busy until then. A page opened from the
+   * home screen is never left: there it is written down at once.
    */
   function leave(ids, handoff, target) {
     stay()
@@ -228,6 +232,7 @@ const useShopStore = create((set, get) => {
     announce(t('Opening yoyaku.io'))
     pulse('handoff')
     window.location.assign(handoffUrl(handoff, ids, get().mode === 'preview' ? previewKey() : null))
+    if (installed()) gone()
     leavingTimer = setTimeout(end, LEAVING)
   }
 

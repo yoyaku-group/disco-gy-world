@@ -14,6 +14,7 @@ import { t } from '../lib/words'
 
 const KEPT = ['view', 'year', 'stop', 'index', 'sku', 'page', 'from', 'depth', 'walk', 'y', 'strips', 'focus']
 const WAIT = 300 // a slider, or typing, must not fill the history of Safari
+const REFUSED = 2000 // Safari takes 100 writes in 10 s (in 30 s before version 17), Firefox 200, then refuses
 const AGAIN = 5000 // while the shop has not been read yet
 
 const snapshot = (state) => Object.fromEntries(KEPT.map((key) => [key, state[key]]))
@@ -136,7 +137,7 @@ export function startHistory(win = window) {
   if (location.pathname.startsWith('//')) {
     history.replaceState(history.state, '', `${location.origin}${location.pathname.replace(/^\/+/, '/')}${location.search}${location.hash}`)
   }
-  let pending = null // { timer, state }: a replace that waits
+  let pending = null // { timer, method }: a write that waits
   let goingHome = false
 
   const address = (state = useStore.getState()) => addressOf(state, {
@@ -146,13 +147,23 @@ export function startHistory(win = window) {
     pathname: location.pathname,
   })
   const drop = () => { clearTimeout(pending?.timer); pending = null }
-  const write = (method, state = useStore.getState()) => {
-    drop()
-    history[method](snapshot(state), '', address(state))
-  }
-  const soon = () => {
+  // A new entry that was refused is still owed: no later write takes its place.
+  const owed = (method) => (pending?.method === 'pushState' ? 'pushState' : method)
+  const later = (asked, wait) => {
+    const method = owed(asked)
     clearTimeout(pending?.timer)
-    pending = { timer: setTimeout(() => write('replaceState'), WAIT) }
+    pending = { method, timer: setTimeout(() => write(method), wait) }
+  }
+  const soon = () => later('replaceState', WAIT)
+  const write = (asked, state = useStore.getState()) => {
+    const method = owed(asked)
+    drop()
+    try {
+      history[method](snapshot(state), '', address(state))
+    } catch (error) {
+      if (error.name !== 'SecurityError') throw error
+      later(method, REFUSED) // the screen goes on, its address follows
+    }
   }
 
   const asked = readAddress(location)

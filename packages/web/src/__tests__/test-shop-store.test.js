@@ -68,6 +68,14 @@ describe('buy', () => {
     expect(stored(SENT_KEY)).toMatchObject([{ id: 1001 }])
   })
 
+  // iOS opens yoyaku.io in a sheet above a site of the home screen: its page is never left.
+  it('writes it down at once in a page opened from the home screen', async () => {
+    vi.stubGlobal('matchMedia', (query) => ({ matches: query.includes('standalone'), addEventListener() {}, removeEventListener() {} }))
+    await state().buy(record(1))
+    expect(assign).toHaveBeenCalledWith(`${HANDOFF}1001`)
+    expect(stored(SENT_KEY)).toMatchObject([{ id: 1001 }])
+  })
+
   it('does not say it was sent when the order form never came', async () => {
     vi.useFakeTimers()
     await state().buy(record(1))

@@ -27,6 +27,8 @@ const BLOCKERS = [
   '.app[data-layout="computer"] .home-side', '[data-part="BottomBar"]',
   // The whole top bar, not only its buttons: it fades into the map, a name under it could not be read.
   '.app-top',
+  // Held sideways the home page is a band of paper from top to bottom, also where it holds no words.
+  '.app[data-layout="sideways"][data-layer="map"]:not([data-flat]) .home',
 ].join()
 /** What stands over the map of a phone from the start. */
 const FURNITURE = '.app-top, [data-part="ViewSwitch"], .zoom, [data-covers="bottom"]'

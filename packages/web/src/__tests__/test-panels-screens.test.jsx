@@ -230,6 +230,21 @@ describe('share', () => {
     expect(useNote.getState().note.text).toBe('The link was not copied.')
   })
 
+  // The browsers inside Instagram and Facebook on Android: no sheet, and this refusal.
+  it('copies the older way where the browser refuses the clipboard', async () => {
+    device({ clipboard: { writeText: async () => { throw new DOMException('Write permission denied.', 'NotAllowedError') } } })
+    let copied
+    document.execCommand = vi.fn(() => { copied = document.activeElement.value; return true })
+    render(<ShareButton target={target} />)
+    screen.getByRole('button', { name: 'Share' }).focus()
+    await press()
+    delete document.execCommand
+    expect(copied).toBe(url)
+    expect(useNote.getState().note.text).toBe('Link copied')
+    expect(document.querySelector('textarea')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Share' }))
+  })
+
   it('is not there without an address', () => {
     render(<ShareButton target={{ kind: 'artist', id: 'Nora Plume', title: 'Nora Plume' }} />)
     expect(screen.queryByRole('button')).toBeNull()

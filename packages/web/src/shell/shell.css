@@ -255,6 +255,9 @@ label.row { min-height: 50px; cursor: pointer; }
   position: static; width: 46%; height: 100%; display: flex; flex-direction: column; justify-content: safe center;
   background: linear-gradient(90deg, var(--paper) 90%, rgba(250, 252, 251, 0));
 }
+/* All of that band is paper: a tap beside its words opens no hill that lies hidden under it. */
+.app[data-layout='sideways'][data-layer='map']:not([data-flat]) .app-content > .home { pointer-events: auto; }
+.app[data-layout='sideways'][data-layer='map']:not([data-flat]) .home .map-buttons { pointer-events: none; }
 /* The bar takes only the left part: the buttons of the map stand in the true corner. */
 .app[data-layout='sideways']:not([data-flat]) .home .map-buttons { position: fixed; left: calc(46% + 16px); right: calc(var(--sr) + var(--m)); bottom: calc(14px + var(--sb)); padding: 0; }
 .app[data-layout='sideways']:not([data-flat]) .home .home-panel { background: none; padding-right: var(--s5); }

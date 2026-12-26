@@ -148,7 +148,7 @@ export default function HomePanel({ flat = false, small = false }) {
         <h1 tabIndex={-1}>Pick a place. Hear it.</h1>
         <p>
           <Said english={stopped ? 'Here is the flat map instead.' : 'This browser cannot draw the 3D world, so here is the flat map.'} />
-          <Said english="Records, sound and basket work the same." />
+          <Said english="Records and sound work the same." />
         </p>
         <p className="home-acts"><StartButton view="genres" /></p>
         <h2>All places</h2>
