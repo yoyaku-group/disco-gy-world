@@ -23,11 +23,12 @@ export default function useStickyRoom(find, top = false) {
         // bar by then, and a phone turned sideways scrolls the sheet, not the screen.
         const bar = find()
         if (!bar || bar.contains(target) || getComputedStyle(bar).position !== 'sticky') return
-        const hidden = top
-          ? target.getBoundingClientRect().top - bar.getBoundingClientRect().bottom
-          : target.getBoundingClientRect().bottom - bar.getBoundingClientRect().top
-        const scroller = (top ? hidden < 0 : hidden > 0) && scrollerOf(bar)
-        if (scroller) scroller.scrollTop += hidden + (top ? -GAP : GAP)
+        const box = target.getBoundingClientRect()
+        const over = bar.getBoundingClientRect()
+        // A bar that has scrolled away with what it belongs to covers nothing.
+        if (box.top >= over.bottom || box.bottom <= over.top) return
+        const scroller = scrollerOf(bar)
+        if (scroller) scroller.scrollTop += top ? box.top - over.bottom - GAP : box.bottom - over.top + GAP
       })
     }
     screen.addEventListener('focusin', clear)

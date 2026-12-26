@@ -7,6 +7,7 @@ import useShopStore from '../stores/useShopStore'
 import { city as findCity, nearest, nextPlaces, place } from '../lib/mapData'
 import { shopApi } from '../lib/shopApi'
 import SiteLinks from '../shell/SiteLinks'
+import useShopView from '../shell/useShopView'
 import { count, t, useLanguage } from '../lib/words'
 import { useCounts, useData } from './data'
 import { Dot, Failed, Icon, Loading, T } from './parts'
@@ -43,6 +44,7 @@ export default function WhereNext({ stop, none = false }) {
   useLanguage()
   const counts = useCounts()
   const stock = useShopStore((s) => s.counts) // still orders the places when no number is shown
+  const { off } = useShopView()
   const map = useData('map')
   const { data: details } = useData('details')
   const inCity = stop.kind === 'city'
@@ -81,13 +83,14 @@ export default function WhereNext({ stop, none = false }) {
   const hear = () => useStore.getState().hearSelection(tracks.findIndex((track) => track.video))
   const tracksLine = videos === 1 ? '1 track to hear on YouTube' : '{n} tracks to hear on YouTube'
 
-  // "No stock" is only said when the shop has told what it holds.
-  const empty = none && !!counts && !stop.sel
+  // "No stock" is only said when the shop has told what it holds. While purchase is off
+  // nothing is said of stock: what there is here is the selection.
+  const empty = none && (!!counts || (off && videos > 0)) && !stop.sel
   let closest = NONE
   if (empty) {
     closest = stop.kind === 'genre' || inCity
-      ? nearest(stop, 3, counts).map((row) => ({ ...row, reason: row.reason || t('Close on the map') }))
-      : places.filter((row) => counts[row.id] > 0).slice(0, 3)
+      ? nearest(stop, 3, stock).map((row) => ({ ...row, reason: row.reason || t('Close on the map') }))
+      : places.filter((row) => stock[row.id] > 0).slice(0, 3)
   }
 
   const open = (row) => useStore.getState().open(
@@ -133,11 +136,12 @@ export default function WhereNext({ stop, none = false }) {
   )
 
   if (empty) {
-    const heading = stop.kind === 'genre' ? <T k="No {genre} in stock today" values={{ genre: name }} />
-      : inCity ? <T k="Nothing in stock today for the sounds of {city}" values={{ city: name }} />
-        : stop.kind === 'artist' ? <T k="Nothing by {name} in stock today" values={{ name }} />
-          : stop.kind === 'label' ? <T k="Nothing on {name} in stock today" values={{ name }} />
-            : 'Where next?'
+    const heading = off ? <T k="Listening only" />
+      : stop.kind === 'genre' ? <T k="No {genre} in stock today" values={{ genre: name }} />
+        : inCity ? <T k="Nothing in stock today for the sounds of {city}" values={{ city: name }} />
+          : stop.kind === 'artist' ? <T k="Nothing by {name} in stock today" values={{ name }} />
+            : stop.kind === 'label' ? <T k="Nothing on {name} in stock today" values={{ name }} />
+              : 'Where next?'
     return (
       <div className="where-next" data-part="WhereNext" data-stop={stop.id} data-none>
         <h2>{heading}</h2>
@@ -177,10 +181,10 @@ export default function WhereNext({ stop, none = false }) {
       <T k={tracksLine} values={{ n: count(videos) }} />, hear,
     ))
   }
-  if (stop.kind === 'list') {
+  // A record that stands alone, as a link opens it, has no list to go back to.
+  if (stop.kind === 'list' && stop.skus.length > 1) {
     stay.push(action(
-      'back', 'list', `Back to ${from}`,
-      stop.skus.length === 1 ? '1 record' : `${count(stop.skus.length)} records`,
+      'back', 'list', `Back to ${from}`, `${count(stop.skus.length)} records`,
       () => useStore.getState().back(),
     ))
   }

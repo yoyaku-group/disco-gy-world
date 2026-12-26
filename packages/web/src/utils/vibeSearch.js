@@ -117,6 +117,15 @@ export function findTracks(query, details, typo = false) {
   return found
 }
 
+/**
+ * Does a record of the shop hold the words as they were typed? When none does, the shop
+ * answers with near titles: a word of 4 letters or more is written another way there.
+ */
+export function spelled(query, { title, artists, labels, sku }) {
+  const own = [title, ...artists, ...labels, sku].map((text) => wordsOf(text).join('')).join('|')
+  return wordsOf(query).every((word) => word.length < 4 || own.includes(word))
+}
+
 /** The names among `names` that answer, without "Various Artists", best first. */
 export function findNames(query, names, typo = false) {
   const words = wordsOf(query)

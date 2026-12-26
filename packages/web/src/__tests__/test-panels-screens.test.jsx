@@ -56,6 +56,19 @@ describe('where next', () => {
     expect(button('Hear the selection')).not.toBeNull()
   })
 
+  it('puts the selection first in a genre without records while purchase is off, and shows no number', () => {
+    shop({ harbour: 1, signal: 4, deepquay: 2, copper: 3 }, { mode: 'off' })
+    render(<WhereNext stop={stopAt('genre', 'saltdisco')} none />)
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Listening only')
+    expect(button('Hear the selection').className).toContain('btn-dark')
+    expect(text()).toContain('The closest places with records')
+    const names = [...document.querySelectorAll('.wn-row .wn-name')].map((e) => e.textContent)
+    expect(names).toHaveLength(3)
+    const stocked = ['harbour', 'signal', 'deepquay', 'copper'].map((slug) => data.map.genres.find((g) => g.slug === slug).name)
+    for (const name of names) expect(stocked).toContain(name)
+    expect(text()).not.toContain('in stock')
+  })
+
   it('says in French too that an artist or a label has nothing in stock', () => {
     setLang('fr')
     for (const kind of ['artist', 'label']) {
@@ -79,6 +92,16 @@ describe('where next', () => {
     expect(text()).toContain('Nothing in stock today for the sounds of Orrin')
     fireEvent.click(screen.getByRole('button', { name: /Record shops near Orrin/ }))
     expect(openPage).toHaveBeenCalledWith({ name: 'shops', id: 'orrin' })
+  })
+
+  it('goes back to a list of records, not to a record that a link opened alone', () => {
+    useStore.setState({ from: 'Newest' })
+    render(<WhereNext stop={stopAt('list', 'list', { skus: ['ZZT001', 'ZZT002'] })} />)
+    expect(button(/^Back to Newest/).textContent).toContain('2 records')
+    cleanup()
+    useStore.setState({ from: 'Map' })
+    render(<WhereNext stop={stopAt('list', 'record', { skus: ['ZZT001'] })} />)
+    expect(button(/^Back to/)).toBeNull()
   })
 
   it('lets a failed map be asked again', () => {

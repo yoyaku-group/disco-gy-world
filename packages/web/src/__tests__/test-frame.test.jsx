@@ -88,6 +88,32 @@ describe('the frame', () => {
     expect(page()).not.toContain('In stock')
   })
 
+  it('promises no sound for a genre without a record while purchase is off', async () => {
+    const off = { ...answers, '/api/shop/status': { ...answers['/api/shop/status'], mode: 'off' }, '/api/search': { records: [] } }
+    vi.stubGlobal('fetch', vi.fn(async (url) => new Response(JSON.stringify(off[url.split('?')[0]] ?? {}))))
+    render(<App />)
+    await vi.waitFor(() => expect(useShopStore.getState().counts).toEqual({ meadow: 2 }), { timeout: 4000 })
+    const button = () => document.querySelector('[data-key="go-there"]')?.textContent
+    await go((s) => s.openPage({ name: 'search', q: 'salt disco' }))
+    await vi.waitFor(() => expect(button()).toBe('Go there'), { timeout: 4000 })
+    await go((s) => s.openPage({ name: 'search', q: 'meadow' }))
+    await vi.waitFor(() => expect(button()).toBe('Go there and listen'))
+  })
+
+  it('offers the place behind a misspelled word, beside the near titles of the shop', async () => {
+    render(<App />)
+    const page = () => document.querySelector('[data-part="SearchPage"]').textContent
+    // The shop answers "meadwo" with near titles, here two records that do not hold the word.
+    await go((s) => s.openPage({ name: 'search', q: 'meadwo' }))
+    await vi.waitFor(() => expect(page()).toContain('Nothing is spelled “meadwo”. Closest matches:'), { timeout: 4000 })
+    expect(document.querySelector('.search-best h2').textContent).toContain('Meadow')
+    expect(page()).toContain('Record 1')
+    // Words that a record holds are spelled right, wherever they stand.
+    await go((s) => s.openPage({ name: 'search', q: 'plume quiet' }))
+    await vi.waitFor(() => expect(page()).toContain('Record 1'))
+    expect(page()).not.toContain('Closest matches')
+  })
+
   it('mounts the flat map when the browser cannot draw', async () => {
     HTMLCanvasElement.prototype.getContext = () => null
     render(<App />)
@@ -125,6 +151,51 @@ describe('the frame', () => {
     fireEvent.click(document.querySelector('[data-part="StopNav"] [data-key="next"]'))
     expect(open).toHaveBeenCalledWith(expect.anything(), { sound: true, walk: null })
     usePlayerStore.setState({ status: 'off' })
+  })
+
+  it('lets Next wait for the records of a place, and names no other place meanwhile', async () => {
+    let answer
+    const list = new Promise((resolve) => { answer = resolve })
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      const [path, query] = url.split('?')
+      if (path !== '/api/shop/in-stock') return new Response(JSON.stringify(answers[path] ?? {}))
+      if (query.includes('cursor')) return new Promise(() => {}) // the next page never comes
+      await list
+      return new Response(JSON.stringify({ total: 3, items: records, next: 'more' }))
+    }))
+    const next = () => document.querySelector('[data-part="StopNav"] [data-key="next"]')
+    const line = () => document.querySelector('.stop-line').textContent
+    const waits = () => {
+      expect(next().textContent).toBe('Next')
+      expect(next().getAttribute('aria-disabled')).toBe('true')
+    }
+    render(<App />)
+    await go((s) => s.open({ kind: 'genre', id: 'meadow' }))
+    await shows('Stop')
+    const about = line()
+    waits()
+    fireEvent.click(next())
+    expect(useStore.getState().stop.id).toBe('meadow')
+
+    await act(async () => answer())
+    await shows('RecordSheet')
+    expect(next().getAttribute('aria-disabled')).toBe('false')
+    await go((s) => { s.step(1); s.step(1) })
+    waits()
+    expect(line()).toContain(about) // two of three records seen: not the end of the visit
+  })
+
+  it('says the end of the visit, and the record again on the way back', async () => {
+    const said = () => document.querySelector('body > [role="status"].sr').textContent
+    render(<App />)
+    await go((s) => s.open({ kind: 'genre', id: 'meadow', title: 'Meadow' }))
+    await shows('RecordSheet')
+    await go((s) => s.step(1))
+    expect(said()).toContain('Record 2')
+    await go((s) => s.step(1))
+    expect(said()).toBe('End of this visit')
+    await go((s) => s.step(-1))
+    expect(said()).toContain('Record 2')
   })
 
   it('keeps the bar beside an open place on a computer', async () => {
