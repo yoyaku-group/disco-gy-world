@@ -3,6 +3,7 @@
 // turned into its reference.
 const bySku = new Map()
 const skus = new Map()
+const after = new Map()
 
 export function seen(records) {
   for (const record of records) {
@@ -14,4 +15,11 @@ export function seen(records) {
 
 export const recordOf = (sku) => bySku.get(sku) ?? null
 export const skuOf = (id) => skus.get(id) ?? null
-export const forgetSeen = () => { bySku.clear(); skus.clear() }
+
+/** A page of an ordered list has arrived: where the list goes on after its last record. */
+export function endsWith(sort, { items, total, next }) {
+  if (sort && items.length) after.set(`${sort} ${items[items.length - 1].sku}`, { total, next })
+}
+/** { total, next } of the list in this order after this record, or null. */
+export const goesOnAfter = (sort, sku) => after.get(`${sort} ${sku}`) ?? null
+export const forgetSeen = () => { bySku.clear(); skus.clear(); after.clear() }

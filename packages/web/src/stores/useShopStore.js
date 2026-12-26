@@ -116,8 +116,9 @@ export const FIRST = {
   basket: [], // records, 20 at most (world-basket)
   sent: [], // [{ id, at }] (world-sent)
   out: false, // lines were taken out: Undo stands
-  taken: null, // { lines: [[position, line]], sent, top }
-  checking: false,
+  taken: null, // { lines: [[position, line]], sent, top, full: Undo found no room }
+  checking: false, // from the tap until the page is left
+  leaving: false, // the shop has answered: its page is on its way
   settling: false, // a price has just changed under the finger
   slow: false,
   target: null, // the reference being checked, or 'basket'
@@ -182,7 +183,7 @@ const useShopStore = create((set, get) => {
     clearTimeout(stillTimer)
     clearTimeout(leavingTimer)
     if (gone) leavingTimer = setTimeout(stay, PENDING)
-    set({ checking: false, slow: false, target: null })
+    set({ checking: false, slow: false, leaving: false, target: null })
   }
 
   /** Give up the attempt under way: the visitor went elsewhere. */
@@ -223,7 +224,8 @@ const useShopStore = create((set, get) => {
       ]) })
     }
     window.addEventListener('pagehide', gone)
-    set({ checking: true, target })
+    set({ checking: true, leaving: true, target })
+    announce(t('Opening yoyaku.io'))
     pulse('handoff')
     window.location.assign(handoffUrl(handoff, ids, get().mode === 'preview' ? previewKey() : null))
     leavingTimer = setTimeout(end, LEAVING)
@@ -254,9 +256,7 @@ const useShopStore = create((set, get) => {
       return
     }
     const { mode, catalogue } = status.data
-    // The shop has been read again: a list, a sheet or a basket left on screen holds what
-    // was sold since.
-    const again = !!get().updatedAt && !!catalogue.updated_at && catalogue.updated_at !== get().updatedAt
+    const before = get().updatedAt
     judge({
       ready: true,
       failed: false,
@@ -270,9 +270,12 @@ const useShopStore = create((set, get) => {
         ? { counts: kept(get().counts, counts), unplaced: genres.data.unplaced, counted: true }
         : { counted: get().counted ?? false }),
     })
-    if (!again) return
-    set({ epoch: get().epoch + 1 })
-    if (!get().checking) get().check(onScreen())
+    if (!catalogue.updated_at || catalogue.updated_at === before) return
+    // The shop has been read again: a list, a sheet or a basket left on screen holds what
+    // was sold since. On arrival a sheet asks by itself; the basket is asked about too,
+    // for the number beside its name counts what one tap would send.
+    if (before) set({ epoch: get().epoch + 1 })
+    if (!get().checking) get().check([...(before ? onScreen() : []), ...get().basket.map((l) => l.id)])
   }
 
   /** Take out the lines that `is` picks; Undo stands where they were, or above (`top`). */
@@ -509,7 +512,7 @@ const useShopStore = create((set, get) => {
         basket: writeList(BASKET_KEY, basket),
         sent: writeList(SENT_KEY, [...sent, ...taken.sent.filter((s) => !waits(s) && !sent.some((x) => x.id === s.id))]),
         out: lines.length > 0,
-        taken: lines.length ? { ...taken, lines, sent: taken.sent.filter(waits) } : null,
+        taken: lines.length ? { ...taken, lines, sent: taken.sent.filter(waits), full: true } : null,
       })
       if (lines.length) announce(t('Your basket is full.'))
       else announce(basket.length === 1 ? t('In your basket, 1 record') : t('In your basket, {n} records', { n: basket.length }))

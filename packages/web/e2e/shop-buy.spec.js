@@ -74,6 +74,23 @@ test('two taps send once', async ({ page, request }) => {
   expect(await handoffs(request)).toHaveLength(1)
 })
 
+test('the button says what is under way: the stock is checked, then yoyaku.io opens', async ({ page }) => {
+  await openSheet(page)
+  let answer
+  const checked = new Promise((done) => { answer = done })
+  await page.route('**/api/shop/live**', async (route) => { await checked; await route.continue() })
+  let arrive
+  const shop = new Promise((done) => { arrive = done })
+  await page.route((url) => url.searchParams.has('world_add'), async (route) => { await shop; await route.continue() })
+  await press(buy(page))
+  await expect(buy(page)).toContainText('Still checking')
+  answer()
+  await expect(buy(page)).toContainText('Opening yoyaku.io')
+  await expect(buy(page)).toHaveAttribute('aria-disabled', 'true')
+  arrive()
+  await expect(page.getByTestId('handoff-ids')).toHaveText('1001')
+})
+
 test('Back shows the same record, and neither Back nor a reload sends again', async ({ page, request }) => {
   await openSheet(page)
   await press(dock(page).getByRole('button', { name: '+ Basket' }))

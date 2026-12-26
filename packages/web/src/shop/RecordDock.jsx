@@ -1,6 +1,6 @@
 // Price and buttons of the record in front.
 // Props: record. States: every purchase state ([+ Basket],
-// [In basket], Buy, "Checking stock", price changed, just sold, refused, no answer,
+// [In basket], Buy, "Checking stock", leaving, price changed, just sold, refused, no answer,
 // basket full, sent before; reserve, preorder, soon, sold out, held, hidden, silent,
 // listening here). The buttons are updated, never replaced.
 import { useEffect, useLayoutEffect, useRef } from 'react'
@@ -8,6 +8,7 @@ import useStore from '../stores/useStore'
 import useShopStore, { MOST } from '../stores/useShopStore'
 import { amount, langOf, t, useLanguage } from '../lib/words'
 import { Out } from './icons'
+import { inLanguage } from './offer'
 import PriceLine from './PriceLine'
 import Sent from './Sent'
 import useOnline from './useOnline'
@@ -21,23 +22,24 @@ export function Say({ as = 'span', english, values, ...props }) {
 }
 
 /** What the row of a record that cannot be bought here says: bold, small, link. */
-function rowOf(record, view, online) {
-  const see = { link: 'See it on yoyaku.io', href: record.url }
+function rowOf(record, view, online, lang) {
+  const href = inLanguage(record.url, lang)
+  const see = { link: 'See it on yoyaku.io', href }
   const later = () => (view.price
     ? { small: '{price}, French VAT included', values: { price: amount(view.price) } }
     : { small: 'No price yet' })
   switch (view.kind) {
     case 'off': return { bold: record.has_audio ? 'Listening here' : null, small: 'Price and stock are on yoyaku.io', ...see }
     case 'silent': return { bold: 'No price right now', small: online ? 'The shop is not answering' : 'You are offline', ...see }
-    case 'reserve': return { bold: 'To reserve', ...later(), link: 'Reserve on yoyaku.io', href: record.url }
-    case 'preorder': return { bold: 'Pre-order', ...later(), link: 'Pre-order on yoyaku.io', href: record.url }
+    case 'reserve': return { bold: 'To reserve', ...later(), link: 'Reserve on yoyaku.io', href }
+    case 'preorder': return { bold: 'Pre-order', ...later(), link: 'Pre-order on yoyaku.io', href }
     case 'soon': return { bold: 'Coming soon', small: 'Not out yet', ...see }
     case 'sold_out': return { bold: 'Sold out', small: 'It may come back', ...see }
     default:
       if (view.reason === 'held') return { bold: 'Held right now', small: 'Every copy is in somebody’s order', ...see }
       if (view.reason === 'hidden') {
         // Its page may be gone too: the door of the shop.
-        return { bold: 'Not available right now', small: 'The shop does not show it today', link: 'Open yoyaku.io', href: new URL('/', record.url || 'https://yoyaku.io/').href }
+        return { bold: 'Not available right now', small: 'The shop does not show it today', link: 'Open yoyaku.io', href: inLanguage(new URL('/', record.url || 'https://yoyaku.io/').href, lang) }
       }
       return { bold: 'Not available right now', small: 'Its page may say more', ...see }
   }
@@ -67,12 +69,13 @@ function noticeOf(notice, view, sent) {
 }
 
 export default function RecordDock({ record }) {
-  useLanguage()
+  const [lang] = useLanguage()
   const view = useView(record)
   const online = useOnline()
   const notice = useShopStore((s) => (s.notice?.sku === record.sku && (s.notice.kind !== 'full' || s.basket.length >= MOST) ? s.notice : null))
   const checking = useShopStore((s) => s.checking && s.target === record.sku)
   const slow = useShopStore((s) => s.slow)
+  const leaving = useShopStore((s) => s.leaving)
   const settling = useShopStore((s) => s.settling)
   const kept = useShopStore((s) => s.basket.some((l) => l.id === record.id))
   const sent = useShopStore((s) => s.sent.find((x) => x.id === record.id)?.at)
@@ -108,9 +111,9 @@ export default function RecordDock({ record }) {
     : useShopStore.getState().add(record))
 
   const label = checking
-    ? (slow ? 'Still checking' : 'Checking stock')
+    ? (leaving ? 'Opening yoyaku.io' : slow ? 'Still checking' : 'Checking stock')
     : notice?.kind === 'price' && shown ? 'Buy at {price}' : 'Buy'
-  const row = view.kind === 'buy' || view.kind === 'wait' ? null : rowOf(record, view, online)
+  const row = view.kind === 'buy' || view.kind === 'wait' ? null : rowOf(record, view, online, lang)
 
   return (
     <div

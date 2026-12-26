@@ -313,6 +313,16 @@
    "note": "Twice as long as the English: the button needs room for two lines."
   },
   {
+   "id": "buy.opening",
+   "where": "buy",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Opening yoyaku.io",
+   "fr": "Ouverture de yoyaku.io"
+  },
+  {
    "id": "buy.sent",
    "where": "buy",
    "why": "law",

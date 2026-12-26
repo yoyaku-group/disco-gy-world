@@ -15,7 +15,7 @@ import PlaceText from '../panels/PlaceText'
 import ShareButton from '../panels/ShareButton'
 import SiteLinks from '../shell/SiteLinks'
 import { Out } from './icons'
-import { shopPage } from './offer'
+import { inLanguage, shopPage } from './offer'
 import PriceLine from './PriceLine'
 import { Say } from './RecordDock'
 import RecordStrip from './RecordStrip'
@@ -106,7 +106,7 @@ export default function RecordSheet({ record, stop, dock }) {
           </section>
         )}
         <p className="links">
-          <a href={record.url}><Say english="This record on yoyaku.io" /><Out /></a>
+          <a href={inLanguage(record.url, lang)}><Say english="This record on yoyaku.io" /><Out /></a>
           <ShareButton target={{ kind: 'record', id: record.sku, title: record.title }} />
         </p>
         <SiteLinks />

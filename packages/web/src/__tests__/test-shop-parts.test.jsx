@@ -1,13 +1,16 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { shopApi } from '../lib/shopApi'
 import useShopStore, { BASKET_KEY, FIRST } from '../stores/useShopStore'
+import useStore from '../stores/useStore'
+import { setLang } from '../lib/words'
 import BasketCount from '../shop/BasketCount'
 import BasketPage from '../shop/BasketPage'
 import PriceTag from '../shop/PriceTag'
 import RecordDock from '../shop/RecordDock'
 import { viewOf } from '../shop/offer'
-import { heardFirst, inTurn } from '../shop/records'
+import { openRecord } from '../shop/openRecord'
+import { heardFirst, inTurn, useList, useStopRecords } from '../shop/records'
 import { forgetSeen, seen } from '../shop/seen'
 import Sent from '../shop/Sent'
 import { record } from './fixtures'
@@ -17,6 +20,7 @@ const set = (more) => act(() => useShopStore.setState(more))
 const dock = () => document.querySelector('[data-part="RecordDock"]')
 
 beforeEach(() => {
+  setLang('en')
   useShopStore.setState({ ...FIRST, basket: [], sent: [], offers: {}, ready: true, mode: 'on', shopMode: 'on' })
 })
 
@@ -73,6 +77,30 @@ describe('the dock of a record', () => {
     render(<RecordDock record={record(1, { state, url: 'https://shop.invalid/release/1/' })} />)
     for (const text of words) expect(dock()).toHaveTextContent(text)
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('says that it opens the shop once the stock is checked', () => {
+    render(<RecordDock record={record(1)} />)
+    set({ checking: true, target: 'ZZT001' })
+    expect(screen.getByRole('button', { name: /^Checking stock/ })).toBeInTheDocument()
+    set({ slow: true })
+    expect(screen.getByRole('button', { name: /^Still checking/ })).toBeInTheDocument()
+    set({ slow: false, leaving: true })
+    expect(screen.getByRole('button', { name: /^Opening yoyaku\.io/ })).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('takes a visitor who reads French to the French page of the shop', () => {
+    const page = 'https://yoyaku.io/release/nora-plume-first-light-zzt001/'
+    const see = () => dock().querySelector('a.shop-link').getAttribute('href')
+    render(<RecordDock record={record(1, { state: 'reserve', url: page })} />)
+    expect(see()).toBe(page)
+    act(() => setLang('fr'))
+    expect(screen.getByRole('link', { name: 'Réserver sur yoyaku.io' })).toBeInTheDocument()
+    expect(see()).toBe('https://yoyaku.io/fr/release/nora-plume-first-light-zzt001/')
+    set({ offers: { ZZT001: { state: 'unavailable', reason: 'hidden', price: null } } })
+    expect(see()).toBe('https://yoyaku.io/fr/')
+    act(() => setLang('en'))
+    expect(see()).toBe('https://yoyaku.io/')
   })
 
   it('shows no price and no button when the shop is silent or off', () => {
@@ -144,6 +172,21 @@ describe('the basket page', () => {
     expect(assign).toHaveBeenCalledWith('https://shop.invalid/?world_add=1001')
   })
 
+  it('says on the screen why Undo brings nothing back', () => {
+    const lines = Array.from({ length: 20 }, (_, i) => ({ ...record(1), id: 1001 + i, sku: `FULL-${i}` }))
+    localStorage.setItem(BASKET_KEY, JSON.stringify(lines))
+    useShopStore.setState({ basket: lines, taken: { lines: [[4, { ...record(1), id: 1500, sku: 'ZZT500' }]], sent: [], top: false } })
+    vi.spyOn(shopApi, 'live').mockImplementation(() => new Promise(() => {}))
+    render(<BasketPage />)
+    expect(document.querySelector('.taken')).toHaveTextContent('Taken out.')
+    expect(document.querySelector('.taken')).not.toHaveTextContent('Your basket is full.')
+    act(() => screen.getByRole('button', { name: 'Undo' }).click())
+    expect(document.querySelector('.taken')).toHaveTextContent('Taken out. Your basket is full.')
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
+    set({ basket: lines.slice(1) }) // another tab took one out: there is room now
+    expect(document.querySelector('.taken')).not.toHaveTextContent('Your basket is full.')
+  })
+
   it('does not say that nothing was sent about a record that was', async () => {
     const line = { ...record(1), price: eur(1000) }
     useShopStore.setState({
@@ -169,6 +212,46 @@ describe('lists', () => {
     expect(container).toHaveTextContent('2, 2 records')
     set({ health: 'ok', mode: 'off' })
     expect(container).toBeEmptyDOMElement()
+  })
+
+  it('goes on after the last record that was loaded, when one is opened from "Newest"', async () => {
+    const all = Array.from({ length: 5 }, (_, i) => record(i + 1))
+    const pages = { '': [all.slice(0, 2), 'two'], two: [all.slice(2, 4), 'four'], four: [all.slice(4), null] }
+    const inStock = vi.spyOn(shopApi, 'inStock').mockImplementation(async ({ cursor = '' }) => {
+      const [items, next] = pages[cursor]
+      return { outcome: 'answer', data: { total: 5, items, next, stale: false } }
+    })
+    useStore.setState({ stop: null, page: { name: 'stock', q: 'new' } })
+    const list = renderHook(() => useList({ state: 'buy', sort: 'new' }))
+    await vi.waitFor(() => expect(list.result.current.status).toBe('ok'))
+    openRecord(all[1], list.result.current.records)
+    list.unmount()
+    const row = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+    const skus = () => row.result.current.records.map((r) => r.sku)
+    await vi.waitFor(() => expect(row.result.current.status).toBe('ok'))
+    expect(inStock).toHaveBeenCalledTimes(1) // the row is there at once: it came with the list
+    expect(row.result.current).toMatchObject({ total: 5, goesOn: true })
+    for (const n of [4, 5]) {
+      await act(() => row.result.current.more())
+      expect(skus()).toEqual(all.slice(0, n).map((r) => r.sku))
+      // The place writes its row down: nothing is loaded again for that.
+      act(() => useStore.getState().setRow(skus()))
+      await act(async () => {})
+      expect(row.result.current).toMatchObject({ status: 'ok', total: 5, goesOn: n < 5 })
+      expect(skus()).toHaveLength(n)
+    }
+    expect(inStock.mock.calls.slice(1).map(([params]) => params)).toEqual([
+      { state: 'buy', sort: 'new', limit: 50, cursor: 'two' }, { state: 'buy', sort: 'new', limit: 50, cursor: 'four' },
+    ])
+    expect(useStore.getState()).toMatchObject({ index: 1, sku: 'ZZT002' })
+    // After a reload nothing is known but the row: it is read again as the shop lists it now.
+    row.unmount()
+    forgetSeen()
+    const again = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+    await vi.waitFor(() => expect(again.result.current.status).toBe('ok'))
+    expect(inStock.mock.calls[3][0]).toMatchObject({ state: 'buy', sort: 'new' })
+    expect(again.result.current.records.map((r) => r.sku)).toContain('ZZT002')
+    vi.restoreAllMocks()
   })
 
   it('says nothing of a record kept on this device before the shop has', () => {
