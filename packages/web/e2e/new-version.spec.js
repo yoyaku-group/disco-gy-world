@@ -93,7 +93,7 @@ const start = (page) => page.getByRole('button', { name: /^Start with / })
 const press = (locator) => (test.info().project.use.hasTouch ? locator.tap() : locator.click())
 /** The worker answers for the page. */
 const kept = (page) => page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated')
-const version = (page) => page.locator('script[type="module"][src*="/assets/"]').getAttribute('src')
+const version = (page) => page.locator('script[type="module"][src*="/assets/index-"]').getAttribute('src')
 
 /** Two visits of a version: from the second one on, the worker gives the page. */
 async function visited(page, address) {

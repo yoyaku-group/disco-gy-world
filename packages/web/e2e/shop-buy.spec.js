@@ -82,11 +82,17 @@ test('the button says what is under way: the stock is checked, then yoyaku.io op
   let arrive
   const shop = new Promise((done) => { arrive = done })
   await page.route((url) => url.searchParams.has('world_add'), async (route) => { await shop; await route.continue() })
+  // While a page leaves, Playwright cannot ask it anything: the button itself tells what it says.
+  const said = []
+  page.on('console', (message) => said.push(message.text()))
+  await buy(page).evaluate((button) => {
+    const tell = () => console.log(`Buy, ${button.getAttribute('aria-disabled')}: ${button.textContent}`)
+    new MutationObserver(tell).observe(button, { attributes: true, characterData: true, childList: true, subtree: true })
+  })
   await press(buy(page))
   await expect(buy(page)).toContainText('Still checking')
   answer()
-  await expect(buy(page)).toContainText('Opening yoyaku.io')
-  await expect(buy(page)).toHaveAttribute('aria-disabled', 'true')
+  await expect.poll(() => said.at(-1)).toMatch(/^Buy, true: Opening yoyaku\.io/)
   arrive()
   await expect(page.getByTestId('handoff-ids')).toHaveText('1001')
 })

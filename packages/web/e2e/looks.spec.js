@@ -110,13 +110,15 @@ test('on a small computer the delivery sentences of a record stand above the doc
   })).toBe(true)
 })
 
-test('Next names the next place and goes there while a place still loads', async ({ page }) => {
+test('Next waits while a place loads, and names the next place once the list is given up on', async ({ page }) => {
   await page.route('**/api/shop/in-stock?genre=meadow*', () => {}) // the list never answers
   await page.goto('/?genre=meadow')
   const next = page.locator('.stop-next')
   await expect(page.locator('.slot-loading')).toBeVisible()
-  // Before the list is given up on (six seconds): the place after this one is named already.
-  await expect(next).not.toHaveText('Next', { timeout: 2000 })
+  await expect(next).toHaveText('Next')
+  await expect(next).toHaveAttribute('aria-disabled', 'true')
+  await expect(next).toHaveAttribute('aria-disabled', 'false')
+  await expect(next).not.toHaveText('Next')
   const name = (await next.textContent()).trim()
   await next.click()
   await expect(page.locator('[data-part="Stop"] h1')).toHaveText(name)
