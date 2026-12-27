@@ -1,7 +1,8 @@
 """Audio excerpts of a record, from the shop's public player route.
 
 An answer is kept for a day, on disk too, and the site asks for the others by itself while
-nobody waits (ahead.py): a crowd finds nearly every excerpt here.
+nobody waits (ahead.py): a crowd finds nearly every excerpt here. One that has had its day is
+still given, for a second day at most, until the site has asked again.
 """
 
 import asyncio
@@ -99,7 +100,7 @@ class Tracks:
         self._settings = settings
         self._hear = hear  # told each answer of the shop: (sku, is there something to play)
         self._breaker = Breaker("audio", settings)
-        self._known: dict[str, tuple] = {}  # sku -> (expires, tracks), oldest first
+        self._known: dict[str, tuple] = {}  # sku -> (until, tracks), oldest first
         self._running: dict[str, _Question] = {}
         self._calls: deque = deque()  # (when, for which visitor), last minute
         self._waiting: list[str] = []  # the visitor of each question without a turn yet
@@ -119,9 +120,18 @@ class Tracks:
         return self._breaker.is_open
 
     def remembers(self, sku: str) -> bool:
-        """Would a visitor hear this record without a question to the shop?"""
-        expires, tracks = self._known.get(sku, (0.0, None))
-        return bool(tracks) and time.monotonic() < expires
+        """Is there something to hear, and no need yet to ask again?"""
+        until, tracks = self._known.get(sku, (0.0, None))
+        return bool(tracks) and time.monotonic() < until
+
+    def _extra(self, tracks: list) -> float:
+        """Seconds for which an answer that has had its day is still given."""
+        return self._settings.tracks_memory if tracks and self._settings.tracks_ahead else 0.0
+
+    def _given(self, sku: str) -> list | None:
+        """What a visitor gets at once, or None: the shop has to be asked."""
+        until, tracks = self._known.get(sku, (0.0, []))
+        return tracks if time.monotonic() < until + self._extra(tracks) else None
 
     async def ahead(self, sku: str) -> list:
         """The same answer, asked by the site itself for the visitors to come.
@@ -143,8 +153,8 @@ class Tracks:
         """From memory, or from the shop once this visitor has a place."""
         gives_up = time.monotonic() + WAIT
         while True:
-            expires, tracks = self._known.get(sku, (0.0, None))
-            if tracks is not None and time.monotonic() < expires:
+            tracks = self._given(sku)
+            if tracks is not None:
                 return tracks
             if sku not in self._running:
                 self._check(visitor)
@@ -220,13 +230,12 @@ class Tracks:
 
     def _remember(self, sku: str, tracks: list, memory: float) -> None:
         """Keep an answer; let go of the oldest ones, out of date or too many."""
-        now = time.monotonic()
         self._known.pop(sku, None)
-        self._known[sku] = (now + memory, tracks)
+        self._known[sku] = (time.monotonic() + memory, tracks)
         self._news = True
         while self._known:
             oldest = next(iter(self._known))
-            if len(self._known) <= MAX_REMEMBERED and now < self._known[oldest][0]:
+            if len(self._known) <= MAX_REMEMBERED and self._given(oldest) is not None:
                 break
             del self._known[oldest]
 
@@ -254,7 +263,7 @@ class Tracks:
             for sku, (until, tracks) in data["known"].items():
                 memory = self._settings.tracks_memory if tracks else self._settings.silence_memory
                 left = min(float(until) - time.time(), memory)
-                if left > 0 and all(self._still_good(track) for track in tracks):
+                if left > -self._extra(tracks) and all(map(self._still_good, tracks)):
                     known[sku] = (time.monotonic() + left, tracks)
             self._known = known
         except FileNotFoundError:

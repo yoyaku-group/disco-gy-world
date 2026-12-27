@@ -633,6 +633,44 @@ class TestTracks:
         run(scenario)
 
 
+class TestSecondDay:
+    """All the answers of a first day grow old together: a crowd must not wait then."""
+
+    DAY = 86400
+
+    @pytest.mark.parametrize("age, ahead, calls", [
+        (1.5 * DAY, 3, 0), (2.1 * DAY, 3, 1), (1.5 * DAY, 0, 1), (0.5 * DAY, 0, 0),
+    ], ids=["the site asks again", "too old", "nobody asks again", "still its day"])
+    def test_an_answer_that_has_had_its_day(self, fake, run, age, ahead, calls):
+        async def scenario(shop):
+            old = [{"title": "A1", "url": f"https://{AUDIO_HOST}/old.mp3", "duration": None}]
+            shop.tracks._known["ZZT001"] = (time.monotonic() + self.DAY - age, old)
+            assert (await shop.tracks.of("ZZT001", "visitor") == old) == (not calls)
+            assert len(fake.calls) == calls
+
+        run(scenario, tracks_ahead=ahead)
+
+    def test_no_excerpt_is_never_an_old_answer(self, fake, run):
+        async def scenario(shop):
+            shop.tracks._known["ZZT001"] = (time.monotonic() - 1, [])
+            assert await shop.tracks.of("ZZT001", "visitor"), "the shop may have added the file"
+
+        run(scenario)
+
+    def test_kept_across_a_restart(self, fake, run):
+        async def ask(shop):
+            tracks = await shop.tracks.of("ZZT001", "visitor")
+            shop.tracks._known["ZZT001"] = (time.monotonic() - 60, tracks)
+
+        async def restarted(shop):
+            shop.tracks.load()
+            assert not shop.tracks.remembers("ZZT001") and await shop.tracks.of("ZZT001", "visitor")
+
+        run(ask)
+        run(restarted)
+        assert len(fake.calls) == 1
+
+
 class TestTracksOnDisk:
     """A restart does not ask again what was known."""
 
@@ -832,6 +870,16 @@ class TestAhead:
             await again(shop)
             assert 0 < len(questions(fake)) - first <= first
             assert "9/Z" not in questions(fake)[first:], "silence is believed longer"
+
+        rounds(scenario)
+
+    def test_an_answer_that_has_had_its_day_is_asked_again(self, fake, rounds):
+        async def scenario(shop):
+            until, tracks = shop.tracks._known["ZZT001"]
+            shop.tracks._known["ZZT001"] = (until - shop.settings.tracks_memory, tracks)
+            before = len(questions(fake))
+            await again(shop)
+            assert questions(fake)[before:] == ["ZZT001"] and shop.tracks.remembers("ZZT001")
 
         rounds(scenario)
 

@@ -44,10 +44,11 @@ shop is well, and the web app asks again by itself (`packages/web/src/lib/patien
 - **Excerpts** (`tracks.py`). Only for records of the catalogue: the shop is never asked about another reference. A
   reference may hold spaces or a slash (`9%2FX`). Remembered one day, "no excerpt" three hours, for as many records as a
   catalogue can hold, in a file beside the one of the catalogue: a record costs the shop one call a day, and a restart
-  none. At most 20 per record, https, on the listed hosts only.
-  2 calls at a time; a question waits 4 seconds at most for a turn, then the shop has 4 seconds. One visitor has 2
-  questions under way at most: the next ones wait behind these, not in front of other visitors. Answer or refusal within
-  8 seconds in all.
+  none. While the site asks again by itself (next point), an answer that has had its day is still given, for a second
+  day at most. At most 20 per record, https, on the listed hosts only.
+  2 calls at a time for visitors, and one of the site itself; a question waits 4 seconds at most for a turn, then the
+  shop has 4 seconds. One visitor has 2 questions under way at most: the next ones wait behind these, not in front of
+  other visitors. Answer or refusal within 8 seconds in all.
 - **What can be heard** (`ahead.py`). The shop says `has_audio` of a record that has a list of tracks, even when their
   files are on another host, or when its route refuses the reference. So a record whose answer held nothing to play is
   shown with `has_audio: false`, until another answer brings an excerpt; the file of the catalogue remembers it. A 404
@@ -55,8 +56,8 @@ shop is well, and the web app asks again by itself (`packages/web/src/lib/patien
   After each reading the site asks by itself about the first records on sale of each genre, until 3 of them can be
   heard, about the 20 newest ones, then about all the others: one question at a time, a second apart, only while no
   visitor asks anything, and none during a pause or in mode `off`. For 1,950 records that is half an hour after the very
-  first start, then about two questions a minute. Their failures are not counted by the pause of the visitors: after 5
-  in a row the site waits for the next reading.
+  first start, then about two questions a minute: so let that half hour pass before you announce a new install. Their
+  failures are not counted by the pause of the visitors: after 5 in a row the site waits for the next reading.
 - **One visitor** is one address (a /64 for IPv6), read from the `X-Real-IP` header that the proxy on the same machine
   sets. With a proxy elsewhere (another container), give its address to uvicorn in `FORWARDED_ALLOW_IPS`; without that,
   all visitors share the limits of one.

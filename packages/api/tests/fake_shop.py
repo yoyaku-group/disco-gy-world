@@ -337,7 +337,8 @@ def main() -> None:
     print(
         "Start the world API next to it with:\n"
         f"  SHOP_BASE_URL=http://127.0.0.1:{port} SHOP_MODE=on SHOP_READ_EVERY=2 "
-        f"SHOP_LIVE_MEMORY=0 SHOP_AUDIO_HOSTS={AUDIO_HOST} SHOP_SNAPSHOT=/tmp/shop-test.json",
+        f"SHOP_LIVE_MEMORY=0 SHOP_CALLS_PER_SECOND=100 SHOP_AUDIO_HOSTS={AUDIO_HOST} "
+        "SHOP_SNAPSHOT=/tmp/shop-test.json",
         flush=True,
     )
     # The browser tests reuse their connection. With uvicorn's 5 s it can be dropped just as
