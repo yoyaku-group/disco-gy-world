@@ -8,6 +8,7 @@ import BasketCount from '../shop/BasketCount'
 import BasketPage from '../shop/BasketPage'
 import PriceTag from '../shop/PriceTag'
 import RecordDock from '../shop/RecordDock'
+import Rows from '../shop/Rows'
 import { viewOf } from '../shop/offer'
 import { openRecord } from '../shop/openRecord'
 import { heardFirst, inTurn, useList, useStopRecords } from '../shop/records'
@@ -251,6 +252,37 @@ describe('lists', () => {
     await vi.waitFor(() => expect(again.result.current.status).toBe('ok'))
     expect(inStock.mock.calls[3][0]).toMatchObject({ state: 'buy', sort: 'new' })
     expect(again.result.current.records.map((r) => r.sku)).toContain('ZZT002')
+    vi.restoreAllMocks()
+  })
+
+  it('says that its rest did not load, and "Try again" asks for that rest only', async () => {
+    const lost = { outcome: 'silent' }
+    const answers = [{ total: 3, items: [record(1), record(2)], next: 'two' }, lost, lost, { total: 3, items: [record(3)], next: null }]
+    const inStock = vi.spyOn(shopApi, 'inStock').mockImplementation(async () => {
+      const data = answers.shift()
+      return data === lost ? lost : { outcome: 'answer', data: { ...data, stale: false } }
+    })
+    const List = () => {
+      const list = useList({ state: 'buy', sort: 'new' })
+      return list.status === 'ok' && <><Rows list={list} /><button onClick={list.more}>end</button></>
+    }
+    const { container } = render(<List />)
+    const grey = () => container.querySelectorAll('.grey-rows li').length
+    const rows = () => container.querySelectorAll('.records li').length
+    const alert = () => container.querySelector('[role="alert"]')
+    await vi.waitFor(() => expect(rows()).toBe(2))
+    expect(grey()).toBe(3)
+    for (let i = 0; i < 2; i += 1) { // asked again by itself, the message stays
+      await act(async () => screen.getByRole('button', { name: 'end' }).click())
+      expect(alert()).toHaveTextContent('The rest of this list did not load.')
+      expect(grey()).toBe(0)
+    }
+    act(() => screen.getByRole('button', { name: 'Try again' }).click())
+    expect(grey()).toBe(3)
+    await vi.waitFor(() => expect(rows()).toBe(3))
+    expect(grey()).toBe(0)
+    expect(alert()).toBe(null)
+    expect(inStock.mock.calls.map(([params]) => params.cursor)).toEqual([undefined, 'two', 'two', 'two'])
     vi.restoreAllMocks()
   })
 

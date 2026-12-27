@@ -294,7 +294,10 @@ export function useStopRecords(stop) {
   }
 }
 
-/** A full list of /in-stock, a page at a time: { status, records, total, more(), retry() }. */
+/**
+ * A full list of /in-stock, a page at a time: { status, records, total, next, missed, more(), retry() }.
+ * `missed`: the page after these records did not come. more() asks for it again.
+ */
 export function useList({ genre, state: wanted, sort }) {
   const [tries, setTries] = useState(0)
   const epoch = useShopStore((s) => s.epoch)
@@ -325,13 +328,25 @@ export function useList({ genre, state: wanted, sort }) {
     asking.current = true
     try {
       const data = await page({ genre, state: wanted, sort, limit: LIST_PAGE, cursor: now.next })
-      setState((s) => (s.key === key ? { ...s, records: [...s.records, ...data.items], next: data.next } : s))
-    } catch { /* asked again while the end stays near */ }
+      setState((s) => (s.key === key ? { ...s, records: [...s.records, ...data.items], next: data.next, missed: false } : s))
+    } catch { // asked again while the end stays near
+      setState((s) => (s.key === key ? { ...s, missed: true } : s))
+    }
     asking.current = false
   }
 
-  return { ...current, more, retry: () => setTries((n) => n + 1) }
+  /** What did not come, again: the page after these records, or the whole list. */
+  const retry = () => {
+    if (!current.missed) return setTries((n) => n + 1)
+    setState((s) => ({ ...s, missed: false }))
+    more()
+  }
+
+  return { ...current, more, retry }
 }
+
+/** No more records will come to a list of useList: what stands under it will not be pushed away. */
+export const isWhole = (list) => list.status !== 'loading' && !list.next
 
 const searches = new Map() // one call for everybody who asks the same words at once
 

@@ -84,6 +84,8 @@
   font-size: var(--t-small); font-weight: 500; color: var(--soft); text-decoration: none; white-space: nowrap;
 }
 .layer-page > .site-links, .sheet .site-links, .where-next > .site-links { margin-top: 18px; padding-top: var(--s1); border-top: 1px solid var(--line); max-width: none; justify-content: flex-start; }
+/* Records are on their way: they would push the links down. The menu has the same ones. */
+.layer-page:has(.grey-rows, .list-waits) > .site-links { display: none; }
 .site-rows { display: block; }
 .site-rows a { display: flex; align-items: center; min-height: 50px; border-bottom: 1px solid var(--hair); font-weight: 500; text-decoration: none; }
 

@@ -17,7 +17,7 @@ function Flat({ sort }) {
   const list = useList({ state: 'buy', sort })
   if (list.status === 'loading') return <Loading />
   if (list.status === 'failed') return <Failed retry={list.retry} />
-  return <Rows records={list.records} next={list.next} more={list.more} />
+  return <Rows list={list} />
 }
 
 function Bin({ genre, n, silent }) {
