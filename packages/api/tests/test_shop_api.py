@@ -167,6 +167,34 @@ class TestMode:
         switch.unlink()
         assert client.get("/api/shop/status").json()["mode"] == "off"
 
+    def test_an_open_page_hears_the_shop_stop_and_start_again(self, start, fake):
+        client = start(SHOP_LIVE_MEMORY="0")
+
+        def mode(question="?now=1"):
+            return client.get(f"/api/shop/status{question}").json()["mode"]
+
+        fake.control({"mode": "off"})
+        assert mode("") == "on", "a first drawing does not wait for the shop"
+        assert mode() == "off"
+        fake.control({"mode": "on"})
+        assert mode() == "on"
+
+    def test_a_crowd_of_open_pages_asks_one_question(self, start, fake):
+        client = start()
+        for _ in range(5):
+            assert client.get("/api/shop/status?now=1").json()["mode"] == "on"
+        assert len(fake.calls_to("availability")) == 1
+
+    def test_the_last_word_stands_while_the_shop_is_silent(self, start, fake):
+        client = start()
+        fake.control({"error": 500})
+        assert client.get("/api/shop/status?now=1").json()["mode"] == "on"
+        assert fake.calls_to("availability")
+
+    def test_nothing_is_asked_while_the_site_does_not_sell(self, start, fake):
+        assert start(SHOP_MODE="off").get("/api/shop/status?now=1").json()["mode"] == "off"
+        assert not fake.calls_to("availability")
+
 
 class TestShapes:
     def test_status(self, start):

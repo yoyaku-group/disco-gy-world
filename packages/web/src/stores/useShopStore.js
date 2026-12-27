@@ -21,7 +21,7 @@ export const BASKET_KEY = 'world-basket'
 export const SENT_KEY = 'world-sent'
 export const MOST = 20
 const SENT_FOR = 30 * 24 * 3600 * 1000
-const EVERY = 60_000
+const EVERY = 40_000 // with the 10 s that the site remembers, a page left open follows the shop's switch within a minute
 const LEFT = 5 * 60_000 // ms out of sight, after which the lists on screen are old
 const RETRY = [15_000, 30_000, 60_000]
 const PER_CHECK = 20
@@ -245,9 +245,10 @@ const useShopStore = create((set, get) => {
     const mine = running
     if (!mine || document.hidden) return
     clearTimeout(readTimer)
+    const now = readAt > 0 // the first question draws the screen: it does not wait for the shop
     readAt = Date.now()
     set({ today: new Date().toDateString() })
-    const [status, genres] = await Promise.all([shopApi.status(), shopApi.genres()])
+    const [status, genres] = await Promise.all([shopApi.status({ now }), shopApi.genres()])
     if (mine !== running) return
     const counts = genres.outcome === 'answer' && genres.data.counts
     // An answer that is not the one of the contract is no answer.
@@ -322,6 +323,7 @@ const useShopStore = create((set, get) => {
     start: () => {
       runs += 1
       running = runs
+      readAt = 0
       const stored = () => set({ basket: readBasket(), sent: readSent() })
       const again = () => {
         read()

@@ -1,13 +1,14 @@
 """One shop per process: settings, door to yoyaku.io, catalogue, live check, excerpts."""
 
 import asyncio
+from contextlib import suppress
 
 from .ahead import Ahead
 from .catalogue import CatalogueKeeper
 from .config import ShopSettings, most_restrictive, own_mode
 from .live import LiveCheck
 from .tracks import Tracks
-from .upstream import ShopHTTP
+from .upstream import ShopHTTP, ShopUnreachable, TooMany
 
 
 class Shop:
@@ -23,6 +24,18 @@ class Shop:
     def mode(self) -> str:
         """What visitors may do now: the most restrictive of the two switches."""
         return most_restrictive(own_mode(), self.catalogue.shop_mode)
+
+    async def hear_switch(self) -> None:
+        """Ask the shop where its own switch stands: every answer of the live check says it.
+
+        Always about the same record, so that however many pages ask, one question leaves
+        per `live_memory`.
+        """
+        listed = self.catalogue.current.by_id
+        if own_mode() == "off" or not listed:
+            return
+        with suppress(ShopUnreachable, TooMany):  # its last word stands
+            await self.live.check([next(iter(listed))], listed)
 
     def show(self, records: list) -> list:
         """Records as visitors may see them.

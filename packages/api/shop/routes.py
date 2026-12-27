@@ -61,8 +61,13 @@ def _unreachable() -> JSONResponse:
 
 
 @router.get("/status", response_model=models.ShopStatus, dependencies=[Depends(_no_store)])
-async def status(shop: Shop = Depends(get_shop)):
+async def status(
+    now: bool = Query(False, description="1: ask the shop where its own switch stands first"),
+    shop: Shop = Depends(get_shop),
+):
     """Purchase mode, and freshness of the catalogue."""
+    if now:
+        await shop.hear_switch()
     keeper = shop.catalogue
     updated_at, age = keeper.current.updated_at, keeper.age
     return {

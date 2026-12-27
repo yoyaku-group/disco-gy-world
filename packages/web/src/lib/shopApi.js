@@ -44,7 +44,8 @@ const query = (params) => {
 }
 
 export const shopApi = {
-  status: (options) => ask('/api/shop/status', options),
+  /** `now`: the site first asks the shop where its switch stands, which may take a moment. */
+  status: ({ now, ...options } = {}) => ask(`/api/shop/status${now ? '?now=1' : ''}`, options),
   genres: (options) => ask('/api/shop/genres', options),
   inStock: ({ genre, q, state, sort, limit, cursor } = {}, options) =>
     ask(`/api/shop/in-stock${query({ genre, q, state, sort, limit, cursor })}`, options),

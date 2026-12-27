@@ -105,6 +105,24 @@ describe('what the shop said before the app arrived', () => {
   })
 })
 
+describe('a page left open', () => {
+  it('hears within a minute that the shop has stopped its sales', async () => {
+    vi.useFakeTimers()
+    vi.spyOn(shopApi, 'genres').mockResolvedValue({ outcome: 'answer', data: { counts: {}, unplaced: 0 } })
+    const status = vi.spyOn(shopApi, 'status').mockImplementation(async () => ({
+      outcome: 'answer', data: { mode: shop.mode, catalogue: { on_sale: 2, stale: false, updated_at: '2026-12-25T10:00:00Z' } },
+    }))
+    const stop = state().start()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(status).toHaveBeenCalledExactlyOnceWith({ now: false }) // the first drawing waits for nobody
+    shop.mode = 'off'
+    await vi.advanceTimersByTimeAsync(50_000)
+    expect(status).toHaveBeenLastCalledWith({ now: true })
+    expect(state().mode).toBe('off')
+    stop()
+  })
+})
+
 describe('buy', () => {
   it('asks the shop, writes down what was sent, then leaves with the id only', async () => {
     await state().buy(record(1))
