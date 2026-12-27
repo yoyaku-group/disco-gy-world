@@ -110,7 +110,7 @@ def visitor_address(request: Request) -> str:
 def too_many(wait: float) -> HTTPException:
     return HTTPException(
         429, "Too many requests. Please try again in a moment.",
-        headers={"Retry-After": str(max(1, math.ceil(wait)))},
+        headers={"Retry-After": str(max(1, math.ceil(wait))), "Cache-Control": "no-store"},
     )
 
 

@@ -2,7 +2,8 @@
 
 However many visitors ask, the shop receives at most one call per `live_gap`
 seconds, two at the same time, with up to 50 ids each, and never the same id
-twice within `live_memory` seconds. These calls leave before all the others.
+twice within `live_memory` seconds. These calls leave before all the others. When
+the shop takes no more for a moment, the same ids leave again with the next call.
 """
 
 import asyncio
@@ -49,6 +50,7 @@ class LiveCheck:
         self._slots: dict[int, _Slot] = {}
         self._waiting: list[int] = []
         self._senders: set = set()
+        self._leaving = asyncio.Lock()
         self._next_call = 0.0
 
     async def check(self, wanted: list, listed: dict, visitor: str | None = None) -> tuple:
@@ -90,20 +92,21 @@ class LiveCheck:
         self._waiting.extend(new)
         if len(self._senders) < PARALLEL:
             # Its own task: a visitor who leaves does not cancel the others' answer.
-            sender = asyncio.create_task(self._send())
-            self._senders.add(sender)
-            sender.add_done_callback(self._senders.discard)
+            self._senders.add(asyncio.create_task(self._send()))
 
     async def _send(self) -> None:
-        while self._waiting:
-            now = time.monotonic()
-            turn = max(now + GROUP_SECONDS, self._next_call)
-            self._next_call = turn + self._settings.live_gap
-            await asyncio.sleep(turn - now)
-            await self._http.turn(BUYING)
-            batch, self._waiting[:] = self._waiting[:PER_CALL], self._waiting[PER_CALL:]
-            if batch:
+        try:
+            while self._waiting:
+                async with self._leaving:
+                    await asyncio.sleep(max(GROUP_SECONDS, self._next_call - time.monotonic()))
+                    if not self._waiting:  # the other sender took them
+                        return
+                    await self._http.turn(BUYING)
+                    self._next_call = time.monotonic() + self._settings.live_gap
+                    batch, self._waiting[:] = self._waiting[:PER_CALL], self._waiting[PER_CALL:]
                 await self._ask(batch)
+        finally:  # at once: the next id must not count on a sender that has ended
+            self._senders.discard(asyncio.current_task())
 
     async def _ask(self, batch: list) -> None:
         items: dict = {}
@@ -111,7 +114,7 @@ class LiveCheck:
             for i in batch:
                 self._slots.pop(i).answer.set_result(None)
             return
-        asked_at = time.monotonic()
+        asked_at, again = time.monotonic(), False
         try:
             data = await self._http.get_json(
                 PATH, {"ids": ",".join(map(str, batch))}, self._settings.live_timeout
@@ -121,21 +124,29 @@ class LiveCheck:
             self._breaker.success()
         except ShopUnreachable as exc:
             self._breaker.failure(str(exc))
+            again = isinstance(exc, TooMany)
         except Exception:
             logger.exception("shop live check: unexpected answer")
             self._breaker.failure("unexpected answer")
         finally:
-            for i in batch:
-                slot = self._slots[i]
-                slot.answered_at = time.time()
-                slot.expires = time.monotonic() + self._settings.live_memory
-                if not slot.answer.done():
-                    slot.answer.set_result(items.get(i))
+            if again:
+                self._waiting[:0] = batch
+            else:
+                self._answer(batch, items)
+
+    def _answer(self, batch: list, items: dict) -> None:
+        for i in batch:
+            slot = self._slots[i]
+            slot.answered_at = time.time()
+            slot.expires = time.monotonic() + self._settings.live_memory
+            if not slot.answer.done():
+                slot.answer.set_result(items.get(i))
 
     async def close(self) -> None:
-        for sender in self._senders:
+        senders = list(self._senders)
+        for sender in senders:
             sender.cancel()
-        await asyncio.gather(*self._senders, return_exceptions=True)
+        await asyncio.gather(*senders, return_exceptions=True)
 
 
 def _read(data: dict) -> dict:

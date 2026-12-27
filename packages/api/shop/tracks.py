@@ -9,6 +9,7 @@ import asyncio
 import json
 import logging
 import re
+import threading
 import time
 from collections import deque
 from collections.abc import Callable, Coroutine
@@ -108,6 +109,7 @@ class Tracks:
         self._news = False  # is something known that the disk does not hold?
         self._written_at = time.monotonic()
         self._disk_ok = True
+        self._writing = threading.Lock()
 
     @property
     def busy(self) -> bool:
@@ -260,11 +262,11 @@ class Tracks:
             if data["shop"] != self._settings.base_url:
                 raise ValueError("written for another shop")
             known = {}
-            for sku, (until, tracks) in data["known"].items():
+            for sku, (until, tracks) in list(data["known"].items())[-MAX_REMEMBERED:]:
                 memory = self._settings.tracks_memory if tracks else self._settings.silence_memory
                 left = min(float(until) - time.time(), memory)
                 if left > -self._extra(tracks) and all(map(self._still_good, tracks)):
-                    known[sku] = (time.monotonic() + left, tracks)
+                    known[sku] = (time.monotonic() + left, tracks[:MAX_TRACKS])
             self._known = known
         except FileNotFoundError:
             pass
@@ -272,8 +274,13 @@ class Tracks:
             logger.warning("shop audio: file ignored (%s: %s)", type(exc).__name__, exc)
 
     def _still_good(self, track: dict) -> bool:
-        """The hosts allowed may have changed since."""
-        return _audio_url(track["url"], self._settings.audio_hosts) == track["url"]
+        """As read_tracks() makes them; the hosts allowed may have changed since."""
+        title, url, duration = track["title"], track["url"], track["duration"]
+        return (
+            len(track) == 3 and isinstance(title, str)
+            and (duration is None or type(duration) is int)
+            and url is not None and _audio_url(url, self._settings.audio_hosts) == url
+        )
 
     async def keep(self) -> None:
         """Write what is new, now and then."""
@@ -282,18 +289,24 @@ class Tracks:
 
     async def _save(self) -> None:
         self._news, self._written_at = False, time.monotonic()
-        clock = time.time() - time.monotonic()
-        data = {
-            "shop": self._settings.base_url,
-            "known": {sku: [until + clock, tracks] for sku, (until, tracks) in self._known.items()},
-        }
-        try:
-            await asyncio.to_thread(replace_json, self._settings.tracks_file, data)
-            self._disk_ok = True
-        except Exception as exc:  # what is in memory is good: never stop for the disk
-            if self._disk_ok:
-                logger.warning("shop audio: file not written (%s)", exc)
-            self._disk_ok, self._news = False, True
+        await asyncio.to_thread(self._write)
+
+    def _write(self) -> None:
+        with self._writing:  # what is known now, not when it was asked: the last one is the newest
+            clock = time.time() - time.monotonic()
+            data = {
+                "shop": self._settings.base_url,
+                "known": {
+                    sku: [until + clock, tracks] for sku, (until, tracks) in dict(self._known).items()
+                },
+            }
+            try:
+                replace_json(self._settings.tracks_file, data)
+                self._disk_ok = True
+            except Exception as exc:  # what is in memory is good: never stop for the disk
+                if self._disk_ok:
+                    logger.warning("shop audio: file not written (%s)", exc)
+                self._disk_ok, self._news = False, True
 
     async def close(self) -> None:
         tasks = [question.answer for question in self._running.values()]

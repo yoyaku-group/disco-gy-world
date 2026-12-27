@@ -25,7 +25,7 @@ shop is well, and the web app asks again by itself (`packages/web/src/lib/patien
   whatever they are about. So every question leaves through one door: four at once after a quiet moment, then 4 a
   second. When several wait, the live check leaves first, then the catalogue, then the excerpts of visitors, last those
   that the site asks by itself: a crowd that listens never holds back somebody who buys. A 429 of the shop stops them all
-  for a moment.
+  for a moment; then a live check leaves again by itself, and the page asks again for an excerpt.
 - **Catalogue** (`catalogue.py`). Read every 10 minutes, one page at a time, into a new object that replaces the old
   one only if the reading is complete and holds at least 60 % of the previous number of records. A reading that lacks
   records is done once more, and what is still missing is logged. After a failure it tries again after 1, 2, 4... minutes,
@@ -57,7 +57,8 @@ shop is well, and the web app asks again by itself (`packages/web/src/lib/patien
   heard, about the 20 newest ones, then about all the others: one question at a time, a second apart, only while no
   visitor asks anything, and none during a pause or in mode `off`. For 1,950 records that is half an hour after the very
   first start, then about two questions a minute: so let that half hour pass before you announce a new install. Their
-  failures are not counted by the pause of the visitors: after 5 in a row the site waits for the next reading.
+  failures are not counted by the pause of the visitors: after 5 in a row the site waits for the next reading, and a
+  record that failed is left alone for three hours.
 - **One visitor** is one address (a /64 for IPv6), read from the `X-Real-IP` header that the proxy on the same machine
   sets. With a proxy elsewhere (another container), give its address to uvicorn in `FORWARDED_ALLOW_IPS`; without that,
   all visitors share the limits of one.
@@ -115,7 +116,7 @@ catalogue. To list the records without selling, set `SHOP_MODE=off`.
 | `SHOP_SNAPSHOT` | `data/processed/shop_catalogue.json` | the last good catalogue; the folder must be writable and survive a redeploy |
 | `SHOP_READ_EVERY` | 600 | seconds between two readings |
 | `SHOP_PAGE_TIMEOUT` | 20 | seconds for one catalogue page |
-| `SHOP_CALLS_PER_SECOND` | 4 | most questions a second to the shop, all kinds together; keep it above two live calls |
+| `SHOP_CALLS_PER_SECOND` | 4 | questions a second to the shop, all kinds together, behind the four that may leave at once; keep it above two live calls |
 | `SHOP_STALE_AFTER` | 3600 | seconds before the catalogue counts as old |
 | `SHOP_MIN_RATIO` | 0.6 | smallest share of the previous catalogue that is believed |
 | `SHOP_LIVE_MEMORY` | 10 | seconds during which an id is not asked again |
@@ -124,7 +125,7 @@ catalogue. To list the records without selling, set `SHOP_MODE=off`.
 | `SHOP_BREAKER_FAILURES` / `SHOP_BREAKER_PAUSE` | 5 / 30 | failures in a row, then seconds without any call |
 | `SHOP_TRACKS_MEMORY` | 86400 | seconds during which the excerpts of a record are not asked again |
 | `SHOP_SILENCE_MEMORY` | 10800 | the same for a record without an excerpt: the shop may add one |
-| `SHOP_TRACKS_AHEAD` | 3 | records to hear per genre before the site asks about all the others; 0 = it asks nothing by itself |
+| `SHOP_TRACKS_AHEAD` | 3 | records to hear per genre before the site asks about all the others; 0 = it asks nothing by itself, and writes what it knows only when it stops |
 | `SHOP_TRACKS_PER_MINUTE` | 600 | most calls per minute to the audio route; keep it several times the next one |
 | `SHOP_TRACKS_PER_VISITOR` | 120 | the same, for one visitor |
 | `SHOP_AUDIO_HOSTS` | yoyaku.io and its CDN | hosts, separated by commas |

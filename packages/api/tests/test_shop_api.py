@@ -371,6 +371,7 @@ class TestShapes:
         assert client.get("/api/shop/tracks/ZZT003").status_code == 200
         response = client.get(path)
         assert response.status_code == 429 and response.headers["Retry-After"] == "1"
+        assert response.headers["Cache-Control"] == "no-store"
 
     @pytest.mark.parametrize("caller,headers,visitor", [
         ("127.0.0.1", {"x-real-ip": "203.0.113.1"}, "203.0.113.1"),

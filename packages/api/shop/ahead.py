@@ -8,7 +8,7 @@ from collections.abc import Callable
 from .catalogue import Catalogue, CatalogueKeeper
 from .config import ShopSettings
 from .tracks import Tracks
-from .upstream import ShopUnreachable
+from .upstream import ShopUnreachable, TooMany
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +35,7 @@ class Ahead:
         self._settings = settings
         self._mode = mode
         self._failing = False
+        self._later: dict[str, float] = {}  # sku -> when a question that failed may be asked again
 
     async def run(self) -> None:
         """One round after each reading, forever."""
@@ -69,6 +70,9 @@ class Ahead:
                     self._failing = False
                 except ShopUnreachable as exc:
                     told[sku], failures, reason = False, failures + 1, exc
+                    if not isinstance(exc, TooMany):
+                        # The trouble may be this record: a few like it must not stop every round.
+                        self._later[sku] = time.monotonic() + self._settings.silence_memory
             await asyncio.sleep(GAP)
             await self._tracks.keep()
         if not self._failing:  # once per outage
@@ -110,6 +114,8 @@ class Ahead:
         """None: it has to be asked."""
         if sku in told:
             return told[sku]
+        if time.monotonic() < self._later.get(sku, 0.0):
+            return False
         asked_at = self._keeper.silent.get(sku)
         if asked_at is not None and time.monotonic() - asked_at < self._settings.silence_memory:
             return False

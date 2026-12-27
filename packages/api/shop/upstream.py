@@ -29,7 +29,7 @@ class NotPublished(ShopUnreachable):
 
 
 class TooMany(ShopUnreachable):
-    """A crowd here: the shop is well, and was not asked. Worth a second try in a moment."""
+    """A crowd, here or at the shop, which is well: worth a second try in a moment."""
 
 
 def copy_age(written: object) -> float:
@@ -154,6 +154,7 @@ class ShopHTTP:
                         raise NotPublished("route not published")
                     if response.status_code == 429:
                         self._pace.hold(_asked_to_wait(response))
+                        raise TooMany("HTTP 429")
                     if response.status_code != 200:
                         raise ShopUnreachable(f"HTTP {response.status_code}")
                     body = await _read(response, most)
