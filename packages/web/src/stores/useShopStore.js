@@ -84,7 +84,7 @@ let retries = 0
 let misses = 0 // status or counts that did not arrive, one after the other
 let unheard = 0 // the same for the status alone
 let turn = 0
-let lastHeard = 0 // the turn of the last live check that got its answer
+let lastEnded = 0 // the turn of the last live check that ended, with or without an answer
 let runs = 0
 let gone = null // writes down what leaves, once the page is really left
 
@@ -390,13 +390,14 @@ const useShopStore = create((set, get) => {
       const at = performance.now() // the clock of the device may be put right meanwhile
       const asked = nextTurn()
       const answers = await Promise.all(parts.map((part) => shopApi.live(part)))
+      // Only the last question says whether the shop answers, whatever comes back first.
+      const newest = asked > lastEnded
+      lastEnded = Math.max(lastEnded, asked)
       // An answer without its list says nothing either.
       if (answers.some((a) => a.outcome !== 'answer' || !Array.isArray(a.data.items))) {
-        // Asked before one that was answered: the shop has spoken since.
-        if (asked > lastHeard) goSilent()
+        if (newest) goSilent()
         return { ok: false }
       }
-      lastHeard = Math.max(lastHeard, asked)
       const items = new Map()
       const offers = { ...get().offers }
       for (const { data } of answers) {
@@ -406,12 +407,13 @@ const useShopStore = create((set, get) => {
           if (sku && !(offers[sku]?.turn > asked)) offers[sku] = { state: item.state, reason: item.reason, price: item.price, at, turn: asked }
         }
       }
-      clearTimeout(retryTimer)
+      if (newest) clearTimeout(retryTimer)
       const last = answers[answers.length - 1].data
       // The shop may give a record another reference; its id stays. The line follows.
       const renamed = (l) => !!items.get(l.id)?.sku && items.get(l.id).sku !== l.sku
       judge({
-        offers, silent: false, ready: true, failed: false, shopMode: last.mode,
+        offers, ready: true, failed: false, shopMode: last.mode,
+        ...(newest && { silent: false }),
         ...(get().basket.some(renamed) && {
           basket: writeList(BASKET_KEY, readBasket().map((l) => (renamed(l) ? { ...l, sku: items.get(l.id).sku } : l))),
         }),

@@ -138,6 +138,24 @@ describe('buy', () => {
     expect(state().health).toBe('ok')
   })
 
+  it('still says that nothing was sent when the answer of an older question comes after', async () => {
+    vi.useFakeTimers()
+    let opened
+    shopApi.live.mockImplementationOnce((ids) => new Promise((done) => { opened = () => done(live(ids)) }))
+      .mockResolvedValueOnce({ outcome: 'silent', reason: 'server' })
+      .mockImplementation(live)
+    const opening = state().check([1001])
+    await state().buy(record(1))
+    const said = { health: 'silent', notice: { kind: 'failed', sku: 'ZZT001' } }
+    expect(state()).toMatchObject(said)
+    opened()
+    await opening
+    expect(state()).toMatchObject(said)
+    await vi.advanceTimersByTimeAsync(60_000) // the shop is asked again by itself
+    expect(state()).toMatchObject({ health: 'ok', notice: null })
+    expect(assign).not.toHaveBeenCalled()
+  })
+
   it('sends nothing when the answer has no address to go to', async () => {
     shopApi.live.mockImplementation(async (ids) => {
       const { data } = await live(ids)
