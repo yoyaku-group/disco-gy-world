@@ -30,6 +30,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;max-width:66ch}
 dt{color:var(--soft)}
 .note{margin-bottom:16px}
 .offer{font-weight:600;margin-top:16px}
+.offer~.soft a{display:inline-block;padding:4px 0}
 .do{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}
 .btn{display:inline-flex;align-items:center;min-height:52px;padding:0 20px;border:1px solid var(--ink);border-radius:3px;font-weight:600;text-decoration:none}
 .btn.main{background:var(--ink);color:var(--paper)}

@@ -9,6 +9,8 @@
   text-decoration: underline; text-underline-offset: 4px;
   text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper);
 }
+/* The home panel leaves it its room, on two lines when the text is large. */
+.app[data-layout='portrait'][data-view='earth'] .home:not(.home-page) { max-height: calc(100% - max(var(--tap), 2.8 * var(--t-small))); }
 /* Behind the home panel or an open place on a phone, it moves to a corner where the map
    still shows. */
 .app[data-layout='sideways'][data-layer='map'] .world-credit { left: calc(46% + var(--s2)); }

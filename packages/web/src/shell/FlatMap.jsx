@@ -21,11 +21,13 @@ export default function FlatMap({ still = false }) {
   const map = useStore((s) => s.map)
   const { counts } = useShopView()
   const frame = useRef(null)
-  const [box, setBox] = useState({ w: 0, h: 0 })
+  const [box, setBox] = useState({ w: 0, h: 0, text: 1 })
 
   useEffect(() => {
     const element = frame.current
-    const measure = () => setBox({ w: element.clientWidth, h: element.clientHeight })
+    const measure = () => setBox({
+      w: element.clientWidth, h: element.clientHeight, text: parseFloat(getComputedStyle(element).fontSize) / 16 || 1,
+    })
     measure()
     if (!window.ResizeObserver) return
     return afterResize([element], measure)

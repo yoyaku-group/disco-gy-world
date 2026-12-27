@@ -155,12 +155,12 @@ function SentNotice({ sent, all }) {
   )
 }
 
-/** The total and Buy stick to the bottom, unless they would take over half of the screen. */
+/** The total and Buy stick to the bottom, unless they would hide the records (large text). */
 function Foot({ children }) {
   const foot = useRef(null)
   const [flow, setFlow] = useState(false)
   useLayoutEffect(() => {
-    const measure = () => setFlow(foot.current.offsetHeight > window.innerHeight * 0.5)
+    const measure = () => setFlow(foot.current.offsetHeight > window.innerHeight * 0.4)
     measure()
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
