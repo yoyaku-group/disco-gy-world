@@ -23,7 +23,7 @@ const BUILD = process.env.BUILD_ID || Date.now().toString(36)
 const preload = {
   name: 'preload-first-files',
   transformIndexHtml: () => [
-    { tag: 'link', attrs: { rel: 'preload', href: '/fonts/SpaceGrotesk-Variable.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
+    { tag: 'link', attrs: { rel: 'preload', href: '/fonts/SpaceGrotesk-Variable-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
     { tag: 'link', attrs: { rel: 'preload', href: `/data/map.json?v=${BUILD}`, as: 'fetch', crossorigin: '' }, injectTo: 'head' },
   ],
 }
@@ -103,7 +103,8 @@ export default defineConfig({
         // The page has just loaded these files: the service worker takes them from the
         // browser's own store. Their name changes with their content; a font never changes.
         dontCacheBustURLsMatching: /^(assets|fonts)\//,
-        globIgnores: ['take-over.js'],
+        // The full font serves the plain pages of the API, not the map: the map keeps its two subsets.
+        globIgnores: ['take-over.js', 'fonts/SpaceGrotesk-Variable.woff2'],
         // The map lives at "/" only. Without this the service worker also answers
         // with it for the plain pages, the licences and the files to download.
         navigateFallbackAllowlist: [/^\/(\?|$)/],
