@@ -7,7 +7,7 @@ buying happens on yoyaku.io, at the `handoff` address that `/api/shop/live` retu
 
 | Route | Answer |
 |---|---|
-| `GET /api/shop/status` | purchase mode, size and age of the catalogue |
+| `GET /api/shop/status[?now=1]` | purchase mode, size and age of the catalogue. `now=1`: first asks the shop where its switch stands, once per `SHOP_LIVE_MEMORY` whatever the number of pages |
 | `GET /api/shop/genres` | number of records in stock per genre of the map |
 | `GET /api/shop/in-stock` | records by genre and text, sorted, a page at a time |
 | `GET /api/shop/record/{sku}` | one record |
@@ -73,6 +73,8 @@ shop is well, and the web app asks again by itself (`packages/web/src/lib/patien
 - **The door** (`upstream.py`). No redirect, no cookie, 1 MB per answer (5 MB per catalogue page) once decompressed.
 - **Mode**. `off`, `preview` or `on`: the most restrictive of the shop's own word (heard in each catalogue page and each live
   answer, forgotten after 60 minutes of silence) and world's own switch (read at each request). Anything unknown is `off`.
+  A page left open asks for the status every 40 seconds with `now=1`, and so follows both switches within a minute: 40
+  seconds, 10 during which the shop is not asked again, and 4 at most for its answer.
 - **Genres** (`style_map.json`, `styles.py`). Each music style of the shop gives 0 to 3 genres of the map: see below.
 - **Search** (`text.py`). Accents, case, punctuation, "&"/"and" and "The" are ignored; `ABC-01`, `abc 01` and `ABC01` are the same.
   Of a long text, the first 10 different words are compared. The records are read twice at most for one text.
