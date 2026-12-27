@@ -16,24 +16,21 @@ const PAGES = {
   '^/fr/(legal|privacy)/?(\\?|$)': API,
 }
 
-// The same number in the address of map.json for the preload and for the app.
+// The same number in the page and in the app (src/lib/build.js): an open page can tell that
+// the site has moved on (src/lib/renew.js).
 const BUILD = process.env.BUILD_ID || Date.now().toString(36)
 
-/**
- * The page asks for the font and the map before any script runs. The map goes without
- * `crossorigin`: Safari downloads the file again for a question of another kind than this
- * one (src/lib/mapData.js, `SAME_KIND`).
- */
-const preload = {
-  name: 'preload-first-files',
+/** The page says its number, and asks for the font before any script runs. */
+const head = {
+  name: 'build-and-font',
   transformIndexHtml: () => [
+    { tag: 'meta', attrs: { name: 'build', content: BUILD }, injectTo: 'head' },
     { tag: 'link', attrs: { rel: 'preload', href: '/fonts/SpaceGrotesk-Variable-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
-    { tag: 'link', attrs: { rel: 'preload', href: `/data/map.json?v=${BUILD}`, as: 'fetch' }, injectTo: 'head' },
   ],
 }
 
 /**
- * What a shared address needs is asked for before the app has arrived: src/first.js loads by
+ * What the first screen needs is asked for before the app has arrived: src/first.js loads by
  * itself, first. Two tags for one file, which runs once: Safari puts `async` off until the
  * first picture, and the other browsers let the second one wait for the style sheet.
  */
@@ -80,7 +77,7 @@ export default defineConfig({
   plugins: [
     react(),
     firstQuestions,
-    preload,
+    head,
     process.env.MAP_DIR && mapFrom(resolve(process.env.MAP_DIR)),
     VitePWA({
       registerType: 'prompt', // "A new version is ready." [Reload], see main.jsx
@@ -185,7 +182,7 @@ export default defineConfig({
         // without this React ended up in another file, and every phone downloaded it.
         codeSplitting: {
           groups: [
-            { name: 'first', test: /[\\/]src[\\/](first|shop[\\/]front)\.js$/, priority: 70 },
+            { name: 'first', test: /[\\/]src[\\/](first|lib[\\/]build|shop[\\/]front)\.js$/, priority: 70 },
             { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler|zustand)[\\/]/, priority: 60 },
             { name: 'three', test: /node_modules[\\/]three[\\/]build[\\/]three\.(core|module)\.js/, priority: 50 },
           ],

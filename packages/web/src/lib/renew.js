@@ -2,8 +2,7 @@
 // gone from the server. Then the page takes the new version at once, without asking: it
 // cannot go on. Called when something did not arrive; does nothing when that has another
 // cause (no network, a visitor who is leaving).
-
-const BUILD = typeof __BUILD__ === 'undefined' ? 'dev' : __BUILD__ // eslint-disable-line no-undef
+import { BUILD } from './build'
 
 /** The page as the server gives it now. Asked past the service worker. */
 const served = () => fetch(`/index.html?now=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(10_000) })
@@ -11,7 +10,7 @@ const served = () => fetch(`/index.html?now=${Date.now()}`, { cache: 'no-store',
 /** Does the server give another version than this page? */
 async function isOlder() {
   const answer = await served()
-  return answer.ok && !(await answer.text()).includes(`map.json?v=${BUILD}"`)
+  return answer.ok && !(await answer.text()).includes(`name="build" content="${BUILD}"`)
 }
 
 /**

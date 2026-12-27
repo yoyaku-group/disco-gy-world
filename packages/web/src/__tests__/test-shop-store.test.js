@@ -78,7 +78,7 @@ describe('what the shop said before the app arrived', () => {
     const stop = state().start()
     await vi.waitFor(() => expect(first.arrived(first.GENRES)).toBeUndefined())
     await new Promise((done) => setTimeout(done, 0))
-    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(fetch).toHaveBeenCalledTimes(3) // the map, status, genres
     expect(state().epoch).toBe(0) // no list is read a second time
     expect(state().counts).toBe(counts)
     stop()

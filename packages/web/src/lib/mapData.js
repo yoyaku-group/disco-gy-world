@@ -1,20 +1,14 @@
 // The map, version 2: map.json, genres.json, cities.json.
 // The data lives in useStore; these functions read it. Only places with records count
 // as "with stock": `counts` is { slug: number of records that can be bought now }.
+import { dataUrl } from './build'
 import patientFetch from './patientFetch'
 import { renew } from './renew'
 import useStore from '../stores/useStore'
 import { resolveWalk } from '../panels/walks'
 import { t } from './words'
 
-const BUILD = typeof __BUILD__ === 'undefined' ? 'dev' : __BUILD__ // eslint-disable-line no-undef
 const asked = new Map()
-
-/** Same address as the preload of index.html: vite writes the same build number in both. */
-export const dataUrl = (name) => `/data/${name}.json?v=${BUILD}`
-
-/** Asked like that preload: Safari downloads the file again for a question of another kind. */
-const SAME_KIND = { mode: 'no-cors', credentials: 'include' }
 
 const GIVE_UP = 20_000
 
@@ -23,7 +17,7 @@ async function read(name) {
   const given = new AbortController()
   const timer = setTimeout(() => given.abort(), GIVE_UP)
   try {
-    const response = await patientFetch(dataUrl(name), { ...SAME_KIND, signal: given.signal })
+    const response = await patientFetch(dataUrl(name), { signal: given.signal })
     if (response.status === 404) renew()
     if (!response.ok) throw new Error(`${name}.json: ${response.status}`)
     return await response.json()
