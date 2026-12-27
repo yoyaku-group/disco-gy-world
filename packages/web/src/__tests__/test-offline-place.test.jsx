@@ -77,9 +77,10 @@ describe('sound that plays always has its pause', () => {
     vi.spyOn(shopApi, 'inStock').mockResolvedValue({ outcome: 'silent', reason: 'network' })
     show(stopOf(['ZZT001']))
     sound()
-    render(<><Stop /><PlayerStrip /></>)
+    const view = render(<><Stop /><PlayerStrip /></>)
     await vi.waitFor(() => expect(document.querySelector('.stop-failed')).not.toBeNull())
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
+    view.unmount()
   })
 
   it('leaves the pause to the dock while the dock shows that record', async () => {

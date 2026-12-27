@@ -72,4 +72,4 @@ footer a{display:flex;align-items:center;min-height:44px}
 
 .licence{margin-top:20px}
 .licence h2{font-size:1.0625rem;line-height:1.25;margin:0 0 8px;overflow-wrap:anywhere}
-.licence pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 .8125rem/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--copy)}
+.licence pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 .875rem/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--copy)}
