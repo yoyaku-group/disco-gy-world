@@ -88,7 +88,8 @@ async function stubOutsideWorld(context) {
 
 // Without a graphics card the browser draws the 3D scenes on the processor, and
 // draws them as often as it can: a button then answers after many seconds. One
-// picture a second is enough for a test. The app itself is not changed.
+// picture a second is enough for a test, and the first one comes at once: the 3D part
+// waits for it. The app itself is not changed.
 export function drawLessOften() {
   const draw = window.requestAnimationFrame.bind(window)
   const forget = window.cancelAnimationFrame.bind(window)
@@ -99,7 +100,7 @@ export function drawLessOften() {
     const timer = setTimeout(() => {
       const frame = draw((time) => { waiting.delete(id); callback(time) })
       waiting.set(id, () => forget(frame))
-    }, 1000)
+    }, id === 1 ? 0 : 1000)
     waiting.set(id, () => clearTimeout(timer))
     return id
   }

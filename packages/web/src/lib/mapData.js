@@ -13,6 +13,9 @@ const asked = new Map()
 /** Same address as the preload of index.html: vite writes the same build number in both. */
 export const dataUrl = (name) => `/data/${name}.json?v=${BUILD}`
 
+/** Asked like that preload: Safari downloads the file again for a question of another kind. */
+const SAME_KIND = { mode: 'no-cors', credentials: 'include' }
+
 const GIVE_UP = 20_000
 
 /** A file that starts to arrive and never ends counts as not loaded. */
@@ -20,7 +23,7 @@ async function read(name) {
   const given = new AbortController()
   const timer = setTimeout(() => given.abort(), GIVE_UP)
   try {
-    const response = await patientFetch(dataUrl(name), { signal: given.signal })
+    const response = await patientFetch(dataUrl(name), { ...SAME_KIND, signal: given.signal })
     if (response.status === 404) renew()
     if (!response.ok) throw new Error(`${name}.json: ${response.status}`)
     return await response.json()

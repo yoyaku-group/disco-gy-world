@@ -19,23 +19,33 @@ const PAGES = {
 // The same number in the address of map.json for the preload and for the app.
 const BUILD = process.env.BUILD_ID || Date.now().toString(36)
 
-/** The page asks for the font and the map before any script runs. */
+/**
+ * The page asks for the font and the map before any script runs. The map goes without
+ * `crossorigin`: Safari downloads the file again for a question of another kind than this
+ * one (src/lib/mapData.js, `SAME_KIND`).
+ */
 const preload = {
   name: 'preload-first-files',
   transformIndexHtml: () => [
     { tag: 'link', attrs: { rel: 'preload', href: '/fonts/SpaceGrotesk-Variable-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
-    { tag: 'link', attrs: { rel: 'preload', href: `/data/map.json?v=${BUILD}`, as: 'fetch', crossorigin: '' }, injectTo: 'head' },
+    { tag: 'link', attrs: { rel: 'preload', href: `/data/map.json?v=${BUILD}`, as: 'fetch' }, injectTo: 'head' },
   ],
 }
 
-/** What a shared address needs is asked for before the app has arrived: src/first.js loads by itself, first. */
+/**
+ * What a shared address needs is asked for before the app has arrived: src/first.js loads by
+ * itself, first. Two tags for one file, which runs once: Safari puts `async` off until the
+ * first picture, and the other browsers let the second one wait for the style sheet.
+ */
 const firstQuestions = {
   name: 'first-questions',
   transformIndexHtml: {
     order: 'post',
     handler(_html, { bundle }) {
       const file = Object.values(bundle ?? {}).find((f) => f.name === 'first')?.fileName
-      return file && [{ tag: 'script', attrs: { type: 'module', async: true, crossorigin: '', src: `/${file}` }, injectTo: 'head-prepend' }]
+      return file && [true, false].map((async) => (
+        { tag: 'script', attrs: { type: 'module', async, crossorigin: '', src: `/${file}` }, injectTo: 'head-prepend' }
+      ))
     },
   },
 }

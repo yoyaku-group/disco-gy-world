@@ -1,5 +1,4 @@
-/** What was touched answers first: `run` comes once the next frame is on screen. */
-const afterPaint = (run) => requestAnimationFrame(() => setTimeout(run))
+import afterPaint from './afterPaint'
 
 // Give a WebGL context back to the browser at once instead of waiting for the
 // garbage collector. renderer.dispose() alone frees what three.js knows about,
