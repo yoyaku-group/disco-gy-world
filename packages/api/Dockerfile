@@ -2,8 +2,8 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-COPY packages/api/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY packages/api/requirements.lock .
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock
 
 # Package layout required for main.py's relative imports
 # (`from .routes...`), so it must run as `packages.api.main:app`.
