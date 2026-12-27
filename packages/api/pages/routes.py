@@ -216,7 +216,7 @@ _AROUND = {
             ("/", "The map"), ("/genres", "All genres"), (f"{DEFAULT_BASE_URL}/", "yoyaku.io"),
             ("/legal", "Legal"), ("/fr/legal", "Mentions légales", "fr"),
             ("/privacy", "Privacy"), ("/fr/privacy", "Confidentialité", "fr"),
-            ("/credits", "Credits"), ("/third-party-licenses.txt", "Third-party licences"),
+            ("/credits", "Credits"), ("/third-party-licenses.html", "Third-party licences"),
             (SOURCE, "Source code (AGPL-3.0)"), ("/#youtube-choice", "YouTube choice"),
         ),
     },
@@ -225,7 +225,7 @@ _AROUND = {
         "links": tuple((address, _FR["links"][name]) for address, name in (
             ("/", "map"), ("/genres", "genres"), (f"{DEFAULT_BASE_URL}/fr/", "shop"),
             ("/fr/legal", "legal"), ("/fr/privacy", "privacy"), ("/credits", "credits"),
-            ("/third-party-licenses.txt", "licences"), (SOURCE, "source"), ("/#youtube-choice", "youtube"),
+            ("/third-party-licenses.html", "licences"), (SOURCE, "source"), ("/#youtube-choice", "youtube"),
         )),
     },
 }

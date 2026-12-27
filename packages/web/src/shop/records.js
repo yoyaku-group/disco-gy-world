@@ -7,7 +7,7 @@ import { note } from '../lib/announce'
 import { t } from '../lib/words'
 import { heardFirst } from './front'
 import { arrived } from '../first'
-import { endsWith, goesOnAfter, recordOf, seen } from './seen'
+import { endsWith, goesOnAfter, keepRow, recordOf, rowOf, seen } from './seen'
 
 export { heardFirst }
 
@@ -174,7 +174,7 @@ async function withAsked(stop, found, asked, index, before, signal) {
 }
 
 /** The first row of a genre, read before the app arrived (first.js): there is nothing to wait for. */
-function keptRow(stop, asked, index) {
+function firstRow(stop, asked, index) {
   if (!stop || stop.kind !== 'genre' || stop.sort || index) return null
   const path = `/api/shop/in-stock?${new URLSearchParams({ genre: stop.id, state: 'buy', limit: STOP_PAGE })}`
   const data = arrived(path)
@@ -195,15 +195,18 @@ export function useStopRecords(stop) {
     const { stop: open, sku, index } = useStore.getState()
     const here = stop && stop === open
     const asked = here ? sku ?? (stop.kind === 'list' ? null : stop.skus?.[index]) : null
-    const row = keptRow(stop, asked, here && index !== END ? index ?? 0 : 0)
+    const row = firstRow(stop, asked, here && index !== END ? index ?? 0 : 0)
     came.current = row
-    return row
-      ? { key, of: stop.id, status: 'ok', records: row.records, total: row.total, next: row.next }
-      : { key: '', records: NONE }
+    if (row) return { key, of: stop.id, status: 'ok', records: row.records, total: row.total, next: row.next }
+    // A place opened again shows what it had, while the shop is asked again.
+    return rowOf(key) ?? { key: '', records: NONE }
   })
   const latest = useRef(state)
   const asking = useRef(false)
-  useEffect(() => { latest.current = state }, [state])
+  useEffect(() => {
+    latest.current = state
+    if (state.status === 'ok') keepRow(state.key, state)
+  }, [state])
 
   // Layout: the screens below ask the shop for the tracks of this record in their own effects.
   useLayoutEffect(() => {

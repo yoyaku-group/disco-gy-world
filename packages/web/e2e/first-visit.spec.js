@@ -60,6 +60,7 @@ test('the YouTube choice opens from the plain pages and from the map', async ({ 
 test('the licences can be read', async ({ request }) => {
   const files = {
     '/third-party-licenses.txt': ['## react - ', '## three - ', '## workbox-core - ', '## world-atlas'],
+    '/third-party-licenses.html': ['<h2>react - ', '<h2>three - ', '<h2>workbox-core - ', '<h2>world-atlas', 'href="/"'],
     '/fonts/OFL-SpaceGrotesk.txt': ['The Space Grotesk Project Authors'],
   }
   for (const [address, words] of Object.entries(files)) {

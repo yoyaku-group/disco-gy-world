@@ -4,6 +4,7 @@
 const bySku = new Map()
 const skus = new Map()
 const after = new Map()
+const rows = new Map()
 
 export function seen(records) {
   for (const record of records) {
@@ -22,4 +23,9 @@ export function endsWith(sort, { items, total, next }) {
 }
 /** { total, next } of the list in this order after this record, or null. */
 export const goesOnAfter = (sort, sku) => after.get(`${sort} ${sku}`) ?? null
-export const forgetSeen = () => { bySku.clear(); skus.clear(); after.clear() }
+
+/** The row of a place as it was last on the screen: it opens again with it, even without the network. */
+export const keepRow = (key, row) => { rows.set(key, row) }
+export const rowOf = (key) => rows.get(key) ?? null
+
+export const forgetSeen = () => { bySku.clear(); skus.clear(); after.clear(); rows.clear() }

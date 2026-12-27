@@ -24,6 +24,7 @@ const FILES = {
   '/robots.txt': 'text/plain',
   '/data/record_shops.json': 'application/json',
   '/third-party-licenses.txt': 'text/plain',
+  '/third-party-licenses.html': 'text/html',
   '/fonts/OFL-SpaceGrotesk.txt': 'text/plain',
 }
 

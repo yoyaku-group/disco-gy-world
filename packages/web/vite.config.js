@@ -105,7 +105,7 @@ export default defineConfig({
         dontCacheBustURLsMatching: /^(assets|fonts)\//,
         // The full font serves the plain pages of the API, not the map; the rest of the font is
         // asked for only by a page that shows a letter outside the English and French ranges.
-        globIgnores: ['take-over.js', 'fonts/SpaceGrotesk-Variable.woff2', 'fonts/SpaceGrotesk-Variable-rest.woff2'],
+        globIgnores: ['take-over.js', 'third-party-licenses.html', 'fonts/SpaceGrotesk-Variable.woff2', 'fonts/SpaceGrotesk-Variable-rest.woff2'],
         // The map lives at "/" only. Without this the service worker also answers
         // with it for the plain pages, the licences and the files to download.
         navigateFallbackAllowlist: [/^\/(\?|$)/],
@@ -166,7 +166,7 @@ export default defineConfig({
     exclude: ['e2e/**', 'node_modules/**'],
   },
   build: {
-    // Every page links to this file.
+    // third-party-licenses.js completes this file, and makes of it the page that the others link to.
     license: { fileName: 'third-party-licenses.txt' },
     rollupOptions: {
       output: {

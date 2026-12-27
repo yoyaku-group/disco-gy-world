@@ -53,16 +53,18 @@ describe('a row that came with the page', () => {
     unmount()
   })
 
-  it('is asked again when the visitor comes back to the genre', async () => {
+  it('is asked again when the visitor comes back to the genre, and what has sold leaves it', async () => {
     await answered({ items: [record(1), record(2)], total: 2, next: null, stale: false })
     const one = renderHook(() => useStopRecords(useStore((s) => s.stop)))
     expect(one.result.current.status).toBe('ok')
     one.unmount()
-    const inStock = vi.spyOn(shopApi, 'inStock').mockImplementation(() => new Promise(() => {}))
+    const inStock = vi.spyOn(shopApi, 'inStock').mockResolvedValue({
+      outcome: 'answer', data: { items: [record(2)], total: 1, next: null, stale: false },
+    })
     const two = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+    expect(two.result.current.records.map((r) => r.sku)).toEqual(['ZZT001', 'ZZT002'])
     expect(inStock).toHaveBeenCalledTimes(1)
-    expect(two.result.current.status).toBe('loading')
-    expect(two.result.current.records).toEqual([])
+    await vi.waitFor(() => expect(two.result.current.records.map((r) => r.sku)).toEqual(['ZZT002']))
     two.unmount()
   })
 

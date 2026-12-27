@@ -296,6 +296,7 @@ const usePlayerStore = create((set, get) => {
 
   return {
     current: null, // { sku, k } the excerpt k of a record
+    dock: null, // the record whose Play button is on the screen: the strip does not repeat it
     record: null, // that record, for the strip
     video: null, // the selection track whose video is on screen
     list: [], // the records of the place that plays: next() goes on from the strip

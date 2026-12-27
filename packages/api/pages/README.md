@@ -37,8 +37,9 @@ link previews and people without 3D. No script runs on them.
   on the device. `packages/web/e2e/first-visit.spec.js` checks the first; change the second with the code of the map.
 - Every page links to the legal notice, the privacy page, the credits, the licences, the source code and
   `/#youtube-choice`, where the map lets a visitor change the answer about YouTube.
-- The build of `packages/web` writes `/third-party-licenses.txt` and stops when a text is missing: add it to
-  `packages/web/licenses`. The licences of the fonts are in `packages/web/public/fonts`.
+- The build of `packages/web` writes `/third-party-licenses.txt`, and the page `/third-party-licenses.html` from it. It
+  stops when a text is missing: add it to `packages/web/licenses`. The licences of the fonts are in
+  `packages/web/public/fonts`.
 - Pictures and fonts come from this site or from yoyaku.io, and no script runs: the Content-Security-Policy of each page
   allows nothing else. `no-transform` keeps a proxy from adding a script or rewriting an e-mail address.
 - The service worker of the map must leave these addresses alone: `navigateFallbackAllowlist` in

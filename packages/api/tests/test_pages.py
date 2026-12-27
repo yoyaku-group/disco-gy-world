@@ -840,7 +840,7 @@ class TestTexts:
         page = get(client, f"/fr/{name}")
         assert page.hrefs[-9:] == [
             "/", "/genres", "https://yoyaku.io/fr/", "/fr/legal", "/fr/privacy", "/credits",
-            "/third-party-licenses.txt", pages.SOURCE, "/#youtube-choice"]
+            "/third-party-licenses.html", pages.SOURCE, "/#youtube-choice"]
         for words in ("DiscoWorld est réalisé par YOYAKU", "La carte", "Tous les genres", "Mentions légales",
                       "Confidentialité", "Crédits", "Licences", "Code source (AGPL-3.0)", "Choix YouTube"):
             assert words in page.text
@@ -899,7 +899,7 @@ class TestEveryPage:
             footer = page.hrefs[-11:]
             assert footer == [
                 "/", "/genres", "https://yoyaku.io/", "/legal", "/fr/legal", "/privacy", "/fr/privacy",
-                "/credits", "/third-party-licenses.txt", "https://github.com/yoyaku-group/disco-gy-world",
+                "/credits", "/third-party-licenses.html", "https://github.com/yoyaku-group/disco-gy-world",
                 "/#youtube-choice"]
             assert page.tongues["/fr/legal"] == page.tongues["/fr/privacy"] == ("fr", "fr")
 
@@ -911,7 +911,7 @@ class TestEveryPage:
             tried |= {urlsplit(h).path for h in page.hrefs if h.startswith("/")}
         assert {"/", "/fonts/OFL-SpaceGrotesk.txt"} < tried
         assert "fileName: 'third-party-licenses.txt'" in (WEB / "vite.config.js").read_text(encoding="utf-8")
-        for address in tried - {"/", "/third-party-licenses.txt"}:
+        for address in tried - {"/", "/third-party-licenses.html"}:
             file = WEB / "public" / address.lstrip("/")
             assert file.is_file() or client.get(address).status_code == 200, address
 
@@ -938,7 +938,7 @@ class TestInFrontOfTheApi:
         assert {"/fr/legal", "/fr/privacy/"} < set(ours)
         assert {"/sitemap.xml", "/genre/A/B 1/preview.png", "/record/A/B 1", "/genres/"} < set(ours)
         assert [p for p in (*ours, "/api/health") if not re.search(rule, p)] == []
-        for path in ("/", "/index.html", "/genresque", "/legal.css", "/data/map.json", "/third-party-licenses.txt"):
+        for path in ("/", "/index.html", "/genresque", "/legal.css", "/data/map.json", "/third-party-licenses.html"):
             assert not re.search(rule, path)
 
 
@@ -1071,7 +1071,7 @@ class TestHome:
     def test_without_javascript(self):
         text = (WEB / "index.html").read_text(encoding="utf-8")
         shown = re.search("<body>.*<noscript>(.*?)</noscript>", text, re.S)[1]
-        for path in ("/genres", "/legal", "/privacy", "/credits", "/third-party-licenses.txt", pages.SOURCE):
+        for path in ("/genres", "/legal", "/privacy", "/credits", "/third-party-licenses.html", pages.SOURCE):
             assert f'href="{path}"' in shown
 
     def test_manifest_icons_exist(self):

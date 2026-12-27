@@ -41,6 +41,6 @@ The other pages behind each fact are listed [with the source code](https://githu
 ## Code
 
 - **[Source code of this site](https://github.com/yoyaku-group/disco-gy-world):** GNU AGPL v3
-- **Open source libraries we use:** [list and licences](/third-party-licenses.txt)
+- **Open source libraries we use:** [list and licences](/third-party-licenses.html)
 
 Something missing or wrong? Write to [shop@yoyaku.fr](mailto:shop@yoyaku.fr).
