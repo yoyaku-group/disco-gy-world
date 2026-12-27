@@ -1,11 +1,12 @@
 // The record that plays while another one is in front: sleeve,
 // title, artist, pause, next, close. Above the bottom bar, under the top bar on a stop.
 // Props: none. States: hidden, loading, playing, paused, "Tap to play", failed.
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import usePlayerStore from '../stores/usePlayerStore'
 import useStore from '../stores/useStore'
 import useDevice from '../hooks/useDevice'
+import { dockHolds, subscribeDock } from './dockPlay'
 import { share } from './clock'
 import { CloseIcon, NextIcon, PauseIcon, PlayIcon, Spinner } from './icons'
 
@@ -39,9 +40,10 @@ export default function PlayerStrip() {
   const onStop = useStore((s) => !!s.stop && !s.page)
   const front = useStore((s) => (s.stop && !s.page ? s.stop.skus[s.index] ?? (s.stop.skus.length ? null : s.sku) : null))
   const { layout } = useDevice()
+  // The dock plays the record in front only while its button is on the screen.
+  const held = useSyncExternalStore(subscribeDock, () => !!current && dockHolds(current.sku))
 
-  // The dock already plays the record in front.
-  if (!current || !record || front === current.sku) return null
+  if (!current || !record || (front === current.sku && held)) return null
 
   const playing = status === 'playing'
   const state = status === 'loading' ? 'Loading…' : status === 'blocked' ? 'Tap to play' : null

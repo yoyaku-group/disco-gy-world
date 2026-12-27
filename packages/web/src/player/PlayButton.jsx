@@ -1,7 +1,9 @@
 // The round button of the dock.
 // Props: record or track (the one in front; neither on the end card).
 // States: play, pause, loading, "Tap to play", cannot act (aria-disabled).
+import { useEffect } from 'react'
 import usePlayerStore from '../stores/usePlayerStore'
+import { holdDock } from './dockPlay'
 import { sameTrack } from './tracks'
 import { PauseIcon, PlayIcon, Spinner } from './icons'
 
@@ -14,6 +16,10 @@ export default function PlayButton({ record, track }) {
     if (record) return record.has_audio !== false && s.tracks[record.sku]?.status !== 'none'
     return !!track?.video && s.youtube !== 'no' && !s.gone[track.video]
   })
+  useEffect(() => {
+    if (!record) return
+    return holdDock(record.sku)
+  }, [record])
   if (!record && !track) return null
   const state = !can ? 'none' : mine ? status : 'idle'
 

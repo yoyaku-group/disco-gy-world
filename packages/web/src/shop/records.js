@@ -6,7 +6,7 @@ import { shopApi } from '../lib/shopApi'
 import { note } from '../lib/announce'
 import { t } from '../lib/words'
 import { heardFirst } from './front'
-import { endsWith, goesOnAfter, recordOf, seen } from './seen'
+import { endsWith, goesOnAfter, recordOf, rememberRow, rowOf, seen } from './seen'
 
 export { heardFirst }
 
@@ -176,12 +176,16 @@ async function withAsked(stop, found, asked, index, before, signal) {
 export function useStopRecords(stop) {
   const [tries, setTries] = useState(0)
   const epoch = useShopStore((s) => s.epoch)
-  const [state, setState] = useState({ key: '', records: NONE })
+  // A list is made of its references; a row that goes on keeps its key while it arrives.
+  const key = stop ? [stop.kind, stop.id, stop.kind === 'list' ? stop.sort ?? stop.skus.join() : ''].join('|') : ''
+  // A place opened again keeps its row at once; what was kept is asked again behind.
+  const [state, setState] = useState(() => {
+    const row = rowOf(key)
+    return row ? { key, of: stop.id, status: 'ok', ...row } : { key: '', records: NONE }
+  })
   const latest = useRef(state)
   const asking = useRef(false)
   useEffect(() => { latest.current = state }, [state])
-  // A list is made of its references; a row that goes on keeps its key while it arrives.
-  const key = stop ? [stop.kind, stop.id, stop.kind === 'list' ? stop.sort ?? stop.skus.join() : ''].join('|') : ''
 
   useEffect(() => {
     if (!key) return
@@ -196,11 +200,15 @@ export function useStopRecords(stop) {
         if (given.signal.aborted) return
         // A link to one record: it waits for the catalogue rather than show an empty place.
         if (!records.length && stop.kind === 'list' && stop.id === 'record') return
+        rememberRow(key, { records, total, next })
         setState({ key, of: stop.id, status: 'ok', records, total, next })
       })
       .catch(() => {
-        // A list that was there stays there.
-        if (!given.signal.aborted && !before.length) setState({ key, status: 'failed', records: NONE, total: 0 })
+        // A list that was there stays there: the row kept for this place stands when no answer comes.
+        const kept = rowOf(key)
+        if (given.signal.aborted) return
+        if (kept) setState({ key, of: stop.id, status: 'ok', ...kept })
+        else if (!before.length) setState({ key, status: 'failed', records: NONE, total: 0 })
       })
     return () => given.abort()
     // `key` says when the stop is another one, `epoch` when prices are back.
@@ -209,7 +217,10 @@ export function useStopRecords(stop) {
   // The row of a list is set from its records: the same ones are not loaded twice.
   const shown = !!key && (state.key === key || (stop.kind === 'list' && state.status === 'ok'
     && state.of === stop.id && stop.skus.join() === state.records.map((r) => r.sku).join()))
-  const current = shown ? state : { status: 'loading', records: NONE, total: 0 }
+  const held = stop && key ? rowOf(key) : null
+  const current = shown ? state : held
+    ? { status: 'ok', records: held.records, total: held.total, next: held.next }
+    : { status: 'loading', records: NONE, total: 0 }
 
   const more = async () => {
     const now = latest.current
@@ -220,7 +231,9 @@ export function useStopRecords(stop) {
       setState((s) => {
         if (s.key !== key) return s
         const have = new Set(s.records.map((r) => r.sku))
-        return { ...s, records: [...s.records, ...data.items.filter((r) => !have.has(r.sku))], next: data.next, total: data.total }
+        const next = { ...s, records: [...s.records, ...data.items.filter((r) => !have.has(r.sku))], next: data.next, total: data.total }
+        rememberRow(key, { records: next.records, total: next.total, next: next.next })
+        return next
       })
     } catch { /* the row stays as it is: asked again at the next call */ }
     asking.current = false
