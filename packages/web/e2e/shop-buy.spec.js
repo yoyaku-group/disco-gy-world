@@ -231,6 +231,29 @@ test('shop switched off: listening here, no price and no Buy', async ({ page, sh
   await expect(buy(page)).toHaveCount(0)
 })
 
+test('shop switched off: the first drawing knows it, and nothing appears to be taken away', async ({ page, shop }) => {
+  await shop({ mode: 'off' })
+  await expect.poll(async () => (await (await page.request.get('/api/shop/status')).json()).mode).toBe('off')
+  // The screen is drawn once the map is here: what the shop says has come before.
+  await page.route('**/data/map.json*', async (route) => {
+    await new Promise((done) => setTimeout(done, 400))
+    await route.continue()
+  })
+  await page.addInitScript(() => {
+    window.drawn = []
+    new MutationObserver(() => {
+      const line = document.querySelector('.stop-line')?.textContent
+      if (!line) return
+      const now = `${line} ${!!document.querySelector('[data-part="TopBar"] [aria-label^="Basket"]')} ${!!document.querySelector('[data-part="RecordDock"]')?.textContent.includes('Listening here')}`
+      if (now !== window.drawn.at(-1)) window.drawn.push(now)
+    }).observe(document, { childList: true, subtree: true, characterData: true })
+  })
+  await page.goto('/?genre=meadow')
+  await expect(dock(page)).toContainText('Listening here')
+  await page.waitForLoadState('networkidle')
+  expect(await page.evaluate(() => window.drawn)).toEqual([expect.stringMatching(/^Record 1 of \d+See all false true$/)])
+})
+
 test('preview: closed without the key, open with it, and the key goes along', async ({ page, shop }) => {
   await shop({ mode: 'preview' })
   await expect.poll(async () => (await (await page.request.get('/api/shop/status')).json()).mode).toBe('preview')

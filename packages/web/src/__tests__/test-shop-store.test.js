@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as first from '../first'
 import { shopApi } from '../lib/shopApi'
 import useShopStore, { BASKET_KEY, FIRST, PREVIEW_KEY, SENT_KEY, watch } from '../stores/useShopStore'
 import useStore from '../stores/useStore'
@@ -54,6 +55,53 @@ describe('what this device kept', () => {
     ]))
     state().remove('nothing')
     expect(state().basket.map((l) => l.id)).toEqual([1001])
+  })
+})
+
+describe('what the shop said before the app arrived', () => {
+  const STATUS = { mode: 'off', catalogue: { updated_at: '2026-12-27T08:00:00Z', on_sale: 5, stale: false } }
+  const GENRES = { counts: { meadow: 3 }, unplaced: 2 }
+  /** The shop's answers to the first questions of the page; one that is not named never comes. */
+  const said = async (answers, more) => {
+    useShopStore.setState({ ...FIRST, ...more })
+    vi.stubGlobal('fetch', vi.fn((url) => (answers[url] ? Promise.resolve(new Response(JSON.stringify(answers[url]))) : new Promise(() => {}))))
+    first.askFirst({ search: '' }, null)
+    await new Promise((done) => setTimeout(done, 0))
+    state().hearFirst()
+  }
+  afterEach(() => { [first.STATUS, first.GENRES].forEach(first.taken) })
+
+  it('is known at the first drawing, and not asked again', async () => {
+    await said({ [first.STATUS]: STATUS, [first.GENRES]: GENRES })
+    expect(state()).toMatchObject({ ready: true, mode: 'off', total: 5, counts: { meadow: 3 }, counted: true, unplaced: 2 })
+    const { counts } = state()
+    const stop = state().start()
+    await vi.waitFor(() => expect(first.arrived(first.GENRES)).toBeUndefined())
+    await new Promise((done) => setTimeout(done, 0))
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(state().epoch).toBe(0) // no list is read a second time
+    expect(state().counts).toBe(counts)
+    stop()
+  })
+
+  it('has the basket asked about once', async () => {
+    const line = { id: 1001, sku: 'ZZT001', title: 'First Light', artists: ['a'], price: eur(1000), image: null }
+    localStorage.setItem(BASKET_KEY, JSON.stringify([line]))
+    await said({ [first.STATUS]: { ...STATUS, mode: 'on' }, [first.GENRES]: GENRES }, { basket: [line] })
+    const stop = state().start()
+    await vi.waitFor(() => expect(state().offers.ZZT001?.state).toBe('buy'))
+    await new Promise((done) => setTimeout(done, 0))
+    expect(live).toHaveBeenCalledTimes(1)
+    stop()
+  })
+
+  it.each([
+    ['the counts are still on their way', { [first.STATUS]: STATUS }],
+    ['nothing has come', {}],
+    ['the answer is not one of the shop', { [first.STATUS]: { error: 'x' }, [first.GENRES]: GENRES }],
+  ])('leaves the screen as it was when %s', async (_, answers) => {
+    await said(answers)
+    expect(state()).toMatchObject({ ready: false, failed: false, counted: null, total: null })
   })
 })
 

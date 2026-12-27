@@ -46,11 +46,27 @@ describe('the end of a long list', () => {
     watchers[0].see(true)
     vi.advanceTimersByTime(150)
     expect(more).toHaveBeenCalledTimes(1)
-    vi.advanceTimersByTime(10_000)
-    expect(more).toHaveBeenCalledTimes(3)
+    vi.advanceTimersByTime(15_000)
+    expect(more).toHaveBeenCalledTimes(3) // after 5 s, then after 10
     watchers[0].see(false)
     vi.advanceTimersByTime(60_000)
     expect(more).toHaveBeenCalledTimes(3)
+  })
+
+  it('asks a shop that does not answer once a minute at most, and at once when the end comes back', () => {
+    const more = vi.fn()
+    render(page(<Rows records={rows} next="c" more={more} />))
+    watchers[0].see(true)
+    vi.advanceTimersByTime(150 + 75_000)
+    expect(more).toHaveBeenCalledTimes(5) // at once, then 5, 15, 35 and 75 s later
+    vi.advanceTimersByTime(180_000)
+    expect(more).toHaveBeenCalledTimes(8)
+    watchers[0].see(false)
+    watchers[0].see(true)
+    vi.advanceTimersByTime(150)
+    expect(more).toHaveBeenCalledTimes(9)
+    vi.advanceTimersByTime(5000)
+    expect(more).toHaveBeenCalledTimes(10)
   })
 
   it('asks for the next page at once when the list has grown and its end is still near', () => {
