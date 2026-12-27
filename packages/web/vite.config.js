@@ -23,7 +23,7 @@ const BUILD = process.env.BUILD_ID || Date.now().toString(36)
 const preload = {
   name: 'preload-first-files',
   transformIndexHtml: () => [
-    { tag: 'link', attrs: { rel: 'preload', href: '/fonts/SpaceGrotesk-Variable.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
+    { tag: 'link', attrs: { rel: 'preload', href: '/fonts/SpaceGrotesk-Variable-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
     { tag: 'link', attrs: { rel: 'preload', href: `/data/map.json?v=${BUILD}`, as: 'fetch', crossorigin: '' }, injectTo: 'head' },
   ],
 }
@@ -103,13 +103,27 @@ export default defineConfig({
         // The page has just loaded these files: the service worker takes them from the
         // browser's own store. Their name changes with their content; a font never changes.
         dontCacheBustURLsMatching: /^(assets|fonts)\//,
-        globIgnores: ['take-over.js'],
+        // The full font serves the plain pages of the API, not the map; the rest of the font is
+        // asked for only by a page that shows a letter outside the English and French ranges.
+        globIgnores: ['take-over.js', 'fonts/SpaceGrotesk-Variable.woff2', 'fonts/SpaceGrotesk-Variable-rest.woff2'],
         // The map lives at "/" only. Without this the service worker also answers
         // with it for the plain pages, the licences and the files to download.
         navigateFallbackAllowlist: [/^\/(\?|$)/],
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
+          {
+            // The rest of the font is kept once a page has shown a letter outside the English
+            // and French ranges: a first visit never downloads letters it does not show.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === '/fonts/SpaceGrotesk-Variable-rest.woff2',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'font-rest',
+              plugins: [wholeFile],
+              expiration: { maxEntries: 1 },
+              cacheableResponse: { statuses: [200] }
+            }
+          },
           {
             // World data — NEVER precache these with revision:null: that froze
             // the map forever, so returning users got stale data the newer

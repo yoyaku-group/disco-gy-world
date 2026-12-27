@@ -1,0 +1,91 @@
+import { renderHook } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import * as first from '../first'
+import { shopApi } from '../lib/shopApi'
+import { useStopRecords } from '../shop/records'
+import { forgetSeen } from '../shop/seen'
+import useShopStore, { FIRST } from '../stores/useShopStore'
+import useStore from '../stores/useStore'
+import { record } from './fixtures'
+
+// The first row of a shared genre link is read by first.js before the app arrives: the
+// screen that opens shows its records at once, never a place that is still loading.
+const PATH = '/api/shop/in-stock?genre=techno&state=buy&limit=20'
+
+/** first.js asks at the load of the page: here the shop answers the list of techno. */
+async function answered(data) {
+  vi.stubGlobal('fetch', vi.fn(async (url) => new Response(JSON.stringify(String(url) === PATH ? data : {}))))
+  first.askFirst({ search: '?genre=techno' }, null)
+  await new Promise((done) => setTimeout(done, 0))
+}
+
+beforeEach(() => {
+  forgetSeen()
+  useShopStore.setState({ ...FIRST, offers: {}, epoch: 0 })
+  useStore.setState({ stop: { kind: 'genre', id: 'techno', skus: [], tracks: [] }, page: null, index: 0, sku: null })
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  useStore.setState({ stop: null })
+})
+
+describe('a row that came with the page', () => {
+  it('is there on the first render, without asking the shop again', async () => {
+    await answered({ items: [record(2, { has_audio: false }), record(1), record(3)], total: 3, next: null, stale: false })
+    const inStock = vi.spyOn(shopApi, 'inStock').mockImplementation(() => new Promise(() => {}))
+    const { result, unmount } = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+    expect(result.current.status).toBe('ok')
+    expect(result.current.records.map((r) => r.sku)).toEqual(['ZZT001', 'ZZT002', 'ZZT003'])
+    expect(result.current).toMatchObject({ total: 3, goesOn: false })
+    expect(inStock).not.toHaveBeenCalled()
+    unmount()
+  })
+
+  it('is left to the shop when the address asks for a record that is not in it', async () => {
+    await answered({ items: [record(1), record(2)], total: 2, next: null, stale: false })
+    const inStock = vi.spyOn(shopApi, 'inStock').mockImplementation(() => new Promise(() => {}))
+    useStore.setState({ sku: 'ZZT099' })
+    const { result, unmount } = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+    expect(result.current.status).toBe('loading')
+    expect(inStock).toHaveBeenCalledTimes(1)
+    unmount()
+  })
+
+  it('is asked again when the visitor comes back to the genre', async () => {
+    await answered({ items: [record(1), record(2)], total: 2, next: null, stale: false })
+    const one = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+    expect(one.result.current.status).toBe('ok')
+    one.unmount()
+    const inStock = vi.spyOn(shopApi, 'inStock').mockImplementation(() => new Promise(() => {}))
+    const two = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+    expect(inStock).toHaveBeenCalledTimes(1)
+    expect(two.result.current.status).toBe('loading')
+    expect(two.result.current.records).toEqual([])
+    two.unmount()
+  })
+
+  it('is taken once: early has nothing left for that path', async () => {
+    await answered({ items: [record(1), record(2)], total: 2, next: null, stale: false })
+    const { unmount } = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+    expect(first.early(PATH)).toBeUndefined()
+    unmount()
+  })
+
+  it('leaves an answer still on its way to early', async () => {
+    const sent = new Promise(() => {})
+    vi.stubGlobal('fetch', vi.fn((url) => (String(url) === PATH ? sent : Promise.resolve(new Response('{}')))))
+    first.askFirst({ search: '?genre=techno' }, null)
+    expect(first.arrived(PATH)).toBeUndefined()
+    expect(first.early(PATH)).toBe(sent)
+  })
+
+  it('says nothing without a place', () => {
+    useStore.setState({ stop: null })
+    const { result, unmount } = renderHook(() => useStopRecords(null))
+    expect(result.current.status).toBe('loading')
+    expect(result.current.records).toEqual([])
+    unmount()
+  })
+})

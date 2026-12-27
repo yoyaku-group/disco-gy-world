@@ -3,7 +3,7 @@
 // then takes each answer from here instead of asking again (lib/patientFetch.js).
 import { heardFirst, pictureOf } from './shop/front'
 
-const asked = new Map() // path: { answer, given }
+const asked = new Map() // path: { answer, given, data }
 
 function ask(path) {
   const given = new AbortController()
@@ -20,6 +20,14 @@ export function early(path, signal) {
   asked.delete(path)
   signal?.addEventListener('abort', () => found.given.abort())
   return found.answer
+}
+
+/** What has already arrived for this path, once, for a screen that can draw it at once. */
+export function arrived(path) {
+  const found = asked.get(path)
+  if (!found || found.data === undefined) return undefined
+  asked.delete(path)
+  return found.data
 }
 
 /** The front sleeve is the largest thing on the screen: it comes beside the app, not after it. */
@@ -40,7 +48,12 @@ export function askFirst({ search }, state) {
     : `/api/shop/record/${encodeURIComponent(sku)}`
   ask(path)
     .then((answer) => answer.clone().json())
-    .then(({ items, record }) => show(genre ? items.find((r) => r.sku === sku) ?? heardFirst(items)[0] : record))
+    .then((data) => {
+      const found = asked.get(path)
+      if (found) found.data = data
+      const { items, record } = data
+      show(genre ? items.find((r) => r.sku === sku) ?? heardFirst(items)[0] : record)
+    })
     .catch(() => {})
 }
 
