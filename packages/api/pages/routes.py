@@ -738,7 +738,7 @@ def record_page(sku: str):
         title, shorten(f"{title}. {details}"), _path("record", record["sku"]), image,
         "summary" if cover else "summary_large_image", canonical=record["url"], indexed=False,
     )
-    return _page(f"{title} | {NAME}", trail, body, head, cache=ONE_MINUTE)
+    return _page(f"{shorten(title, 65 - len(f' | {NAME}'))} | {NAME}", trail, body, head, cache=ONE_MINUTE)
 
 
 def _last_updated(path: str) -> str:

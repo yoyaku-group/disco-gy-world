@@ -61,7 +61,9 @@ jobs:
         with:
           python-version: '3.11' # same version as packages/api/Dockerfile
       - name: Install dependencies
-        run: python -m pip install -r packages/api/requirements-dev.txt
+        run: |
+          python -m pip install --require-hashes -r packages/api/requirements.lock
+          python -m pip install -r packages/api/requirements-dev.txt
       - name: API tests
         run: python -m pytest packages/api/tests -v --tb=short
 

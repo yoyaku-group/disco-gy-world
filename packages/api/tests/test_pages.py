@@ -532,6 +532,18 @@ class TestAllGenres:
 
 
 class TestRecord:
+    def test_a_long_title_is_cut_between_two_words(self, start, fake):
+        words = "First Light " + " ".join(f"word{n}" for n in range(20))
+        fake.records[1001].update(title=words[:120].rstrip(), artists=["Nora Plume"])
+        client = start()
+        response = client.get("/record/ZZT001")
+        page = get(client, "/record/ZZT001")
+        whole = f"Nora Plume: {fake.records[1001]['title']}"
+        assert len(page.title) <= 65 and page.title.endswith(" | DiscoWorld")
+        cut = page.title.removesuffix(" | DiscoWorld")
+        assert cut.endswith("…") and whole.startswith(cut[:-1]) and whole[len(cut) - 1] == " "
+        assert f"<h1>{fake.records[1001]['title']}</h1>" in response.text
+
     def test_page(self, start, server):
         client = start()
         page = get(client, "/record/ZZT001")

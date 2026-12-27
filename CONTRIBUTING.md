@@ -76,6 +76,8 @@ pip install -r requirements.txt
 python build_db.py
 ```
 
+After a change of `packages/api/requirements.txt`, run the command written on the second line of `packages/api/requirements.lock` and commit both files. The API image and CI install the lock with its hashes, so every package named there needs its version and hashes.
+
 ### Running Tests
 
 CI runs these four layers on every pull request. From the repository root, in a

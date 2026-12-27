@@ -386,6 +386,28 @@ class TestPace:
 
         run(scenario, calls_per_second=20)
 
+    def test_a_shop_that_never_answers_costs_a_second_then_pauses(self, fake, run):
+        async def scenario(shop):
+            fake.control({"delay": 30})
+            calls_at_pause = None
+            for i in range(1001, 1011):
+                started = time.monotonic()
+                assert await refused(shop, i)
+                assert time.monotonic() - started < 1
+                if shop.live._breaker.is_open and calls_at_pause is None:
+                    calls_at_pause = len(fake.calls)
+            assert calls_at_pause is not None, "the pause opens"
+            assert shop.live._breaker._failures == 5 and shop.live._breaker.is_open
+            assert len(fake.calls) == calls_at_pause, "no call goes out during the pause"
+            assert shop.live._waiting == [] and shop._http._pace._line == []
+            fake.control({"delay": 0})
+            await asyncio.sleep(0.6)
+            _, items = await shop.live.check([1011], LISTED)
+            assert items[0]["state"] == "buy"
+            assert shop.live._waiting == [] and shop._http._pace._line == []
+
+        run(scenario, live_timeout=0.3, breaker_pause=0.5)
+
 
 class TestTracks:
     @pytest.mark.parametrize("url", [
@@ -988,6 +1010,26 @@ class TestAhead:
             [sku] = shop.tracks._running
             assert await shop.tracks.of(sku, "visitor")
             assert [who for _, who in shop.tracks._calls] == [None]
+
+        run(scenario)
+
+    def test_a_new_reading_in_the_middle_of_a_round_ends_it(self, fake, run):
+        async def scenario(shop):
+            base = fake.records[1001]
+            fake.control({"delay": 0.05})
+            await shop.catalogue.refresh()
+            shop.start()
+            await until(lambda: len(questions(fake)) >= 3)
+            fake.records[3001] = {**base, "id": 3001, "sku": "NEW001", "title": "New Record"}
+            before = len(questions(fake))
+            assert await shop.catalogue.refresh()
+            assert shop.catalogue.current.find("NEW001")
+            await over(shop)
+            asked = questions(fake)
+            after = asked[before:]
+            assert "NEW001" in after, "the records of the new list are asked"
+            assert after.index("NEW001") < 2, "the round of the old list ended, the new one starts at once"
+            assert max(Counter(asked).values()) == 1, "no record is asked twice"
 
         run(scenario)
 
