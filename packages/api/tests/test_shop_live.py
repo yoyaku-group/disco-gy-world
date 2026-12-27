@@ -674,6 +674,14 @@ class TestTracks:
 
         run(scenario, tracks_per_visitor=5)
 
+    def test_the_site_that_asks_ahead_is_not_one_visitor(self, fake, run):
+        async def scenario(shop):
+            for n in range(5):
+                await shop.tracks.ahead(f"Q{n}")
+            assert len(fake.calls) == 5
+
+        run(scenario, tracks_per_visitor=2)
+
     def test_default_share_leaves_room_for_the_others(self):
         chosen = ShopSettings()
         assert chosen.tracks_per_minute >= 4 * chosen.tracks_per_visitor

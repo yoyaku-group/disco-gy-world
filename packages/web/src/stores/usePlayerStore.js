@@ -75,6 +75,12 @@ function listOf(record, list, now) {
   return holds(now) ? now : [record]
 }
 
+/** Buy must not change under a thumb: with a purchase under way, or its answer on the screen, the row stays. */
+function buying() {
+  const { checking, notice } = useShopStore.getState()
+  return !!(checking || notice)
+}
+
 /** Is `sku`, by default the record that plays, the one the visitor is looking at? */
 function watching(sku = usePlayerStore.getState().current?.sku) {
   const { stop, page, index } = useStore.getState()
@@ -188,9 +194,7 @@ const usePlayerStore = create((set, get) => {
     if (failures >= FAILURES) return
     const nextTrack = (tracks[current.sku]?.list.length ?? 0) > current.k + 1
     const nextRecord = neighbour(1)
-    const { checking, notice } = useShopStore.getState()
-    // Buy must not change under a thumb: another record waits for the purchase to settle.
-    if (!nextTrack && (!nextRecord || checking || notice)) return
+    if (!nextTrack && (!nextRecord || buying())) return
     brief(t(FAILED), 4000)
     if (nextTrack) get().play(record, current.k + 1)
     else playEntry(nextRecord, 1)
@@ -229,9 +233,7 @@ const usePlayerStore = create((set, get) => {
     const { current, record, tracks, auto } = get()
     // After a track comes the next one of the same record.
     if ((tracks[current.sku]?.list.length ?? 0) > current.k + 1) return get().play(record, current.k + 1)
-    const { checking, notice } = useShopStore.getState()
-    // Buy must not change under a thumb: with a purchase under way the sound ends here.
-    if (!auto || checking || notice) return finish()
+    if (!auto || buying()) return finish()
     const next = neighbour(1)
     // The visitor follows the row: it walks on with the sound.
     const { stop, index } = useStore.getState()
@@ -345,7 +347,7 @@ const usePlayerStore = create((set, get) => {
       const go = (entry) => {
         if (mine !== turn) return
         if (entry.status === 'none') {
-          const next = d && neighbour(d)
+          const next = d && !buying() && neighbour(d)
           if (next) return onTo(next, record.sku, d)
           lock.told('none')
           silent = record.sku

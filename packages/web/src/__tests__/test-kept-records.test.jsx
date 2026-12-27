@@ -37,7 +37,7 @@ describe('a row that came with the page', () => {
     const inStock = vi.spyOn(shopApi, 'inStock').mockImplementation(() => new Promise(() => {}))
     const { result, unmount } = renderHook(() => useStopRecords(useStore((s) => s.stop)))
     expect(result.current.status).toBe('ok')
-    expect(result.current.records.map((r) => r.sku)).toEqual(['ZZT001', 'ZZT002', 'ZZT003'])
+    expect(result.current.records.map((r) => r.sku)).toEqual(['ZZT001', 'ZZT003', 'ZZT002'])
     expect(result.current).toMatchObject({ total: 3, goesOn: false })
     expect(inStock).not.toHaveBeenCalled()
     unmount()
@@ -51,6 +51,46 @@ describe('a row that came with the page', () => {
     expect(result.current.status).toBe('loading')
     expect(inStock).toHaveBeenCalledTimes(1)
     unmount()
+  })
+
+  describe('and the shared record from further down that genre', () => {
+    const ONE = '/api/shop/record/ZZT099'
+    const list = { items: Array.from({ length: 20 }, (_, i) => record(i, { sku: `P${i}` })), total: 90, next: 'c', stale: false }
+    const whole = ['ZZT099', ...list.items.map((r) => r.sku)]
+    const one = { record: record(99, { sku: 'ZZT099', image: { thumb: null, large: 'https://shop.invalid/99.jpg' } }) }
+    const open = async (answers) => {
+      document.head.replaceChildren()
+      vi.stubGlobal('fetch', vi.fn(async (url) => {
+        const answer = await (answers[String(url)] ?? {})
+        return new Response(JSON.stringify(answer))
+      }))
+      first.askFirst({ search: '?genre=techno&record=ZZT099' }, null)
+      await vi.waitFor(() => expect(first.arrived(PATH)).toBeDefined())
+      useStore.setState({ sku: 'ZZT099' })
+    }
+    const row = ({ result }) => result.current.records.map((r) => r.sku)
+    const pictures = () => [...document.head.querySelectorAll('link[rel="preload"]')].map((l) => l.href)
+
+    it('are on the first render, that record in front, without another question', async () => {
+      await open({ [PATH]: list, [ONE]: one })
+      await vi.waitFor(() => expect(pictures()).toEqual(['https://shop.invalid/99.jpg']))
+      const hook = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+      expect(hook.result.current).toMatchObject({ status: 'ok', total: 90, goesOn: true })
+      expect(row(hook)).toEqual(whole)
+      expect(fetch).toHaveBeenCalledTimes(4) // status, genres, the list, the record
+      hook.unmount()
+    })
+
+    it('are waited for, not asked again, when the app is faster than one of them', async () => {
+      let send
+      await open({ [PATH]: list, [ONE]: new Promise((done) => { send = done }) })
+      const hook = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+      expect(hook.result.current.status).toBe('loading')
+      send(one)
+      await vi.waitFor(() => expect(row(hook)).toEqual(whole))
+      expect(fetch).toHaveBeenCalledTimes(4)
+      hook.unmount()
+    })
   })
 
   it('is asked again when the visitor comes back to the genre, and what has sold leaves it', async () => {

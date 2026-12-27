@@ -196,7 +196,8 @@ class Tracks:
         asked = [who for _, who in self._calls] + self._waiting
         if (
             len(asked) >= self._settings.tracks_per_minute
-            or asked.count(visitor) >= self._settings.tracks_per_visitor
+            # None: the site itself, which asks ahead of everybody (ahead.py)
+            or (visitor is not None and asked.count(visitor) >= self._settings.tracks_per_visitor)
         ):
             raise TooMany("too many questions")
 

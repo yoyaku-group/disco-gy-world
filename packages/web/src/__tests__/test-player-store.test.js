@@ -322,6 +322,20 @@ describe('a record without an excerpt in the row', () => {
     expect(front()).toBe(sku)
   })
 
+  it.each([
+    ['under way', { checking: 1 }],
+    ['just answered', { notice: { sku: 'r1', text: 'Sold out' } }],
+  ])('is not left by itself with a purchase %s', async (_, purchase) => {
+    let say
+    const late = new Promise((done) => { say = done })
+    shopApi.tracks.mockImplementation((sku) => (sku === 'r1' ? late : answer({ sku, tracks: excerpts(sku, 'A1') })))
+    open()
+    state().play(A, 0, ROW); await settle()
+    shop.setState(purchase)
+    say({ outcome: 'refused', status: 404 }); await settle(); await settle()
+    expect([front(), state().status, state().tracks.r1.status, played]).toEqual(['r1', 'off', 'none', []])
+  })
+
   it('stays in front when its own button was pressed', async () => {
     silent('r1')
     open()

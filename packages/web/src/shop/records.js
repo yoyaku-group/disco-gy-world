@@ -5,14 +5,13 @@ import useShopStore, { nextTurn } from '../stores/useShopStore'
 import { shopApi } from '../lib/shopApi'
 import { note } from '../lib/announce'
 import { t } from '../lib/words'
-import { heardFirst } from './front'
-import { arrived } from '../first'
+import { STOP_PAGE, heardFirst } from './front'
+import { arrived, recordPath, rowPath, taken } from '../first'
 import { endsWith, goesOnAfter, keepRow, recordOf, rowOf, seen } from './seen'
 
-export { heardFirst }
+export { STOP_PAGE, heardFirst }
 
 const NONE = []
-export const STOP_PAGE = 20
 export const LIST_PAGE = 50
 const OF_CITY = 8
 
@@ -176,12 +175,19 @@ async function withAsked(stop, found, asked, index, before, signal) {
 /** The first row of a genre, read before the app arrived (first.js): there is nothing to wait for. */
 function firstRow(stop, asked, index) {
   if (!stop || stop.kind !== 'genre' || stop.sort || index) return null
-  const path = `/api/shop/in-stock?${new URLSearchParams({ genre: stop.id, state: 'buy', limit: STOP_PAGE })}`
-  const data = arrived(path)
+  const data = arrived(rowPath(stop.id))
   if (!data || !Array.isArray(data.items)) return null
-  if (asked && !data.items.some((r) => r.sku === asked)) return null
   const records = heardFirst(data.items)
-  return { records, total: data.total ?? records.length, next: data.next ?? null, items: data.items, stale: data.stale }
+  const total = data.total ?? records.length
+  if (asked && !records.some((r) => r.sku === asked)) {
+    // A shared record from further down its genre: it stands in front, when it is here too.
+    const record = arrived(recordPath(asked))?.record
+    if (!record) return null
+    records.unshift(record)
+    taken(recordPath(asked))
+  }
+  taken(rowPath(stop.id))
+  return { records, total, next: data.next ?? null, stale: data.stale }
 }
 
 /** { status: 'loading'|'ok'|'failed', records, total, goesOn, more(), retry() } */
@@ -215,10 +221,10 @@ export function useStopRecords(stop) {
     if (!key) return
     // The row came with the page: no second screen, and nothing to ask again.
     if (came.current) {
-      const { items, stale } = came.current
+      const { records, stale } = came.current
       came.current = null
-      seen(items)
-      if (!stale) freshen(items, nextTurn())
+      seen(records)
+      if (!stale) freshen(records, nextTurn())
       if (!tries && !epoch) return
     }
     const given = new AbortController()
@@ -264,7 +270,8 @@ export function useStopRecords(stop) {
       setState((s) => {
         if (s.key !== key) return s
         const have = new Set(s.records.map((r) => r.sku))
-        return { ...s, records: [...s.records, ...data.items.filter((r) => !have.has(r.sku))], next: data.next, total: data.total }
+        const others = data.items.filter((r) => !have.has(r.sku))
+        return { ...s, records: [...s.records, ...(stop.kind === 'genre' ? heardFirst(others) : others)], next: data.next, total: data.total }
       })
     } catch { /* the row stays as it is: asked again at the next call */ }
     asking.current = false
@@ -315,7 +322,7 @@ export function useList({ genre, state: wanted, sort }) {
     try {
       const data = await page({ genre, state: wanted, sort, limit: LIST_PAGE, cursor: now.next })
       setState((s) => (s.key === key ? { ...s, records: [...s.records, ...data.items], next: data.next } : s))
-    } catch { /* asked again when the end comes near again */ }
+    } catch { /* asked again while the end stays near */ }
     asking.current = false
   }
 
