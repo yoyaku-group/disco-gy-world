@@ -155,7 +155,8 @@ label.row { min-height: 50px; cursor: pointer; }
 .stop-line > span { margin-right: var(--s4); }
 .stop-line .link { color: var(--ink); font-weight: 600; margin: -12px 0; }
 .stop-row {
-  overflow: hidden; touch-action: pan-y pinch-zoom; cursor: pointer; user-select: none; -webkit-user-select: none;
+  overflow: hidden; overflow: clip; /* clip: nothing can push the row aside, not even a screen reader */
+  touch-action: pan-y pinch-zoom; cursor: pointer; user-select: none; -webkit-user-select: none;
   padding: 0 calc(var(--m) + var(--sr)) 14px calc(var(--m) + var(--sl)); margin-bottom: -14px;
   background: linear-gradient(transparent calc(var(--sleeve) * .4), var(--paper) 0);
 }

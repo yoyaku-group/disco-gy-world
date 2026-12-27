@@ -53,6 +53,17 @@ test('the whole heart of a record can be pressed', async ({ page }) => {
   expect(under).toEqual([true, true, true])
 })
 
+test('nothing pushes the row of sleeves aside', async ({ page }) => {
+  await page.goto('/?genre=meadow')
+  const front = page.locator('.slot[data-front]')
+  await expect(front).toBeVisible()
+  await settled(page)
+  const { x } = await front.boundingBox()
+  // As a screen reader or "Find on page" does, to show what it has found.
+  await page.locator('.stop-track').evaluate((row) => row.lastElementChild.scrollIntoView({ inline: 'start' }))
+  expect((await front.boundingBox()).x).toBe(x)
+})
+
 test('a video takes its own height, not that of a sleeve', async ({ page, isMobile }) => {
   // Where the sleeve is much higher than a video: a tall computer, a tablet.
   await page.setViewportSize(isMobile ? { width: 820, height: 1180 } : { width: 1440, height: 900 })
