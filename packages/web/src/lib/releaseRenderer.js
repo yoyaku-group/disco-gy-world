@@ -1,3 +1,6 @@
+/** What was touched answers first: `run` comes once the next frame is on screen. */
+const afterPaint = (run) => requestAnimationFrame(() => setTimeout(run))
+
 // Give a WebGL context back to the browser at once instead of waiting for the
 // garbage collector. renderer.dispose() alone frees what three.js knows about,
 // but it keeps the context: the browser then holds the drawing buffer too.
@@ -6,10 +9,14 @@ export function releaseRenderer(renderer) {
   renderer.setAnimationLoop?.(null)
   renderer.renderLists?.dispose()
   renderer.dispose()
-  renderer.forceContextLoss?.()
   const canvas = renderer.domElement
-  canvas.width = canvas.height = 0
   canvas.remove()
+  // The browser ends every drawing under way before it takes a context back: on a slow
+  // device the tap that changes the view stayed without an answer meanwhile.
+  afterPaint(() => {
+    renderer.forceContextLoss?.()
+    canvas.width = canvas.height = 0
+  })
 }
 
 export function treeOf(root) {
