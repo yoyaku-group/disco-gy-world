@@ -9,10 +9,3 @@ export function heardFirst(records) {
 
 /** The large picture in the row of a place, the small one everywhere else. */
 export const pictureOf = (record, large) => (large && record.image?.large) || record.image?.thumb
-
-// What first.js has read for the first screen of a visit, by the path it asked: the screen
-// takes it as it stands, without asking again or showing a place that is still loading.
-const answers = new Map()
-
-export const keep = (path, data) => answers.set(path, data)
-export const kept = (path) => answers.get(path)

@@ -1,11 +1,12 @@
 // The records of a stop, of a list, and those that answer a search.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import useStore, { END } from '../stores/useStore'
 import useShopStore, { nextTurn } from '../stores/useShopStore'
 import { shopApi } from '../lib/shopApi'
 import { note } from '../lib/announce'
 import { t } from '../lib/words'
-import { heardFirst, kept } from './front'
+import { heardFirst } from './front'
+import { arrived } from '../first'
 import { endsWith, goesOnAfter, recordOf, seen } from './seen'
 
 export { heardFirst }
@@ -176,14 +177,11 @@ async function withAsked(stop, found, asked, index, before, signal) {
 function keptRow(stop, asked, index) {
   if (!stop || stop.kind !== 'genre' || stop.sort || index) return null
   const path = `/api/shop/in-stock?${new URLSearchParams({ genre: stop.id, state: 'buy', limit: STOP_PAGE })}`
-  const data = kept(path)
+  const data = arrived(path)
   if (!data || !Array.isArray(data.items)) return null
   if (asked && !data.items.some((r) => r.sku === asked)) return null
-  const turn = nextTurn()
-  seen(data.items)
-  if (!data.stale) freshen(data.items, turn)
   const records = heardFirst(data.items)
-  return { records, total: data.total ?? records.length, next: data.next ?? null }
+  return { records, total: data.total ?? records.length, next: data.next ?? null, items: data.items, stale: data.stale }
 }
 
 /** { status: 'loading'|'ok'|'failed', records, total, goesOn, more(), retry() } */
@@ -193,23 +191,34 @@ export function useStopRecords(stop) {
   // A list is made of its references; a row that goes on keeps its key while it arrives.
   const key = stop ? [stop.kind, stop.id, stop.kind === 'list' ? stop.sort ?? stop.skus.join() : ''].join('|') : ''
   const seeded = useRef(false)
+  const seed = useRef(null)
   const [state, setState] = useState(() => {
     const { stop: open, sku, index } = useStore.getState()
     const here = stop && stop === open
     const asked = here ? sku ?? (stop.kind === 'list' ? null : stop.skus?.[index]) : null
     const row = keptRow(stop, asked, here && index !== END ? index ?? 0 : 0)
     seeded.current = Boolean(row)
-    return row ? { key, of: stop.id, status: 'ok', ...row } : { key: '', records: NONE }
+    if (row) seed.current = { items: row.items, stale: row.stale }
+    return row
+      ? { key, of: stop.id, status: 'ok', records: row.records, total: row.total, next: row.next }
+      : { key: '', records: NONE }
   })
   const latest = useRef(state)
   const asking = useRef(false)
   useEffect(() => { latest.current = state }, [state])
 
-  useEffect(() => {
+  // Layout: the screens below ask the shop for the tracks of this record in their own effects.
+  useLayoutEffect(() => {
     if (!key) return
     // The row came with the page: no second screen, and nothing to ask again.
     if (seeded.current) {
       seeded.current = false
+      const came = seed.current
+      seed.current = null
+      if (came) {
+        seen(came.items)
+        if (!came.stale) freshen(came.items, nextTurn())
+      }
       if (!tries && !epoch) return
     }
     const given = new AbortController()
