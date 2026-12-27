@@ -49,8 +49,9 @@ export default defineConfig({
     web: WEB_PORT,
     api: API_PORT,
     shop: SHOP_PORT,
+    // Two runs may go side by side from this folder, each on its own ports.
     site: ['preview', '--config', 'e2e/preview.config.js', '--host', '127.0.0.1',
-      '--port', String(WEB_PORT), '--strictPort'],
+      '--port', String(WEB_PORT), '--strictPort', '--bypass-lock'],
   }).map(({ command, args, cwd, env, url }) => ({
     command: [command, ...args].map((part) => JSON.stringify(part)).join(' '),
     cwd,
