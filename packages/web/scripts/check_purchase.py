@@ -109,6 +109,10 @@ ENGLISH = {
         |Open the map here|All genres of electronic music on the map
         |Every genre on our map of electronic music, family by family, with its period
         |Everything here can be read without the 3D map|more records, page|Cover of|Genre not found""",
+    "the page of the licences, in the frame of the plain pages": """The licences of the libraries, fonts, country borders and service worker code that DiscoWorld uses
+        |Read the text file|The list in the source code|Where to go|The map|Open the map
+        |The list of licences is written when the site is built. It is not here
+        |The list of licences is not built here: it is written when the site is built""",
 }
 
 # Written straight into the page on purpose: the word of a control that stays in English there.

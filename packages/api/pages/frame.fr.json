@@ -16,6 +16,17 @@
  "image": "La carte de la musique électronique",
  "descriptions": {
   "/fr/legal": "Qui publie et héberge DiscoWorld, comment on y achète un disque, et les conditions d’utilisation.",
-  "/fr/privacy": "Ce que DiscoWorld sait d’une visite, ce qui reste sur votre appareil, et vos droits."
+  "/fr/privacy": "Ce que DiscoWorld sait d’une visite, ce qui reste sur votre appareil, et vos droits.",
+  "/fr/third-party-licenses": "Les licences des bibliothèques, polices, frontières et du code du service worker que DiscoWorld utilise."
+ },
+ "licences": {
+  "title": "Licences des composants tiers",
+  "description": "Les licences des bibliothèques, polices, frontières et du code du service worker que DiscoWorld utilise.",
+  "raw": "Lire le fichier texte",
+  "source": "La liste dans le code source",
+  "why": "La liste des licences est écrite quand le site est construit. Elle n’est pas ici.",
+  "where": "Où aller",
+  "map": "La carte",
+  "open": "Ouvrir la carte"
  }
 }

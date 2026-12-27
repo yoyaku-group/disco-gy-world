@@ -4,7 +4,8 @@
   --paper: #FCFDFC; --air: #EEF2F0; --way: #C2321C; --way-press: #A32814; --way-ink: #8E2210;
   --warn: #F6E3DE; --warn-ink: #5C1609; --done: #E3EBE7; --sky-1: #F3F6F5; --sky-2: #E4EAE7; --name: #33423F;
   --sea: #CBD9DD; --land: #EFF1EA; --border: #B9C2B8;
-  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+  /* The status bar is the system's (default style): the page begins below it, so no top inset. */
+  --st: 0px; --sb: env(safe-area-inset-bottom, 0px);
   --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
   --t-home: 1.875rem; --t-place: 1.5625rem; --t-price: 1.5rem; --t-title: 1.375rem;
   --t-buy: 1.0625rem; --t-body: 1rem; --t-second: .9375rem; --t-small: .875rem;

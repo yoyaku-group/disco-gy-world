@@ -828,7 +828,7 @@ class TestTexts:
         page = get(client, f"/fr/{name}")
         assert page.hrefs[-9:] == [
             "/", "/genres", "https://yoyaku.io/fr/", "/fr/legal", "/fr/privacy", "/credits",
-            "/third-party-licenses.txt", pages.SOURCE, "/#youtube-choice"]
+            "/third-party-licenses", pages.SOURCE, "/#youtube-choice"]
         for words in ("DiscoWorld est réalisé par YOYAKU", "La carte", "Tous les genres", "Mentions légales",
                       "Confidentialité", "Crédits", "Licences", "Code source (AGPL-3.0)", "Choix YouTube"):
             assert words in page.text
@@ -877,8 +877,8 @@ class TestTexts:
 
 
 class TestEveryPage:
-    PATHS = ["/genres", HOUSE, "/record/ZZT001", "/legal", "/privacy", "/credits", "/genre/nope"]
-    FRENCH = ["/fr/legal", "/fr/privacy"]
+    PATHS = ["/genres", HOUSE, "/record/ZZT001", "/legal", "/privacy", "/credits", "/third-party-licenses", "/genre/nope"]
+    FRENCH = ["/fr/legal", "/fr/privacy", "/fr/third-party-licenses"]
 
     def test_links_that_every_page_owes(self, start):
         client = start()
@@ -887,7 +887,7 @@ class TestEveryPage:
             footer = page.hrefs[-11:]
             assert footer == [
                 "/", "/genres", "https://yoyaku.io/", "/legal", "/fr/legal", "/privacy", "/fr/privacy",
-                "/credits", "/third-party-licenses.txt", "https://github.com/yoyaku-group/disco-gy-world",
+                "/credits", "/third-party-licenses", "https://github.com/yoyaku-group/disco-gy-world",
                 "/#youtube-choice"]
             assert page.tongues["/fr/legal"] == page.tongues["/fr/privacy"] == ("fr", "fr")
 
@@ -899,7 +899,7 @@ class TestEveryPage:
             tried |= {urlsplit(h).path for h in page.hrefs if h.startswith("/")}
         assert {"/", "/fonts/OFL-SpaceGrotesk.txt"} < tried
         assert "fileName: 'third-party-licenses.txt'" in (WEB / "vite.config.js").read_text(encoding="utf-8")
-        for address in tried - {"/", "/third-party-licenses.txt"}:
+        for address in tried - {"/"}:
             file = WEB / "public" / address.lstrip("/")
             assert file.is_file() or client.get(address).status_code == 200, address
 
@@ -926,7 +926,7 @@ class TestInFrontOfTheApi:
         assert {"/fr/legal", "/fr/privacy/"} < set(ours)
         assert {"/sitemap.xml", "/genre/A/B 1/preview.png", "/record/A/B 1", "/genres/"} < set(ours)
         assert [p for p in (*ours, "/api/health") if not re.search(rule, p)] == []
-        for path in ("/", "/index.html", "/genresque", "/legal.css", "/data/map.json", "/third-party-licenses.txt"):
+        for path in ("/", "/index.html", "/genresque", "/legal.css", "/data/map.json"):
             assert not re.search(rule, path)
 
 
@@ -1056,10 +1056,23 @@ class TestHome:
         data = json.loads(re.search(r'ld\+json">(.*?)</script>', head, re.S)[1])
         assert data["@type"] == "WebSite" and data["publisher"]["url"] == "https://yoyaku.io/"
 
+    def test_status_bar_of_the_home_screen(self):
+        """Dark letters of the system on the pale paper: default style, so no top inset."""
+        text = (WEB / "index.html").read_text(encoding="utf-8")
+        head = text[: text.index("</head>")]
+        meta = dict(re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)"', head))
+        assert meta["apple-mobile-web-app-status-bar-style"] == "default"
+        assert meta["theme-color"] == "#F3F6F5"
+        styles = [*sorted((WEB / "src").rglob("*.css")),
+                  Path(pages.__file__).resolve().parent / "style.css"]
+        for path in styles:
+            assert "env(safe-area-inset-top" not in path.read_text(encoding="utf-8"), path
+        assert "--st: 0px" in (WEB / "src" / "styles" / "tokens.css").read_text(encoding="utf-8")
+
     def test_without_javascript(self):
         text = (WEB / "index.html").read_text(encoding="utf-8")
         shown = re.search("<body>.*<noscript>(.*?)</noscript>", text, re.S)[1]
-        for path in ("/genres", "/legal", "/privacy", "/credits", "/third-party-licenses.txt", pages.SOURCE):
+        for path in ("/genres", "/legal", "/privacy", "/credits", "/third-party-licenses", pages.SOURCE):
             assert f'href="{path}"' in shown
 
     def test_manifest_icons_exist(self):

@@ -8,7 +8,7 @@ padding:0 max(var(--m),env(safe-area-inset-right)) env(safe-area-inset-bottom) m
 .w{max-width:1080px;margin:0 auto}
 a{color:inherit;text-underline-offset:3px}
 a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.top{display:flex;flex-wrap:wrap;gap:0 8px;padding-top:env(safe-area-inset-top);font-size:.9375rem;color:var(--soft);border-bottom:1px solid var(--hair)}
+.top{display:flex;flex-wrap:wrap;gap:0 8px;font-size:.9375rem;color:var(--soft);border-bottom:1px solid var(--hair)}
 .top a,.top span{display:flex;align-items:center;min-height:52px;text-decoration:none}
 .top a:hover{text-decoration:underline}
 .top a:first-child{color:var(--ink);font-weight:700}
@@ -69,3 +69,7 @@ footer a{display:flex;align-items:center;min-height:44px}
 .btn{text-align:center;padding-top:6px;padding-bottom:6px}
 .recs .shop{align-items:flex-start}
 .list .n{text-align:right}
+
+.licence{margin-top:20px}
+.licence h2{font-size:1.0625rem;line-height:1.25;margin:0 0 8px;overflow-wrap:anywhere}
+.licence pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:400 .8125rem/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--copy)}

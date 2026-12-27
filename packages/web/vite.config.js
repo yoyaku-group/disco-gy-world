@@ -11,9 +11,10 @@ const API = `http://localhost:${process.env.E2E_API_PORT || 8787}`
 const PAGES = {
   '/api': API,
   '^/(genre|record)/': API,
-  '^/(genres|(fr/)?(legal|privacy)|credits)/?(\\?|$)': API,
+  '^/(genres|(fr/)?(legal|privacy)|credits|third-party-licenses)/?(\\?|$)': API,
+  '^/third-party-licenses\\.txt(\\?|$)': API,
   '^/sitemap\\.xml(\\?|$)': API,
-  '^/fr/(legal|privacy)/?(\\?|$)': API,
+  '^/fr/(legal|privacy|third-party-licenses)/?(\\?|$)': API,
 }
 
 // The same number in the address of map.json for the preload and for the app.

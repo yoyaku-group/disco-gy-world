@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import quote, unquote
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from starlette.convertors import Convertor, register_url_convertor
 
 from .. import settings
@@ -55,6 +55,12 @@ _OTHER_TONGUE = {
     "en": {f"/fr{path}": "fr" for path in _TWINS},
     "fr": {path: "en" for path in _TWINS},
 }
+
+# The list of licences, written by the build of packages/web (dist/third-party-licenses.txt).
+# The API also runs without the build: the page says why the list is not here.
+LICENSE_NAME = "third-party-licenses.txt"
+WEB = _HERE.parents[1] / "web"
+DIST = WEB / "dist"
 
 # What yoyaku.io says of itself on its contact page. The footer shows the same words.
 STORE = {
@@ -216,7 +222,7 @@ _AROUND = {
             ("/", "The map"), ("/genres", "All genres"), (f"{DEFAULT_BASE_URL}/", "yoyaku.io"),
             ("/legal", "Legal"), ("/fr/legal", "Mentions légales", "fr"),
             ("/privacy", "Privacy"), ("/fr/privacy", "Confidentialité", "fr"),
-            ("/credits", "Credits"), ("/third-party-licenses.txt", "Third-party licences"),
+            ("/credits", "Credits"), ("/third-party-licenses", "Third-party licences"),
             (SOURCE, "Source code (AGPL-3.0)"), ("/#youtube-choice", "YouTube choice"),
         ),
     },
@@ -225,7 +231,7 @@ _AROUND = {
         "links": tuple((address, _FR["links"][name]) for address, name in (
             ("/", "map"), ("/genres", "genres"), (f"{DEFAULT_BASE_URL}/fr/", "shop"),
             ("/fr/legal", "legal"), ("/fr/privacy", "privacy"), ("/credits", "credits"),
-            ("/third-party-licenses.txt", "licences"), (SOURCE, "source"), ("/#youtube-choice", "youtube"),
+            ("/third-party-licenses", "licences"), (SOURCE, "source"), ("/#youtube-choice", "youtube"),
         )),
     },
 }
@@ -606,6 +612,7 @@ def genre_page(slug: str, page: str = Query("1"), later: str = Query("1")):
 @router.api_route("/legal/", methods=_ASK)
 @router.api_route("/privacy/", methods=_ASK)
 @router.api_route("/credits/", methods=_ASK)
+@router.api_route("/third-party-licenses/", methods=_ASK)
 @router.api_route("/fr/legal/", methods=_ASK)
 @router.api_route("/fr/privacy/", methods=_ASK)
 def with_a_final_slash(request: Request):
@@ -675,6 +682,78 @@ def text_page(request: Request):
         fill('<div class="text">$t</div>', t=from_markdown(text, _OTHER_TONGUE[lang])),
         head, [trail_data], lang=lang,
     )
+
+
+# The licences: a page like the other plain pages, and the raw text for programs.
+# The build of packages/web writes the list; the API also runs without the web build.
+_LICENSES_EN = {
+    "title": "Third-party licences",
+    "description": "The licences of the libraries, fonts, country borders and service worker code that DiscoWorld uses.",
+    "raw": "Read the text file",
+    "source": "The list in the source code",
+    "why": "The list of licences is written when the site is built. It is not here.",
+    "where": "Where to go",
+    "map": "The map",
+    "open": "Open the map",
+}
+def _license_built() -> Path | None:
+    """The list written by the build of packages/web, else its copy in public/."""
+    for path in (DIST / LICENSE_NAME, WEB / "public" / LICENSE_NAME):
+        if path.is_file():
+            return path
+    return None
+
+
+def _licenses_page(path: str, lang: str) -> HTMLResponse:
+    """The licences in the frame of the plain pages: readable on a phone, with the way back."""
+    words = dict(_LICENSES_EN, **_FR["licences"]) if lang == "fr" else _LICENSES_EN
+    title, description = words["title"], words["description"]
+    trail, trail_data = _trail([(NAME, "/"), (title, path)])
+    head = _head(title, description, path, _map_image(_FR["image"]) if lang == "fr" else _map_image(),
+                 "summary_large_image")
+    built = _license_built()
+    if built is None:
+        body = [
+            fill('<h1>$t</h1><p class="text">$w</p>', t=title, w=words["why"]),
+            fill('<nav class="do" aria-label="$w"><a class="btn main" href="/">$m</a>'
+                  '<a class="btn" href="$s">$f</a></nav>',
+                  w=words["where"], m=words["open"], s=SOURCE, f=words["source"]),
+        ]
+        return _page(f"{title} | {NAME}", trail, body, head, [trail_data], lang=lang, cache=NO_STORE)
+    text = built.read_text(encoding="utf-8")
+    sections = [fill('<section class="licence"><h2>$h</h2><pre>$b</pre></section>',
+                     h=m.group(1).strip(), b=(m.group(2) or "").strip())
+                for m in re.finditer(r"(?m)^## (.+?)(?:\n(.*?))?(?=^## |\Z)", text, re.S)]
+    if not sections:
+        sections = [fill('<section class="licence"><pre>$b</pre></section>', b=text.strip())]
+    body = [
+        fill('<h1>$t</h1><p class="text">$d</p>', t=title, d=description),
+        fill('<nav class="do" aria-label="$w"><a class="btn" href="/">$m</a>'
+              '<a class="btn" href="/$f">$r</a></nav>',
+              w=words["where"], m=words["map"], f=LICENSE_NAME, r=words["raw"]),
+        *sections,
+    ]
+    return _page(f"{title} | {NAME}", trail, body, head, [trail_data], lang=lang)
+
+
+@router.api_route("/third-party-licenses", methods=_ASK)
+@router.api_route("/fr/third-party-licenses", methods=_ASK)
+def licenses_page(request: Request):
+    path = request.scope["path"]
+    return _licenses_page(path, "fr" if path.startswith("/fr/") else "en")
+
+
+@router.api_route("/third-party-licenses.txt", methods=_ASK)
+def licenses_text():
+    """The raw list, for programs: its letters are UTF-8, said in the answer."""
+    built = _license_built()
+    if built is None:
+        return PlainTextResponse(
+            "The list of licences is not built here: it is written when the site is built.\n",
+            status_code=503, media_type="text/plain; charset=utf-8", headers={"Cache-Control": NO_STORE},
+        )
+    return PlainTextResponse(built.read_text(encoding="utf-8"),
+                             media_type="text/plain; charset=utf-8", headers={"Cache-Control": TEN_MINUTES})
 
 
 @router.api_route("/record/{sku:path}", methods=_ASK)
@@ -774,7 +853,7 @@ def sitemap():
 class _PageName(Convertor):
     """The name of one of our pages in any capitals, with a final slash or not. ASCII letters only."""
 
-    regex = "(?ai:genres|credits|(?:fr/)?(?:legal|privacy))/?"
+    regex = "(?ai:genres|credits|third-party-licenses|(?:fr/)?(?:legal|privacy))/?"
 
     def convert(self, value: str) -> str:
         return value
