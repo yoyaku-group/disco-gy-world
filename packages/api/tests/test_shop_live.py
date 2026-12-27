@@ -289,6 +289,17 @@ class TestLiveSharing:
 
         run(scenario)
 
+    def test_a_sender_stopped_before_it_starts_frees_its_place(self, fake, run):
+        async def scenario(shop):
+            for i in range(1001, 1004):
+                asked = asyncio.create_task(shop.live.check([i], LISTED))
+                await asyncio.sleep(0)
+                await shop.live.close()
+                asked.cancel()
+            assert not shop.live._senders
+
+        run(scenario)
+
     def test_states_and_reasons(self, fake, run):
         async def scenario(shop):
             fake.control({"sell_out": 1011})
@@ -766,11 +777,9 @@ class TestTracksOnDisk:
         "", "{", "[]", '{"shop": "https://elsewhere.invalid", "known": {}}',
         '{"shop": "SHOP", "known": {"ZZT001": [1e12, [{"title": "A1"}]]}}',
         '{"shop": "SHOP", "known": {"ZZT001": 3}}',
-        '{"shop": "SHOP", "known": {"ZZT001": [1e12, [{"title": "A1", "url": "URL"}]]}}',
     ])
     def test_damaged_file_counts_as_no_file(self, server, fake, run, tmp_path, caplog, text):
-        text = text.replace("SHOP", server.url).replace("URL", f"https://{AUDIO_HOST}/a.mp3")
-        (tmp_path / "shop_tracks.json").write_text(text)
+        (tmp_path / "shop_tracks.json").write_text(text.replace("SHOP", server.url))
 
         async def scenario(shop):
             shop.tracks.load()
@@ -781,15 +790,19 @@ class TestTracksOnDisk:
 
     def test_an_entry_that_says_nonsense_is_left_out(self, server, fake, run, tmp_path, monkeypatch):
         """And never more records than the memory holds, never more excerpts than a record may have."""
-        monkeypatch.setattr(tracks_module, "MAX_REMEMBERED", 4)
         good = {"title": "A1", "url": f"https://{AUDIO_HOST}/a.mp3", "duration": 60}
-        known = {f"Q{n}": [time.time() + 1000, [good] * 50] for n in range(5)}
-        known["Q1"][1][0], known["Q4"][1][0] = {**good, "title": 7}, {**good, "duration": "2:02"}
+        nonsense = [
+            {**good, "title": 7}, {**good, "title": ""}, {**good, "title": "\ud800"}, {**good, "more": 1},
+            {**good, "duration": "2:02"}, {**good, "duration": -5}, {"title": "A1", "url": good["url"]},
+        ]
+        kept = [[good] * 50, *([good, bad] for bad in nonsense), [good] * 50, [{**good, "duration": None}]]
+        known = {f"Q{n}": [time.time() + 1000, tracks] for n, tracks in enumerate(kept)}
+        monkeypatch.setattr(tracks_module, "MAX_REMEMBERED", len(kept) - 1)
         (tmp_path / "shop_tracks.json").write_text(json.dumps({"shop": server.url, "known": known}))
 
         async def scenario(shop):
             shop.tracks.load()
-            assert {sku: len(tracks) for sku, (_, tracks) in shop.tracks._known.items()} == {"Q2": 20, "Q3": 20}
+            assert {sku: len(tracks) for sku, (_, tracks) in shop.tracks._known.items()} == {"Q8": 20, "Q9": 1}
 
         run(scenario)
 

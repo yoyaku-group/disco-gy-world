@@ -92,7 +92,9 @@ class LiveCheck:
         self._waiting.extend(new)
         if len(self._senders) < PARALLEL:
             # Its own task: a visitor who leaves does not cancel the others' answer.
-            self._senders.add(asyncio.create_task(self._send()))
+            sender = asyncio.create_task(self._send())
+            self._senders.add(sender)
+            sender.add_done_callback(self._senders.discard)  # also when it never started
 
     async def _send(self) -> None:
         try:

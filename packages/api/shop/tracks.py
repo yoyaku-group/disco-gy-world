@@ -274,13 +274,9 @@ class Tracks:
             logger.warning("shop audio: file ignored (%s: %s)", type(exc).__name__, exc)
 
     def _still_good(self, track: dict) -> bool:
-        """As read_tracks() makes them; the hosts allowed may have changed since."""
-        title, url, duration = track["title"], track["url"], track["duration"]
-        return (
-            len(track) == 3 and isinstance(title, str)
-            and (duration is None or type(duration) is int)
-            and url is not None and _audio_url(url, self._settings.audio_hosts) == url
-        )
+        """Read again, it is the same. The hosts allowed may have changed since."""
+        row = {**track, "preview_url": track["url"]}
+        return read_tracks({"tracks": [row]}, self._settings.audio_hosts) == [track]
 
     async def keep(self) -> None:
         """Write what is new, now and then."""
