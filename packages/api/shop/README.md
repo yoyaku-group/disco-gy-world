@@ -38,7 +38,8 @@ shop is well, and the web app asks again by itself (`packages/web/src/lib/patien
   shop's own total.
 - **Live check** (`live.py`). Ids asked by different visitors travel together, up to 50 per call; the same id is
   asked once per 10 seconds; at most 4 calls per second and 2 at a time; 4 seconds per visitor; pause of 30 seconds after
-  5 failures in a row. Ids that are not in the catalogue may use only a fifth of the queue, and one visitor 40 of its
+  5 failures in a row. Ids that the shop refuses for its pace leave again for 4 seconds, and that is one failure, not one
+  for each time. Ids that are not in the catalogue may use only a fifth of the queue, and one visitor 40 of its
   500 places. Every other route shows what it learned (sold, new price) until a reading of the catalogue that started
   later. It is written to the file at once, so a restart does not forget it.
 - **Excerpts** (`tracks.py`). Only for records of the catalogue: the shop is never asked about another reference. A

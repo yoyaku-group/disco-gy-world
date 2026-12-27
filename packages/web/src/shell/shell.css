@@ -9,6 +9,7 @@
   /* "by YOYAKU" leaves first: it wraps out of sight where the bar has no room for it. */
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; min-width: 0; height: var(--tap); overflow: hidden;
   padding: 0 var(--s3); font-weight: 700; font-size: 1.125rem; line-height: var(--tap); letter-spacing: -.01em;
+  font-size: min(1.125rem, 9cqi); /* very large text on a small phone: the whole name */
 }
 .wordmark small { font-weight: 500; font-size: var(--t-small); color: var(--soft); }
 @container (max-width: 22em) { .wordmark small { display: none; } }

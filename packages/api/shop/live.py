@@ -37,6 +37,7 @@ class _Slot:
     visitor: str | None  # who asked first
     # The item, or None when the shop did not answer for this id.
     answer: asyncio.Future = field(default_factory=lambda: asyncio.get_running_loop().create_future())
+    since: float = field(default_factory=time.monotonic)
     answered_at: float = 0.0
     expires: float = float("inf")
 
@@ -111,12 +112,12 @@ class LiveCheck:
             self._senders.discard(asyncio.current_task())
 
     async def _ask(self, batch: list) -> None:
-        items: dict = {}
+        items, again = {}, []
         if self._breaker.is_open:  # it opened while these ids were waiting
             for i in batch:
                 self._slots.pop(i).answer.set_result(None)
             return
-        asked_at, again = time.monotonic(), False
+        asked_at = time.monotonic()
         try:
             data = await self._http.get_json(
                 PATH, {"ids": ",".join(map(str, batch))}, self._settings.live_timeout
@@ -124,17 +125,19 @@ class LiveCheck:
             items = _read(data)
             self._hear(asked_at, data.get("mode"), items)
             self._breaker.success()
+        except TooMany as exc:  # these ids leave again, as long as somebody may be waiting
+            now = time.monotonic()
+            again = [i for i in batch if now - self._slots[i].since < self._settings.live_timeout]
+            if len(again) < len(batch):
+                self._breaker.failure(str(exc))
         except ShopUnreachable as exc:
             self._breaker.failure(str(exc))
-            again = isinstance(exc, TooMany)
         except Exception:
             logger.exception("shop live check: unexpected answer")
             self._breaker.failure("unexpected answer")
         finally:
-            if again:
-                self._waiting[:0] = batch
-            else:
-                self._answer(batch, items)
+            self._waiting[:0] = again
+            self._answer([i for i in batch if i not in again], items)
 
     def _answer(self, batch: list, items: dict) -> None:
         for i in batch:

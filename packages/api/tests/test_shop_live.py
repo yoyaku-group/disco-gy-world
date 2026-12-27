@@ -389,16 +389,33 @@ class TestPace:
 
         run(scenario)
 
-    def test_a_shop_that_always_refuses_gets_a_pause_like_one_that_is_down(self, fake, run, monkeypatch):
+    def test_one_question_refused_for_long_stops_no_sale(self, fake, run, monkeypatch):
+        """However often it leaves, it counts once: the next question finds no pause."""
         monkeypatch.setattr("packages.api.shop.upstream._asked_to_wait", lambda _: 0.01)
 
         async def scenario(shop):
             fake.control({"error": 429})
             assert await refused(shop, 1001)
-            assert len(fake.calls) == 5 and shop.live._breaker.is_open
-            assert not shop.live._waiting and not shop.live._senders
+            await until(lambda: not shop.live._senders)
+            assert len(fake.calls) > 5 and not shop.live._waiting and not shop.live._breaker.is_open
+            fake.control({"error": None})
+            assert not await refused(shop, 1012)
 
-        run(scenario)
+        run(scenario, live_timeout=0.3)
+
+    def test_a_shop_that_always_refuses_gets_a_pause_like_one_that_is_down(self, fake, run, monkeypatch):
+        monkeypatch.setattr("packages.api.shop.upstream._asked_to_wait", lambda _: 0.01)
+
+        async def scenario(shop):
+            fake.control({"error": 429})
+            for i in range(1001, 1006):
+                assert await refused(shop, i)
+                await until(lambda: not shop.live._senders)
+            asked = len(fake.calls)
+            assert await refused(shop, 1012)
+            assert len(fake.calls) == asked and not shop.live._waiting
+
+        run(scenario, live_timeout=0.1)
 
     def test_time_spent_at_the_door_counts_in_the_gap_of_live_checks(self, fake, run):
         async def scenario(shop):
