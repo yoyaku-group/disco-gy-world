@@ -23,9 +23,21 @@ const BUILD = process.env.BUILD_ID || Date.now().toString(36)
 const preload = {
   name: 'preload-first-files',
   transformIndexHtml: () => [
-    { tag: 'link', attrs: { rel: 'preload', href: '/fonts/SpaceGrotesk-Variable.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
+    { tag: 'link', attrs: { rel: 'preload', href: '/fonts/SpaceGrotesk-Variable-latin.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
     { tag: 'link', attrs: { rel: 'preload', href: `/data/map.json?v=${BUILD}`, as: 'fetch', crossorigin: '' }, injectTo: 'head' },
   ],
+}
+
+/** What a shared address needs is asked for before the app has arrived: src/first.js loads by itself, first. */
+const firstQuestions = {
+  name: 'first-questions',
+  transformIndexHtml: {
+    order: 'post',
+    handler(_html, { bundle }) {
+      const file = Object.values(bundle ?? {}).find((f) => f.name === 'first')?.fileName
+      return file && [{ tag: 'script', attrs: { type: 'module', async: true, crossorigin: '', src: `/${file}` }, injectTo: 'head-prepend' }]
+    },
+  },
 }
 
 // MAP_DIR serves the map files of another folder than public/data, for development and
@@ -57,6 +69,7 @@ export default defineConfig({
   define: { __BUILD__: JSON.stringify(BUILD) },
   plugins: [
     react(),
+    firstQuestions,
     preload,
     process.env.MAP_DIR && mapFrom(resolve(process.env.MAP_DIR)),
     VitePWA({
@@ -90,13 +103,27 @@ export default defineConfig({
         // The page has just loaded these files: the service worker takes them from the
         // browser's own store. Their name changes with their content; a font never changes.
         dontCacheBustURLsMatching: /^(assets|fonts)\//,
-        globIgnores: ['take-over.js'],
+        // The full font serves the plain pages of the API, not the map; the rest of the font is
+        // asked for only by a page that shows a letter outside the English and French ranges.
+        globIgnores: ['take-over.js', 'third-party-licenses.html', 'fonts/SpaceGrotesk-Variable.woff2', 'fonts/SpaceGrotesk-Variable-rest.woff2'],
         // The map lives at "/" only. Without this the service worker also answers
         // with it for the plain pages, the licences and the files to download.
         navigateFallbackAllowlist: [/^\/(\?|$)/],
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
+          {
+            // The rest of the font is kept once a page has shown a letter outside the English
+            // and French ranges: a first visit never downloads letters it does not show.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname === '/fonts/SpaceGrotesk-Variable-rest.woff2',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'font-rest',
+              plugins: [wholeFile],
+              expiration: { maxEntries: 1 },
+              cacheableResponse: { statuses: [200] }
+            }
+          },
           {
             // World data — NEVER precache these with revision:null: that froze
             // the map forever, so returning users got stale data the newer
@@ -139,7 +166,7 @@ export default defineConfig({
     exclude: ['e2e/**', 'node_modules/**'],
   },
   build: {
-    // Every page links to this file.
+    // third-party-licenses.js completes this file, and makes of it the page that the others link to.
     license: { fileName: 'third-party-licenses.txt' },
     rollupOptions: {
       output: {
@@ -148,6 +175,7 @@ export default defineConfig({
         // without this React ended up in another file, and every phone downloaded it.
         codeSplitting: {
           groups: [
+            { name: 'first', test: /[\\/]src[\\/](first|shop[\\/]front)\.js$/, priority: 70 },
             { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler|zustand)[\\/]/, priority: 60 },
             { name: 'three', test: /node_modules[\\/]three[\\/]build[\\/]three\.(core|module)\.js/, priority: 50 },
           ],

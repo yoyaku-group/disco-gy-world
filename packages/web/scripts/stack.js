@@ -37,6 +37,7 @@ export function stack({ web, api, shop, python = process.env.E2E_PYTHON || 'pyth
         SHOP_MODE: process.env.SHOP_MODE || 'on',
         SHOP_READ_EVERY: process.env.SHOP_READ_EVERY || '2',
         SHOP_LIVE_MEMORY: process.env.SHOP_LIVE_MEMORY || '0',
+        SHOP_CALLS_PER_SECOND: '100', // the pretend shop takes them all
         SHOP_AUDIO_HOSTS: 'shop-audio.invalid',
         SHOP_SNAPSHOT: join(data, 'catalogue.json'),
         PULSE_DB: join(data, 'pulse.db'),

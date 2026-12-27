@@ -36,12 +36,12 @@ export default function PlayerStrip() {
   const time = usePlayerStore((s) => s.time)
   const length = usePlayerStore((s) => s.length)
   const hasNext = usePlayerStore((s) => !!s.current && s.hasNext())
+  const dock = usePlayerStore((s) => s.dock)
   const onStop = useStore((s) => !!s.stop && !s.page)
-  const front = useStore((s) => (s.stop && !s.page ? s.stop.skus[s.index] ?? (s.stop.skus.length ? null : s.sku) : null))
   const { layout } = useDevice()
 
-  // The dock already plays the record in front.
-  if (!current || !record || front === current.sku) return null
+  // The button of the dock is there for this record.
+  if (!current || !record || dock === current.sku) return null
 
   const playing = status === 'playing'
   const state = status === 'loading' ? 'Loading…' : status === 'blocked' ? 'Tap to play' : null

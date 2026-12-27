@@ -2,7 +2,8 @@
 
 However many visitors ask, the shop receives at most one call per `live_gap`
 seconds, two at the same time, with up to 50 ids each, and never the same id
-twice within `live_memory` seconds.
+twice within `live_memory` seconds. These calls leave before all the others. When
+the shop takes no more for a moment, the same ids leave again with the next call.
 """
 
 import asyncio
@@ -13,7 +14,7 @@ from typing import Callable
 
 from .config import ShopSettings
 from .records import REASONS, judgement, valid_sku
-from .upstream import Breaker, ShopHTTP, ShopUnreachable, copy_age
+from .upstream import BUYING, Breaker, ShopHTTP, ShopUnreachable, TooMany, copy_age
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +37,7 @@ class _Slot:
     visitor: str | None  # who asked first
     # The item, or None when the shop did not answer for this id.
     answer: asyncio.Future = field(default_factory=lambda: asyncio.get_running_loop().create_future())
+    since: float = field(default_factory=time.monotonic)
     answered_at: float = 0.0
     expires: float = float("inf")
 
@@ -49,6 +51,7 @@ class LiveCheck:
         self._slots: dict[int, _Slot] = {}
         self._waiting: list[int] = []
         self._senders: set = set()
+        self._leaving = asyncio.Lock()
         self._next_call = 0.0
 
     async def check(self, wanted: list, listed: dict, visitor: str | None = None) -> tuple:
@@ -84,7 +87,7 @@ class LiveCheck:
             or (visitor is not None and theirs + len(new) > MAX_WAITING_PER_VISITOR)
             or (unknown and unknown_waiting + len(unknown) > MAX_WAITING_UNKNOWN)
         ):
-            raise ShopUnreachable("too many questions")
+            raise TooMany("too many questions")
         for i in new:
             self._slots[i] = _Slot(listed=i in listed, visitor=visitor)
         self._waiting.extend(new)
@@ -92,20 +95,24 @@ class LiveCheck:
             # Its own task: a visitor who leaves does not cancel the others' answer.
             sender = asyncio.create_task(self._send())
             self._senders.add(sender)
-            sender.add_done_callback(self._senders.discard)
+            sender.add_done_callback(self._senders.discard)  # also when it never started
 
     async def _send(self) -> None:
-        while self._waiting:
-            now = time.monotonic()
-            turn = max(now + GROUP_SECONDS, self._next_call)
-            self._next_call = turn + self._settings.live_gap
-            await asyncio.sleep(turn - now)
-            batch, self._waiting[:] = self._waiting[:PER_CALL], self._waiting[PER_CALL:]
-            if batch:
+        try:
+            while self._waiting:
+                async with self._leaving:
+                    await asyncio.sleep(max(GROUP_SECONDS, self._next_call - time.monotonic()))
+                    if not self._waiting:  # the other sender took them
+                        return
+                    await self._http.turn(BUYING)
+                    self._next_call = time.monotonic() + self._settings.live_gap
+                    batch, self._waiting[:] = self._waiting[:PER_CALL], self._waiting[PER_CALL:]
                 await self._ask(batch)
+        finally:  # at once: the next id must not count on a sender that has ended
+            self._senders.discard(asyncio.current_task())
 
     async def _ask(self, batch: list) -> None:
-        items: dict = {}
+        items, again = {}, []
         if self._breaker.is_open:  # it opened while these ids were waiting
             for i in batch:
                 self._slots.pop(i).answer.set_result(None)
@@ -118,23 +125,33 @@ class LiveCheck:
             items = _read(data)
             self._hear(asked_at, data.get("mode"), items)
             self._breaker.success()
+        except TooMany as exc:  # these ids leave again, as long as somebody may be waiting
+            now = time.monotonic()
+            again = [i for i in batch if now - self._slots[i].since < self._settings.live_timeout]
+            if len(again) < len(batch):
+                self._breaker.failure(str(exc))
         except ShopUnreachable as exc:
             self._breaker.failure(str(exc))
         except Exception:
             logger.exception("shop live check: unexpected answer")
             self._breaker.failure("unexpected answer")
         finally:
-            for i in batch:
-                slot = self._slots[i]
-                slot.answered_at = time.time()
-                slot.expires = time.monotonic() + self._settings.live_memory
-                if not slot.answer.done():
-                    slot.answer.set_result(items.get(i))
+            self._waiting[:0] = again
+            self._answer([i for i in batch if i not in again], items)
+
+    def _answer(self, batch: list, items: dict) -> None:
+        for i in batch:
+            slot = self._slots[i]
+            slot.answered_at = time.time()
+            slot.expires = time.monotonic() + self._settings.live_memory
+            if not slot.answer.done():
+                slot.answer.set_result(items.get(i))
 
     async def close(self) -> None:
-        for sender in self._senders:
+        senders = list(self._senders)
+        for sender in senders:
             sender.cancel()
-        await asyncio.gather(*self._senders, return_exceptions=True)
+        await asyncio.gather(*senders, return_exceptions=True)
 
 
 def _read(data: dict) -> dict:

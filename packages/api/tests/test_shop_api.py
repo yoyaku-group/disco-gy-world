@@ -52,7 +52,10 @@ def start(server, monkeypatch, tmp_path):
         stop()
         values = {
             "SHOP_BASE_URL": server.url, "SHOP_MODE": "on", "SHOP_AUDIO_HOSTS": AUDIO_HOST,
-            "SHOP_SNAPSHOT": str(tmp_path / "shop.json"), **environment,
+            "SHOP_SNAPSHOT": str(tmp_path / "shop.json"),
+            "SHOP_TRACKS_AHEAD": "0",  # only the visitors ask
+            "SHOP_CALLS_PER_SECOND": "100",
+            **environment,
         }
         for name, value in values.items():
             if value is None:
@@ -285,6 +288,30 @@ class TestShapes:
         assert response.status_code == 200 and response.json() == {"sku": sku, "tracks": []}
         assert [c["path"].rsplit("/tracks/")[1] for c in fake.calls_to("audio")] == [sku]
 
+    def test_every_list_says_which_records_can_be_heard(self, start, fake):
+        client = start()
+        fake.control({"raw": {"audio/tracks/ZZT001": json.dumps({"tracks": [
+            {"title": "A1", "preview_url": "https://elsewhere.invalid/a.mp3"}]})}})
+
+        def heard():
+            lists = {
+                path: {r["sku"]: r["has_audio"] for r in client.get(path).json()[name]}
+                for path, name in (
+                    ("/api/shop/in-stock?limit=100", "items"), ("/api/search?q=nora", "records"),
+                    ("/api/shop/records?sku=ZZT001&sku=ZZT003", "records"))
+            }
+            lists["record"] = {
+                sku: client.get(f"/api/shop/record/{sku}").json()["record"]["has_audio"]
+                for sku in ("ZZT001", "ZZT003")
+            }
+            return [answers["ZZT001"] for answers in lists.values()], [
+                answers["ZZT003"] for name, answers in lists.items() if "search" not in name]
+
+        assert heard() == ([True] * 4, [True] * 3)
+        assert client.get("/api/shop/tracks/ZZT001").json() == {"sku": "ZZT001", "tracks": []}
+        assert heard() == ([False] * 4, [True] * 3)
+        assert client.get("/api/shop/genres").json()["counts"], "still on sale"
+
     def test_tracks_of_unknown_records_never_reach_the_shop(self, start, fake):
         client = start(SHOP_TRACKS_PER_MINUTE="5")
         for n in range(20):
@@ -331,10 +358,20 @@ class TestShapes:
             return client.get(f"/api/shop/tracks/{sku}", headers={"X-Real-IP": address}).status_code
 
         busy = [ask(f"ZZT00{n}", "203.0.113.1") for n in (4, 5, 6, 7)]
-        assert busy == [200, 200, 200, 503]
+        assert busy == [200, 200, 200, 429]
         assert ask("ZZT007", "203.0.113.2") == 200
         assert ask("ZZT007", "203.0.113.1") == 200, "a known answer costs nothing"
         assert len(fake.calls_to("audio")) == 4
+
+    @pytest.mark.parametrize("path", ["/api/shop/live?ids=1001", "/api/shop/tracks/ZZT001"])
+    def test_a_crowd_is_not_a_shop_that_is_down(self, start, monkeypatch, path):
+        """The web app asks again by itself after a 429, and says "the shop is not answering" after a 503."""
+        monkeypatch.setattr("packages.api.shop.live.MAX_WAITING", 0)
+        client = start(SHOP_TRACKS_PER_VISITOR="1")
+        assert client.get("/api/shop/tracks/ZZT003").status_code == 200
+        response = client.get(path)
+        assert response.status_code == 429 and response.headers["Retry-After"] == "1"
+        assert response.headers["Cache-Control"] == "no-store"
 
     @pytest.mark.parametrize("caller,headers,visitor", [
         ("127.0.0.1", {"x-real-ip": "203.0.113.1"}, "203.0.113.1"),

@@ -24,7 +24,7 @@ export default function SiteLinks({ rows = false }) {
       {other === 'fr' ? 'Français' : 'English'}
     </button>
   )
-  const licences = <a href="/third-party-licenses.txt" {...said('Third-party licences')} />
+  const licences = <a href="/third-party-licenses.html" {...said('Third-party licences')} />
 
   return (
     <nav className={rows ? 'site-rows' : 'site-links'} aria-label="About this site" data-part="SiteLinks">

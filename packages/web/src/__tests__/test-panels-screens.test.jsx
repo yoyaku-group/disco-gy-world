@@ -56,11 +56,34 @@ describe('where next', () => {
     expect(button('Hear the selection')).not.toBeNull()
   })
 
+  it('puts the selection first in a genre without records while purchase is off, and shows no number', () => {
+    shop({ harbour: 1, signal: 4, deepquay: 2, copper: 3 }, { mode: 'off' })
+    render(<WhereNext stop={stopAt('genre', 'saltdisco')} none />)
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Listening only')
+    expect(button('Hear the selection').className).toContain('btn-dark')
+    expect(text()).toContain('The closest places with records')
+    const names = [...document.querySelectorAll('.wn-row .wn-name')].map((e) => e.textContent)
+    expect(names).toHaveLength(3)
+    const stocked = ['harbour', 'signal', 'deepquay', 'copper'].map((slug) => data.map.genres.find((g) => g.slug === slug).name)
+    for (const name of names) expect(stocked).toContain(name)
+    expect(text()).not.toContain('in stock')
+  })
+
+  it('leads from a hill without records where its links go, before the hills that only stand beside it', () => {
+    shop({ harbour: 1, latetide: 1, newcarnival: 1, echolantern: 1 })
+    render(<WhereNext stop={stopAt('genre', 'saltdisco')} none />)
+    const link = data.details.genres.saltdisco.next.find(({ to }) => to === 'echolantern')
+    const rows = [...document.querySelectorAll('.wn-row')].map((row) => row.textContent)
+    expect(rows).toHaveLength(3)
+    expect(rows[0]).toContain('Echo Lantern')
+    expect(rows[0]).toContain(`Led to Salt Disco: ${link.reason}`)
+  })
+
   it('says in French too that an artist or a label has nothing in stock', () => {
     setLang('fr')
     for (const kind of ['artist', 'label']) {
       render(<WhereNext stop={stopAt(kind, 'Nora Plume')} none />)
-      expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Nora Plume : rien en stock aujourd’hui')
+      expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Nora Plume\u00a0: rien en stock aujourd’hui')
       cleanup()
     }
   })
@@ -79,6 +102,17 @@ describe('where next', () => {
     expect(text()).toContain('Nothing in stock today for the sounds of Orrin')
     fireEvent.click(screen.getByRole('button', { name: /Record shops near Orrin/ }))
     expect(openPage).toHaveBeenCalledWith({ name: 'shops', id: 'orrin' })
+  })
+
+  it('goes back to a list of records, not to a record that a link opened alone', async () => {
+    useStore.setState({ from: 'Newest' })
+    render(<WhereNext stop={stopAt('list', 'list', { skus: ['ZZT001', 'ZZT002'] })} />)
+    expect((await screen.findByRole('button', { name: /^Back to Newest/ })).textContent).toContain('2 records')
+    cleanup()
+    useStore.setState({ from: 'Map' })
+    render(<WhereNext stop={stopAt('list', 'record', { skus: ['ZZT001'] })} />)
+    await screen.findByRole('heading', { name: 'Where next?' })
+    expect(button(/^Back to/)).toBeNull()
   })
 
   it('lets a failed map be asked again', () => {
@@ -139,7 +173,7 @@ describe('record shops', () => {
     render(<RecordShopsPage page={page} />)
     expect(credit()).not.toBeNull()
     expect(await screen.findByText('Invented Wax')).toBeTruthy()
-    expect(text()).toContain('3 on the open map, closest first. Check the hours before you go.')
+    expect(text()).toContain('3 on OpenStreetMap, closest first. Check the hours before you go.')
     expect(text()).toContain('The closest 2 are listed.')
     expect(text()).not.toContain('0000000000')
     expect([...document.querySelectorAll('li a')].map((a) => a.href)).toEqual(['https://wax.example/'])
@@ -150,7 +184,7 @@ describe('record shops', () => {
   it('says when there is none', async () => {
     answer({ total: 0, shops: [] })
     render(<RecordShopsPage page={page} />)
-    expect(await screen.findByText(/No record shop on the open map within 15 km of Port Amber\./)).toBeTruthy()
+    expect(await screen.findByText(/OpenStreetMap shows no record shop within 15 km of Port Amber\./)).toBeTruthy()
     expect(credit()).not.toBeNull()
   })
 
@@ -205,6 +239,21 @@ describe('share', () => {
     render(<ShareButton target={target} />)
     await press()
     expect(useNote.getState().note.text).toBe('The link was not copied.')
+  })
+
+  // The browsers inside Instagram and Facebook on Android: no sheet, and this refusal.
+  it('copies the older way where the browser refuses the clipboard', async () => {
+    device({ clipboard: { writeText: async () => { throw new DOMException('Write permission denied.', 'NotAllowedError') } } })
+    let copied
+    document.execCommand = vi.fn(() => { copied = document.activeElement.value; return true })
+    render(<ShareButton target={target} />)
+    screen.getByRole('button', { name: 'Share' }).focus()
+    await press()
+    delete document.execCommand
+    expect(copied).toBe(url)
+    expect(useNote.getState().note.text).toBe('Link copied')
+    expect(document.querySelector('textarea')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Share' }))
   })
 
   it('is not there without an address', () => {

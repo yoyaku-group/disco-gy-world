@@ -74,6 +74,29 @@ test('two taps send once', async ({ page, request }) => {
   expect(await handoffs(request)).toHaveLength(1)
 })
 
+test('the button says what is under way: the stock is checked, then yoyaku.io opens', async ({ page }) => {
+  await openSheet(page)
+  let answer
+  const checked = new Promise((done) => { answer = done })
+  await page.route('**/api/shop/live**', async (route) => { await checked; await route.continue() })
+  let arrive
+  const shop = new Promise((done) => { arrive = done })
+  await page.route((url) => url.searchParams.has('world_add'), async (route) => { await shop; await route.continue() })
+  // While a page leaves, Playwright cannot ask it anything: the button itself tells what it says.
+  const said = []
+  page.on('console', (message) => said.push(message.text()))
+  await buy(page).evaluate((button) => {
+    const tell = () => console.log(`Buy, ${button.getAttribute('aria-disabled')}: ${button.textContent}`)
+    new MutationObserver(tell).observe(button, { attributes: true, characterData: true, childList: true, subtree: true })
+  })
+  await press(buy(page))
+  await expect(buy(page)).toContainText('Still checking')
+  answer()
+  await expect.poll(() => said.at(-1)).toMatch(/^Buy, true: Opening yoyaku\.io/)
+  arrive()
+  await expect(page.getByTestId('handoff-ids')).toHaveText('1001')
+})
+
 test('Back shows the same record, and neither Back nor a reload sends again', async ({ page, request }) => {
   await openSheet(page)
   await press(dock(page).getByRole('button', { name: '+ Basket' }))

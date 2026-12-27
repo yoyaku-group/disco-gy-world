@@ -46,6 +46,18 @@ def test_a_reason_is_true_in_both_directions(tmp_path):
     }
 
 
+def test_where_the_walks_stop(tmp_path):
+    files = small_map.version_2()
+    files["genres.json"]["walks"] = [small_map.WALK]
+    stops = read(files, tmp_path).stops
+    assert {slug: [(s.walk, s.number, s.of, s.note, s.before and s.before.name, s.after and s.after.name)
+                   for s in found] for slug, found in stops.items()} == {
+        "harbourhouse": [("From Harbour to Shed", 1, 3, "Boats first.", None, "Tin Techno")],
+        "tintechno": [("From Harbour to Shed", 2, 3, "Then the shed.", "Harbour House", "Kettle/Dub")],
+        "kettle%2f&dub": [("From Harbour to Shed", 3, 3, "Tea at the end.", "Tin Techno", None)],
+    }
+
+
 @pytest.mark.parametrize("damage", [
     lambda f: f.pop("genres.json"),
     lambda f: f["map.json"]["meta"].update(version=3),
@@ -54,6 +66,7 @@ def test_a_reason_is_true_in_both_directions(tmp_path):
     lambda f: f["map.json"]["moved"].update(old="nowhere"),
     lambda f: f["genres.json"]["genres"].pop("tintechno"),
     lambda f: f["genres.json"]["genres"]["tintechno"]["next"][0].update(to="nowhere"),
+    lambda f: f["genres.json"].update(walks=[{**small_map.WALK, "stops": [{"genre": "nowhere", "note": ""}]}]),
 ])
 def test_half_a_map_is_refused(tmp_path, damage):
     files = small_map.version_2()

@@ -60,11 +60,12 @@ test('the YouTube choice opens from the plain pages and from the map', async ({ 
 test('the licences can be read', async ({ request }) => {
   const files = {
     '/third-party-licenses.txt': ['## react - ', '## three - ', '## workbox-core - ', '## world-atlas'],
+    '/third-party-licenses.html': ['<h2>react - ', '<h2>three - ', '<h2>workbox-core - ', '<h2>world-atlas', 'href="/"'],
     '/fonts/OFL-SpaceGrotesk.txt': ['The Space Grotesk Project Authors'],
   }
   for (const [address, words] of Object.entries(files)) {
     const response = await request.get(address)
-    expect(response.headers()['content-type'], address).toContain('text/plain')
+    expect(response.headers()['content-type'], address).toContain(address.endsWith('.html') ? 'text/html' : 'text/plain')
     const text = await response.text()
     for (const word of [...words, 'SIL OPEN FONT LICENSE']) expect(text, address).toContain(word)
   }

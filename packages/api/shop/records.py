@@ -18,6 +18,8 @@ _SKU = re.compile(r"[^\W_][\w .+#:/&()-]{0,63}")
 _ENTITY = re.compile(r"&#?\w{1,32};")
 # Half of an emoji: JSON can carry it, UTF-8 cannot.
 BROKEN = re.compile("[\ud800-\udfff]")
+# Marks that nobody sees: two names that look the same must be the same name.
+_UNSEEN = re.compile("[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
@@ -30,7 +32,7 @@ def plain_text(value: object) -> str:
     if not isinstance(value, str):
         return ""
     text = _ENTITY.sub(lambda entity: html.unescape(entity[0]), value)
-    return " ".join(BROKEN.sub("", text).split())[:300]
+    return " ".join(_UNSEEN.sub("", BROKEN.sub("", text)).split())[:300]
 
 
 def _texts(value: object) -> list:

@@ -26,7 +26,11 @@ export function openRecord(record, list = [record]) {
     if (kind) return state.open({ kind, id: page.id }, { sku: record.sku, push: true })
   }
   state.open(
-    { kind: 'list', id: 'list', title: titleOfList(state), skus: list.map((r) => r.sku) },
+    {
+      kind: 'list', id: 'list', title: titleOfList(state), skus: list.map((r) => r.sku),
+      // "Newest" and "Lowest price": the row goes on where the list does.
+      ...(page?.name === 'stock' && { sort: page.q }),
+    },
     { sku: record.sku, push: true },
   )
 }

@@ -9,6 +9,14 @@ from pathlib import Path
 
 _FAMILIES = {"House": (28, "Four beats and a voice."), "Techno": (205, "Machines first.")}
 _LINKS = [("harbourhouse", "tintechno", 1991), ("tintechno", "kettle%2f&dub", 1998)]
+# For a test that wants them: the map has neither a walk nor a chosen record.
+WALK = {"id": "harbour", "title": "From Harbour to Shed", "text": "Three stops by the water.", "stops": [
+    {"genre": "harbourhouse", "note": "Boats first."},
+    {"genre": "tintechno", "note": "Then the shed."},
+    {"genre": "kettle%2f&dub", "note": "Tea at the end."},
+]}
+RECORD = {"artist": "The Shed", "title": "Rivet & Bolt", "label": "Tin Can", "year": 1991, "discogsId": 1,
+          "video": None, "why": "Hammers in four parts"}
 
 
 def _genres(changed: dict) -> list:

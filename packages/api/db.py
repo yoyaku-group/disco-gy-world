@@ -192,28 +192,40 @@ def like(text: str) -> str:
     return text.replace("!", "!!").replace("%", "!%").replace("_", "!_")
 
 
+# A part of a name that this many releases carry is met soon while reading them by year.
+OFTEN = 10_000
+
+
 @contextmanager
 def releases_of(request: Request, column: str, name: str):
     """(connection, SQL condition, value) for the releases of an artist or a label.
 
-    The exact name first. It is what the site sends: it links out of a release
-    whose artist and label it already holds. That distinction is worth 600x:
-    `artist = ?` uses an index and returns in 2 ms, `artist LIKE '%name%'` cannot
-    use any and reads all 954,703 rows for 1,247 ms. Names that nothing carries
-    exactly are looked for inside the others, seldom and a few at a time.
+    The exact name first: it is what the site sends, `artist = ?` uses an index and
+    returns in 2 ms. The shop also sells artists this table does not know, one in eight,
+    and those names are looked for inside the others. No index answers `artist LIKE
+    '%name%'`: the index holds the names alone, so read them there, then fetch the
+    releases of those found, a tenth of a second each. Only a part that very many names
+    share is quicker by year.
     """
     with get_db() as conn:
         if conn.execute(f"SELECT 1 FROM releases WHERE {column} = ? LIMIT 1", (name,)).fetchone():
             with turn("catalogue", request):
                 yield conn, f"{column} = ?", name
         else:
+            part, inside = f"%{like(name)}%", f"{column} LIKE ? ESCAPE '!'"
             with whole_table(request):
-                yield conn, f"{column} LIKE ? ESCAPE '!'", f"%{like(name)}%"
+                found = conn.execute(
+                    f"SELECT COUNT(*) FROM (SELECT 1 FROM releases WHERE {inside} LIMIT {OFTEN})",
+                    (part,),
+                ).fetchone()[0]
+                if found < OFTEN:
+                    inside = f"{column} IN (SELECT DISTINCT {column} FROM releases WHERE {inside})"
+                yield conn, inside, part
 
 
 @contextmanager
 def whole_table(request: Request):
-    """Around a question that reads every release, for lack of an index."""
+    """Around a question that no index answers: it reads every name, or every release."""
     count("whole_table", visitor_address(request))
     with turn("whole_table", request):
         yield

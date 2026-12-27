@@ -34,3 +34,6 @@ export const who = ({ artists }) =>
 
 /** `fr` or `en` address of a page of the shop. */
 export const shopPage = (name, lang) => `https://yoyaku.io/${lang === 'fr' ? 'fr/' : ''}${name}/`
+
+/** An address the shop gave, in the language shown: each of its pages has its French under /fr/. */
+export const inLanguage = (url, lang) => (lang === 'fr' ? url?.replace(/^(https?:\/\/[^/]+)\//, '$1/fr/') : url)

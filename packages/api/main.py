@@ -1,5 +1,8 @@
 """DiscoWorld API — genre data, search, and stats."""
 
+import asyncio
+import logging
+import sqlite3
 from contextlib import asynccontextmanager
 from typing import Optional
 
@@ -10,8 +13,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from . import map_data, settings
+from .db import db_available
 from .inputs import Slug
-from .limits import THREADS, limited
+from .limits import THREADS, TURNS, limited
 from .logs import keep_logs_short
 from .routes.artists import router as artists_router
 from .routes.auth import router as auth_router
@@ -20,7 +24,7 @@ from .routes.labels import router as labels_router
 from .routes.recommendations import router as recommendations_router
 from .routes.releases import router as releases_router
 from .routes.search import router as search_router
-from .routes.search import init_search_genres
+from .routes.search import _names_db, init_search_genres
 from .routes.shops import router as shops_router
 from .pages import init_pages, router as pages_router
 from .pulse import router as pulse_router
@@ -54,11 +58,25 @@ keep_logs_short()
 DEV = settings.dev_mode()
 
 
+def prepare_search() -> None:
+    """Copy the names of the release table now, up to nine seconds on a cold disk: the
+    first visitor to search after a start would wait for it, or be told to come back.
+    """
+    try:
+        if db_available():
+            with TURNS["search"].turn("start"):
+                _names_db()
+    except (HTTPException, OSError, sqlite3.Error) as exc:  # the first search tries again
+        logging.getLogger(__name__).warning("search: names not copied yet (%s)", type(exc).__name__)
+
+
 @asynccontextmanager
 async def lifespan(_app):
     """Forty threads by default, too few beside those that wait for a turn."""
     to_thread.current_default_thread_limiter().total_tokens = THREADS
+    names = asyncio.create_task(to_thread.run_sync(prepare_search))
     yield
+    await names
 
 
 app = FastAPI(

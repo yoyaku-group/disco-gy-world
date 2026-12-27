@@ -1,6 +1,8 @@
-"""The only door to the shop: GET, fixed address, time limit, no redirect."""
+"""The only door to the shop: GET, fixed address, one pace, time limit, no redirect."""
 
 import asyncio
+import heapq
+import itertools
 import json
 import logging
 import time
@@ -24,6 +26,10 @@ class ShopUnreachable(Exception):
 
 class NotPublished(ShopUnreachable):
     """The shop answers, but it does not have this route."""
+
+
+class TooMany(ShopUnreachable):
+    """A crowd, here or at the shop, which is well: worth a second try in a moment."""
 
 
 def copy_age(written: object) -> float:
@@ -53,9 +59,74 @@ async def _read(response: httpx.Response, most: int) -> bytes:
     return bytes(body)
 
 
+# Who leaves first when several questions wait for their turn.
+BUYING, READING, LISTENING, AHEAD = range(4)
+
+
+class Pace:
+    """The rhythm of all our questions to the shop, and their order.
+
+    The shop takes a few questions a second from one address, whatever they are about, and
+    refuses the others. So all of them share one pace: a small group may leave at once, then
+    one every 1/`per_second`. The next to leave is the one that matters most to somebody who
+    buys, and among equals the one that came first.
+    """
+
+    AT_ONCE = 4  # questions that a quiet moment lets leave together
+
+    def __init__(self, per_second: float):
+        self._gap = 1 / per_second
+        self._next = 0.0  # when the next one would leave if none ever left ahead of its time
+        self._line: list = []  # heap of (order, number, its turn)
+        self._numbers = itertools.count()
+        self._clock: asyncio.TimerHandle | None = None
+
+    def _wait(self) -> float:
+        return self._next - (self.AT_ONCE - 1) * self._gap - time.monotonic()
+
+    def _leaves(self) -> None:
+        self._next = max(self._next, time.monotonic()) + self._gap
+
+    async def turn(self, order: int) -> None:
+        """Returns when this question may leave. One that is given up holds nobody back."""
+        if not self._line and self._wait() <= 0:
+            return self._leaves()
+        turn = asyncio.get_running_loop().create_future()
+        heapq.heappush(self._line, (order, next(self._numbers), turn))
+        self._set_clock()
+        await turn
+
+    def _set_clock(self) -> None:
+        if self._line and self._clock is None:
+            self._clock = asyncio.get_running_loop().call_later(max(0.0, self._wait()), self._move)
+
+    def _move(self) -> None:
+        self._clock = None
+        while self._line and (self._line[0][2].cancelled() or self._wait() <= 0):
+            turn = heapq.heappop(self._line)[2]
+            if not turn.cancelled():
+                self._leaves()
+                turn.set_result(None)
+        self._set_clock()
+
+    def hold(self, seconds: float) -> None:
+        """The shop said "too many": nothing leaves for a moment."""
+        self._next = max(self._next, time.monotonic() + seconds + (self.AT_ONCE - 1) * self._gap)
+
+
+def _asked_to_wait(response: httpx.Response) -> float:
+    """Seconds of a Retry-After, kept short: visitors wait behind it."""
+    try:
+        return min(5.0, max(1.0, float(response.headers.get("retry-after", ""))))
+    except ValueError:  # a date, or nothing
+        return 1.0
+
+
 class ShopHTTP:
     def __init__(self, settings: ShopSettings):
         self._settings = settings
+        self._pace = Pace(settings.calls_per_second)
+        self.turn = self._pace.turn  # awaited before each get_json(), with its order
         self._client = httpx.AsyncClient(
             headers={
                 "User-Agent": USER_AGENT, "Accept": "application/json", "Accept-Encoding": "gzip",
@@ -81,6 +152,9 @@ class ShopHTTP:
                 ) as response:
                     if response.status_code == 404:
                         raise NotPublished("route not published")
+                    if response.status_code == 429:
+                        self._pace.hold(_asked_to_wait(response))
+                        raise TooMany("HTTP 429")
                     if response.status_code != 200:
                         raise ShopUnreachable(f"HTTP {response.status_code}")
                     body = await _read(response, most)

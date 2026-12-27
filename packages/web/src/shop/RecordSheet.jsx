@@ -15,7 +15,7 @@ import PlaceText from '../panels/PlaceText'
 import ShareButton from '../panels/ShareButton'
 import SiteLinks from '../shell/SiteLinks'
 import { Out } from './icons'
-import { shopPage } from './offer'
+import { inLanguage, shopPage } from './offer'
 import PriceLine from './PriceLine'
 import { Say } from './RecordDock'
 import RecordStrip from './RecordStrip'
@@ -44,6 +44,8 @@ export default function RecordSheet({ record, stop, dock }) {
   useLiveCheck(record)
   const genre = stop.kind === 'genre' && record.genres.includes(stop.id) ? stop.id : record.genres[0]
   const genreName = useStore((s) => s.map?.genres.find((g) => g.slug === genre)?.name ?? genre)
+  const world = useStore((s) => s.map?.genres)
+  const hills = record.genres.map((slug) => world?.find((g) => g.slug === slug)?.name).filter(Boolean)
   const notice = useShopStore((s) => s.notice)
 
   // A notice about a purchase is brought into view when the dock stands in the page.
@@ -56,7 +58,9 @@ export default function RecordSheet({ record, stop, dock }) {
   const priced = !!view.price && (view.kind === 'buy' || later)
   const sold = view.kind !== 'buy' && view.kind !== 'wait' && view.kind !== 'silent' && view.kind !== 'off'
   const styles = record.styles ?? []
-  const meta = [record.sku, record.format, styles.slice(0, 3).join(', ')].filter(Boolean).join(' · ')
+  // Its hills first: the shop sends its styles in the order of the alphabet.
+  const kinds = [...new Set([...hills, ...styles])].slice(0, 3)
+  const meta = [record.sku, record.format, kinds.join(', ')].filter(Boolean).join(' · ')
 
   return (
     <article className={tall ? 'sheet tall' : 'sheet'} data-part="RecordSheet" data-sku={record.sku} ref={sheet}>
@@ -106,7 +110,7 @@ export default function RecordSheet({ record, stop, dock }) {
           </section>
         )}
         <p className="links">
-          <a href={record.url}><Say english="This record on yoyaku.io" /><Out /></a>
+          <a href={inLanguage(record.url, lang)}><Say english="This record on yoyaku.io" /><Out /></a>
           <ShareButton target={{ kind: 'record', id: record.sku, title: record.title }} />
         </p>
         <SiteLinks />

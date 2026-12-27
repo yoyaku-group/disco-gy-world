@@ -88,6 +88,7 @@ def test_other_sites_do_not_count(client):
 
 def test_limit_per_visitor(client, monkeypatch):
     visitor = {"x-real-ip": "192.0.2.7"}
+    monkeypatch.setattr(pulse, "PER_MINUTE", 60)
     monkeypatch.setattr(pulse, "_visitor", lambda request: request.headers["x-real-ip"])
     monkeypatch.setattr(pulse.time, "monotonic", lambda: 6000.0)
     answers = [client.post("/api/pulse", json={"event": "listen"}, headers=visitor).status_code
@@ -98,6 +99,12 @@ def test_limit_per_visitor(client, monkeypatch):
     monkeypatch.setattr(pulse.time, "monotonic", lambda: 6060.0)
     assert client.post("/api/pulse", json={"event": "listen"}, headers=visitor).status_code == 204
     assert list(pulse._calls) == ["192.0.2.7"]  # everyone else is forgotten
+
+
+def test_sixty_people_behind_one_address_all_count(monkeypatch):
+    """The first minute of a visit, fourteen events, for sixty people who come together."""
+    monkeypatch.setattr(pulse.time, "monotonic", lambda: 6000.0)
+    assert not any([pulse._too_many("192.0.2.7") for _ in range(60 * 14)])
 
 
 @pytest.mark.parametrize("caller, header, expected", [

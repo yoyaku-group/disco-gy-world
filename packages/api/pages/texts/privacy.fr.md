@@ -2,7 +2,7 @@
 
 [Read this page in English](/privacy)
 
-Dernière mise à jour : 25 décembre 2026
+Dernière mise à jour : 26 décembre 2026
 
 **En bref :** pas de compte, pas de publicité, pas de pistage. YouTube ne se charge que si vous dites oui. Nous comptons ce qui se passe sur le site, pas qui le fait.
 
@@ -39,7 +39,7 @@ Ces éléments sont gardés dans votre navigateur, seulement pour faire ce que v
 - **Les raccourcis à une lettre désactivés :** jusqu’à ce que vous les réactiviez
 - **Votre parcours et les disques écoutés :** jusqu’à ce que vous fermiez l’onglet
 
-Le site garde aussi une copie de la carte et de ses propres fichiers, pour s’ouvrir plus vite et hors ligne : les données de la carte 7 jours au plus, les fichiers du site jusqu’à la version suivante.
+Le site garde aussi une copie de la carte et de ses propres fichiers, pour s’ouvrir plus vite et hors ligne : les données de la carte 7 jours au plus, les fichiers du site jusqu’à la version suivante, le tracé des pays jusqu’à ce que vous effaciez les données de votre navigateur.
 
 Pour tout effacer, supprimez les données de world.yoyaku.io dans les réglages de votre navigateur.
 
@@ -61,7 +61,7 @@ Quand vous achetez, vous passez sur yoyaku.io. Le lien ne contient que des numé
 
 ## Si votre nom est sur la carte
 
-La carte montre des noms d’artistes, de labels et de magasins de disques. Ils viennent de sources publiques : les [données mensuelles de Discogs](https://data.discogs.com/) et [OpenStreetMap](https://www.openstreetmap.org/copyright/fr). Nous les montrons pour documenter la musique, ce qui est notre intérêt légitime, aussi longtemps que la carte est en ligne. Vous pouvez nous demander de corriger ou de retirer votre nom.
+La carte montre des noms d’artistes, de labels et de magasins de disques. Ils viennent du catalogue de notre boutique, et de sources publiques comme les [données mensuelles de Discogs](https://data.discogs.com/) et [OpenStreetMap](https://www.openstreetmap.org/copyright/fr). Nous les montrons pour documenter la musique, ce qui est notre intérêt légitime, aussi longtemps que la carte est en ligne. Vous pouvez nous demander de corriger ou de retirer votre nom.
 
 ## Qui traite des données pour nous
 

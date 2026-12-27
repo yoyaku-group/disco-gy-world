@@ -130,7 +130,7 @@ export default function createPlanetView({ host, data }) {
           strong: n > 0,
           x: point.x,
           y: point.y + 6,
-          under: point.y + 13,
+          under: point.y + 10,
           sleeve: n > 0 && info.live && !open.has(genre.slug)
             ? { x: point.x, y: point.y, s: 28, tint: css(labelColour(hues[genre.family])) }
             : null,

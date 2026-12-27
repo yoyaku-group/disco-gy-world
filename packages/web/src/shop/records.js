@@ -1,11 +1,15 @@
 // The records of a stop, of a list, and those that answer a search.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import useStore, { END } from '../stores/useStore'
 import useShopStore, { nextTurn } from '../stores/useShopStore'
 import { shopApi } from '../lib/shopApi'
 import { note } from '../lib/announce'
 import { t } from '../lib/words'
-import { recordOf, seen } from './seen'
+import { heardFirst } from './front'
+import { arrived } from '../first'
+import { endsWith, goesOnAfter, keepRow, recordOf, rowOf, seen } from './seen'
+
+export { heardFirst }
 
 const NONE = []
 export const STOP_PAGE = 20
@@ -22,6 +26,7 @@ async function page(params, signal) {
   const asked = nextTurn()
   const data = answer(await shopApi.inStock(params, { signal }))
   seen(data.items)
+  endsWith(params, data)
   if (!data.stale) freshen(data.items, asked)
   return data
 }
@@ -34,12 +39,6 @@ function freshen(records, asked) {
   const next = { ...offers }
   for (const r of old) next[r.sku] = { state: r.state, price: r.price, reason: null, at: performance.now(), turn: asked }
   useShopStore.setState({ offers: next })
-}
-
-/** The first record that can be heard stands in front. */
-export function heardFirst(records) {
-  const i = records.findIndex((r) => r.has_audio)
-  return i > 0 ? [records[i], ...records.slice(0, i), ...records.slice(i + 1)] : records
 }
 
 /** The records of each list in turn, `most` different ones. */
@@ -93,12 +92,22 @@ async function upTo(most, params, signal) {
 
 const EVERY = 1000
 
+/** What /in-stock is asked for a row that goes on past the records here; null for a whole one. */
+const listOf = (stop) => (stop?.kind === 'genre' ? { genre: stop.id, state: 'buy' }
+  : stop?.sort ? { state: 'buy', sort: stop.sort } : null)
+const pageOf = (stop) => (stop.sort ? LIST_PAGE : STOP_PAGE)
+
 /** `index`: where the visitor was in the row. A reload brings the records before that one too. */
 async function load(stop, signal, fresh, index) {
-  if (stop.kind === 'genre') {
-    const most = Math.ceil((index + 1) / STOP_PAGE) * STOP_PAGE
-    const found = await upTo(most, { genre: stop.id, state: 'buy', limit: Math.min(most, 100) }, signal)
-    return { ...found, records: heardFirst(found.records) }
+  if (stop.sort && !fresh && stop.skus.every(recordOf)) {
+    // Opened from the list, which has just brought these.
+    const rest = goesOnAfter(stop.sort, stop.skus[stop.skus.length - 1])
+    if (rest) return { records: stop.skus.map(recordOf), ...rest }
+  }
+  if (listOf(stop)) {
+    const most = Math.ceil((index + 1) / pageOf(stop)) * pageOf(stop)
+    const found = await upTo(most, { ...listOf(stop), limit: Math.min(most, 100) }, signal)
+    return stop.kind === 'genre' ? { ...found, records: heardFirst(found.records) } : found
   }
   if (stop.kind === 'city') {
     const cities = await useStore.getState().loadCities()
@@ -164,26 +173,69 @@ async function withAsked(stop, found, asked, index, before, signal) {
   return { ...found, records }
 }
 
+/** The first row of a genre, read before the app arrived (first.js): there is nothing to wait for. */
+function firstRow(stop, asked, index) {
+  if (!stop || stop.kind !== 'genre' || stop.sort || index) return null
+  const path = `/api/shop/in-stock?${new URLSearchParams({ genre: stop.id, state: 'buy', limit: STOP_PAGE })}`
+  const data = arrived(path)
+  if (!data || !Array.isArray(data.items)) return null
+  if (asked && !data.items.some((r) => r.sku === asked)) return null
+  const records = heardFirst(data.items)
+  return { records, total: data.total ?? records.length, next: data.next ?? null, items: data.items, stale: data.stale }
+}
+
 /** { status: 'loading'|'ok'|'failed', records, total, goesOn, more(), retry() } */
 export function useStopRecords(stop) {
   const [tries, setTries] = useState(0)
   const epoch = useShopStore((s) => s.epoch)
-  const [state, setState] = useState({ key: '', records: NONE })
+  // A list is made of its references; a row that goes on keeps its key while it arrives.
+  const key = stop ? [stop.kind, stop.id, stop.kind === 'list' ? stop.sort ?? stop.skus.join() : ''].join('|') : ''
+  const came = useRef(null) // the row that came with the page, until the shop's store has heard of it
+  const [state, setState] = useState(() => {
+    const { stop: open, sku, index } = useStore.getState()
+    const here = stop && stop === open
+    const asked = here ? sku ?? (stop.kind === 'list' ? null : stop.skus?.[index]) : null
+    const row = firstRow(stop, asked, here && index !== END ? index ?? 0 : 0)
+    came.current = row
+    if (row) return { key, of: stop.id, status: 'ok', records: row.records, total: row.total, next: row.next }
+    // A place opened again shows what it had, while the shop is asked again: never without the
+    // record that was tapped, for another one would stand in front in its place.
+    const had = rowOf(key)
+    return had && (!asked || had.records.some((r) => r.sku === asked)) ? had : { key: '', records: NONE }
+  })
   const latest = useRef(state)
   const asking = useRef(false)
-  useEffect(() => { latest.current = state }, [state])
-  // A list is made of its references; a place keeps its key while its row arrives.
-  const key = stop ? [stop.kind, stop.id, stop.kind === 'list' ? stop.skus.join() : ''].join('|') : ''
-
   useEffect(() => {
+    latest.current = state
+    if (state.status === 'ok') keepRow(state.key, state)
+  }, [state])
+
+  // Layout: the screens below ask the shop for the tracks of this record in their own effects.
+  useLayoutEffect(() => {
     if (!key) return
+    // The row came with the page: no second screen, and nothing to ask again.
+    if (came.current) {
+      const { items, stale } = came.current
+      came.current = null
+      seen(items)
+      if (!stale) freshen(items, nextTurn())
+      if (!tries && !epoch) return
+    }
     const given = new AbortController()
     const { stop: open, sku, index } = useStore.getState()
     // Only the row of the open place keeps the asked record: a strip does not.
-    const asked = stop === open ? sku ?? (stop.kind === 'list' ? null : stop.skus[index]) : null
+    const here = stop === open
+    const asked = here ? sku ?? (stop.kind === 'list' ? null : stop.skus[index]) : null
     const before = latest.current.key === key ? latest.current.records : NONE
-    load(stop, given.signal, epoch > 0, stop === open && index !== END ? index : 0)
-      .then((found) => withAsked(stop, found, asked, index, before, given.signal))
+    load(stop, given.signal, epoch > 0, here && index !== END ? index : 0)
+      .then((found) => {
+        // The visitor may have gone on in the row while the answer was on its way.
+        const now = useStore.getState()
+        const moved = here && now.sku && now.index !== index && now.stop?.kind === stop.kind && now.stop.id === stop.id
+        const front = moved ? now : { sku: asked, index }
+        const had = latest.current.key === key ? latest.current.records : NONE
+        return withAsked(stop, found, front.sku, front.index, had, given.signal)
+      })
       .then(({ records, total = records.length, next = null }) => {
         if (given.signal.aborted) return
         // A link to one record: it waits for the catalogue rather than show an empty place.
@@ -205,10 +257,10 @@ export function useStopRecords(stop) {
 
   const more = async () => {
     const now = latest.current
-    if (now.key !== key || !now.next || stop?.kind !== 'genre' || asking.current) return
+    if (now.key !== key || !now.next || !listOf(stop) || asking.current) return
     asking.current = true
     try {
-      const data = await page({ genre: stop.id, state: 'buy', limit: STOP_PAGE, cursor: now.next })
+      const data = await page({ ...listOf(stop), limit: pageOf(stop), cursor: now.next })
       setState((s) => {
         if (s.key !== key) return s
         const have = new Set(s.records.map((r) => r.sku))

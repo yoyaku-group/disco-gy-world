@@ -28,7 +28,9 @@ from fastapi import APIRouter, Request, Response
 logger = logging.getLogger(__name__)
 
 EVENTS = ("genre_open", "record_open", "listen", "basket_add", "handoff", "handoff_refused")
-PER_MINUTE = 60
+# Per address: sixty people behind one, a club's wifi or a mobile network, each count
+# fourteen events in the first minute of a visit.
+PER_MINUTE = 900
 WRITE_EVERY = 5  # seconds
 _MOST_BYTES = 256
 # data/processed/ survives a redeploy and is already left out of git.

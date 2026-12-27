@@ -46,7 +46,7 @@ describe('where next', () => {
     for (const [i, { kind, reason }] of next.entries()) {
       if (kind === 'after') expect(rows[i].reason).toBe(reason)
       if (kind === 'before') expect(rows[i].reason).toBe(`Led to Meadow: ${reason}`)
-      if (kind === 'near') expect(rows[i].reason).toBe('Close on the map')
+      if (kind === 'near') expect(rows[i].reason).toBe('Nearby on the map')
     }
   })
 
@@ -108,6 +108,6 @@ describe('where next', () => {
     expect(nearest(meadow, 3, {})).toEqual([])
     const rows = nearest(meadow, 2, { openmeadow: 1, frost: 1, velvet: 1 })
     expect(rows).toHaveLength(2)
-    expect(rows[0]).toEqual({ kind: 'genre', id: 'openmeadow', reason: 'Close on the map' })
+    expect(rows[0]).toEqual({ kind: 'genre', id: 'openmeadow', reason: 'Nearby on the map' })
   })
 })

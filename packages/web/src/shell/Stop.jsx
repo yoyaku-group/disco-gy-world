@@ -68,6 +68,15 @@ function useSleeveGestures(track, index) {
   const from = useRef(null)
   const swiped = useRef(false)
   const { step } = useStore.getState()
+  useEffect(() => {
+    const view = window.visualViewport
+    if (!view) return
+    const row = track.current.parentElement
+    const free = () => { row.style.touchAction = enlarged() ? 'auto' : '' }
+    free()
+    view.addEventListener('resize', free)
+    return () => view.removeEventListener('resize', free)
+  }, [track])
   return {
     onPointerDown: (e) => {
       swiped.current = !e.isPrimary // a second finger enlarges the page: neither a swipe nor a tap
@@ -182,6 +191,9 @@ export default function Stop() {
     return () => clearInterval(timer)
   }, [status, index, records.length, waiting]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // While the next records are on their way the line says what the place is, as on arrival.
+  const line = stopLine({ stop, row: records, record, track, index, loading: loading || waiting, total, shop, offers, map })
+
   // A screen reader hears which record came to the front; after Next into another place,
   // the focus stays on the button, so the place is said too.
   const said = useRef(null)
@@ -194,7 +206,10 @@ export default function Stop() {
       return
     }
     const front = record ?? track
-    const name = front && [front.title, record ? record.artists.join(', ') : track.artist, record && inShort(record)].filter(Boolean).join(', ')
+    // Past the last card the buttons keep the focus: the end is said, as each record is.
+    const name = front
+      ? [front.title, record ? record.artists.join(', ') : track.artist, record && inShort(record)].filter(Boolean).join(', ')
+      : index > 0 && line?.text
     if (held.arrived.current) announce([stop.title, name].filter(Boolean).join(', '))
     else if (name && (waited.current || (said.current && said.current !== name))) announce(name)
     held.arrived.current = false
@@ -202,17 +217,18 @@ export default function Stop() {
     if (name) said.current = name
   }, [record, track, loading, waiting]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Held sideways the places to go on to take the whole width: no room for the text.
-  const bare = stop.kind === 'genre' && !loading && !records.length && !tracks.length && layout !== 'sideways'
-  const line = stopLine({ stop, row: records, record, track, index, loading, total, shop, offers, map })
+  const empty = stop.kind === 'genre' && !loading && !records.length && !tracks.length
+  // Held sideways the places to go on to take the whole width: the text follows them there.
+  const inCard = empty && status === 'ok' && layout === 'sideways'
+  const bare = empty && !inCard
   const sharing = layout === 'computer'
   const many = records.length > 1 && (stop.kind === 'genre' || stop.kind === 'city')
   const dock = (
     <div className="dock">
       {record && <RecordDock record={record} />}
       {track && <SelectionDock track={track} />}
-      {/* A place still loading has nothing to step to: Next goes on, as past the last card. */}
-      <StopNav end={waiting ? null : end || loading ? onwardFrom(stop, records, shop.counts) : undefined}>
+      {/* What comes next is on its way: Next waits for it, and does not leave the place. */}
+      <StopNav end={loading || waiting ? null : end ? onwardFrom(stop, records, shop.counts) : undefined}>
         <PlayButton record={record} track={track} />
       </StopNav>
     </div>
@@ -270,6 +286,7 @@ export default function Stop() {
               {slot.record && near(i) && <RecordSleeve record={slot.record} front={i === index} />}
               {slot.track && near(i) && <SelectionSleeve track={slot.track} front={i === index} />}
               {slot.end && near(i) && status === 'ok' && <WhereNext stop={stop} none={records.length === 0} />}
+              {slot.end && inCard && <PlaceText stop={stop} genre={stop.id} brief />}
               {slot.end && status === 'failed' && (
                 <p className="stop-failed" role="status">
                   <span lang={langOf('This list did not load.')}>{t('This list did not load.')}</span>

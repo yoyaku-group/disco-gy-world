@@ -142,6 +142,7 @@
 .line .record-words > small.out { color: var(--way-ink); -webkit-line-clamp: none; line-clamp: none; }
 .line.taken { justify-content: space-between; min-height: 64px; padding-left: 86px; }
 .notice.taken { display: flex; align-items: center; justify-content: space-between; }
+.taken .link { flex: none; }
 .abroad-list { display: none; }
 .basket-foot {
   order: 1; position: sticky; bottom: 0; margin: auto calc(-1 * var(--m) - var(--sr)) 0 calc(-1 * var(--m) - var(--sl));

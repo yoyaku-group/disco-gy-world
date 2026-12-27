@@ -30,7 +30,7 @@ class Record(BaseModel):
     format: str
     styles: list[str]
     genres: list[str] = Field(
-        description="0 to 3 genre slugs, those of the styles that are rare in the shop first"
+        description="0 to 3 genre slugs, the surest first"
     )
     state: State
     price: Optional[Price] = Field(
@@ -39,7 +39,10 @@ class Record(BaseModel):
     url: str
     image: Image
     added_at: Optional[str]
-    has_audio: bool
+    has_audio: bool = Field(
+        description="false when the shop has no excerpt, or none that can be played as far as "
+        "is known; /tracks/{sku} says it for sure"
+    )
 
 
 class SearchResult(BaseModel):

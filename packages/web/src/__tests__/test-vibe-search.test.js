@@ -2,7 +2,7 @@
 //. The family search of the former tests is
 // gone with it: a family name is not a place.
 import { describe, expect, it } from 'vitest'
-import { findNames, findPlaces, findTracks, norm, scoreName } from '../utils/vibeSearch'
+import { findNames, findPlaces, findTracks, norm, scoreName, spelled } from '../utils/vibeSearch'
 
 const genre = (name, releases = 1) => ({ slug: norm(name).replace(/ /g, '-'), name, releases })
 const genres = [
@@ -96,4 +96,14 @@ describe('artists and labels', () => {
     expect(scoreName(['moon'], 'Moon Harbour')).toBeGreaterThan(0)
     expect(scoreName(['boards', 'inferno'], 'Boards Of Canada')).toBe(0)
   })
+})
+
+describe('a record of the shop', () => {
+  const record = { title: "L'Été Sound Stream", artists: ['Nora Plume'], labels: ['Quiet Harbour'], sku: 'FS-007' }
+
+  it.each(['nora', 'plume quiet', 'soundstream', 'sound-stream', 'ete', 'fs007', 'fs 007', 'quiet h'])(
+    'holds "%s" as typed', (query) => expect(spelled(query, record)).toBe(true),
+  )
+
+  it.each(['norra', 'quiet harbor', 'soudstream'])('does not hold "%s"', (query) => expect(spelled(query, record)).toBe(false))
 })

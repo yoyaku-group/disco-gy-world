@@ -15,7 +15,7 @@ import SelectionRow from '../player/SelectionRow'
 import { releasesOf } from '../panels/names'
 import { announce, note } from '../lib/announce'
 import { count, langOf, t, useLanguage } from '../lib/words'
-import { findNames, findPlaces, findTracks, norm } from '../utils/vibeSearch'
+import { findNames, findPlaces, findTracks, norm, spelled } from '../utils/vibeSearch'
 import Icon from './Icon'
 import PlaceRow from './PlaceRow'
 import useKnownNames from './useKnownNames'
@@ -97,7 +97,7 @@ function Results({ q }) {
   const map = useStore((s) => s.map)
   const details = useStore((s) => s.details)
   const cities = useStore((s) => s.cities)
-  const { counts, numbers } = useShopView()
+  const { counts, numbers, known: told } = useShopView()
   const shopSearch = useRecordSearch(q)
   const known = useKnownNames(q)
 
@@ -113,7 +113,9 @@ function Results({ q }) {
     })
     const exact = look(false)
     const ours = { artists: known.artists, labels: known.labels }
-    const empty = !exact.places.length && !exact.tracks.length && !shopSearch.records.length
+    // The shop answers a misspelled word with near titles: nothing is written that way there.
+    const near = shopSearch.records.length > 0 && !shopSearch.records.some((r) => spelled(q, r))
+    const empty = !exact.places.length && !exact.tracks.length && (near || !shopSearch.records.length)
       && !ours.artists.length && !ours.labels.length
     const settled = shopSearch.status !== 'loading' && known.status !== 'loading'
     // Nothing is found only where everybody has answered.
@@ -124,26 +126,31 @@ function Results({ q }) {
       const tracks = Object.values(details?.genres ?? {}).flatMap((g) => g.records ?? [])
       close.ownArtists = findNames(q, tracks.map((x) => x.artist), true).slice(0, 4)
       close.ownLabels = findNames(q, tracks.map((x) => x.label).filter(Boolean), true).slice(0, 4)
+    } else if (near && settled && !exact.places.length) {
+      // Only our selection holds the word as typed: a place nearly spelled may be meant all the same.
+      exact.places = findPlaces(q, data, true)
     }
-    return { exact, ours, empty, settled, broken, close }
+    return { exact, ours, near, empty, settled, broken, close }
   }, [q, map, details, cities, counts, shopSearch.records, shopSearch.status, known.artists, known.labels, known.status])
 
-  const { exact, ours, empty, settled, broken, close } = found
+  const { exact, ours, near, empty, settled, broken, close } = found
   // A name of the shop may have only records to come, or sold ones.
   const live = useShopStore((s) => s.offers)
   const buyable = useMemo(
     () => new Set(shopSearch.records.filter((r) => (live[r.sku]?.state ?? r.state) === 'buy').flatMap((r) => [...r.artists, ...r.labels])),
     [shopSearch.records, live],
   )
-  const typos = close && (close.places.length || close.tracks.length || close.ownArtists.length || close.ownLabels.length)
+  // Near titles wait for the sentence above them: nothing moves under a finger.
+  const n = near && !settled ? 0 : shopSearch.records.length
+  const typos = close && (n || close.places.length || close.tracks.length || close.ownArtists.length || close.ownLabels.length)
   const shown = close ? close : exact
   const best = shown.places.find((p) => p.kind === 'genre')
   const places = shown.places.filter((p) => p !== best).slice(0, 8)
-  const heard = !!best && (!numbers || counts[best.id] > 0) // a place without a record starts no sound
+  const heard = !!best && (!told || counts[best.id] > 0) // a place without a record starts no sound
   const atShop = new Set([...shown.artists, ...shown.labels].map(norm))
   const onlyOurs = (names) => names.filter((name) => !atShop.has(norm(name)))
   const listening = close
-    ? { artists: close.ownArtists, labels: close.ownLabels }
+    ? { artists: onlyOurs(close.ownArtists), labels: onlyOurs(close.ownLabels) }
     : { artists: onlyOurs(ours.artists).slice(0, 4), labels: onlyOurs(ours.labels).slice(0, 4) }
 
   const retry = () => {
@@ -153,7 +160,6 @@ function Results({ q }) {
 
   let said = ''
   if (close) said = typos ? `Nothing is spelled “${q}”. Closest matches:` : `Nothing found for “${q}”. Try an artist, a label or a genre.`
-  const n = shopSearch.records.length
   const outcome = settled ? said || [best?.name, n > 0 && (n === 1 ? '1 record' : `${count(n)} records`)].filter(Boolean).join(', ') : ''
   useEffect(() => {
     if (!outcome) return
@@ -163,7 +169,7 @@ function Results({ q }) {
 
   return (
     <>
-      {!settled && !best && !shopSearch.records.length && <p className="soft" role="status">Searching…</p>}
+      {!settled && !best && !n && <p className="soft" role="status">Searching…</p>}
       {said && <p className="search-said">{said}</p>}
       {close && !typos && <Suggestions />}
       {best && (
@@ -195,13 +201,13 @@ function Results({ q }) {
           </ul>
         </section>
       )}
-      {!close && (n > 0 || shopSearch.status !== 'ok' || (empty && broken)) && (
+      {(n > 0 || shopSearch.status !== 'ok' || (empty && broken)) && (
         <section>
-          <RecordResults search={{ ...shopSearch, status: empty && broken ? 'failed' : shopSearch.status, retry }} />
+          <RecordResults search={{ ...shopSearch, status: !n && empty && broken ? 'failed' : shopSearch.status, retry }} />
         </section>
       )}
-      {!close && <Names title="Artists" names={shown.artists} inStock={numbers ? buyable : null} onOpen={(name) => openName('artist', name)} />}
-      {!close && <Names title="Labels" names={shown.labels} inStock={numbers ? buyable : null} onOpen={(name) => openName('label', name)} />}
+      <Names title="Artists" names={shown.artists} inStock={numbers ? buyable : null} onOpen={(name) => openName('artist', name)} />
+      <Names title="Labels" names={shown.labels} inStock={numbers ? buyable : null} onOpen={(name) => openName('label', name)} />
       {(shown.tracks.length > 0 || listening.artists.length > 0 || listening.labels.length > 0) && (
         <section className="search-listening">
           <h2 lang={langOf('Listening only')}>{t('Listening only')}</h2>

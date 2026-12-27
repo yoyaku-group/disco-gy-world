@@ -68,6 +68,14 @@ describe('buy', () => {
     expect(stored(SENT_KEY)).toMatchObject([{ id: 1001 }])
   })
 
+  // iOS opens yoyaku.io in a sheet above a site of the home screen: its page is never left.
+  it('writes it down at once in a page opened from the home screen', async () => {
+    vi.stubGlobal('matchMedia', (query) => ({ matches: query.includes('standalone'), addEventListener() {}, removeEventListener() {} }))
+    await state().buy(record(1))
+    expect(assign).toHaveBeenCalledWith(`${HANDOFF}1001`)
+    expect(stored(SENT_KEY)).toMatchObject([{ id: 1001 }])
+  })
+
   it('does not say it was sent when the order form never came', async () => {
     vi.useFakeTimers()
     await state().buy(record(1))
@@ -103,6 +111,21 @@ describe('buy', () => {
     expect(viewOf(record(1), state()).kind).toBe('sold_out')
   })
 
+  it('checks the stock, then opens the shop: it never says that it checks once it has', async () => {
+    vi.useFakeTimers()
+    let answer
+    shopApi.live.mockImplementation((ids) => new Promise((done) => { answer = () => done(live(ids)) }))
+    const tap = state().buy(record(1))
+    await vi.advanceTimersByTimeAsync(2500)
+    expect(state()).toMatchObject({ checking: true, slow: true, leaving: false })
+    answer()
+    await tap
+    expect(assign).toHaveBeenCalledTimes(1)
+    expect(state()).toMatchObject({ checking: true, slow: false, leaving: true })
+    await vi.advanceTimersByTimeAsync(15_000) // the order form did not come
+    expect(state()).toMatchObject({ checking: false, leaving: false })
+  })
+
   it('stays with the newer answer when an older call gets none', async () => {
     vi.useFakeTimers()
     const answers = []
@@ -113,6 +136,24 @@ describe('buy', () => {
     answers[0]({ outcome: 'silent', reason: 'timeout' })
     await first
     expect(state().health).toBe('ok')
+  })
+
+  it('still says that nothing was sent when the answer of an older question comes after', async () => {
+    vi.useFakeTimers()
+    let opened
+    shopApi.live.mockImplementationOnce((ids) => new Promise((done) => { opened = () => done(live(ids)) }))
+      .mockResolvedValueOnce({ outcome: 'silent', reason: 'server' })
+      .mockImplementation(live)
+    const opening = state().check([1001])
+    await state().buy(record(1))
+    const said = { health: 'silent', notice: { kind: 'failed', sku: 'ZZT001' } }
+    expect(state()).toMatchObject(said)
+    opened()
+    await opening
+    expect(state()).toMatchObject(said)
+    await vi.advanceTimersByTimeAsync(60_000) // the shop is asked again by itself
+    expect(state()).toMatchObject({ health: 'ok', notice: null })
+    expect(assign).not.toHaveBeenCalled()
   })
 
   it('sends nothing when the answer has no address to go to', async () => {
@@ -258,8 +299,9 @@ describe('the basket', () => {
     state().undo()
     expect(state().basket).toHaveLength(20)
     expect(state().basket.at(-1).id).toBe(2000)
-    expect(state().taken.lines).toHaveLength(1) // Undo still stands
+    expect(state().taken).toMatchObject({ lines: [[4, { id: 1005 }]], full: true }) // Undo still stands
     state().remove('ZZT001')
+    expect(state().taken.full).toBeFalsy()
   })
 
   it('counts a record once, and a mark from a clock that was ahead as of now', () => {
@@ -382,6 +424,44 @@ describe('health', () => {
     expect(state().epoch).toBe(before + 1)
     expect(live).toHaveBeenCalledWith([1001])
     over()
+    stop()
+  })
+
+  it('asks what the basket holds on arrival, and each time the shop has been read again', async () => {
+    vi.useFakeTimers()
+    const answer = (data) => ({ outcome: 'answer', data })
+    const at = (updated_at, mode = 'on') => answer({ mode, catalogue: { stale: false, updated_at, on_sale: 3 } })
+    vi.spyOn(shopApi, 'genres').mockResolvedValue(answer({ counts: { meadow: 3 }, unplaced: 0 }))
+    const status = vi.spyOn(shopApi, 'status').mockResolvedValue(at('2026-12-25T10:00:00Z'))
+    localStorage.setItem(BASKET_KEY, JSON.stringify([1, 2].map((n) => record(n))))
+    shop.items[1002] = ['unavailable', 1000, 'sold_out']
+    useShopStore.setState({ ...FIRST })
+    const stop = state().start()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(live.mock.calls).toEqual([[[1001, 1002]]])
+    expect(state().offers.ZZT002).toMatchObject({ reason: 'sold_out' })
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(live).toHaveBeenCalledTimes(1) // the shop has not been read again
+    status.mockResolvedValue(at('2026-12-25T10:10:00Z'))
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(live).toHaveBeenCalledTimes(2)
+    stop()
+  })
+
+  it.each([
+    ['an empty basket', [], 'on'],
+    ['a purchase that is closed', [1], 'off'],
+    ['a preview without its key', [1], 'preview'],
+  ])('asks nothing on arrival for %s', async (_, kept, mode) => {
+    vi.useFakeTimers()
+    const answer = (data) => ({ outcome: 'answer', data })
+    vi.spyOn(shopApi, 'genres').mockResolvedValue(answer({ counts: { meadow: 3 }, unplaced: 0 }))
+    vi.spyOn(shopApi, 'status').mockResolvedValue(answer({ mode, catalogue: { stale: false, updated_at: '2026-12-25T10:00:00Z', on_sale: 3 } }))
+    localStorage.setItem(BASKET_KEY, JSON.stringify(kept.map((n) => record(n))))
+    useShopStore.setState({ ...FIRST })
+    const stop = state().start()
+    await vi.advanceTimersByTimeAsync(0)
+    expect(live).not.toHaveBeenCalled()
     stop()
   })
 

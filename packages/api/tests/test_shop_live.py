@@ -2,19 +2,24 @@
 
 import asyncio
 import gzip
+import json
 import time
+from collections import Counter
 
 import pytest
 
+from packages.api.shop import ahead as ahead_module
 from packages.api.shop import live as live_module
 from packages.api.shop import tracks as tracks_module
 from packages.api.shop.config import ShopSettings
 from packages.api.shop.service import Shop
 from packages.api.shop.tracks import _audio_url, _seconds, read_tracks
-from packages.api.shop.upstream import ShopUnreachable
+from packages.api.shop.upstream import AHEAD, BUYING, LISTENING, READING, Pace, ShopUnreachable, TooMany
 from packages.api.tests.fake_shop import AUDIO_HOST, RunningShop
 
 LISTED = {i: {} for i in range(1, 2000)}
+# The shop has a list of tracks, and its files are where we do not send visitors.
+ELSEWHERE = '{"tracks": [{"title": "A1", "preview_url": "https://elsewhere.invalid/a.mp3"}]}'
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +39,8 @@ def run(server, tmp_path):
     def run_scenario(scenario, **changes):
         settings = ShopSettings(**{
             "enabled": True, "base_url": server.url, "snapshot": tmp_path / "shop.json",
-            "live_gap": 0.01, "audio_hosts": frozenset([AUDIO_HOST]), **changes,
+            "live_gap": 0.01, "calls_per_second": 1000, "audio_hosts": frozenset([AUDIO_HOST]),
+            **changes,
         })
 
         async def inside():
@@ -110,7 +116,9 @@ class TestLiveFailures:
         assert (chosen.live_memory, chosen.live_timeout) == (10, 4)
         assert (chosen.breaker_failures, chosen.breaker_pause) == (5, 30)
         assert (chosen.read_every, chosen.stale_after, chosen.min_ratio) == (600, 3600, 0.6)
-        assert chosen.tracks_memory == 3600
+        assert (chosen.tracks_memory, chosen.silence_memory) == (86400, 10800)
+        assert chosen.calls_per_second == 4, "the shop takes about five a second from one address"
+        assert 1 / chosen.live_gap <= chosen.calls_per_second / 2, "half of them are left for the rest"
 
     def test_failed_id_is_not_asked_again_at_once(self, fake, run):
         async def scenario(shop):
@@ -281,6 +289,17 @@ class TestLiveSharing:
 
         run(scenario)
 
+    def test_a_sender_stopped_before_it_starts_frees_its_place(self, fake, run):
+        async def scenario(shop):
+            for i in range(1001, 1004):
+                asked = asyncio.create_task(shop.live.check([i], LISTED))
+                await asyncio.sleep(0)
+                await shop.live.close()
+                asked.cancel()
+            assert not shop.live._senders
+
+        run(scenario)
+
     def test_states_and_reasons(self, fake, run):
         async def scenario(shop):
             fake.control({"sell_out": 1011})
@@ -302,6 +321,155 @@ class TestLiveSharing:
             assert shop.catalogue.shop_mode == "off"
 
         run(scenario)
+
+
+async def leave(pace, *orders) -> list:
+    """Ask for all these turns at once: [(order, seconds after the start)], as they leave."""
+    left, started = [], time.monotonic()
+
+    async def one(order):
+        await pace.turn(order)
+        left.append((order, time.monotonic() - started))
+
+    await asyncio.gather(*(one(order) for order in orders))
+    return left
+
+
+class TestPace:
+    def test_a_group_at_once_then_one_at_a_time(self):
+        left = asyncio.run(leave(Pace(20), *[LISTENING] * 10))
+        at = [when for _, when in left]
+        assert at[3] < 0.05, "four after a quiet moment"
+        assert all(when >= 0.05 * (n - 3) - 0.002 for n, when in enumerate(at)), at
+
+    def test_who_buys_leaves_first_then_in_the_order_of_arrival(self):
+        async def scenario():
+            pace = Pace(50)
+            await leave(pace, *[LISTENING] * 4)
+            return await leave(pace, AHEAD, LISTENING, READING, BUYING, LISTENING, BUYING)
+
+        assert [order for order, _ in asyncio.run(scenario())] == [
+            BUYING, BUYING, READING, LISTENING, LISTENING, AHEAD]
+
+    def test_a_question_given_up_holds_nobody_back(self):
+        async def scenario():
+            pace = Pace(10)
+            await leave(pace, *[LISTENING] * 4)
+            gone = [asyncio.create_task(pace.turn(BUYING)) for _ in range(20)]
+            await asyncio.sleep(0)
+            for question in gone:
+                question.cancel()
+            [(_, when)] = await leave(pace, AHEAD)
+            assert when < 0.3, "one turn, not twenty-one"
+            assert not pace._line
+
+        asyncio.run(scenario())
+
+    def test_too_many_says_the_shop_so_everything_waits_a_moment(self, fake, run):
+        async def scenario(shop):
+            fake.control({"error": 429})
+            with pytest.raises(TooMany):
+                await shop.tracks.of("ZZT001", "visitor")
+            fake.control({"error": None})
+            assert await shop.tracks.of("ZZT001", "visitor")
+            first, second = [c["at"] for c in fake.calls]
+            assert second - first >= 0.95
+
+        run(scenario)
+
+    def test_a_live_check_the_shop_refuses_leaves_again_by_itself(self, fake, run):
+        async def scenario(shop):
+            fake.control({"error": 429})
+            asked = asyncio.create_task(shop.live.check([1001, 1012], LISTED))
+            await until(lambda: fake.calls)
+            fake.control({"error": None})
+            _, items = await asked
+            assert [i["state"] for i in items] == ["buy", "buy"], "the visitor saw nothing of it"
+            assert len(fake.calls) == 2 and not shop.live._waiting
+
+        run(scenario)
+
+    def test_one_question_refused_for_long_stops_no_sale(self, fake, run, monkeypatch):
+        """However often it leaves, it counts once: the next question finds no pause."""
+        monkeypatch.setattr("packages.api.shop.upstream._asked_to_wait", lambda _: 0.01)
+
+        async def scenario(shop):
+            fake.control({"error": 429})
+            assert await refused(shop, 1001)
+            await until(lambda: not shop.live._senders)
+            assert len(fake.calls) > 5 and not shop.live._waiting and not shop.live._breaker.is_open
+            fake.control({"error": None})
+            assert not await refused(shop, 1012)
+
+        run(scenario, live_timeout=0.3)
+
+    def test_a_shop_that_always_refuses_gets_a_pause_like_one_that_is_down(self, fake, run, monkeypatch):
+        monkeypatch.setattr("packages.api.shop.upstream._asked_to_wait", lambda _: 0.01)
+
+        async def scenario(shop):
+            fake.control({"error": 429})
+            for i in range(1001, 1006):
+                assert await refused(shop, i)
+                await until(lambda: not shop.live._senders)
+            asked = len(fake.calls)
+            assert await refused(shop, 1012)
+            assert len(fake.calls) == asked and not shop.live._waiting
+
+        run(scenario, live_timeout=0.1)
+
+    def test_time_spent_at_the_door_counts_in_the_gap_of_live_checks(self, fake, run):
+        async def scenario(shop):
+            await asyncio.gather(*(shop._http.turn(LISTENING) for _ in range(4)))
+            for i in (1001, 1012):
+                await shop.live.check([i], LISTED)
+            first, second = [c["at"] for c in fake.calls]
+            assert second - first >= 0.49
+
+        run(scenario, calls_per_second=4, live_gap=0.5)
+
+    def test_a_crowd_that_listens_holds_back_nobody_who_buys(self, fake, run):
+        async def scenario(shop):
+            await shop.catalogue.refresh()
+            listening = [
+                asyncio.create_task(shop.tracks.of(f"Q{n}", f"visitor {n}")) for n in range(60)
+            ]
+            await asyncio.sleep(0.5)
+            for i in range(1012, 1017):
+                started = time.monotonic()
+                _, items = await shop.live.check([i], LISTED)
+                assert items[0]["state"] == "buy"
+                assert time.monotonic() - started < 0.6
+            assert sum(not t.done() for t in listening) > 20, "and the crowd is still waiting"
+            at = [c["at"] for c in fake.calls]
+            for n, when in enumerate(at[4:], 4):
+                assert when - at[0] >= (n - 3) / 20 - 0.1, "everything together keeps the pace"
+            for question in listening:
+                question.cancel()
+            await asyncio.gather(*listening, return_exceptions=True)
+
+        run(scenario, calls_per_second=20)
+
+    def test_a_shop_that_never_answers_costs_a_second_then_pauses(self, fake, run):
+        async def scenario(shop):
+            fake.control({"delay": 30})
+            calls_at_pause = None
+            for i in range(1001, 1011):
+                started = time.monotonic()
+                assert await refused(shop, i)
+                assert time.monotonic() - started < 1
+                if shop.live._breaker.is_open and calls_at_pause is None:
+                    calls_at_pause = len(fake.calls)
+            assert calls_at_pause is not None, "the pause opens"
+            assert shop.live._breaker._failures == 5 and shop.live._breaker.is_open
+            assert len(fake.calls) == calls_at_pause, "no call goes out during the pause"
+            assert shop.live._waiting == [] and shop._http._pace._line == []
+            fake.control({"delay": 0})
+            await asyncio.sleep(0.6)
+            _, items = await shop.live.check([1011], LISTED)
+            assert items[0]["state"] == "buy"
+            assert shop.live._waiting == [] and shop._http._pace._line == []
+
+        run(scenario, live_timeout=0.3, breaker_pause=0.5)
 
 
 class TestTracks:
@@ -352,16 +520,30 @@ class TestTracks:
 
         run(scenario)
 
-    def test_not_found_is_remembered_a_few_minutes_only(self, fake, run):
+    def test_no_excerpt_is_asked_again_sooner_than_an_excerpt(self, fake, run):
         async def scenario(shop):
-            assert await shop.tracks.of("9/Z", "visitor") == []
-            await shop.tracks.of("ZZT001", "visitor")
+            fake.control({"raw": {"audio/tracks/ZZT003": ELSEWHERE}})
+            for sku in ("9/Z", "ZZT003", "ZZT001"):
+                await shop.tracks.of(sku, "visitor")
             left = {k: v[0] - time.monotonic() for k, v in shop.tracks._known.items()}
-            assert left["9/Z"] <= 300 < 3500 < left["ZZT001"]
+            assert 86300 < left["ZZT001"] <= 86400
+            assert 10700 < left["9/Z"] <= 10800 and 10700 < left["ZZT003"] <= 10800
 
         run(scenario)
 
-    def test_only_safe_tracks_then_one_hour_of_memory(self, fake, run):
+    def test_route_that_is_away_says_nothing_about_a_record(self, fake, run):
+        async def scenario(shop):
+            await shop.catalogue.refresh()
+            fake.control({"error": 404})
+            with pytest.raises(ShopUnreachable):
+                await shop.tracks.of("ZZT001", "visitor")
+            assert shown(shop, "ZZT001")["has_audio"]
+            fake.control({"error": None})
+            assert len(await shop.tracks.of("ZZT001", "visitor")) == 2
+
+        run(scenario)
+
+    def test_only_safe_tracks_then_remembered(self, fake, run):
         async def scenario(shop):
             answers = await asyncio.gather(*(shop.tracks.of("ZZT001", "visitor") for _ in range(50)))
             assert answers[0] == [
@@ -510,7 +692,7 @@ class TestTracks:
 
         run(scenario)
 
-    def test_each_record_costs_one_call_an_hour(self, run, monkeypatch):
+    def test_each_record_costs_one_call(self, run, monkeypatch):
         """Even when one visitor goes twice through more records than the shop has today."""
         asked = []
 
@@ -534,3 +716,467 @@ class TestTracks:
             assert list(shop.tracks._known) == ["ZZT003"]
 
         run(scenario)
+
+
+class TestSecondDay:
+    """All the answers of a first day grow old together: a crowd must not wait then."""
+
+    DAY = 86400
+
+    @pytest.mark.parametrize("age, ahead, calls", [
+        (1.5 * DAY, 3, 0), (2.1 * DAY, 3, 1), (1.5 * DAY, 0, 1), (0.5 * DAY, 0, 0),
+    ], ids=["the site asks again", "too old", "nobody asks again", "still its day"])
+    def test_an_answer_that_has_had_its_day(self, fake, run, age, ahead, calls):
+        async def scenario(shop):
+            old = [{"title": "A1", "url": f"https://{AUDIO_HOST}/old.mp3", "duration": None}]
+            shop.tracks._known["ZZT001"] = (time.monotonic() + self.DAY - age, old)
+            assert (await shop.tracks.of("ZZT001", "visitor") == old) == (not calls)
+            assert len(fake.calls) == calls
+
+        run(scenario, tracks_ahead=ahead)
+
+    def test_no_excerpt_is_never_an_old_answer(self, fake, run):
+        async def scenario(shop):
+            shop.tracks._known["ZZT001"] = (time.monotonic() - 1, [])
+            assert await shop.tracks.of("ZZT001", "visitor"), "the shop may have added the file"
+
+        run(scenario)
+
+    def test_kept_across_a_restart(self, fake, run):
+        async def ask(shop):
+            tracks = await shop.tracks.of("ZZT001", "visitor")
+            shop.tracks._known["ZZT001"] = (time.monotonic() - 60, tracks)
+
+        async def restarted(shop):
+            shop.tracks.load()
+            assert not shop.tracks.remembers("ZZT001") and await shop.tracks.of("ZZT001", "visitor")
+
+        run(ask)
+        run(restarted)
+        assert len(fake.calls) == 1
+
+
+class TestTracksOnDisk:
+    """A restart does not ask again what was known."""
+
+    def test_known_after_a_restart(self, fake, run):
+        async def ask(shop):
+            await shop.catalogue.refresh()
+            return [await shop.tracks.of(sku, "visitor") for sku in ("ZZT001", "9/Z")]
+
+        async def restarted(shop):
+            shop.catalogue.load()
+            shop.tracks.load()
+            answers = [await shop.tracks.of(sku, "visitor") for sku in ("ZZT001", "9/Z")]
+            left = {sku: until - time.monotonic() for sku, (until, _) in shop.tracks._known.items()}
+            assert 86000 < left["ZZT001"] <= 86400 and 10000 < left["9/Z"] <= 10800
+            assert not shown(shop, "9/Z")["has_audio"], "learned after the last reading"
+            return answers
+
+        before, calls = run(ask), len(fake.calls)
+        assert run(restarted) == before and before[0] and len(fake.calls) == calls
+
+    @pytest.mark.parametrize("change", [
+        {"audio_hosts": frozenset(["another.invalid"])}, {"tracks_memory": 0},
+    ], ids=["host no longer allowed", "nothing remembered"])
+    def test_old_answers_that_the_settings_no_longer_allow(self, run, change):
+        async def ask(shop):
+            await shop.tracks.of("ZZT001", "visitor")
+
+        async def restarted(shop):
+            shop.tracks.load()
+            assert not shop.tracks.remembers("ZZT001")
+
+        run(ask)
+        run(restarted, **change)
+
+    @pytest.mark.parametrize("text", [
+        "", "{", "[]", '{"shop": "https://elsewhere.invalid", "known": {}}',
+        '{"shop": "SHOP", "known": {"ZZT001": [1e12, [{"title": "A1"}]]}}',
+        '{"shop": "SHOP", "known": {"ZZT001": 3}}',
+    ])
+    def test_damaged_file_counts_as_no_file(self, server, fake, run, tmp_path, caplog, text):
+        (tmp_path / "shop_tracks.json").write_text(text.replace("SHOP", server.url))
+
+        async def scenario(shop):
+            shop.tracks.load()
+            assert len(await shop.tracks.of("ZZT001", "visitor")) == 2
+
+        run(scenario)
+        assert caplog.text.count("shop audio: file ignored") == 1
+
+    def test_an_entry_that_says_nonsense_is_left_out(self, server, fake, run, tmp_path, monkeypatch):
+        """And never more records than the memory holds, never more excerpts than a record may have."""
+        good = {"title": "A1", "url": f"https://{AUDIO_HOST}/a.mp3", "duration": 60}
+        nonsense = [
+            {**good, "title": 7}, {**good, "title": ""}, {**good, "title": "\ud800"}, {**good, "more": 1},
+            {**good, "duration": "2:02"}, {**good, "duration": -5}, {"title": "A1", "url": good["url"]},
+        ]
+        kept = [[good] * 50, *([good, bad] for bad in nonsense), [good] * 50, [{**good, "duration": None}]]
+        known = {f"Q{n}": [time.time() + 1000, tracks] for n, tracks in enumerate(kept)}
+        monkeypatch.setattr(tracks_module, "MAX_REMEMBERED", len(kept) - 1)
+        (tmp_path / "shop_tracks.json").write_text(json.dumps({"shop": server.url, "known": known}))
+
+        async def scenario(shop):
+            shop.tracks.load()
+            assert {sku: len(tracks) for sku, (_, tracks) in shop.tracks._known.items()} == {"Q8": 20, "Q9": 1}
+
+        run(scenario)
+
+    def test_the_newest_is_on_the_disk_at_the_end(self, fake, run, monkeypatch, tmp_path):
+        """A writing that a slow disk holds up must not undo the one that came after it."""
+        monkeypatch.setattr(tracks_module, "WRITE_EVERY", 0)
+        write, slow = tracks_module.replace_json, [0.3]
+
+        def replace_json(path, data):
+            time.sleep(slow.pop() if slow else 0)
+            write(path, data)
+        monkeypatch.setattr(tracks_module, "replace_json", replace_json)
+
+        async def scenario(shop):
+            await shop.tracks.of("ZZT001", "visitor")
+            first = asyncio.create_task(shop.tracks.keep())
+            await until(lambda: not slow)
+            await shop.tracks.of("ZZT003", "visitor")
+            await shop.tracks.close()
+            await first
+            on_disk = json.loads((tmp_path / "shop_tracks.json").read_text())["known"]
+            assert set(on_disk) == {"ZZT001", "ZZT003"}
+
+        run(scenario)
+
+    def test_full_disk_stops_nobody(self, fake, run, monkeypatch, caplog):
+        def full(*_):
+            raise OSError(28, "No space left on device")
+        monkeypatch.setattr(tracks_module, "replace_json", full)
+        monkeypatch.setattr(tracks_module, "WRITE_EVERY", 0)
+
+        async def scenario(shop):
+            for sku in ("ZZT001", "ZZT003"):
+                assert await shop.tracks.of(sku, "visitor")
+                await shop.tracks.keep()
+            assert shop.tracks._news, "written later, when there is room"
+
+        run(scenario)
+        assert caplog.text.count("shop audio: file not written") == 1
+
+
+def shown(shop, sku: str) -> dict:
+    """The record as visitors get it."""
+    return shop.show([shop.catalogue.current.find(sku)])[0]
+
+
+class TestHasAudio:
+    @pytest.mark.parametrize("sku", ["ZZT001", "9/Z"], ids=["files elsewhere", "refused reference"])
+    def test_record_without_a_playable_excerpt_says_so_until_one_comes(self, fake, run, sku):
+        async def scenario(shop):
+            await shop.catalogue.refresh()
+            assert shown(shop, sku)["has_audio"], "what the shop says, as long as nobody asked"
+            fake.control({"raw": {"audio/tracks/ZZT001": ELSEWHERE}})
+            assert await shop.tracks.of(sku, "visitor") == []
+            assert not shown(shop, sku)["has_audio"] and shown(shop, "ZZT003")["has_audio"]
+            await shop.catalogue.refresh()
+            assert not shown(shop, sku)["has_audio"], "a new reading does not know better"
+
+            shop.tracks._known.clear()  # some hours later: the shop has the file, or takes the reference
+            fake.control({"raw": {"audio/tracks/": f'{{"tracks": [{{"preview_url": "https://{AUDIO_HOST}/a.mp3"}}]}}'}})
+            assert await shop.tracks.of(sku, "visitor")
+            assert shown(shop, sku)["has_audio"]
+
+        run(scenario)
+
+    def test_failure_does_not_change_it(self, fake, run):
+        async def scenario(shop):
+            await shop.catalogue.refresh()
+            fake.control({"error": 500})
+            with pytest.raises(ShopUnreachable):
+                await shop.tracks.of("ZZT001", "visitor")
+            assert shown(shop, "ZZT001")["has_audio"]
+
+        run(scenario)
+
+    def test_silence_that_nobody_checks_again_is_forgotten(self, fake, run):
+        """Without the questions of the site itself, no visitor would ask: the page sees no excerpt."""
+        async def scenario(shop):
+            await shop.catalogue.refresh()
+            await shop.tracks.of("9/Z", "visitor")
+            shop.catalogue.silent["9/Z"] -= 1.9 * shop.settings.silence_memory
+            await shop.catalogue.refresh()
+            assert not shown(shop, "9/Z")["has_audio"]
+            shop.catalogue.silent["9/Z"] -= 0.2 * shop.settings.silence_memory
+            await shop.catalogue.refresh()
+            assert shown(shop, "9/Z")["has_audio"]
+
+        run(scenario)
+
+
+class TestAhead:
+    """The questions that the site asks by itself after a reading."""
+
+    @pytest.fixture(autouse=True)
+    def quick(self, monkeypatch):
+        monkeypatch.setattr(ahead_module, "GAP", 0.01)
+        monkeypatch.setenv("SHOP_MODE", "on")
+        monkeypatch.delenv("SHOP_MODE_FILE", raising=False)
+
+    @pytest.fixture
+    def rounds(self, run):
+        """Run a scenario next to a shop that is started, once its first round is over."""
+        def run_started(scenario, **changes):
+            async def started(shop):
+                shop.start()
+                await over(shop)
+                return await scenario(shop)
+            return run(started, **changes)
+        return run_started
+
+    def test_goes_down_each_genre_until_enough_can_be_heard(self, fake, rounds):
+        silent = {"ZZT001", "ZZT012", "ZZT013", "ZZT014", "9/Z"}
+        fake.control({"raw": {f"audio/tracks/{sku}": ELSEWHERE for sku in silent}})
+
+        async def scenario(shop):
+            asked = questions(fake)
+            needed = set()
+            newest = shop.catalogue.current.page(None, None, "new", 40, None, "buy")[1]
+            for enough, records in [(3, newest), *((2, l) for l in shop.catalogue.current.by_genre.values())]:
+                for record in records:
+                    # What the shop itself gives as silent is not asked.
+                    if enough and record["has_audio"]:
+                        needed.add(record["sku"])
+                        enough -= record["sku"] not in silent
+            assert set(asked[:len(needed)]) == needed, "first those that visitors meet first"
+            assert len(silent & needed) > 2 and len(needed) < 30
+            with_sound = [r["sku"] for r in shop.catalogue.current.records if r["has_audio"]]
+            assert sorted(asked) == sorted(with_sound), "then all the others, and each one once"
+
+            for records in shop.catalogue.current.by_genre.values():
+                first = next((r for r in shop.show(records) if r["has_audio"]), None)
+                if first:
+                    assert shop.tracks.remembers(first["sku"]), "the first sound waits for nobody"
+            before = len(asked)
+            assert await shop.tracks.of(first["sku"], "visitor") and len(questions(fake)) == before
+
+        rounds(scenario, tracks_ahead=2)
+
+    @pytest.fixture(autouse=True)
+    def few_newest(self, monkeypatch):
+        monkeypatch.setattr(ahead_module, "NEWEST", 3)
+
+    def test_every_genre_gets_one_before_any_gets_two(self, fake, rounds):
+        async def scenario(shop):
+            fronts = {
+                next(r["sku"] for r in records if r["has_audio"])
+                for records in shop.catalogue.current.by_genre.values()
+                if any(r["has_audio"] for r in records)
+            }
+            asked = questions(fake)
+            assert set(asked[:len(fronts)]) == fronts and len(asked) > len(fronts)
+
+        rounds(scenario)
+
+    def test_one_at_a_time_and_a_gap_apart(self, fake, rounds, monkeypatch):
+        monkeypatch.setattr(ahead_module, "GAP", 0.05)
+
+        async def scenario(shop):
+            at = [c["at"] for c in fake.calls_to("audio")]
+            assert len(at) > 10
+            assert min(after - before for before, after in zip(at, at[1:])) >= 0.045
+            assert fake.most_busy == 1
+
+        rounds(scenario)
+
+    def test_nothing_more_until_an_answer_is_forgotten(self, fake, rounds):
+        async def scenario(shop):
+            first = len(questions(fake))
+            for _ in range(3):
+                await again(shop)
+            assert len(questions(fake)) == first
+            shop.tracks._known.clear()
+            await again(shop)
+            assert 0 < len(questions(fake)) - first <= first
+            assert "9/Z" not in questions(fake)[first:], "silence is believed longer"
+
+        rounds(scenario)
+
+    def test_an_answer_that_has_had_its_day_is_asked_again(self, fake, rounds):
+        async def scenario(shop):
+            until, tracks = shop.tracks._known["ZZT001"]
+            shop.tracks._known["ZZT001"] = (until - shop.settings.tracks_memory, tracks)
+            before = len(questions(fake))
+            await again(shop)
+            assert questions(fake)[before:] == ["ZZT001"] and shop.tracks.remembers("ZZT001")
+
+        rounds(scenario)
+
+    def test_silent_record_is_asked_again_some_hours_later(self, fake, rounds):
+        """Wherever it stands: once it is known as silent, no visitor asks any more."""
+        async def scenario(shop):
+            last = [r["sku"] for r in shop.catalogue.current.page(None, None, "new", 40, None, "buy")[1]
+                    if r["has_audio"]][-1]
+            fake.control({"raw": {f"audio/tracks/{last}": ELSEWHERE}})
+            shop.tracks._known.clear()
+            await shop.tracks.of(last, "visitor")
+            before = questions(fake).count(last)
+            assert not shown(shop, last)["has_audio"]
+            fake.control({"raw": {}})
+            await again(shop)
+            assert not shown(shop, last)["has_audio"], "not asked yet"
+            shop.catalogue.silent[last] -= shop.settings.silence_memory
+            await again(shop)
+            assert questions(fake).count(last) == before + 1 and shown(shop, last)["has_audio"]
+
+        rounds(scenario, tracks_ahead=1)
+
+    def test_stops_after_a_few_failures_and_refuses_no_visitor(self, fake, rounds, caplog):
+        fake.control({"raw": {"audio": '{"code": "internal_server_error"}'}})
+
+        async def scenario(shop):
+            assert len(questions(fake)) == 5
+            assert not shop.tracks.paused and shown(shop, "ZZT001")["has_audio"]
+            await asyncio.sleep(0.2)
+            assert len(questions(fake)) == 5, "nothing before the next reading"
+            await again(shop)
+            assert len(questions(fake)) == 10
+            assert caplog.text.count("not asked ahead") == 1, "said once per outage"
+            fake.control({"raw": {}})
+            assert await shop.tracks.of("ZZT001", "visitor")
+            await again(shop)
+            assert len(questions(fake)) > 20
+
+        rounds(scenario)
+
+    def test_a_few_records_that_always_fail_do_not_stop_the_others(self, fake, run):
+        async def scenario(shop):
+            await shop.catalogue.refresh()
+            with_sound = [r["sku"] for r in shop.catalogue.current.records if r["has_audio"]]
+            failing = with_sound[:12]
+            fake.control({"raw": {f"audio/tracks/{sku}": "{" for sku in failing}})
+            shop.start()
+            await over(shop)
+            for _ in range(4):
+                await again(shop)
+            asked = Counter(questions(fake))
+            assert set(asked) == set(with_sound), "nobody waits behind them for ever"
+            assert max(asked.values()) == 1, "and they are left alone for some hours"
+
+        run(scenario)
+
+    def test_one_failure_does_not_hold_back_the_others(self, fake, rounds):
+        async def scenario(shop):
+            asked = questions(fake)
+            assert asked.count("ZZT001") == 1 and len(asked) > 10
+
+        fake.control({"raw": {"audio/tracks/ZZT001": "{"}})
+        rounds(scenario)
+
+    def test_nothing_during_a_pause(self, fake, run):
+        async def scenario(shop):
+            await shop.catalogue.refresh()
+            fake.control({"raw": {"audio": "{"}})
+            for n in range(5):
+                with pytest.raises(ShopUnreachable):
+                    await shop.tracks.of(f"Q{n}", "visitor")
+            fake.control({"raw": {}})
+            shop.start()
+            await over(shop)
+            assert shop.tracks.paused and len(questions(fake)) == 5
+
+        run(scenario)
+
+    @pytest.mark.parametrize("off", ["shop", "world"])
+    def test_nothing_when_the_shop_is_off(self, fake, rounds, monkeypatch, off):
+        if off == "world":
+            monkeypatch.setenv("SHOP_MODE", "off")
+        else:
+            fake.control({"mode": "off"})
+
+        async def scenario(shop):
+            assert len(shop.catalogue.current) == 40 and questions(fake) == []
+
+        rounds(scenario)
+
+    def test_nothing_when_it_is_not_wanted(self, fake, run):
+        async def scenario(shop):
+            shop.start()
+            await over(shop)
+            assert questions(fake) == []
+
+        run(scenario, tracks_ahead=0)
+
+    def test_visitors_go_first_and_wait_no_longer(self, fake, run):
+        async def scenario(shop):
+            await shop.catalogue.refresh()
+            fake.control({"delay": 1})
+            shop.start()
+            await until(lambda: shop.tracks.busy)
+            await asyncio.sleep(0.5)
+            started = time.monotonic()
+            visitors = asyncio.gather(*(shop.tracks.of(f"Q{n}", f"visitor {n}") for n in range(2)))
+            await asyncio.sleep(0.8)
+            # The site has had its answer, the visitors still wait for theirs.
+            assert [who for _, who in shop.tracks._calls] == [None, "visitor 0", "visitor 1"]
+            await visitors
+            assert time.monotonic() - started < 1.8, "both at once, next to the question of the site"
+
+        run(scenario)
+
+    def test_visitor_shares_the_question_under_way(self, fake, run):
+        async def scenario(shop):
+            await shop.catalogue.refresh()
+            fake.control({"delay": 0.5})
+            shop.start()
+            await until(lambda: shop.tracks._calls)
+            [sku] = shop.tracks._running
+            assert await shop.tracks.of(sku, "visitor")
+            assert [who for _, who in shop.tracks._calls] == [None]
+
+        run(scenario)
+
+    def test_a_new_reading_in_the_middle_of_a_round_ends_it(self, fake, run):
+        async def scenario(shop):
+            base = fake.records[1001]
+            fake.control({"delay": 0.05})
+            await shop.catalogue.refresh()
+            shop.start()
+            await until(lambda: len(questions(fake)) >= 3)
+            fake.records[3001] = {**base, "id": 3001, "sku": "NEW001", "title": "New Record"}
+            before = len(questions(fake))
+            assert await shop.catalogue.refresh()
+            assert shop.catalogue.current.find("NEW001")
+            await over(shop)
+            asked = questions(fake)
+            after = asked[before:]
+            assert "NEW001" in after, "the records of the new list are asked"
+            assert after.index("NEW001") < 2, "the round of the old list ended, the new one starts at once"
+            assert max(Counter(asked).values()) == 1, "no record is asked twice"
+
+        run(scenario)
+
+
+def questions(fake) -> list:
+    """The references asked to the audio route, in order."""
+    return [c["path"].split("/tracks/")[1] for c in fake.calls_to("audio")]
+
+
+async def until(condition) -> None:
+    """Wait for an event, not for a time: a busy machine can be slow."""
+    async with asyncio.timeout(90):
+        while not condition():
+            await asyncio.sleep(0.005)
+
+
+async def over(shop) -> None:
+    """Wait for the end of a round on the last catalogue: nothing is asked for a while."""
+    await until(lambda: len(shop.catalogue.current))
+    calls, quiet = 0, 0
+    while quiet < 15:
+        await asyncio.sleep(0.02)
+        now = len(shop.tracks._calls)
+        quiet = 0 if shop.tracks.busy or now != calls else quiet + 1
+        calls = now
+
+
+async def again(shop) -> None:
+    """One more reading, and the round that follows it."""
+    await shop.catalogue.refresh()
+    await over(shop)
