@@ -11,7 +11,7 @@ import { Failed, Loading } from './ListState'
 import PriceLine from './PriceLine'
 import { Say } from './RecordDock'
 import RecordStrip from './RecordStrip'
-import { isSettled, useList } from './records'
+import { isWhole, useList } from './records'
 import Rows from './Rows'
 import Seg from './Seg'
 
@@ -58,13 +58,13 @@ function Genre({ genre, page, stop, silent, priced }) {
             {list.status === 'ok' && <Rows list={list} />}
           </>
         )}
-      {isSettled(list) && later.records.length > 0 && (
+      {isWhole(list) && later.records.length > 0 && (
         <>
           <Say as="h3" english="To reserve or coming soon" />
           <Rows list={later} />
         </>
       )}
-      {isSettled(list) && isSettled(later)
+      {isWhole(list) && isWhole(later)
         ? (
           <>
             <Selection slugs={[genre.slug]} stop={stop} />

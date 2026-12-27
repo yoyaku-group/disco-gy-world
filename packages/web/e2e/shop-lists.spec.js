@@ -159,7 +159,7 @@ test('on a slow line, a list that is not whole ends with grey rows, and what fol
   await expect(links).toBeVisible()
 })
 
-test('when the rest of a list does not load, the page says so and hides nothing, then goes on by itself', async ({ page }) => {
+test('when the rest of a list does not load, the page says so, then goes on by itself', async ({ page }) => {
   let broken = true
   await longMeadow(page, { lost: () => broken })
   await page.goto('/?genre=meadow')
@@ -169,8 +169,7 @@ test('when the rest of a list does not load, the page says so and hides nothing,
   await expect(rows).toHaveCount(50)
   await rows.last().evaluate((row) => row.scrollIntoView({ block: 'center' }))
   await expect(place.getByRole('alert')).toContainText('The rest of this list did not load.')
-  await expect(place.locator('[data-part="PlaceText"]')).toHaveCount(1)
-  await expect(page.locator('[data-part="Page"] > [data-part="SiteLinks"]')).toBeVisible()
+  await expect(place.locator('[data-part="PlaceText"]')).toHaveCount(0)
   broken = false
   await expect(rows).toHaveCount(100)
   await expect(place.getByRole('alert')).toHaveCount(0)

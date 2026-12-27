@@ -345,8 +345,8 @@ export function useList({ genre, state: wanted, sort }) {
   return { ...current, more, retry }
 }
 
-/** No record is on its way to a list of useList: what stands under it may show, nothing will push it away. */
-export const isSettled = (list) => list.status !== 'loading' && (!list.next || list.missed)
+/** No more records will come to a list of useList: what stands under it will not be pushed away. */
+export const isWhole = (list) => list.status !== 'loading' && !list.next
 
 const searches = new Map() // one call for everybody who asks the same words at once
 
