@@ -8,6 +8,7 @@ import usePlayerStore from '../stores/usePlayerStore'
 import useSceneStore from '../stores/useSceneStore'
 import { setLang } from '../lib/words'
 import { STOP_PAGE } from '../shop/records'
+import { forgetSeen } from '../shop/seen'
 import * as data from './fixtures'
 
 const empty = useStore.getState()
@@ -33,6 +34,7 @@ const go = (run) => act(async () => { run(useStore.getState()) })
 
 beforeEach(() => {
   localStorage.clear()
+  forgetSeen()
   window.history.replaceState(null, '', '/')
   useStore.setState({ ...empty, trail: [], heard: [] }, true)
   useSceneStore.setState({ status: 'loading', firstFrame: false })
