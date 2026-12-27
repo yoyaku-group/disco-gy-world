@@ -158,7 +158,11 @@ async function gone(stop, signal) {
  * is sold or further down the list: coming back shows the same record.
  */
 async function withAsked(stop, found, asked, index, before, signal) {
-  if (!asked || found.records.some((r) => r.sku === asked)) return found
+  if (!asked) return found
+  if (found.records.some((r) => r.sku === asked)) {
+    taken(recordPath(asked)) // read with the page too (first.js): its answer grows old
+    return found
+  }
   let record = before.find((r) => r.sku === asked) ?? recordOf(asked)
   if (!record) {
     const result = await shopApi.record(asked, { signal })

@@ -81,6 +81,16 @@ describe('a row that came with the page', () => {
       hook.unmount()
     })
 
+    it('leave no old answer behind when a reload further down the row reads a longer list', async () => {
+      const longer = PATH.replace('limit=20', 'limit=40')
+      await open({ [PATH]: list, [ONE]: one, [longer]: { ...list, items: [...list.items, one.record], next: null } })
+      useStore.setState({ index: 20 })
+      const hook = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+      await vi.waitFor(() => expect(row(hook)).toHaveLength(21))
+      expect(first.early(ONE)).toBeUndefined()
+      hook.unmount()
+    })
+
     it('are waited for, not asked again, when the app is faster than one of them', async () => {
       let send
       await open({ [PATH]: list, [ONE]: new Promise((done) => { send = done }) })

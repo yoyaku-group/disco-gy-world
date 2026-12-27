@@ -5,6 +5,7 @@
 // says so. Nothing is ever added to a cart from here: the visitor leaves for the
 // handoff address, with record ids only.
 import { create } from 'zustand'
+import { GENRES, STATUS, arrived } from '../first'
 import { shopApi } from '../lib/shopApi'
 import { announce } from '../lib/announce'
 import { readList, writeList } from '../lib/device'
@@ -260,7 +261,11 @@ const useShopStore = create((set, get) => {
       if (unheard > RETRY.length && get().ready && get().mode !== 'off' && !get().silent) goSilent()
       return
     }
-    const { mode, catalogue } = status.data
+    hear(status.data, counts ? genres.data : null)
+  }
+
+  /** What status says, and the counts when they came too (`genres`). */
+  function hear({ mode, catalogue }, genres) {
     const before = get().updatedAt
     judge({
       ready: true,
@@ -271,8 +276,8 @@ const useShopStore = create((set, get) => {
       total: catalogue.on_sale ?? null,
       // Nothing was ever asked to the shop itself: this answer is what ends the silence.
       ...(!due().length && { silent: false }),
-      ...(counts
-        ? { counts: kept(get().counts, counts), unplaced: genres.data.unplaced, counted: true }
+      ...(genres
+        ? { counts: kept(get().counts, genres.counts), unplaced: genres.unplaced, counted: true }
         : { counted: get().counted ?? false }),
     })
     if (!catalogue.updated_at || catalogue.updated_at === before) return
@@ -303,6 +308,15 @@ const useShopStore = create((set, get) => {
     ...FIRST,
     basket: readBasket(),
     sent: readSent(),
+
+    /**
+     * What the shop said before the app arrived (first.js), for the first drawing: without it
+     * the screen shows a price or a basket that purchase off then takes away, and it moves.
+     */
+    hearFirst: () => {
+      const [status, genres] = [arrived(STATUS), arrived(GENRES)]
+      if (status?.catalogue && genres?.counts) hear(status, genres)
+    },
 
     /** Read status and counts now, then each minute while the page is visible. Returns stop. */
     start: () => {

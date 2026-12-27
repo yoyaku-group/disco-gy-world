@@ -2,7 +2,7 @@
 
 [Read this page in English](/privacy)
 
-Dernière mise à jour : 26 décembre 2026
+Dernière mise à jour : 27 décembre 2026
 
 **En bref :** pas de compte, pas de publicité, pas de pistage. YouTube ne se charge que si vous dites oui. Nous comptons ce qui se passe sur le site, pas qui le fait.
 
@@ -55,7 +55,7 @@ La base légale est votre consentement. En Europe, Google Ireland Limited est re
 
 ## Pochettes, extraits sonores et commandes
 
-Les pochettes des disques en vente viennent de yoyaku.io. Les extraits sonores viennent de l’espace de stockage de notre boutique chez DigitalOcean. Dès qu’une pochette s’affiche ou que vous écoutez un extrait, le serveur qui l’envoie reçoit votre adresse IP, comme pour toute page web.
+Les pochettes des disques en vente viennent de yoyaku.io. Les extraits sonores viennent de l’espace de stockage de notre boutique chez DigitalOcean, ou de notre propre serveur label.yoyaku.fr. Dès qu’une pochette s’affiche ou que vous écoutez un extrait, le serveur qui l’envoie reçoit votre adresse IP, comme pour toute page web.
 
 Quand vous achetez, vous passez sur yoyaku.io. Le lien ne contient que des numéros de disques, rien sur vous. La boutique note sur votre commande qu’elle vient de DiscoWorld. À partir de là, la [politique de confidentialité de la boutique](https://yoyaku.io/fr/privacy-policy/) s’applique.
 

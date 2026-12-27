@@ -378,7 +378,8 @@ class CatalogueKeeper:
             self._mode = parse_mode(data["mode"])
             self._mode_at = time.monotonic() - max(0.0, now - mode_at)
             self.heard = _read_heard(data.get("heard"), self.current.by_id, now)
-            self.silent = _read_silent(data.get("silent"), self.current, now)
+            if data.get("heard_on") == self._settings.heard_on:
+                self.silent = _read_silent(data.get("silent"), self.current, now)
             self._noted, self._silent_noted = self._news(), set(self.silent)
         except FileNotFoundError:
             pass
@@ -404,6 +405,7 @@ class CatalogueKeeper:
                          heard.verdict["state"], heard.verdict["price"]]
                 for i, heard in self._differing().items()
             },
+            "heard_on": self._settings.heard_on,
             "silent": {
                 sku: time.time() - (time.monotonic() - asked_at)
                 for sku, asked_at in silent.items()

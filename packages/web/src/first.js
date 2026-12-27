@@ -26,6 +26,8 @@ export function early(path, signal) {
 export const arrived = (path) => asked.get(path)?.data
 export const taken = (path) => { asked.delete(path) }
 
+export const STATUS = '/api/shop/status'
+export const GENRES = '/api/shop/genres'
 export const rowPath = (genre) => `/api/shop/in-stock?${new URLSearchParams({ genre, state: 'buy', limit: STOP_PAGE })}`
 export const recordPath = (sku) => `/api/shop/record/${encodeURIComponent(sku)}`
 
@@ -37,8 +39,8 @@ function show(record) {
 
 /** `state` is that of the history: after a reload, a page may stand over the place. */
 export function askFirst({ search }, state) {
-  ask('/api/shop/status')
-  ask('/api/shop/genres')
+  read(STATUS)
+  read(GENRES)
   const params = new URLSearchParams(search)
   const [city, genre, sku] = ['city', 'genre', 'record'].map((name) => params.get(name))
   if (city || state?.page) return
@@ -51,7 +53,7 @@ export function askFirst({ search }, state) {
   if (sku) read(recordPath(sku), ({ record }) => show(record))
 }
 
-function read(path, then) {
+function read(path, then = () => {}) {
   ask(path)
     .then((answer) => answer.clone().json())
     .then((data) => {

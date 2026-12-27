@@ -28,6 +28,7 @@ app rely on, plus the audio route. Change its behaviour while it runs:
 import argparse
 import asyncio
 import html
+import json
 import math
 import re
 import threading
@@ -301,6 +302,25 @@ def _page(title: str, body: str) -> HTMLResponse:
         f'<meta name="viewport" content="width=device-width"><body>{body}</body></html>',
         headers={"Cache-Control": "no-store"},
     )
+
+
+SUPPLIER = "supplier.invalid"  # keeps excerpts on its own server
+RELAY = "relay.invalid"  # the shop's sound server, which plays them
+PASS = "a-pass-of-the-shop.0123456789_xyz"
+
+
+def kept_by_a_supplier(sku: str, lasts: int = 3600) -> str:
+    """The answer about a record whose first excerpt is on the supplier's own server."""
+    def row(n: int, position: str, address: str, kind: str = "p") -> dict:
+        return {
+            "idx": n, "position": position, "title": "Side", "preview_url": address,
+            "stream_url": f"https://{RELAY}/track/{sku}/{n}", "token": PASS, "audio_kind": kind,
+        }
+    return json.dumps({"sku": sku, "expires_at": int(time.time()) + lasts, "tracks": [
+        row(0, "A", f"https://{SUPPLIER}/a.mp3"),
+        row(1, "B", f"https://{AUDIO_HOST}/b.mp3"),
+        row(2, "C", f"https://{SUPPLIER}/c.mp3", "f"),  # opens the whole track: never given
+    ]})
 
 
 class RunningShop:

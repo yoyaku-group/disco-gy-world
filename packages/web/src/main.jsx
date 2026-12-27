@@ -12,6 +12,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import { followAddress, opened } from './hooks/useUrlState'
 import { note } from './lib/announce'
 import { renew, takeNew } from './lib/renew'
+import useShopStore from './stores/useShopStore'
 
 // Stash the last unhandled error on window so prod crashes are diagnosable
 // without source maps. Future ops can read `window.__lastError` in DevTools.
@@ -57,13 +58,16 @@ for (const kind of ['pointerdown', 'keydown']) {
   window.addEventListener(kind, () => style.removeProperty('--rise'), { once: true, capture: true })
 }
 
-const draw = () => createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <ErrorBoundary name="Root">
-      <App />
-    </ErrorBoundary>
-  </StrictMode>,
-)
+const draw = () => {
+  useShopStore.getState().hearFirst()
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <ErrorBoundary name="Root">
+        <App />
+      </ErrorBoundary>
+    </StrictMode>,
+  )
+}
 
 // A shared address, or a reload, draws its own screen, never the home page first. What it
 // needs is nearly always here before the scripts; otherwise the home page stands meanwhile.

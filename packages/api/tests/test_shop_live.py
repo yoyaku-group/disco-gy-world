@@ -13,9 +13,11 @@ from packages.api.shop import live as live_module
 from packages.api.shop import tracks as tracks_module
 from packages.api.shop.config import ShopSettings
 from packages.api.shop.service import Shop
-from packages.api.shop.tracks import _audio_url, _seconds, read_tracks
+from packages.api.shop.tracks import _audio_url, _seconds, clip_path, read_passes, read_tracks
 from packages.api.shop.upstream import AHEAD, BUYING, LISTENING, READING, Pace, ShopUnreachable, TooMany
-from packages.api.tests.fake_shop import AUDIO_HOST, RunningShop
+from packages.api.tests.fake_shop import (
+    AUDIO_HOST, PASS, RELAY, SUPPLIER, RunningShop, kept_by_a_supplier,
+)
 
 LISTED = {i: {} for i in range(1, 2000)}
 # The shop has a list of tracks, and its files are where we do not send visitors.
@@ -470,6 +472,100 @@ class TestPace:
             assert shop.live._waiting == [] and shop._http._pace._line == []
 
         run(scenario, live_timeout=0.3, breaker_pause=0.5)
+
+
+class TestExcerptsOfASupplier:
+    HEARD = f"https://{RELAY}/track/ZZT001/0?token={PASS}"
+    TAKEN = {"audio_suppliers": frozenset([SUPPLIER]), "audio_relay": RELAY}
+
+    @pytest.mark.parametrize("change", [
+        {"audio_kind": "f"}, {"audio_kind": None}, {"token": None}, {"token": "short"},
+        {"token": PASS + "&x=1"}, {"token": PASS + " "}, {"stream_url": None},
+        {"stream_url": f"http://{RELAY}/track/1"}, {"stream_url": "https://elsewhere.invalid/1"},
+        {"stream_url": f"https://{RELAY}/track/1?x=1"}, {"preview_url": None},
+        {"preview_url": "https://elsewhere.invalid/a.mp3"},
+    ])
+    def test_no_pass(self, change):
+        row = json.loads(kept_by_a_supplier("ZZT001"))["tracks"][0]
+        named = frozenset([SUPPLIER])
+        assert list(read_passes({"tracks": [row]}, named, RELAY)) == [0]
+        assert read_passes({"tracks": [{**row, **change}]}, named, RELAY) == {}
+        assert read_passes({"tracks": [row]}, frozenset(), RELAY) == {}, "no supplier is named"
+
+    @pytest.mark.parametrize("data", [{}, {"tracks": None}, {"tracks": ["x", None, {}]}])
+    def test_nonsense_holds_no_pass(self, data):
+        assert read_passes(data, frozenset([SUPPLIER]), RELAY) == {}
+
+    def test_a_pass_serves_for_a_while_then_another_is_asked(self, fake, run, monkeypatch):
+        monkeypatch.setattr(tracks_module, "PASS_KEPT", 0.3)
+
+        async def scenario(shop):
+            fake.control({"raw": {"audio": kept_by_a_supplier("ZZT001")}})
+            for _ in range(3):
+                assert await shop.tracks.clip("ZZT001", 0, "visitor") == self.HEARD
+            assert len(fake.calls) == 1, "the pass came with the list"
+            await asyncio.sleep(0.4)
+            assert await shop.tracks.clip("ZZT001", 0, "visitor") == self.HEARD
+            assert len(fake.calls) == 1, "it lasts an hour"
+
+            ends_soon = kept_by_a_supplier("ZZT002", lasts=tracks_module.PASS_LEFT)
+            fake.control({"raw": {"audio": ends_soon}})
+            for _ in range(3):
+                assert await shop.tracks.clip("ZZT002", 0, "visitor")
+            assert len(fake.calls) == 2
+            await asyncio.sleep(0.4)
+            assert await shop.tracks.clip("ZZT002", 0, "visitor")
+            assert len(fake.calls) == 3
+
+        run(scenario, **self.TAKEN)
+
+    def test_an_address_that_nobody_was_given_asks_nothing(self, fake, run):
+        async def scenario(shop):
+            fake.control({"raw": {"audio": kept_by_a_supplier("ZZT001")}})
+            await shop.tracks.of("ZZT001", "visitor")
+            for index in (1, 2, 50):
+                assert await shop.tracks.clip("ZZT001", index, "visitor") is None
+            assert len(fake.calls) == 1
+
+        run(scenario, **self.TAKEN)
+
+    @pytest.mark.parametrize("ends", [None, "soon", 1], ids=["not said", "a word", "long ago"])
+    def test_a_pass_that_may_be_over_is_not_given(self, fake, run, ends):
+        async def scenario(shop):
+            answer = json.loads(kept_by_a_supplier("ZZT001"))
+            fake.control({"raw": {"audio": json.dumps({**answer, "expires_at": ends})}})
+            assert [t["title"] for t in await shop.tracks.of("ZZT001", "visitor")] == ["B Side"]
+
+        run(scenario, **self.TAKEN)
+
+    def test_after_a_restart_the_list_is_known_and_the_pass_is_not(self, fake, run, tmp_path):
+        async def before(shop):
+            fake.control({"raw": {"audio": kept_by_a_supplier("ZZT001")}})
+            await shop.tracks.of("ZZT001", "visitor")
+
+        async def after(shop):
+            shop.tracks.load()
+            assert len(await shop.tracks.of("ZZT001", "visitor")) == 2
+            assert len(fake.calls) == 1
+            assert await shop.tracks.clip("ZZT001", 0, "visitor") == self.HEARD
+            assert len(fake.calls) == 2
+
+        run(before, **self.TAKEN)
+        written = (tmp_path / "shop_tracks.json").read_text()
+        assert clip_path("ZZT001", 0) in written and PASS not in written
+        run(after, **self.TAKEN)
+
+    def test_once_a_supplier_is_named_its_records_are_asked_about_again(self, fake, run):
+        async def titles(shop):
+            shop.tracks.load()
+            return [t["title"] for t in await shop.tracks.of("ZZT001", "visitor")]
+
+        only = json.loads(kept_by_a_supplier("ZZT001"))
+        only["tracks"] = only["tracks"][:1]
+        fake.control({"raw": {"audio": json.dumps(only)}})
+        assert [run(titles), run(titles)] == [[], []] and len(fake.calls) == 1
+        assert run(titles, **self.TAKEN) == ["A Side"] and len(fake.calls) == 2
+        assert run(titles) == [], "and no more once it is not named"
 
 
 class TestTracks:

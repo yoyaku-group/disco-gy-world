@@ -3,6 +3,10 @@
 An answer is kept for a day, on disk too, and the site asks for the others by itself while
 nobody waits (ahead.py): a crowd finds nearly every excerpt here. One that has had its day is
 still given, for a second day at most, until the site has asked again.
+
+A supplier may keep its excerpts on its own server. The shop plays them through its sound server,
+with a pass of an hour. For the suppliers named in the settings, the address given here is one of
+ours (`clip_path`): it leads to the sound server, with the pass of the moment (`Tracks.clip`).
 """
 
 import asyncio
@@ -26,6 +30,7 @@ logger = logging.getLogger(__name__)
 
 PATH = "/wp-json/yoyaku/v1/audio/tracks/"
 MAX_TRACKS = 20
+MOST_ROWS = 100  # places in one answer of the shop
 # The largest catalogue: while an answer is remembered, its record costs no call.
 MAX_REMEMBERED = MAX_PAGES * PER_PAGE
 # A question waits at most WAIT for a turn, then the shop has CALL to answer.
@@ -33,9 +38,13 @@ WAIT = 4.0
 CALL = 4.0
 PARALLEL = 2
 PER_VISITOR = 2  # questions under way; the visitor's next ones wait behind these
+PASS_LASTS = 3600
+PASS_LEFT = 600  # when it is given, so that a pause does not end the excerpt
+PASS_KEPT = 10  # at least: a browser asks for one excerpt in several pieces
 WRITE_EVERY = 300  # seconds between two writings of what is known
 # The shop's route takes these references for sure. To another one it may answer 404.
 _TAKEN = re.compile(r"[A-Za-z0-9_-]{2,32}")
+_PASS = re.compile(r"[A-Za-z0-9._-]{20,1000}")
 
 
 def _seconds(value: object) -> int | None:
@@ -71,16 +80,39 @@ def _audio_url(value: object, hosts: frozenset) -> str | None:
     return parts._replace(netloc=host).geturl()
 
 
-def read_tracks(data: dict, hosts: frozenset) -> list:
-    """The usable excerpts. No list at all is an error of the shop, not "no excerpt"."""
+def clip_path(sku: str, index: int) -> str:
+    """Our own address of an excerpt that is heard through the shop's sound server."""
+    return f"/api/shop/clip/{index}/{quote(sku, safe='')}"
+
+
+def read_passes(data: dict, suppliers: frozenset, relay: str) -> dict[int, str]:
+    """{place in the answer: address on the sound server, with its pass}, for the excerpts that
+    these suppliers keep. Excerpts only ("p"): another pass opens the whole track."""
+    rows = data.get("tracks")
+    passes = {}
+    for index, row in enumerate(rows[:MOST_ROWS] if isinstance(rows, list) else []):
+        if not isinstance(row, dict) or row.get("audio_kind") != "p":
+            continue
+        kept, word = _audio_url(row.get("preview_url"), suppliers), row.get("token")
+        url = _audio_url(row.get("stream_url"), frozenset([relay]))
+        if kept and url and "?" not in url and isinstance(word, str) and _PASS.fullmatch(word):
+            passes[index] = f"{url}?token={word}"
+    return passes
+
+
+def read_tracks(data: dict, hosts: frozenset, clips: dict[int, str] | None = None) -> list:
+    """The usable excerpts. No list at all is an error of the shop, not "no excerpt".
+
+    `clips`: the address to give for an excerpt that is not on one of these hosts.
+    """
     rows = data.get("tracks")
     if not isinstance(rows, list):
         raise ShopUnreachable("unexpected answer")
     tracks = []
-    for row in rows:
+    for index, row in enumerate(rows):
         if not isinstance(row, dict):
             continue
-        url = _audio_url(row.get("preview_url"), hosts)
+        url = _audio_url(row.get("preview_url"), hosts) or (clips or {}).get(index)
         if url:
             name = plain_text(row.get("title")).lstrip("–—- ")
             title = f"{plain_text(row.get('position'))} {name}".strip()
@@ -102,6 +134,7 @@ class Tracks:
         self._hear = hear  # told each answer of the shop: (sku, is there something to play)
         self._breaker = Breaker("audio", settings)
         self._known: dict[str, tuple] = {}  # sku -> (until, tracks), oldest first
+        self._passes: dict[str, tuple] = {}  # sku -> (until, {place: address}), never on the disk
         self._running: dict[str, _Question] = {}
         self._calls: deque = deque()  # (when, for which visitor), last minute
         self._waiting: list[str] = []  # the visitor of each question without a turn yet
@@ -145,19 +178,36 @@ class Tracks:
 
     async def of(self, sku: str, visitor: str) -> list:
         """The excerpts, or ShopUnreachable: within WAIT + CALL in any case."""
+        return await self._within(self._answer(sku, visitor, self._given))
+
+    async def clip(self, sku: str, index: int, visitor: str) -> str | None:
+        """Where the excerpt of `clip_path` is heard now, or None: there is none at this place."""
+        if not any(t["url"] == clip_path(sku, index) for t in await self.of(sku, visitor)):
+            return None  # nothing asked for an address that nobody was given
+        if self._open(sku) is None:
+            await self._within(self._answer(sku, visitor, self._open))
+        return (self._open(sku) or {}).get(index)
+
+    @staticmethod
+    async def _within(answer: Coroutine) -> list | dict:
         try:
             async with asyncio.timeout(WAIT + CALL):
-                return await self._answer(sku, visitor)
+                return await answer
         except TimeoutError:
             raise TooMany("too many questions") from None
 
-    async def _answer(self, sku: str, visitor: str) -> list:
+    def _open(self, sku: str) -> dict | None:
+        """The passes of this record that can still be given."""
+        until, passes = self._passes.get(sku, (0.0, None))
+        return passes if time.monotonic() < until else None
+
+    async def _answer(self, sku: str, visitor: str, known: Callable) -> list | dict:
         """From memory, or from the shop once this visitor has a place."""
         gives_up = time.monotonic() + WAIT
         while True:
-            tracks = self._given(sku)
-            if tracks is not None:
-                return tracks
+            found = known(sku)
+            if found is not None:
+                return found
             if sku not in self._running:
                 self._check(visitor)
                 mine = [q.answer for q in self._running.values() if q.visitor == visitor]
@@ -246,13 +296,24 @@ class Tracks:
         """(excerpts, seconds to remember them), or ShopUnreachable."""
         try:
             data = await self._http.get_json(PATH + quote(sku, safe=""), None, CALL)
-            tracks = read_tracks(data, self._settings.audio_hosts)
+            tracks = self._read(sku, data)
         except NotPublished:
             if _TAKEN.fullmatch(sku):
                 raise  # the route itself is away: this says nothing about the record
             tracks = []
         self._hear(sku, bool(tracks))
         return tracks, self._settings.tracks_memory if tracks else self._settings.silence_memory
+
+    def _read(self, sku: str, data: dict) -> list:
+        """The excerpts of an answer. Its passes are kept apart, as long as they can be given."""
+        now, ends, settings = time.monotonic(), data.get("expires_at"), self._settings
+        lasts = min(ends - time.time(), PASS_LASTS) if type(ends) is int else 0
+        passes = read_passes(data, settings.audio_suppliers, settings.audio_relay) if lasts > 0 else {}
+        self._passes = {other: kept for other, kept in self._passes.items() if now < kept[0]}
+        if passes:
+            self._passes[sku] = (now + max(lasts - PASS_LEFT, PASS_KEPT), passes)
+        clips = {index: clip_path(sku, index) for index in passes}
+        return read_tracks(data, settings.audio_hosts, clips)
 
     # -- disk ----------------------------------------------------------------
 
@@ -263,10 +324,13 @@ class Tracks:
             if data["shop"] != self._settings.base_url:
                 raise ValueError("written for another shop")
             known = {}
+            same = data.get("heard_on") == self._settings.heard_on
             for sku, (until, tracks) in list(data["known"].items())[-MAX_REMEMBERED:]:
+                if not tracks and not same:
+                    continue  # it was silent with the servers allowed then: asked again
                 memory = self._settings.tracks_memory if tracks else self._settings.silence_memory
                 left = min(float(until) - time.time(), memory)
-                if left > -self._extra(tracks) and all(map(self._still_good, tracks)):
+                if left > -self._extra(tracks) and all(self._still_good(sku, t) for t in tracks):
                     known[sku] = (time.monotonic() + left, tracks[:MAX_TRACKS])
             self._known = known
         except FileNotFoundError:
@@ -274,10 +338,13 @@ class Tracks:
         except Exception as exc:  # whatever is in the file, the API must start
             logger.warning("shop audio: file ignored (%s: %s)", type(exc).__name__, exc)
 
-    def _still_good(self, track: dict) -> bool:
+    def _still_good(self, sku: str, track: dict) -> bool:
         """Read again, it is the same. The hosts allowed may have changed since."""
-        row = {**track, "preview_url": track["url"]}
-        return read_tracks({"tracks": [row]}, self._settings.audio_hosts) == [track]
+        url, clips = track["url"], {}
+        if self._settings.audio_suppliers and isinstance(url, str) and url.startswith("/"):
+            clips = {0: url} if url in (clip_path(sku, n) for n in range(MOST_ROWS)) else {}
+        row = {**track, "preview_url": url}
+        return read_tracks({"tracks": [row]}, self._settings.audio_hosts, clips) == [track]
 
     async def keep(self) -> None:
         """Write what is new, now and then."""
@@ -293,6 +360,7 @@ class Tracks:
             clock = time.time() - time.monotonic()
             data = {
                 "shop": self._settings.base_url,
+                "heard_on": self._settings.heard_on,
                 "known": {
                     sku: [until + clock, tracks] for sku, (until, tracks) in dict(self._known).items()
                 },
