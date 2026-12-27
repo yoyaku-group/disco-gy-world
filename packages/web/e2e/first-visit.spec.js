@@ -65,7 +65,7 @@ test('the licences can be read', async ({ request }) => {
   }
   for (const [address, words] of Object.entries(files)) {
     const response = await request.get(address)
-    expect(response.headers()['content-type'], address).toContain('text/plain')
+    expect(response.headers()['content-type'], address).toContain(address.endsWith('.html') ? 'text/html' : 'text/plain')
     const text = await response.text()
     for (const word of [...words, 'SIL OPEN FONT LICENSE']) expect(text, address).toContain(word)
   }
