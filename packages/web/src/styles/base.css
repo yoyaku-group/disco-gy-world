@@ -84,7 +84,9 @@ h1:focus, h2:focus, h3:focus, main:focus, [role='region']:focus:not(:focus-visib
 /* Where the system chooses the colours (Windows, high contrast), a fill says nothing. */
 @media (forced-colors: active) {
   .btn, [data-part='PlayButton'] { border: 1.5px solid ButtonText; }
+  /* The chosen one is not only a fill: system Highlight and HighlightText, above every later file. */
   .view-switch button[aria-current], .seg button[aria-pressed='true'], .bar button[aria-current] {
-    forced-color-adjust: none; background: Highlight; color: HighlightText !important;
+    forced-color-adjust: none; background: Highlight !important; color: HighlightText !important;
+    border: 1.5px solid ButtonText;
   }
 }

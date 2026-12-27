@@ -1069,6 +1069,14 @@ class TestHome:
             assert "env(safe-area-inset-top" not in path.read_text(encoding="utf-8"), path
         assert "--st: 0px" in (WEB / "src" / "styles" / "tokens.css").read_text(encoding="utf-8")
 
+    def test_chosen_controls_stand_out_in_forced_colours(self):
+        """The chosen view, sort and tab are not told by a fill alone: Highlight and HighlightText on top."""
+        css = (WEB / "src" / "styles" / "base.css").read_text(encoding="utf-8")
+        block = css[css.index("@media (forced-colors: active)"):]
+        for selector in (".view-switch button[aria-current]", ".seg button[aria-pressed='true']", ".bar button[aria-current]"):
+            assert selector in block
+        assert "background: Highlight !important" in block and "color: HighlightText !important" in block
+
     def test_without_javascript(self):
         text = (WEB / "index.html").read_text(encoding="utf-8")
         shown = re.search("<body>.*<noscript>(.*?)</noscript>", text, re.S)[1]
