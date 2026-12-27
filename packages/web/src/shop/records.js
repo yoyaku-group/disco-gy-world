@@ -195,8 +195,9 @@ export function useStopRecords(stop) {
   const seeded = useRef(false)
   const [state, setState] = useState(() => {
     const { stop: open, sku, index } = useStore.getState()
-    const asked = stop === open ? sku ?? (stop.kind === 'list' ? null : stop.skus?.[index]) : null
-    const row = keptRow(stop, asked, stop === open && index !== END ? index ?? 0 : 0)
+    const here = stop && stop === open
+    const asked = here ? sku ?? (stop.kind === 'list' ? null : stop.skus?.[index]) : null
+    const row = keptRow(stop, asked, here && index !== END ? index ?? 0 : 0)
     seeded.current = Boolean(row)
     return row ? { key, of: stop.id, status: 'ok', ...row } : { key: '', records: NONE }
   })

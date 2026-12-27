@@ -44,4 +44,12 @@ describe('a row that came with the page', () => {
     expect(result.current.status).toBe('loading')
     unmount()
   })
+
+  it('says nothing without a place', () => {
+    useStore.setState({ stop: null })
+    const { result, unmount } = renderHook(() => useStopRecords(null))
+    expect(result.current.status).toBe('loading')
+    expect(result.current.records).toEqual([])
+    unmount()
+  })
 })
