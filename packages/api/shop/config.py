@@ -11,6 +11,8 @@ logger = logging.getLogger(__name__)
 USER_AGENT = "YOYAKU-World/1.0 (+https://world.yoyaku.io)"
 DEFAULT_BASE_URL = "https://yoyaku.io"
 DEFAULT_AUDIO_HOSTS = "yoyaku.io,yydistribution.ams3.cdn.digitaloceanspaces.com"
+# The shop's own sound server: it plays the excerpts that a supplier keeps (audio_suppliers).
+DEFAULT_AUDIO_RELAY = "label.yoyaku.fr"
 # data/ is the folder that survives a redeploy (it is mounted in compose.yml);
 # data/processed/ is already left out of git and of the image.
 DEFAULT_SNAPSHOT = (
@@ -66,6 +68,11 @@ def _number(name: str, default: float, low: float, high: float) -> float:
     return value
 
 
+def _hosts(name: str, default: str) -> frozenset:
+    listed = os.environ.get(name) or default
+    return frozenset(h.strip().lower() for h in listed.split(",") if h.strip())
+
+
 def _base_url() -> str:
     """Address of the shop: https, or http on this machine for tests. "" if invalid."""
     url = os.environ.get("SHOP_BASE_URL") or DEFAULT_BASE_URL
@@ -108,6 +115,8 @@ class ShopSettings:
     audio_hosts: frozenset = field(
         default_factory=lambda: frozenset(DEFAULT_AUDIO_HOSTS.split(","))
     )
+    audio_suppliers: frozenset = frozenset()
+    audio_relay: str = DEFAULT_AUDIO_RELAY
 
     @property
     def tracks_file(self) -> Path:
@@ -120,7 +129,6 @@ class ShopSettings:
         configured = any(
             os.environ.get(name) for name in ("SHOP_MODE", "SHOP_MODE_FILE", "SHOP_BASE_URL")
         )
-        hosts = os.environ.get("SHOP_AUDIO_HOSTS") or DEFAULT_AUDIO_HOSTS
         return cls(
             enabled=bool(configured and base_url),
             base_url=base_url or DEFAULT_BASE_URL,
@@ -140,5 +148,7 @@ class ShopSettings:
             tracks_per_minute=int(_number("SHOP_TRACKS_PER_MINUTE", 600, 1, 6000)),
             tracks_per_visitor=int(_number("SHOP_TRACKS_PER_VISITOR", 120, 1, 6000)),
             tracks_ahead=int(_number("SHOP_TRACKS_AHEAD", 3, 0, 100)),
-            audio_hosts=frozenset(h.strip().lower() for h in hosts.split(",") if h.strip()),
+            audio_hosts=_hosts("SHOP_AUDIO_HOSTS", DEFAULT_AUDIO_HOSTS),
+            audio_suppliers=_hosts("SHOP_AUDIO_SUPPLIERS", ""),
+            audio_relay=(os.environ.get("SHOP_AUDIO_RELAY") or DEFAULT_AUDIO_RELAY).strip().lower(),
         )

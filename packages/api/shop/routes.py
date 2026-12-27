@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from .. import map_data
 from ..limits import limited, too_many, visitor_address
@@ -13,6 +13,7 @@ from .catalogue import BadCursor, iso
 from .config import ShopSettings
 from .records import valid_sku
 from .service import Shop
+from .tracks import MOST_ROWS
 from .upstream import ShopUnreachable, TooMany
 
 _shop: Shop | None = None
@@ -180,19 +181,27 @@ async def live(
     }
 
 
+def _on_sale(shop: Shop, sku: str) -> dict | None:
+    """The record that the catalogue holds, or 404. None: nothing read yet, nobody knows."""
+    if not valid_sku(sku):
+        raise HTTPException(status_code=422, detail="This is not a reference of the shop")
+    catalogue = shop.catalogue.current
+    if catalogue.updated_at is None:
+        return None
+    found = catalogue.find(sku)
+    if found is None:
+        raise HTTPException(status_code=404, detail="Record not found")
+    return found
+
+
 @router.get("/tracks/{sku:path}", response_model=models.TrackList, responses=_UNREACHABLE)
 async def tracks(
     request: Request, sku: str = Path(max_length=64), shop: Shop = Depends(get_shop)
 ):
     """Audio excerpts of a record in stock, at most 20."""
-    if not valid_sku(sku):
-        raise HTTPException(status_code=422, detail="This is not a reference of the shop")
-    catalogue = shop.catalogue.current
-    if catalogue.updated_at is None:
-        return _unreachable()  # nothing read yet: nobody knows what is in stock
-    found = catalogue.find(sku)
+    found = _on_sale(shop, sku)
     if found is None:
-        raise HTTPException(status_code=404, detail="Record not found")
+        return _unreachable()
     try:
         excerpts = await shop.tracks.of(found["sku"], visitor_address(request))
     except TooMany:
@@ -200,3 +209,30 @@ async def tracks(
     except ShopUnreachable:
         return _unreachable()
     return {"sku": found["sku"], "tracks": excerpts}
+
+
+@router.get(
+    "/clip/{index}/{sku:path}",
+    status_code=302,
+    response_class=RedirectResponse,
+    responses={**_UNREACHABLE, 404: {"description": "No such excerpt"}},
+)
+async def clip(
+    request: Request,
+    index: int = Path(ge=0, lt=MOST_ROWS),
+    sku: str = Path(max_length=64),
+    shop: Shop = Depends(get_shop),
+):
+    """One excerpt that a supplier keeps: leads to the shop's sound server, with the pass of now."""
+    found = _on_sale(shop, sku)
+    if found is None:
+        return _unreachable()
+    try:
+        address = await shop.tracks.clip(found["sku"], index, visitor_address(request))
+    except TooMany:
+        raise too_many(1) from None
+    except ShopUnreachable:
+        return _unreachable()
+    if address is None:
+        raise HTTPException(status_code=404, detail="No such excerpt")
+    return RedirectResponse(address, status_code=302, headers={"Cache-Control": "no-store"})

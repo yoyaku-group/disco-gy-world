@@ -13,6 +13,7 @@ buying happens on yoyaku.io, at the `handoff` address that `/api/shop/live` retu
 | `GET /api/shop/record/{sku}` | one record |
 | `GET /api/shop/live?ids=1,2` | state and price right now, asked to the shop |
 | `GET /api/shop/tracks/{sku}` | audio excerpts |
+| `GET /api/shop/clip/{index}/{sku}` | leads (302) to an excerpt that a supplier keeps, see below |
 | `GET /api/search?q=` | genres, and `records` in stock |
 
 Shapes: `models.py`, published in `/api/openapi.json`. A shop that does not answer gives HTTP 503
@@ -50,6 +51,12 @@ shop is well, and the web app asks again by itself (`packages/web/src/lib/patien
   2 calls at a time for visitors, and one of the site itself; a question waits 4 seconds at most for a turn, then the
   shop has 4 seconds. One visitor has 2 questions under way at most: the next ones wait behind these, not in front of
   other visitors. Answer or refusal within 8 seconds in all.
+- **Excerpts that a supplier keeps**. Some records have theirs on the supplier's own server. The shop plays them through
+  its sound server, with a pass of an hour that comes with the list. For the suppliers named in `SHOP_AUDIO_SUPPLIERS`,
+  the list gives an address of this site, which leads to the sound server with the pass of the moment. A pass stays in
+  memory only, and is asked again ten minutes before its end. Only passes for an excerpt are used, never one that opens
+  the whole track. A browser follows only if the web server's rule on what a page may load names the sound server
+  (`media-src`).
 - **What can be heard** (`ahead.py`). The shop says `has_audio` of a record that has a list of tracks, even when their
   files are on another host, or when its route refuses the reference. So a record whose answer held nothing to play is
   shown with `has_audio: false`, until another answer brings an excerpt; the file of the catalogue remembers it. A 404
@@ -130,6 +137,8 @@ catalogue. To list the records without selling, set `SHOP_MODE=off`.
 | `SHOP_TRACKS_PER_MINUTE` | 600 | most calls per minute to the audio route; keep it several times the next one |
 | `SHOP_TRACKS_PER_VISITOR` | 120 | the same, for one visitor |
 | `SHOP_AUDIO_HOSTS` | yoyaku.io and its CDN | hosts, separated by commas |
+| `SHOP_AUDIO_SUPPLIERS` | none | suppliers whose excerpts the shop's sound server takes: hosts, separated by commas |
+| `SHOP_AUDIO_RELAY` | `label.yoyaku.fr` | that sound server |
 
 If the shop really loses more than 40 % of its records at once, the new list is refused and the site goes stale after an
 hour. Check the shop, then restart once with `SHOP_MIN_RATIO=0`, or delete the snapshot file and restart.

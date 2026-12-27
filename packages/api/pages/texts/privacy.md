@@ -2,7 +2,7 @@
 
 [Lire cette page en français](/fr/privacy)
 
-Last updated: 26 December 2026
+Last updated: 27 December 2026
 
 **In short:** no account, no advertising, no tracking. YouTube loads only if you say yes. We count what happens on the site, not who does it.
 
@@ -55,7 +55,7 @@ The legal basis is your consent. In Europe, Google Ireland Limited is responsibl
 
 ## Covers, sound excerpts and orders
 
-Covers of records on sale come from yoyaku.io. Sound excerpts come from our shop's storage at DigitalOcean. As soon as a cover is shown, or when you play an excerpt, that server receives your IP address, as with any web page.
+Covers of records on sale come from yoyaku.io. Sound excerpts come from our shop's storage at DigitalOcean, or from our own server label.yoyaku.fr. As soon as a cover is shown, or when you play an excerpt, that server receives your IP address, as with any web page.
 
 When you buy, you go to yoyaku.io. The link carries record numbers only, nothing about you. The shop notes on your order that it came from DiscoWorld. From there, the [shop's privacy policy](https://yoyaku.io/privacy-policy/) applies.
 

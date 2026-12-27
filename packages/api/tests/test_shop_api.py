@@ -15,7 +15,9 @@ from packages.api import map_data
 from packages.api.main import app
 from packages.api.limits import visitor_address
 from packages.api.shop.live import LiveCheck
-from packages.api.tests.fake_shop import AUDIO_HOST, RunningShop
+from packages.api.tests.fake_shop import (
+    AUDIO_HOST, PASS, RELAY, SUPPLIER, RunningShop, kept_by_a_supplier,
+)
 
 RECORD_KEYS = {
     "id", "sku", "title", "artists", "labels", "format", "styles", "genres", "state", "price",
@@ -312,6 +314,33 @@ class TestShapes:
         assert heard() == ([False] * 4, [True] * 3)
         assert client.get("/api/shop/genres").json()["counts"], "still on sale"
 
+    def test_an_excerpt_kept_by_a_supplier_leads_to_the_shops_sound_server(self, start, fake):
+        client = start(SHOP_AUDIO_SUPPLIERS=SUPPLIER, SHOP_AUDIO_RELAY=RELAY)
+        fake.control({"raw": {"audio/tracks/ZZT001": kept_by_a_supplier("ZZT001")}})
+        urls = [t["url"] for t in client.get("/api/shop/tracks/ZZT001").json()["tracks"]]
+        assert urls == ["/api/shop/clip/0/ZZT001", f"https://{AUDIO_HOST}/b.mp3"]
+        answer = client.get(urls[0], follow_redirects=False)
+        assert answer.status_code == 302
+        assert answer.headers["location"] == f"https://{RELAY}/track/ZZT001/0?token={PASS}"
+        assert answer.headers["cache-control"] == "no-store"
+        assert len(fake.calls_to("audio")) == 1, "the pass came with the list"
+
+        for path, status in [
+            ("1/ZZT001", 404), ("2/ZZT001", 404), ("99/ZZT001", 404), ("0/ZZT002", 404),
+            ("0/NOPE", 404), ("100/ZZT001", 422), ("x/ZZT001", 422), ("0/a%5Cb", 422),
+        ]:
+            answer = client.get(f"/api/shop/clip/{path}", follow_redirects=False)
+            assert answer.status_code == status, path
+
+    def test_without_a_pass_and_without_the_shop_no_excerpt_of_a_supplier(self, start, fake, monkeypatch):
+        monkeypatch.setattr("packages.api.shop.tracks.PASS_KEPT", 0)
+        client = start(SHOP_AUDIO_SUPPLIERS=SUPPLIER, SHOP_AUDIO_RELAY=RELAY)
+        fake.control({"raw": {"audio/tracks/ZZT001": kept_by_a_supplier("ZZT001", lasts=60)}})
+        assert client.get("/api/shop/tracks/ZZT001").status_code == 200
+        fake.control({"raw": {}, "error": 500})
+        answer = client.get("/api/shop/clip/0/ZZT001", follow_redirects=False)
+        assert (answer.status_code, answer.json()) == (503, {"error": "shop_unreachable"})
+
     def test_tracks_of_unknown_records_never_reach_the_shop(self, start, fake):
         client = start(SHOP_TRACKS_PER_MINUTE="5")
         for n in range(20):
@@ -459,7 +488,8 @@ class TestShapes:
         schema = start().app.openapi()  # its address is closed outside development
         paths = {p for p in schema["paths"] if p.startswith("/api/shop/")}
         assert paths == {f"/api/shop/{p}" for p in (
-            "status", "genres", "in-stock", "record/{sku}", "records", "live", "tracks/{sku}")}
+            "status", "genres", "in-stock", "record/{sku}", "records", "live", "tracks/{sku}",
+            "clip/{index}/{sku}")}
         assert set(schema["components"]["schemas"]["Record"]["properties"]) == RECORD_KEYS
         for path in ("live", "records", "tracks/{sku}"):
             assert "503" in schema["paths"][f"/api/shop/{path}"]["get"]["responses"]
