@@ -283,9 +283,36 @@ describe('lists', () => {
     expect(screen.getByText('Pre-order')).toBeInTheDocument()
   })
 
-  it('puts the first record that can be heard in front', () => {
-    const list = [record(1, { has_audio: false }), record(2), record(3)]
-    expect(heardFirst(list).map((r) => r.id)).toEqual([1002, 1001, 1003])
+  it('puts the records that can be heard first, in each page of twenty', () => {
+    expect(heardFirst([record(1, { has_audio: false }), record(2), record(3)]).map((r) => r.id)).toEqual([1002, 1003, 1001])
+    const silent = [0, 1, 19, 20, 41]
+    const row = heardFirst(Array.from({ length: 45 }, (_, i) => ({ sku: i, has_audio: !silent.includes(i) }))).map((r) => r.sku)
+    expect(row.slice(17, 22)).toEqual([0, 1, 19, 21, 22])
+    expect(row.slice(38)).toEqual([39, 20, 40, 42, 43, 44, 41])
+  })
+
+  it('has one order for a genre, read a page at a time or at once', async () => {
+    const all = Array.from({ length: 40 }, (_, i) => record(i, { sku: `P${i}`, has_audio: ![0, 20].includes(i) }))
+    vi.spyOn(shopApi, 'inStock').mockImplementation(async ({ limit, cursor }) => {
+      const [from, to] = [Number(cursor ?? 0), Number(cursor ?? 0) + limit]
+      return { outcome: 'answer', data: { items: all.slice(from, to), total: 40, next: to < 40 ? String(to) : null, stale: false } }
+    })
+    const stop = { kind: 'genre', id: 'techno', title: 'Techno', skus: [] }
+    const order = ({ result }) => result.current.records.map((r) => r.sku)
+    act(() => useStore.setState({ stop, page: null, index: 0, sku: null }))
+    const paged = renderHook(() => useStopRecords(stop))
+    await vi.waitFor(() => expect(order(paged)).toHaveLength(20))
+    await act(() => paged.result.current.more())
+    const row = order(paged)
+    expect([row[0], row[19], row[20], row[39]]).toEqual(['P1', 'P0', 'P21', 'P20'])
+    paged.unmount()
+
+    forgetSeen()
+    act(() => useStore.setState({ stop, index: 25, sku: row[25] }))
+    const again = renderHook(() => useStopRecords(stop))
+    await vi.waitFor(() => expect(order(again)).toEqual(row))
+    again.unmount()
+    act(() => useStore.setState({ stop: null, index: 0, sku: null }))
   })
 
   it('takes the sounds of a city in turn, 8 different records', () => {

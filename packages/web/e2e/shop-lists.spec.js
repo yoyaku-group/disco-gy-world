@@ -96,6 +96,37 @@ test('a long list goes on to its last record', async ({ page }) => {
   await expect(rows.last()).toContainText('Long 106')
 })
 
+test('a thumb that goes down the list of a genre fast meets its records, not what the page says after them', async ({ page }) => {
+  await page.route('**/api/shop/in-stock?*genre=meadow*', async (route) => {
+    const asked = new URL(route.request().url()).searchParams
+    if (asked.get('sort') !== 'new' || asked.get('state') !== 'buy') return route.continue()
+    const from = Number(asked.get('cursor') ?? 0)
+    const items = Array.from({ length: Math.min(50, 107 - from) }, (_, i) => ({
+      id: 9000 + from + i, sku: `LONG${from + i}`, title: `Long ${from + i}`, artists: ['Nora Plume'], labels: ['Quiet Harbour'], genres: ['meadow'], styles: [],
+      state: 'buy', price: { amount_minor: 1000, currency: 'EUR' }, format: '12"', image: null, has_audio: false, url: 'https://shop.invalid/',
+    }))
+    await route.fulfill({ json: { total: 107, items, next: from + 50 < 107 ? String(from + 50) : null, stale: false } })
+  })
+  await page.goto('/?genre=meadow')
+  await press(page.locator('[data-key="see-all"]'))
+  const place = page.locator('[data-part="PlacePage"]')
+  await expect(place).toContainText('107 in stock')
+  const rows = place.locator('ul.records').first().locator('li')
+  await expect(rows).toHaveCount(50)
+  // Down by most of a screen, eight times a second: the last row here is never the last one on the screen.
+  for (let i = 0; i < 80 && await rows.count() < 107; i += 1) {
+    const past = await place.evaluate((element) => {
+      const page = element.closest('.layer')
+      page.scrollBy(0, 400)
+      const last = element.querySelector('ul.records').lastElementChild.getBoundingClientRect()
+      return last.bottom < page.getBoundingClientRect().bottom
+    })
+    expect(past, `after ${i + 1} moves`).toBe(false)
+    await page.waitForTimeout(120)
+  }
+  await expect(rows).toHaveCount(107)
+})
+
 test('a record opened from "Newest" goes on with the list, past the records that had been loaded', async ({ page }) => {
   // Three at a time, of eight.
   await page.route('**/api/shop/in-stock**', async (route) => {

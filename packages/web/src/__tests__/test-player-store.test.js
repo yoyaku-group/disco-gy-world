@@ -322,6 +322,20 @@ describe('a record without an excerpt in the row', () => {
     expect(front()).toBe(sku)
   })
 
+  it.each([
+    ['under way', { checking: 1 }],
+    ['just answered', { notice: { sku: 'r1', text: 'Sold out' } }],
+  ])('is not left by itself with a purchase %s', async (_, purchase) => {
+    let say
+    const late = new Promise((done) => { say = done })
+    shopApi.tracks.mockImplementation((sku) => (sku === 'r1' ? late : answer({ sku, tracks: excerpts(sku, 'A1') })))
+    open()
+    state().play(A, 0, ROW); await settle()
+    shop.setState(purchase)
+    say({ outcome: 'refused', status: 404 }); await settle(); await settle()
+    expect([front(), state().status, state().tracks.r1.status, played]).toEqual(['r1', 'off', 'none', []])
+  })
+
   it('stays in front when its own button was pressed', async () => {
     silent('r1')
     open()
@@ -429,6 +443,26 @@ describe('a video', () => {
       state().next(); await settle(); advance()
       expect(state()).toMatchObject({ current: { sku: 'r3' }, status: 'playing' })
       expect(notes.getState().note.text).toBe('That record is no longer in the shop.')
+    })
+
+    it('leaves by itself the place of a record that has left the shop, but not during a purchase', async () => {
+      const front = () => store.getState().stop.skus[store.getState().index]
+      for (const [purchase, stands] of [[{}, 'r3'], [{ checking: 1 }, 'r2']]) {
+        let say
+        player.setState({ tracks: {} })
+        shop.setState({ checking: 0, notice: null })
+        shopApi.record.mockImplementation(() => new Promise((done) => { say = done }))
+        store.setState({ stop: { kind: 'genre', id: 'house', title: 'House', skus: ['r1', 'r2', 'r3'], tracks: null, sel: false }, index: 0, sku: 'r1', page: null })
+        state().play(A, 0, [A, { sku: 'r2' }, C]); await settle(); advance()
+        state().setAuto(true)
+        emit('ended'); await settle(); advance() // its second track
+        emit('ended'); await settle()
+        expect(front()).toBe('r2')
+        shop.setState(purchase)
+        say({ outcome: 'refused', status: 404 }); await settle(); await settle()
+        expect(front()).toBe(stands)
+        state().quit()
+      }
     })
 
     it('goes on with what plays while the next record cannot be had, and ends it in truth', async () => {

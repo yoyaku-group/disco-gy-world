@@ -69,4 +69,4 @@ const draw = () => createRoot(document.getElementById('root')).render(
 // needs is nearly always here before the scripts; otherwise the home page stands meanwhile.
 const LONGEST = 1000
 followAddress()
-Promise.race([opened(), new Promise((done) => setTimeout(done, LONGEST))]).then(draw)
+Promise.race([opened(), new Promise((done) => setTimeout(done, LONGEST))]).then(draw, draw)

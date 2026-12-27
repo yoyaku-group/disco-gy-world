@@ -1,7 +1,7 @@
 // What the first screen needs from the shop, asked for while the app is still on its way.
 // The built page loads this small file by itself (vite.config.js, `firstQuestions`); the app
 // then takes each answer from here instead of asking again (lib/patientFetch.js).
-import { heardFirst, pictureOf } from './shop/front'
+import { STOP_PAGE, heardFirst, pictureOf } from './shop/front'
 
 const asked = new Map() // path: { answer, given, data }
 
@@ -22,13 +22,12 @@ export function early(path, signal) {
   return found.answer
 }
 
-/** What has already arrived for this path, once, for a screen that can draw it at once. */
-export function arrived(path) {
-  const found = asked.get(path)
-  if (!found || found.data === undefined) return undefined
-  asked.delete(path)
-  return found.data
-}
+/** What has already arrived for this path, for a screen that can draw it at once: it then says `taken`. */
+export const arrived = (path) => asked.get(path)?.data
+export const taken = (path) => { asked.delete(path) }
+
+export const rowPath = (genre) => `/api/shop/in-stock?${new URLSearchParams({ genre, state: 'buy', limit: STOP_PAGE })}`
+export const recordPath = (sku) => `/api/shop/record/${encodeURIComponent(sku)}`
 
 /** The front sleeve is the largest thing on the screen: it comes beside the app, not after it. */
 function show(record) {
@@ -42,17 +41,23 @@ export function askFirst({ search }, state) {
   ask('/api/shop/genres')
   const params = new URLSearchParams(search)
   const [city, genre, sku] = ['city', 'genre', 'record'].map((name) => params.get(name))
-  if (city || state?.page || !(genre || sku)) return
-  const path = genre
-    ? `/api/shop/in-stock?${new URLSearchParams({ genre, state: 'buy', limit: 20 })}`
-    : `/api/shop/record/${encodeURIComponent(sku)}`
+  if (city || state?.page) return
+  // A shared record may stand far down its genre: both are asked at once.
+  if (genre) read(rowPath(genre), ({ items }) => {
+    const here = sku && items.find((r) => r.sku === sku)
+    if (here) taken(recordPath(sku))
+    if (here || !sku) show(here || heardFirst(items)[0])
+  })
+  if (sku) read(recordPath(sku), ({ record }) => show(record))
+}
+
+function read(path, then) {
   ask(path)
     .then((answer) => answer.clone().json())
     .then((data) => {
       const found = asked.get(path)
       if (found) found.data = data
-      const { items, record } = data
-      show(genre ? items.find((r) => r.sku === sku) ?? heardFirst(items)[0] : record)
+      then(data)
     })
     .catch(() => {})
 }
