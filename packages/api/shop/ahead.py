@@ -1,4 +1,4 @@
-"""The excerpts that visitors meet first, asked before they do."""
+"""The excerpts of every record, asked before visitors do: those they meet first, first."""
 
 import asyncio
 import logging
@@ -18,11 +18,12 @@ NEWEST = 20  # of all genres together: what a first screen of the list holds
 
 class Ahead:
     """After each reading of the catalogue, goes down every genre until enough of its
-    records can be heard. So `has_audio` is true where visitors arrive, and the first
-    sound does not wait for the shop.
+    records can be heard, then asks about all the others. So `has_audio` is true where
+    visitors arrive, and a crowd that listens costs the shop next to nothing.
 
     One question at a time, and only while no visitor asks anything. A round ends when
-    all is known, when the excerpts pause, when the shop is off, or after a few failures.
+    all is known, when a newer catalogue is there, when the excerpts pause, when the shop
+    is off, or after a few failures.
     """
 
     def __init__(
@@ -40,6 +41,7 @@ class Ahead:
         done = None
         while True:
             await asyncio.sleep(GAP)
+            await self._tracks.keep()
             if self._keeper.current is done:
                 continue
             done = self._keeper.current
@@ -53,10 +55,13 @@ class Ahead:
         told: dict[str, bool] = {}  # each record is asked once a round, answer or not
         failures = 0
         while failures < self._settings.breaker_failures:
-            if self._tracks.paused or self._mode() == "off":
+            if (
+                self._tracks.paused or self._mode() == "off"
+                or self._keeper.current is not catalogue
+            ):
                 return
             if not self._tracks.busy:
-                sku = self._next(lists, told)
+                sku = self._next(catalogue, lists, told)
                 if sku is None:
                     return
                 try:
@@ -65,6 +70,7 @@ class Ahead:
                 except ShopUnreachable as exc:
                     told[sku], failures, reason = False, failures + 1, exc
             await asyncio.sleep(GAP)
+            await self._tracks.keep()
         if not self._failing:  # once per outage
             logger.warning(
                 "shop excerpts: %d failures in a row (%s), not asked ahead until the next reading",
@@ -79,7 +85,7 @@ class Ahead:
         lists.append((catalogue.page(None, None, "new", 2 * NEWEST, None, "buy")[1], NEWEST))
         return [([r["sku"] for r in records if r["has_audio"]], enough) for records, enough in lists]
 
-    def _next(self, lists: list, told: dict) -> str | None:
+    def _next(self, catalogue: Catalogue, lists: list, told: dict) -> str | None:
         """The record to ask about now: first for the lists where the least can be heard."""
         best = None
         for skus, enough in lists:
@@ -95,8 +101,10 @@ class Ahead:
                     break
         if best:
             return best[1]
-        # Then the silent records further down: the shop may have added the file.
-        return next((s for s in self._keeper.silent if self._can_hear(s, told) is None), None)
+        # Then all the others, the silent ones too: the shop may have added the file.
+        return next(
+            (r["sku"] for r in catalogue.records
+             if r["has_audio"] and self._can_hear(r["sku"], told) is None), None)
 
     def _can_hear(self, sku: str, told: dict) -> bool | None:
         """None: it has to be asked."""

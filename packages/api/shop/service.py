@@ -44,6 +44,7 @@ class Shop:
     def start(self) -> None:
         if self.settings.enabled:
             self.catalogue.load()
+            self.tracks.load()
             loops = [self.catalogue.run()]
             if self.settings.tracks_ahead:
                 loops.append(Ahead(self.catalogue, self.tracks, self.settings, lambda: self.mode).run())
@@ -55,4 +56,5 @@ class Shop:
         await asyncio.gather(*self._loops, return_exceptions=True)
         await self.live.close()
         await self.tracks.close()
+        await self.catalogue.close()
         await self._http.close()

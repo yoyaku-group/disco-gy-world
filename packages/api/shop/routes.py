@@ -7,13 +7,13 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, Res
 from fastapi.responses import JSONResponse
 
 from .. import map_data
-from ..limits import limited, visitor_address
+from ..limits import limited, too_many, visitor_address
 from . import models
 from .catalogue import BadCursor, iso
 from .config import ShopSettings
 from .records import valid_sku
 from .service import Shop
-from .upstream import ShopUnreachable
+from .upstream import ShopUnreachable, TooMany
 
 _shop: Shop | None = None
 
@@ -168,6 +168,8 @@ async def live(
     try:
         checked_at, items = await shop.live.check(
             wanted, shop.catalogue.current.by_id, visitor_address(request))
+    except TooMany:
+        raise too_many(1) from None
     except ShopUnreachable:
         return _unreachable()
     return {
@@ -193,6 +195,8 @@ async def tracks(
         raise HTTPException(status_code=404, detail="Record not found")
     try:
         excerpts = await shop.tracks.of(found["sku"], visitor_address(request))
+    except TooMany:
+        raise too_many(1) from None
     except ShopUnreachable:
         return _unreachable()
     return {"sku": found["sku"], "tracks": excerpts}

@@ -91,6 +91,7 @@ class ShopSettings:
     snapshot: Path = DEFAULT_SNAPSHOT
     read_every: float = 600
     page_timeout: float = 20
+    calls_per_second: float = 4
     stale_after: float = 3600
     min_ratio: float = 0.6
     live_memory: float = 10
@@ -98,7 +99,9 @@ class ShopSettings:
     live_gap: float = 0.5
     breaker_failures: int = 5
     breaker_pause: float = 30
-    tracks_memory: float = 3600
+    tracks_memory: float = 86400
+    # "No excerpt" ends when the shop adds a file: asked again sooner.
+    silence_memory: float = 3 * 3600
     tracks_per_minute: int = 600
     tracks_per_visitor: int = 120
     tracks_ahead: int = 3
@@ -107,9 +110,9 @@ class ShopSettings:
     )
 
     @property
-    def silence_memory(self) -> float:
-        """How long "no excerpt" is believed: it ends only when the shop adds a file."""
-        return 3 * self.tracks_memory
+    def tracks_file(self) -> Path:
+        """The excerpts already heard of: a restart does not ask for them again."""
+        return self.snapshot.with_name(f"{self.snapshot.stem}_tracks.json")
 
     @classmethod
     def from_env(cls) -> "ShopSettings":
@@ -124,6 +127,7 @@ class ShopSettings:
             snapshot=Path(os.environ.get("SHOP_SNAPSHOT") or DEFAULT_SNAPSHOT),
             read_every=_number("SHOP_READ_EVERY", 600, 1, 86400),
             page_timeout=_number("SHOP_PAGE_TIMEOUT", 20, 1, 120),
+            calls_per_second=_number("SHOP_CALLS_PER_SECOND", 4, 0.1, 100),
             stale_after=_number("SHOP_STALE_AFTER", 3600, 1, 86400),
             min_ratio=_number("SHOP_MIN_RATIO", 0.6, 0, 1),
             live_memory=_number("SHOP_LIVE_MEMORY", 10, 0, 300),
@@ -131,7 +135,8 @@ class ShopSettings:
             live_gap=_number("SHOP_LIVE_GAP", 0.5, 0, 10),
             breaker_failures=int(_number("SHOP_BREAKER_FAILURES", 5, 1, 100)),
             breaker_pause=_number("SHOP_BREAKER_PAUSE", 30, 0, 3600),
-            tracks_memory=_number("SHOP_TRACKS_MEMORY", 3600, 0, 86400),
+            tracks_memory=_number("SHOP_TRACKS_MEMORY", 86400, 0, 7 * 86400),
+            silence_memory=_number("SHOP_SILENCE_MEMORY", 3 * 3600, 0, 7 * 86400),
             tracks_per_minute=int(_number("SHOP_TRACKS_PER_MINUTE", 600, 1, 6000)),
             tracks_per_visitor=int(_number("SHOP_TRACKS_PER_VISITOR", 120, 1, 6000)),
             tracks_ahead=int(_number("SHOP_TRACKS_AHEAD", 3, 0, 100)),

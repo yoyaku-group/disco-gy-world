@@ -1,6 +1,12 @@
-"""Audio excerpts of a record, from the shop's public player route."""
+"""Audio excerpts of a record, from the shop's public player route.
+
+An answer is kept for a day, on disk too, and the site asks for the others by itself while
+nobody waits (ahead.py): a crowd finds nearly every excerpt here.
+"""
 
 import asyncio
+import json
+import logging
 import re
 import time
 from collections import deque
@@ -10,8 +16,11 @@ from urllib.parse import quote, urlsplit
 
 from .catalogue import MAX_PAGES, PER_PAGE
 from .config import ShopSettings
+from .disk import replace_json
 from .records import BROKEN, plain_text
-from .upstream import Breaker, NotPublished, ShopHTTP, ShopUnreachable
+from .upstream import AHEAD, LISTENING, Breaker, NotPublished, ShopHTTP, ShopUnreachable, TooMany
+
+logger = logging.getLogger(__name__)
 
 PATH = "/wp-json/yoyaku/v1/audio/tracks/"
 MAX_TRACKS = 20
@@ -22,6 +31,7 @@ WAIT = 4.0
 CALL = 4.0
 PARALLEL = 2
 PER_VISITOR = 2  # questions under way; the visitor's next ones wait behind these
+WRITE_EVERY = 300  # seconds between two writings of what is known
 # The shop's route takes these references for sure. To another one it may answer 404.
 _TAKEN = re.compile(r"[A-Za-z0-9_-]{2,32}")
 
@@ -94,6 +104,9 @@ class Tracks:
         self._calls: deque = deque()  # (when, for which visitor), last minute
         self._waiting: list[str] = []  # the visitor of each question without a turn yet
         self._turn = asyncio.Semaphore(PARALLEL)
+        self._news = False  # is something known that the disk does not hold?
+        self._written_at = time.monotonic()
+        self._disk_ok = True
 
     @property
     def busy(self) -> bool:
@@ -124,7 +137,7 @@ class Tracks:
             async with asyncio.timeout(WAIT + CALL):
                 return await self._answer(sku, visitor)
         except TimeoutError:
-            raise ShopUnreachable("too many questions") from None
+            raise TooMany("too many questions") from None
 
     async def _answer(self, sku: str, visitor: str) -> list:
         """From memory, or from the shop once this visitor has a place."""
@@ -143,7 +156,7 @@ class Tracks:
                         return_when=asyncio.FIRST_COMPLETED,
                     )
                     if not answered:
-                        raise ShopUnreachable("too many questions")
+                        raise TooMany("too many questions")
                     continue
                 self._waiting.append(visitor)
                 self._start(sku, visitor, self._fetch(sku, visitor))
@@ -173,7 +186,7 @@ class Tracks:
             len(asked) >= self._settings.tracks_per_minute
             or asked.count(visitor) >= self._settings.tracks_per_visitor
         ):
-            raise ShopUnreachable("too many questions")
+            raise TooMany("too many questions")
 
     async def _fetch(self, sku: str, visitor: str) -> list:
         """The answer of the shop, once a turn is free."""
@@ -182,7 +195,7 @@ class Tracks:
                 await self._turn.acquire()
         except TimeoutError:
             # A crowd, not a failure of the shop: the breaker does not hear of it.
-            raise ShopUnreachable("too many questions") from None
+            raise TooMany("too many questions") from None
         finally:
             self._waiting.remove(visitor)
         try:
@@ -191,6 +204,7 @@ class Tracks:
             self._turn.release()
 
     async def _call(self, sku: str, visitor: str | None) -> list:
+        await self._http.turn(AHEAD if visitor is None else LISTENING)
         if self._breaker.is_open:  # it opened while this one was waiting
             raise ShopUnreachable("pause")
         self._calls.append((time.monotonic(), visitor))
@@ -209,6 +223,7 @@ class Tracks:
         now = time.monotonic()
         self._known.pop(sku, None)
         self._known[sku] = (now + memory, tracks)
+        self._news = True
         while self._known:
             oldest = next(iter(self._known))
             if len(self._known) <= MAX_REMEMBERED and now < self._known[oldest][0]:
@@ -227,8 +242,54 @@ class Tracks:
         self._hear(sku, bool(tracks))
         return tracks, self._settings.tracks_memory if tracks else self._settings.silence_memory
 
+    # -- disk ----------------------------------------------------------------
+
+    def load(self) -> None:
+        """Take back what was known. A damaged file counts as no file."""
+        try:
+            data = json.loads(self._settings.tracks_file.read_text(encoding="utf-8"))
+            if data["shop"] != self._settings.base_url:
+                raise ValueError("written for another shop")
+            known = {}
+            for sku, (until, tracks) in data["known"].items():
+                memory = self._settings.tracks_memory if tracks else self._settings.silence_memory
+                left = min(float(until) - time.time(), memory)
+                if left > 0 and all(self._still_good(track) for track in tracks):
+                    known[sku] = (time.monotonic() + left, tracks)
+            self._known = known
+        except FileNotFoundError:
+            pass
+        except Exception as exc:  # whatever is in the file, the API must start
+            logger.warning("shop audio: file ignored (%s: %s)", type(exc).__name__, exc)
+
+    def _still_good(self, track: dict) -> bool:
+        """The hosts allowed may have changed since."""
+        return _audio_url(track["url"], self._settings.audio_hosts) == track["url"]
+
+    async def keep(self) -> None:
+        """Write what is new, now and then."""
+        if self._news and time.monotonic() - self._written_at >= WRITE_EVERY:
+            await self._save()
+
+    async def _save(self) -> None:
+        self._news, self._written_at = False, time.monotonic()
+        clock = time.time() - time.monotonic()
+        data = {
+            "shop": self._settings.base_url,
+            "known": {sku: [until + clock, tracks] for sku, (until, tracks) in self._known.items()},
+        }
+        try:
+            await asyncio.to_thread(replace_json, self._settings.tracks_file, data)
+            self._disk_ok = True
+        except Exception as exc:  # what is in memory is good: never stop for the disk
+            if self._disk_ok:
+                logger.warning("shop audio: file not written (%s)", exc)
+            self._disk_ok, self._news = False, True
+
     async def close(self) -> None:
         tasks = [question.answer for question in self._running.values()]
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks, return_exceptions=True)
+        if self._news:
+            await self._save()

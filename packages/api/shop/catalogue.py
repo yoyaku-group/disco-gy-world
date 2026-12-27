@@ -2,12 +2,9 @@
 
 import asyncio
 import base64
-import contextlib
 import json
 import logging
 import math
-import os
-import tempfile
 import threading
 import time
 from datetime import datetime, timezone
@@ -15,9 +12,10 @@ from functools import cached_property
 from typing import NamedTuple
 
 from .config import ShopSettings, parse_mode
+from .disk import replace_json
 from .records import clean_record, is_music, judgement
 from .text import OPTIONAL, compact, distance_within, fold, fold_apart
-from .upstream import NotPublished, ShopHTTP, ShopUnreachable, copy_age
+from .upstream import READING, NotPublished, ShopHTTP, ShopUnreachable, copy_age
 
 logger = logging.getLogger(__name__)
 
@@ -304,6 +302,7 @@ class CatalogueKeeper:
         self._disk_ok = True
         self._writing = threading.Lock()
         self._noted: tuple = ("off", {})  # mode and verdicts of the last file written
+        self._silent_noted: set = set()  # and the records without an excerpt
 
     # -- state ---------------------------------------------------------------
 
@@ -380,7 +379,7 @@ class CatalogueKeeper:
             self._mode_at = time.monotonic() - max(0.0, now - mode_at)
             self.heard = _read_heard(data.get("heard"), self.current.by_id, now)
             self.silent = _read_silent(data.get("silent"), self.current, now)
-            self._noted = self._news()
+            self._noted, self._silent_noted = self._news(), set(self.silent)
         except FileNotFoundError:
             pass
         except Exception as exc:  # whatever is in the file, the API must start
@@ -392,9 +391,7 @@ class CatalogueKeeper:
             self._write()
 
     def _write(self) -> None:
-        path = self._settings.snapshot
-        temporary = None
-        noted = self._news()
+        noted, silent = self._news(), dict(self.silent)
         data = {
             "version": SNAPSHOT_VERSION,
             "shop": self._settings.base_url,
@@ -409,28 +406,21 @@ class CatalogueKeeper:
             },
             "silent": {
                 sku: time.time() - (time.monotonic() - asked_at)
-                for sku, asked_at in dict(self.silent).items()
+                for sku, asked_at in silent.items()
             },
         }
         try:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            # A name of its own: during a redeploy two processes can write together.
-            with tempfile.NamedTemporaryFile(
-                "w", encoding="utf-8", dir=path.parent, prefix=path.name, suffix=".tmp", delete=False
-            ) as f:
-                temporary = f.name
-                json.dump(data, f, ensure_ascii=False)
-                f.flush()
-                os.fsync(f.fileno())
-            os.replace(temporary, path)
-            self._disk_ok, self._noted = True, noted
+            replace_json(self._settings.snapshot, data)
+            self._disk_ok, self._noted, self._silent_noted = True, noted, set(silent)
         except Exception as exc:  # the catalogue in memory is good: never stop for the disk
             if self._disk_ok:
                 logger.warning("shop catalogue: snapshot not written (%s)", exc)
             self._disk_ok = False
-            if temporary:
-                with contextlib.suppress(OSError):
-                    os.unlink(temporary)
+
+    async def close(self) -> None:
+        """Write what the excerpts taught since the last reading."""
+        if self.current.updated_at and set(self.silent) != self._silent_noted:
+            await asyncio.to_thread(self._save)
 
     # -- reading -------------------------------------------------------------
 
@@ -456,6 +446,7 @@ class CatalogueKeeper:
         """One page at a time."""
         page = 1
         while True:
+            await self._http.turn(READING)
             asked_at = time.monotonic()
             data = await self._http.get_json(
                 PATH, {"page": page, "per_page": PER_PAGE}, self._settings.page_timeout,

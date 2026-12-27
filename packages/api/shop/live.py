@@ -2,7 +2,7 @@
 
 However many visitors ask, the shop receives at most one call per `live_gap`
 seconds, two at the same time, with up to 50 ids each, and never the same id
-twice within `live_memory` seconds.
+twice within `live_memory` seconds. These calls leave before all the others.
 """
 
 import asyncio
@@ -13,7 +13,7 @@ from typing import Callable
 
 from .config import ShopSettings
 from .records import REASONS, judgement, valid_sku
-from .upstream import Breaker, ShopHTTP, ShopUnreachable, copy_age
+from .upstream import BUYING, Breaker, ShopHTTP, ShopUnreachable, TooMany, copy_age
 
 logger = logging.getLogger(__name__)
 
@@ -84,7 +84,7 @@ class LiveCheck:
             or (visitor is not None and theirs + len(new) > MAX_WAITING_PER_VISITOR)
             or (unknown and unknown_waiting + len(unknown) > MAX_WAITING_UNKNOWN)
         ):
-            raise ShopUnreachable("too many questions")
+            raise TooMany("too many questions")
         for i in new:
             self._slots[i] = _Slot(listed=i in listed, visitor=visitor)
         self._waiting.extend(new)
@@ -100,6 +100,7 @@ class LiveCheck:
             turn = max(now + GROUP_SECONDS, self._next_call)
             self._next_call = turn + self._settings.live_gap
             await asyncio.sleep(turn - now)
+            await self._http.turn(BUYING)
             batch, self._waiting[:] = self._waiting[:PER_CALL], self._waiting[PER_CALL:]
             if batch:
                 await self._ask(batch)
