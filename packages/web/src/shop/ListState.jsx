@@ -19,11 +19,11 @@ export function Loading({ rows = 5 }) {
   )
 }
 
-export function Failed({ retry }) {
+export function Failed({ retry, text = 'This list did not load.' }) {
   useLanguage()
   return (
     <div className="list-failed" role="alert">
-      <p>{t('This list did not load.')}</p>
+      <p>{t(text)}</p>
       <button type="button" className="btn btn-outline" onClick={retry}>{t('Try again')}</button>
     </div>
   )

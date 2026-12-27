@@ -232,6 +232,23 @@ describe('the frame', () => {
     await vi.waitFor(() => expect(document.querySelector('[data-key="back"]')?.textContent).toBe('Carte'))
   })
 
+  it('says nothing under the records of a city before it knows them', async () => {
+    let answer
+    const counts = new Promise((resolve) => { answer = resolve })
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      const [path] = url.split('?')
+      if (path === '/api/shop/genres') await counts
+      return new Response(JSON.stringify(answers[path] ?? {}))
+    }))
+    useShopStore.setState({ counted: null, failed: false })
+    render(<App />)
+    await go((s) => s.openPage({ name: 'place', id: data.cities.cities[0].id }))
+    await vi.waitFor(() => expect(document.querySelector('[data-part="PlacePage"] .grey-rows')).toBeTruthy())
+    expect(parts()).not.toContain('PlaceText')
+    await act(async () => answer())
+    await shows('PlaceText')
+  })
+
   it.each([
     ['stock', 'StockPage'], ['search', 'SearchPage'], ['basket', 'BasketPage'], ['place', 'PlacePage'],
     ['places', 'PlacesPage'], ['kept', 'KeptPage'], ['walk', 'WalkPage'], ['shops', 'RecordShopsPage'],

@@ -11,7 +11,7 @@ import { Failed, Loading } from './ListState'
 import PriceLine from './PriceLine'
 import { Say } from './RecordDock'
 import RecordStrip from './RecordStrip'
-import { isWhole, useList } from './records'
+import { isSettled, useList } from './records'
 import Rows from './Rows'
 import Seg from './Seg'
 
@@ -55,21 +55,23 @@ function Genre({ genre, page, stop, silent, priced }) {
             {priced && <p><PriceLine /></p>}
             {list.status === 'loading' && <Loading />}
             {list.status === 'failed' && <Failed retry={list.retry} />}
-            {list.status === 'ok' && <Rows records={list.records} next={list.next} more={list.more} />}
+            {list.status === 'ok' && <Rows list={list} />}
           </>
         )}
-      {isWhole(list) && later.records.length > 0 && (
+      {isSettled(list) && later.records.length > 0 && (
         <>
           <Say as="h3" english="To reserve or coming soon" />
-          <Rows records={later.records} next={later.next} more={later.more} />
+          <Rows list={later} />
         </>
       )}
-      {isWhole(list) && isWhole(later) && (
-        <>
-          <Selection slugs={[genre.slug]} stop={stop} />
-          <PlaceText stop={stop} genre={genre.slug} brief />
-        </>
-      )}
+      {isSettled(list) && isSettled(later)
+        ? (
+          <>
+            <Selection slugs={[genre.slug]} stop={stop} />
+            <PlaceText stop={stop} genre={genre.slug} brief />
+          </>
+        )
+        : <div className="list-waits" />}
     </>
   )
 }
@@ -96,8 +98,12 @@ function City({ city, stop, silent, priced }) {
           <RecordStrip genre={genre.slug} line={false} />
         </section>
       ))}
-      <Selection slugs={city.genres} stop={stop} />
-      <PlaceText stop={stop} genre={city.genres[0]} />
+      {heard && (
+        <>
+          <Selection slugs={city.genres} stop={stop} />
+          <PlaceText stop={stop} genre={city.genres[0]} />
+        </>
+      )}
     </>
   )
 }

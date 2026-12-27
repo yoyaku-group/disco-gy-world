@@ -31,7 +31,7 @@ describe('the end of a long list', () => {
 
   it('is reached well before it is on the screen, counted from the page that scrolls', () => {
     const more = vi.fn()
-    const { getByTestId } = render(page(<Rows records={rows} next="c" more={more} />))
+    const { getByTestId } = render(page(<Rows list={{ records: rows, next: 'c', more }} />))
     const [end] = watchers
     expect(end.options).toEqual({ root: getByTestId('page'), rootMargin: '1500px' })
     end.see(true)
@@ -42,7 +42,7 @@ describe('the end of a long list', () => {
 
   it('asks again for a page that was lost, as long as it stays near', () => {
     const more = vi.fn()
-    render(page(<Rows records={rows} next="c" more={more} />))
+    render(page(<Rows list={{ records: rows, next: 'c', more }} />))
     watchers[0].see(true)
     vi.advanceTimersByTime(150)
     expect(more).toHaveBeenCalledTimes(1)
@@ -55,7 +55,7 @@ describe('the end of a long list', () => {
 
   it('asks a shop that does not answer once a minute at most, and at once when the end comes back', () => {
     const more = vi.fn()
-    render(page(<Rows records={rows} next="c" more={more} />))
+    render(page(<Rows list={{ records: rows, next: 'c', more }} />))
     watchers[0].see(true)
     vi.advanceTimersByTime(150 + 75_000)
     expect(more).toHaveBeenCalledTimes(5) // at once, then 5, 15, 35 and 75 s later
@@ -71,22 +71,22 @@ describe('the end of a long list', () => {
 
   it('asks for the next page at once when the list has grown and its end is still near', () => {
     const more = vi.fn()
-    const { rerender } = render(page(<Rows records={rows} next="c" more={more} />))
+    const { rerender } = render(page(<Rows list={{ records: rows, next: 'c', more }} />))
     watchers[0].see(true)
     vi.advanceTimersByTime(150)
-    rerender(page(<Rows records={[...rows, record(3)]} next="d" more={more} />))
+    rerender(page(<Rows list={{ records: [...rows, record(3)], next: 'd', more }} />))
     expect(watchers[0].over).toBe(true)
     watchers[1].see(true)
     vi.advanceTimersByTime(150)
     expect(more).toHaveBeenCalledTimes(2)
-    rerender(page(<Rows records={[...rows, record(3), record(4)]} next={null} more={more} />))
+    rerender(page(<Rows list={{ records: [...rows, record(3), record(4)], next: null, more }} />))
     vi.advanceTimersByTime(60_000)
     expect(more).toHaveBeenCalledTimes(2)
   })
 
   it('asks nothing when it only passes by', () => {
     const more = vi.fn()
-    render(page(<Rows records={rows} next="c" more={more} />))
+    render(page(<Rows list={{ records: rows, next: 'c', more }} />))
     watchers[0].see(true)
     vi.advanceTimersByTime(100)
     watchers[0].see(false)

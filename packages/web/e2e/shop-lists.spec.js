@@ -96,13 +96,14 @@ test('a long list goes on to its last record', async ({ page }) => {
   await expect(rows.last()).toContainText('Long 106')
 })
 
-/** Meadow with 107 records, 50 at a time; `late` holds back every page after the first. */
-async function longMeadow(page, late) {
+/** Meadow with 107 records, 50 at a time. The pages after the first wait for `late`, and are lost while `lost()`. */
+async function longMeadow(page, { late, lost = () => false } = {}) {
   await page.route('**/api/shop/in-stock?*genre=meadow*', async (route) => {
     const asked = new URL(route.request().url()).searchParams
     if (asked.get('sort') !== 'new' || asked.get('state') !== 'buy') return route.continue()
     const from = Number(asked.get('cursor') ?? 0)
     if (from > 0) await late
+    if (from > 0 && lost()) return route.fulfill({ status: 500, body: '' })
     const items = Array.from({ length: Math.min(50, 107 - from) }, (_, i) => ({
       id: 9000 + from + i, sku: `LONG${from + i}`, title: `Long ${from + i}`, artists: ['Nora Plume'], labels: ['Quiet Harbour'], genres: ['meadow'], styles: [],
       state: 'buy', price: { amount_minor: 1000, currency: 'EUR' }, format: '12"', image: null, has_audio: false, url: 'https://shop.invalid/',
@@ -135,7 +136,7 @@ test('a thumb that goes down the list of a genre fast meets its records, not wha
 
 test('on a slow line, a list that is not whole ends with grey rows, and what follows it waits', async ({ page }) => {
   let release
-  await longMeadow(page, new Promise((done) => { release = done }))
+  await longMeadow(page, { late: new Promise((done) => { release = done }) })
   await page.goto('/?genre=meadow')
   await press(page.locator('[data-key="see-all"]'))
   const place = page.locator('[data-part="PlacePage"]')
@@ -156,6 +157,39 @@ test('on a slow line, a list that is not whole ends with grey rows, and what fol
   await expect(place.locator('.grey-rows')).toHaveCount(0)
   await expect(place.locator('[data-part="PlaceText"]')).toHaveCount(1)
   await expect(links).toBeVisible()
+})
+
+test('when the rest of a list does not load, the page says so and hides nothing, then goes on by itself', async ({ page }) => {
+  let broken = true
+  await longMeadow(page, { lost: () => broken })
+  await page.goto('/?genre=meadow')
+  await press(page.locator('[data-key="see-all"]'))
+  const place = page.locator('[data-part="PlacePage"]')
+  const rows = place.locator('ul.records').first().locator('li')
+  await expect(rows).toHaveCount(50)
+  await rows.last().evaluate((row) => row.scrollIntoView({ block: 'center' }))
+  await expect(place.getByRole('alert')).toContainText('The rest of this list did not load.')
+  await expect(place.locator('[data-part="PlaceText"]')).toHaveCount(1)
+  await expect(page.locator('[data-part="Page"] > [data-part="SiteLinks"]')).toBeVisible()
+  broken = false
+  await expect(rows).toHaveCount(100)
+  await expect(place.getByRole('alert')).toHaveCount(0)
+})
+
+test('the records to reserve that come late push nothing away', async ({ page }) => {
+  let release
+  const late = new Promise((done) => { release = done })
+  await page.route('**/api/shop/in-stock?*state=later*', async (route) => { await late; await route.continue() })
+  await page.goto('/?genre=meadow')
+  await press(page.locator('[data-key="see-all"]'))
+  const place = page.locator('[data-part="PlacePage"]')
+  await expect(place.locator('ul.records li')).toHaveCount(5)
+  const links = page.locator('[data-part="Page"] > [data-part="SiteLinks"]')
+  await expect(links).toBeHidden()
+  await expect(place.locator('[data-part="PlaceText"]')).toHaveCount(0)
+  release()
+  await expect(links).toBeVisible()
+  await expect(place.locator('[data-part="PlaceText"]')).toHaveCount(1)
 })
 
 test('a record opened from "Newest" goes on with the list, past the records that had been loaded', async ({ page }) => {

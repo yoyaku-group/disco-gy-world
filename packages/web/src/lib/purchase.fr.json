@@ -1004,6 +1004,16 @@
    "fr": "Cette liste ne s’est pas chargée."
   },
   {
+   "id": "list.rest",
+   "where": "list",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "The rest of this list did not load.",
+   "fr": "La suite de cette liste ne s’est pas chargée."
+  },
+  {
    "id": "list.walk",
    "where": "list",
    "why": "law",
