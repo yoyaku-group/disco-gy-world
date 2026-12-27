@@ -49,6 +49,14 @@ describe('the font of the map', () => {
     expect(config).not.toContain("href: '/fonts/SpaceGrotesk-Variable.woff2'")
   })
 
+  it('does not keep the rest file ahead of time, and keeps it once a page has used it', () => {
+    const config = read('vite.config.js')
+    const ignored = config.match(/globIgnores:\s*\[([^\]]*)\]/)?.[1] ?? ''
+    expect(ignored).toContain("'fonts/SpaceGrotesk-Variable-rest.woff2'")
+    expect(ignored).not.toContain("'fonts/SpaceGrotesk-Variable-latin.woff2'")
+    expect(config).toMatch(/pathname === '\/fonts\/SpaceGrotesk-Variable-rest\.woff2'[\s\S]{0,200}?handler: 'CacheFirst'/)
+  })
+
   it('ships the two files, the small one about half the full font', () => {
     const path = (name) => `public/fonts/SpaceGrotesk-Variable${name ? `-${name}` : ''}.woff2`
     const full = statSync(path()).size
