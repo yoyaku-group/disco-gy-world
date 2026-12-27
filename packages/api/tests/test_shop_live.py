@@ -529,10 +529,11 @@ class TestExcerptsOfASupplier:
 
         run(scenario, **self.TAKEN)
 
-    def test_a_pass_whose_end_is_not_said_is_not_given(self, fake, run):
+    @pytest.mark.parametrize("ends", [None, "soon", 1], ids=["not said", "a word", "long ago"])
+    def test_a_pass_that_may_be_over_is_not_given(self, fake, run, ends):
         async def scenario(shop):
             answer = json.loads(kept_by_a_supplier("ZZT001"))
-            fake.control({"raw": {"audio": json.dumps({**answer, "expires_at": None})}})
+            fake.control({"raw": {"audio": json.dumps({**answer, "expires_at": ends})}})
             assert [t["title"] for t in await shop.tracks.of("ZZT001", "visitor")] == ["B Side"]
 
         run(scenario, **self.TAKEN)

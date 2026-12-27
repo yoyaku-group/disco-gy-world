@@ -387,6 +387,18 @@ class TestSnapshot:
 
         with_shop(settings(), after)
 
+    def test_with_another_server_allowed_a_silent_record_is_asked_again(self, fake, settings):
+        async def ask(shop):
+            await shop.catalogue.refresh()
+            await shop.tracks.of("9/Z", "visitor")
+
+        async def silent(shop):
+            return list(shop.catalogue.silent)
+
+        with_shop(settings(), ask)
+        assert with_shop(settings(), silent) == ["9/Z"]
+        assert with_shop(settings(audio_suppliers=frozenset(["supplier.invalid"])), silent) == []
+
     @pytest.mark.parametrize("saved", [
         None, [], ["9/Z"], {"9/Z": "no"}, {"9/Z": None}, {"9/Z": -1}, {"9/Z": 4e9}, {"NOPE": 1},
         {"9/Z": 10**400}, {"9/Z": float("nan")}, "absent",

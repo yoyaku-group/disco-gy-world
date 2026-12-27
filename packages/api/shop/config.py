@@ -119,6 +119,11 @@ class ShopSettings:
     audio_relay: str = DEFAULT_AUDIO_RELAY
 
     @property
+    def heard_on(self) -> list:
+        """The servers whose excerpts can be played. Once they change, a silent record is asked again."""
+        return sorted(self.audio_hosts | self.audio_suppliers)
+
+    @property
     def tracks_file(self) -> Path:
         """The excerpts already heard of: a restart does not ask for them again."""
         return self.snapshot.with_name(f"{self.snapshot.stem}_tracks.json")

@@ -132,7 +132,7 @@ catalogue. To list the records without selling, set `SHOP_MODE=off`.
 | `SHOP_LIVE_GAP` | 0.5 | seconds between two live calls |
 | `SHOP_BREAKER_FAILURES` / `SHOP_BREAKER_PAUSE` | 5 / 30 | failures in a row, then seconds without any call |
 | `SHOP_TRACKS_MEMORY` | 86400 | seconds during which the excerpts of a record are not asked again |
-| `SHOP_SILENCE_MEMORY` | 10800 | the same for a record without an excerpt: the shop may add one |
+| `SHOP_SILENCE_MEMORY` | 10800 | the same for a record without an excerpt: the shop may add one. Forgotten at a start with other audio servers |
 | `SHOP_TRACKS_AHEAD` | 3 | records to hear per genre before the site asks about all the others; 0 = it asks nothing by itself, and writes what it knows only when it stops |
 | `SHOP_TRACKS_PER_MINUTE` | 600 | most calls per minute to the audio route; keep it several times the next one |
 | `SHOP_TRACKS_PER_VISITOR` | 120 | the same, for one visitor |

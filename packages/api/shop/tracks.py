@@ -307,12 +307,10 @@ class Tracks:
     def _read(self, sku: str, data: dict) -> list:
         """The excerpts of an answer. Its passes are kept apart, as long as they can be given."""
         now, ends, settings = time.monotonic(), data.get("expires_at"), self._settings
-        passes = {}
-        if type(ends) is int:
-            passes = read_passes(data, settings.audio_suppliers, settings.audio_relay)
+        lasts = min(ends - time.time(), PASS_LASTS) if type(ends) is int else 0
+        passes = read_passes(data, settings.audio_suppliers, settings.audio_relay) if lasts > 0 else {}
         self._passes = {other: kept for other, kept in self._passes.items() if now < kept[0]}
         if passes:
-            lasts = min(ends - time.time(), PASS_LASTS)
             self._passes[sku] = (now + max(lasts - PASS_LEFT, PASS_KEPT), passes)
         clips = {index: clip_path(sku, index) for index in passes}
         return read_tracks(data, settings.audio_hosts, clips)
@@ -326,7 +324,7 @@ class Tracks:
             if data["shop"] != self._settings.base_url:
                 raise ValueError("written for another shop")
             known = {}
-            same = data.get("heard_on") == self._heard_on
+            same = data.get("heard_on") == self._settings.heard_on
             for sku, (until, tracks) in list(data["known"].items())[-MAX_REMEMBERED:]:
                 if not tracks and not same:
                     continue  # it was silent with the servers allowed then: asked again
@@ -339,10 +337,6 @@ class Tracks:
             pass
         except Exception as exc:  # whatever is in the file, the API must start
             logger.warning("shop audio: file ignored (%s: %s)", type(exc).__name__, exc)
-
-    @property
-    def _heard_on(self) -> list:
-        return sorted(self._settings.audio_hosts | self._settings.audio_suppliers)
 
     def _still_good(self, sku: str, track: dict) -> bool:
         """Read again, it is the same. The hosts allowed may have changed since."""
@@ -366,7 +360,7 @@ class Tracks:
             clock = time.time() - time.monotonic()
             data = {
                 "shop": self._settings.base_url,
-                "heard_on": self._heard_on,
+                "heard_on": self._settings.heard_on,
                 "known": {
                     sku: [until + clock, tracks] for sku, (until, tracks) in dict(self._known).items()
                 },
