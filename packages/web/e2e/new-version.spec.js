@@ -25,7 +25,7 @@ function build() {
 
 /** The same build as a later version: other names in /assets/, another number. */
 function later(files) {
-  const number = String(files['/index.html']).match(/map\.json\?v=([^"]+)"/)[1]
+  const number = String(files['/index.html']).match(/name="build" content="([^"]+)"/)[1]
   const changes = Object.keys(files).filter((name) => name.startsWith('/assets/'))
     .map((name) => name.slice('/assets/'.length).replace(/\.\w+$/, ''))
     .map((stem) => [stem, `${stem.slice(0, -4)}next`])
