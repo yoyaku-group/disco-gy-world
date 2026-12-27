@@ -1,6 +1,8 @@
-// What the first screen needs from the shop, asked for while the app is still on its way.
+// What the first screen needs, the map and what the shop says, asked for while the app is
+// still on its way.
 // The built page loads this small file by itself (vite.config.js, `firstQuestions`); the app
 // then takes each answer from here instead of asking again (lib/patientFetch.js).
+import { dataUrl } from './lib/build'
 import { STOP_PAGE, heardFirst, pictureOf } from './shop/front'
 
 const asked = new Map() // path: { answer, given, data }
@@ -39,6 +41,7 @@ function show(record) {
 
 /** `state` is that of the history: after a reload, a page may stand over the place. */
 export function askFirst({ search }, state) {
+  ask(dataUrl('map'))
   read(STATUS)
   read(GENRES)
   const params = new URLSearchParams(search)

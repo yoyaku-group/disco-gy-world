@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import useSceneSlot from '../hooks/useSceneSlot'
 import { plannedRoute } from '../lib/mapStage'
+import { releaseRenderer } from '../lib/releaseRenderer'
 import Timeline from '../components/Timeline'
 import useStore from '../stores/useStore'
 import * as data from './fixtures'
@@ -75,6 +76,19 @@ describe('useSceneSlot', () => {
     await wait(50)
     unwatch()
     expect(hook.result.current).toMatchObject({ state: 'ok', slot: 'genres' })
+  })
+})
+
+describe('releaseRenderer', () => {
+  it('takes the picture away at once, and the context once the tap has its answer', async () => {
+    const domElement = document.body.appendChild(document.createElement('canvas'))
+    const renderer = { domElement, dispose: vi.fn(), forceContextLoss: vi.fn() }
+    releaseRenderer(renderer)
+    expect(domElement.isConnected).toBe(false)
+    expect(renderer.forceContextLoss).not.toHaveBeenCalled()
+    await wait(50)
+    expect(renderer.forceContextLoss).toHaveBeenCalledOnce()
+    expect(domElement.width).toBe(0)
   })
 })
 

@@ -1,11 +1,28 @@
-import { beforeEach, describe, expect, it } from 'vitest'
-import { city, nearest, nextPlaces, place, start } from '../lib/mapData'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { askFirst } from '../first'
+import { dataUrl } from '../lib/build'
+import { city, fetchData, nearest, nextPlaces, place, start } from '../lib/mapData'
 import useStore from '../stores/useStore'
 import * as data from './fixtures'
 
 beforeEach(() => useStore.setState({ map: data.map, details: data.details, cities: data.cities, walk: null, trail: [] }))
 
 const meadow = { kind: 'genre', id: 'meadow' }
+
+describe('map.json, asked for before the app', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('is not asked again, unless it did not come', async () => {
+    const answers = [new Response('', { status: 503 }), new Response(JSON.stringify(data.map))]
+    const mine = ([url]) => url === dataUrl('map')
+    vi.stubGlobal('fetch', vi.fn(async (url) => (mine([url]) ? answers.shift() : new Response('{}'))))
+    askFirst({ search: '' }, null)
+    await expect(fetchData('map')).rejects.toThrow('503')
+    expect(fetch.mock.calls.filter(mine)).toHaveLength(1)
+    await expect(fetchData('map')).resolves.toEqual(data.map)
+    expect(fetch.mock.calls.filter(mine)).toHaveLength(2)
+  })
+})
 
 describe('places', () => {
   it('joins map.json and genres.json', () => {

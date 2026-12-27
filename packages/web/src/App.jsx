@@ -6,6 +6,7 @@ import useShopStore from './stores/useShopStore'
 import useSceneStore from './stores/useSceneStore'
 import useDevice from './hooks/useDevice'
 import { useUrlState } from './hooks/useUrlState'
+import afterPaint from './lib/afterPaint'
 import optional from './lib/optional'
 import { t, useLanguage } from './lib/words'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -27,9 +28,10 @@ import useNeverLost from './shell/useNeverLost'
 import PlayerStrip from './player/PlayerStrip'
 import YouTubeChoice from './player/YouTubeChoice'
 
-// The 3D code comes after the text and the first button are on screen.
+// The 3D code comes after the text and the first button are on screen. It brings a style
+// sheet, and Safari keeps the whole page blank while one is on its way.
 const WorldCanvas = optional(
-  () => import('./components/WorldCanvas'),
+  () => new Promise(afterPaint).then(() => import('./components/WorldCanvas')),
   () => { useSceneStore.setState({ status: 'none' }); mapMissing() },
 )
 

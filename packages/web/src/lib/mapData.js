@@ -1,17 +1,14 @@
 // The map, version 2: map.json, genres.json, cities.json.
 // The data lives in useStore; these functions read it. Only places with records count
 // as "with stock": `counts` is { slug: number of records that can be bought now }.
+import { dataUrl } from './build'
 import patientFetch from './patientFetch'
 import { renew } from './renew'
 import useStore from '../stores/useStore'
 import { resolveWalk } from '../panels/walks'
 import { t } from './words'
 
-const BUILD = typeof __BUILD__ === 'undefined' ? 'dev' : __BUILD__ // eslint-disable-line no-undef
 const asked = new Map()
-
-/** Same address as the preload of index.html: vite writes the same build number in both. */
-export const dataUrl = (name) => `/data/${name}.json?v=${BUILD}`
 
 const GIVE_UP = 20_000
 

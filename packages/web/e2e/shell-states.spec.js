@@ -158,7 +158,8 @@ test('a part that is gone because a new version is online loads the page again',
 
 test('says when the visitor is offline, and stops saying it', async ({ page, context }) => {
   await page.goto('/')
-  await expect(page.getByRole('button', { name: /^Start with / })).toBeVisible()
+  // The 3D part is here: cut off on its way, it would say that the map did not load.
+  await expect(page.locator('.world-scene')).toBeVisible()
   await context.setOffline(true)
   const note = page.locator('[data-part="Note"]')
   await expect(note).toHaveText('You are offline. The map and your basket stay here.')

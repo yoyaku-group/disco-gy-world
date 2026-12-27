@@ -77,7 +77,7 @@ describe('a row that came with the page', () => {
       const hook = renderHook(() => useStopRecords(useStore((s) => s.stop)))
       expect(hook.result.current).toMatchObject({ status: 'ok', total: 90, goesOn: true })
       expect(row(hook)).toEqual(whole)
-      expect(fetch).toHaveBeenCalledTimes(4) // status, genres, the list, the record
+      expect(fetch).toHaveBeenCalledTimes(5) // the map, status, genres, the list, the record
       hook.unmount()
     })
 
@@ -98,7 +98,7 @@ describe('a row that came with the page', () => {
       expect(hook.result.current.status).toBe('loading')
       send(one)
       await vi.waitFor(() => expect(row(hook)).toEqual(whole))
-      expect(fetch).toHaveBeenCalledTimes(4)
+      expect(fetch).toHaveBeenCalledTimes(5)
       hook.unmount()
     })
   })

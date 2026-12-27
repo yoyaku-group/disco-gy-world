@@ -34,6 +34,41 @@ test('the map calls this site and the shop, nobody else', async ({ page, baseURL
   expect(await page.evaluate(async () => (await document.fonts.load('16px "Space Grotesk"')).length)).toBe(1)
 })
 
+test.describe('on a slow line', () => {
+  const never = () => new Promise(() => {})
+  const late = (ms) => async (route) => {
+    await new Promise((done) => setTimeout(done, ms))
+    await route.continue()
+  }
+
+  test('the page shows while the 3D part is on its way', async ({ page }) => {
+    // The style sheet, then the font, then the app: Safari's engine now draws nothing
+    // while another style sheet is on its way, and the 3D part brings one.
+    await page.route(/latin\.woff2/, late(500))
+    await page.route(/\/assets\/index-.*\.js/, late(1000))
+    await page.route(/\/assets\/(WorldCanvas|three)-/, never)
+    const asked = page.waitForRequest(/WorldCanvas.*\.css/)
+    await page.goto('/', { waitUntil: 'commit' })
+    await asked
+    await expect.poll(() => page.evaluate(() => performance.getEntriesByName('first-contentful-paint').length)).toBe(1)
+  })
+
+  test('the shop is asked while the app is on its way', async ({ page }) => {
+    await page.route(/\/assets\/index-.*\.js/, never)
+    const asked = page.waitForRequest('**/api/shop/status')
+    await page.goto('/', { waitUntil: 'commit' })
+    await asked
+  })
+
+  test('the data of the map is asked for once', async ({ page }) => {
+    const asked = []
+    page.on('request', (request) => { if (request.url().includes('/data/map.json')) asked.push(request.url()) })
+    await page.goto('/')
+    await expect(page.getByRole('button', { name: /^Start with / })).toBeVisible()
+    expect(asked).toHaveLength(1)
+  })
+})
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
 
