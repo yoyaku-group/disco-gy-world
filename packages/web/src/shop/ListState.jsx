@@ -1,14 +1,20 @@
 // A list while it loads, and when it did not.
 import { t, useLanguage } from '../lib/words'
 
+export function GreyRows({ rows }) {
+  return (
+    <ul className="grey-rows" aria-hidden="true">
+      {Array.from({ length: rows }, (_, i) => <li key={i}><i /><span><b /><b /></span></li>)}
+    </ul>
+  )
+}
+
 export function Loading({ rows = 5 }) {
   useLanguage()
   return (
     <>
       <p className="sr" role="status">{t('Loading')}</p>
-      <ul className="grey-rows" aria-hidden="true">
-        {Array.from({ length: rows }, (_, i) => <li key={i}><i /><span><b /><b /></span></li>)}
-      </ul>
+      <GreyRows rows={rows} />
     </>
   )
 }

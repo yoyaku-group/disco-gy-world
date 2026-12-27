@@ -96,17 +96,23 @@ test('a long list goes on to its last record', async ({ page }) => {
   await expect(rows.last()).toContainText('Long 106')
 })
 
-test('a thumb that goes down the list of a genre fast meets its records, not what the page says after them', async ({ page }) => {
+/** Meadow with 107 records, 50 at a time; `late` holds back every page after the first. */
+async function longMeadow(page, late) {
   await page.route('**/api/shop/in-stock?*genre=meadow*', async (route) => {
     const asked = new URL(route.request().url()).searchParams
     if (asked.get('sort') !== 'new' || asked.get('state') !== 'buy') return route.continue()
     const from = Number(asked.get('cursor') ?? 0)
+    if (from > 0) await late
     const items = Array.from({ length: Math.min(50, 107 - from) }, (_, i) => ({
       id: 9000 + from + i, sku: `LONG${from + i}`, title: `Long ${from + i}`, artists: ['Nora Plume'], labels: ['Quiet Harbour'], genres: ['meadow'], styles: [],
       state: 'buy', price: { amount_minor: 1000, currency: 'EUR' }, format: '12"', image: null, has_audio: false, url: 'https://shop.invalid/',
     }))
     await route.fulfill({ json: { total: 107, items, next: from + 50 < 107 ? String(from + 50) : null, stale: false } })
   })
+}
+
+test('a thumb that goes down the list of a genre fast meets its records, not what the page says after them', async ({ page }) => {
+  await longMeadow(page)
   await page.goto('/?genre=meadow')
   await press(page.locator('[data-key="see-all"]'))
   const place = page.locator('[data-part="PlacePage"]')
@@ -125,6 +131,31 @@ test('a thumb that goes down the list of a genre fast meets its records, not wha
     await page.waitForTimeout(120)
   }
   await expect(rows).toHaveCount(107)
+})
+
+test('on a slow line, a list that is not whole ends with grey rows, and what follows it waits', async ({ page }) => {
+  let release
+  await longMeadow(page, new Promise((done) => { release = done }))
+  await page.goto('/?genre=meadow')
+  await press(page.locator('[data-key="see-all"]'))
+  const place = page.locator('[data-part="PlacePage"]')
+  const rows = place.locator('ul.records').first().locator('li')
+  await expect(rows).toHaveCount(50)
+  await rows.last().evaluate((row) => row.scrollIntoView({ block: 'center' }))
+  await expect(place.locator('.grey-rows li').first()).toBeVisible()
+  await expect(place.locator('[data-part="PlaceText"]')).toHaveCount(0)
+  const links = page.locator('[data-part="Page"] > [data-part="SiteLinks"]')
+  await expect(links).toBeHidden()
+  const seen = await rows.last().boundingBox()
+  release()
+  await expect(rows).toHaveCount(100)
+  // The record that was read has not moved.
+  expect((await rows.nth(49).boundingBox()).y).toBeCloseTo(seen.y, 0)
+  await rows.last().evaluate((row) => row.scrollIntoView({ block: 'center' }))
+  await expect(rows).toHaveCount(107)
+  await expect(place.locator('.grey-rows')).toHaveCount(0)
+  await expect(place.locator('[data-part="PlaceText"]')).toHaveCount(1)
+  await expect(links).toBeVisible()
 })
 
 test('a record opened from "Newest" goes on with the list, past the records that had been loaded', async ({ page }) => {

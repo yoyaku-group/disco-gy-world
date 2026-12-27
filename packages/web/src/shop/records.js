@@ -333,6 +333,9 @@ export function useList({ genre, state: wanted, sort }) {
   return { ...current, more, retry: () => setTries((n) => n + 1) }
 }
 
+/** Nothing more comes to a list of useList: what stands under it will not be pushed away. */
+export const isWhole = (list) => list.status !== 'loading' && !list.next
+
 const searches = new Map() // one call for everybody who asks the same words at once
 
 function searchOnce(q, key) {
