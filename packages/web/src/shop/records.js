@@ -190,15 +190,13 @@ export function useStopRecords(stop) {
   const epoch = useShopStore((s) => s.epoch)
   // A list is made of its references; a row that goes on keeps its key while it arrives.
   const key = stop ? [stop.kind, stop.id, stop.kind === 'list' ? stop.sort ?? stop.skus.join() : ''].join('|') : ''
-  const seeded = useRef(false)
-  const seed = useRef(null)
+  const came = useRef(null) // the row that came with the page, until the shop's store has heard of it
   const [state, setState] = useState(() => {
     const { stop: open, sku, index } = useStore.getState()
     const here = stop && stop === open
     const asked = here ? sku ?? (stop.kind === 'list' ? null : stop.skus?.[index]) : null
     const row = keptRow(stop, asked, here && index !== END ? index ?? 0 : 0)
-    seeded.current = Boolean(row)
-    if (row) seed.current = { items: row.items, stale: row.stale }
+    came.current = row
     return row
       ? { key, of: stop.id, status: 'ok', records: row.records, total: row.total, next: row.next }
       : { key: '', records: NONE }
@@ -211,14 +209,11 @@ export function useStopRecords(stop) {
   useLayoutEffect(() => {
     if (!key) return
     // The row came with the page: no second screen, and nothing to ask again.
-    if (seeded.current) {
-      seeded.current = false
-      const came = seed.current
-      seed.current = null
-      if (came) {
-        seen(came.items)
-        if (!came.stale) freshen(came.items, nextTurn())
-      }
+    if (came.current) {
+      const { items, stale } = came.current
+      came.current = null
+      seen(items)
+      if (!stale) freshen(items, nextTurn())
       if (!tries && !epoch) return
     }
     const given = new AbortController()
