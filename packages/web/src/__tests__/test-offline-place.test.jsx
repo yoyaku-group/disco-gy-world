@@ -49,7 +49,10 @@ describe('a place opened again', () => {
   const page = (...ns) => ({ outcome: 'answer', data: { total: 9, items: ns.map((n) => record(n)), next: null, stale: false } })
   const inFront = () => useStore.getState().sku
 
-  it('keeps in front the record that the visitor has reached, whatever the new answer holds', async () => {
+  it.each([
+    ['keeps in front the record that the visitor has reached', 2, page(4, 1), ['ZZT004', 'ZZT001', 'ZZT003'], 'ZZT003'],
+    ['goes on to the next record when the first is sold and nothing was tapped', 0, page(2, 3), ['ZZT002', 'ZZT003'], 'ZZT002'],
+  ])('%s', async (_, steps, now, row, front) => {
     const inStock = vi.spyOn(shopApi, 'inStock').mockResolvedValue(page(1, 2, 3))
     const first = render(<Stop />)
     await vi.waitFor(() => expect(useStore.getState().stop.skus).toHaveLength(3))
@@ -59,12 +62,11 @@ describe('a place opened again', () => {
     inStock.mockReturnValue(new Promise((resolve) => { answer = resolve }))
     act(() => useStore.setState({ stop: { ...STOP, skus: [] }, index: 0, sku: null }))
     render(<Stop />)
-    act(() => useStore.getState().step(1))
-    act(() => useStore.getState().step(1))
-    expect(inFront()).toBe('ZZT003')
-    await act(async () => answer(page(4, 1)))
-    expect(useStore.getState().stop.skus).toEqual(['ZZT004', 'ZZT001', 'ZZT003'])
-    expect(inFront()).toBe('ZZT003')
+    for (let i = 0; i < steps; i += 1) act(() => useStore.getState().step(1))
+    expect(inFront()).toBe(`ZZT00${steps + 1}`)
+    await act(async () => answer(now))
+    expect(useStore.getState().stop.skus).toEqual(row)
+    expect(inFront()).toBe(front)
   })
 
   it('opens the record that was tapped in a list that has grown since', async () => {

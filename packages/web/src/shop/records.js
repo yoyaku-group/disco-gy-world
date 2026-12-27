@@ -231,7 +231,8 @@ export function useStopRecords(stop) {
       .then((found) => {
         // The visitor may have gone on in the row while the answer was on its way.
         const now = useStore.getState()
-        const front = here && now.sku && now.stop?.kind === stop.kind && now.stop.id === stop.id ? now : { sku: asked, index }
+        const moved = here && now.sku && now.index !== index && now.stop?.kind === stop.kind && now.stop.id === stop.id
+        const front = moved ? now : { sku: asked, index }
         const had = latest.current.key === key ? latest.current.records : NONE
         return withAsked(stop, found, front.sku, front.index, had, given.signal)
       })
