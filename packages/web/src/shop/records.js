@@ -5,7 +5,7 @@ import useShopStore, { nextTurn } from '../stores/useShopStore'
 import { shopApi } from '../lib/shopApi'
 import { note } from '../lib/announce'
 import { t } from '../lib/words'
-import { heardFirst } from './front'
+import { heardFirst, kept } from './front'
 import { endsWith, goesOnAfter, recordOf, seen } from './seen'
 
 export { heardFirst }
@@ -172,19 +172,45 @@ async function withAsked(stop, found, asked, index, before, signal) {
   return { ...found, records }
 }
 
+/** The first row of a genre, read before the app arrived (first.js): there is nothing to wait for. */
+function keptRow(stop, asked, index) {
+  if (!stop || stop.kind !== 'genre' || stop.sort || index) return null
+  const path = `/api/shop/in-stock?${new URLSearchParams({ genre: stop.id, state: 'buy', limit: STOP_PAGE })}`
+  const data = kept(path)
+  if (!data || !Array.isArray(data.items)) return null
+  if (asked && !data.items.some((r) => r.sku === asked)) return null
+  const turn = nextTurn()
+  seen(data.items)
+  if (!data.stale) freshen(data.items, turn)
+  const records = heardFirst(data.items)
+  return { records, total: data.total ?? records.length, next: data.next ?? null }
+}
+
 /** { status: 'loading'|'ok'|'failed', records, total, goesOn, more(), retry() } */
 export function useStopRecords(stop) {
   const [tries, setTries] = useState(0)
   const epoch = useShopStore((s) => s.epoch)
-  const [state, setState] = useState({ key: '', records: NONE })
+  // A list is made of its references; a row that goes on keeps its key while it arrives.
+  const key = stop ? [stop.kind, stop.id, stop.kind === 'list' ? stop.sort ?? stop.skus.join() : ''].join('|') : ''
+  const seeded = useRef(false)
+  const [state, setState] = useState(() => {
+    const { stop: open, sku, index } = useStore.getState()
+    const asked = stop === open ? sku ?? (stop.kind === 'list' ? null : stop.skus?.[index]) : null
+    const row = keptRow(stop, asked, stop === open && index !== END ? index ?? 0 : 0)
+    seeded.current = Boolean(row)
+    return row ? { key, of: stop.id, status: 'ok', ...row } : { key: '', records: NONE }
+  })
   const latest = useRef(state)
   const asking = useRef(false)
   useEffect(() => { latest.current = state }, [state])
-  // A list is made of its references; a row that goes on keeps its key while it arrives.
-  const key = stop ? [stop.kind, stop.id, stop.kind === 'list' ? stop.sort ?? stop.skus.join() : ''].join('|') : ''
 
   useEffect(() => {
     if (!key) return
+    // The row came with the page: no second screen, and nothing to ask again.
+    if (seeded.current) {
+      seeded.current = false
+      if (!tries && !epoch) return
+    }
     const given = new AbortController()
     const { stop: open, sku, index } = useStore.getState()
     // Only the row of the open place keeps the asked record: a strip does not.

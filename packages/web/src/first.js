@@ -1,7 +1,7 @@
 // What the first screen needs from the shop, asked for while the app is still on its way.
 // The built page loads this small file by itself (vite.config.js, `firstQuestions`); the app
 // then takes each answer from here instead of asking again (lib/patientFetch.js).
-import { heardFirst, pictureOf } from './shop/front'
+import { heardFirst, keep, pictureOf } from './shop/front'
 
 const asked = new Map() // path: { answer, given }
 
@@ -40,7 +40,11 @@ export function askFirst({ search }, state) {
     : `/api/shop/record/${encodeURIComponent(sku)}`
   ask(path)
     .then((answer) => answer.clone().json())
-    .then(({ items, record }) => show(genre ? items.find((r) => r.sku === sku) ?? heardFirst(items)[0] : record))
+    .then((data) => {
+      keep(path, data)
+      const { items, record } = data
+      show(genre ? items.find((r) => r.sku === sku) ?? heardFirst(items)[0] : record)
+    })
     .catch(() => {})
 }
 
