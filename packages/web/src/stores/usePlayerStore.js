@@ -157,7 +157,7 @@ const usePlayerStore = create((set, get) => {
     else failures += 1
     const place = (x) => list.findIndex((r) => r.sku === x)
     const way = place(sku) < place(get().current?.sku) ? -1 : 1
-    const next = failures < FAILURES && navigator.onLine !== false && list.length ? neighbour(way, sku) : null
+    const next = failures < FAILURES && navigator.onLine !== false && list.length && !buying() ? neighbour(way, sku) : null
     if (next) {
       brief(t(gone ? GONE : FAILED), 4000)
       return onTo(next, sku, way)
