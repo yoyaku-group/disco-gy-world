@@ -26,7 +26,7 @@ async function page(params, signal) {
   const asked = nextTurn()
   const data = answer(await shopApi.inStock(params, { signal }))
   seen(data.items)
-  endsWith(params.sort, data)
+  endsWith(params, data)
   if (!data.stale) freshen(data.items, asked)
   return data
 }
@@ -198,8 +198,10 @@ export function useStopRecords(stop) {
     const row = firstRow(stop, asked, here && index !== END ? index ?? 0 : 0)
     came.current = row
     if (row) return { key, of: stop.id, status: 'ok', records: row.records, total: row.total, next: row.next }
-    // A place opened again shows what it had, while the shop is asked again.
-    return rowOf(key) ?? { key: '', records: NONE }
+    // A place opened again shows what it had, while the shop is asked again: never without the
+    // record that was tapped, for another one would stand in front in its place.
+    const had = rowOf(key)
+    return had && (!asked || had.records.some((r) => r.sku === asked)) ? had : { key: '', records: NONE }
   })
   const latest = useRef(state)
   const asking = useRef(false)
@@ -222,10 +224,17 @@ export function useStopRecords(stop) {
     const given = new AbortController()
     const { stop: open, sku, index } = useStore.getState()
     // Only the row of the open place keeps the asked record: a strip does not.
-    const asked = stop === open ? sku ?? (stop.kind === 'list' ? null : stop.skus[index]) : null
+    const here = stop === open
+    const asked = here ? sku ?? (stop.kind === 'list' ? null : stop.skus[index]) : null
     const before = latest.current.key === key ? latest.current.records : NONE
-    load(stop, given.signal, epoch > 0, stop === open && index !== END ? index : 0)
-      .then((found) => withAsked(stop, found, asked, index, before, given.signal))
+    load(stop, given.signal, epoch > 0, here && index !== END ? index : 0)
+      .then((found) => {
+        // The visitor may have gone on in the row while the answer was on its way.
+        const now = useStore.getState()
+        const front = here && now.sku && now.stop?.kind === stop.kind && now.stop.id === stop.id ? now : { sku: asked, index }
+        const had = latest.current.key === key ? latest.current.records : NONE
+        return withAsked(stop, found, front.sku, front.index, had, given.signal)
+      })
       .then(({ records, total = records.length, next = null }) => {
         if (given.signal.aborted) return
         // A link to one record: it waits for the catalogue rather than show an empty place.

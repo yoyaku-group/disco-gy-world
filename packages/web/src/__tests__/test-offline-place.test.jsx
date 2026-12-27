@@ -6,7 +6,8 @@ import useShopStore, { FIRST } from '../stores/useShopStore'
 import useStore from '../stores/useStore'
 import usePlayerStore from '../stores/usePlayerStore'
 import { useStopRecords } from '../shop/records'
-import { forgetSeen } from '../shop/seen'
+import { openRecord } from '../shop/openRecord'
+import { endsWith, forgetSeen } from '../shop/seen'
 import Stop from '../shell/Stop'
 import PlayerStrip from '../player/PlayerStrip'
 import { record } from './fixtures'
@@ -43,6 +44,43 @@ describe('a place opened again', () => {
     await act(async () => {})
     expect(again.result.current.status).toBe('ok')
     expect(skus(again)).toEqual(['ZZT001', 'ZZT002'])
+  })
+
+  const page = (...ns) => ({ outcome: 'answer', data: { total: 9, items: ns.map((n) => record(n)), next: null, stale: false } })
+  const inFront = () => useStore.getState().sku
+
+  it('keeps in front the record that the visitor has reached, whatever the new answer holds', async () => {
+    const inStock = vi.spyOn(shopApi, 'inStock').mockResolvedValue(page(1, 2, 3))
+    const first = render(<Stop />)
+    await vi.waitFor(() => expect(useStore.getState().stop.skus).toHaveLength(3))
+    first.unmount()
+
+    let answer
+    inStock.mockReturnValue(new Promise((resolve) => { answer = resolve }))
+    act(() => useStore.setState({ stop: { ...STOP, skus: [] }, index: 0, sku: null }))
+    render(<Stop />)
+    act(() => useStore.getState().step(1))
+    act(() => useStore.getState().step(1))
+    expect(inFront()).toBe('ZZT003')
+    await act(async () => answer(page(4, 1)))
+    expect(useStore.getState().stop.skus).toEqual(['ZZT004', 'ZZT001', 'ZZT003'])
+    expect(inFront()).toBe('ZZT003')
+  })
+
+  it('opens the record that was tapped in a list that has grown since', async () => {
+    vi.spyOn(shopApi, 'inStock').mockResolvedValue(page(1, 2))
+    const open = async (n, ...ns) => {
+      act(() => useStore.setState({ stop: null, page: { name: 'stock', q: 'new' } }))
+      act(() => openRecord(record(n), ns.map((i) => record(i))))
+      const place = render(<Stop />)
+      await act(async () => {})
+      expect(inFront()).toBe(`ZZT00${n}`)
+      place.unmount()
+    }
+    endsWith({ sort: 'new' }, page(1, 2).data)
+    endsWith({ sort: 'new' }, page(1, 2, 3, 4, 5).data)
+    await open(1, 1, 2)
+    await open(4, 1, 2, 3, 4, 5)
   })
 })
 

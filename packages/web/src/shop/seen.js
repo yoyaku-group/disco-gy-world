@@ -17,11 +17,11 @@ export function seen(records) {
 export const recordOf = (sku) => bySku.get(sku) ?? null
 export const skuOf = (id) => skus.get(id) ?? null
 
-/** A page of an ordered list has arrived: where the list goes on after its last record. */
-export function endsWith(sort, { items, total, next }) {
-  if (sort && items.length) after.set(`${sort} ${items[items.length - 1].sku}`, { total, next })
+/** A page of the whole shop in one order has arrived: where the list goes on after its last record. */
+export function endsWith({ genre, sort }, { items, total, next }) {
+  if (sort && !genre && items.length) after.set(`${sort} ${items[items.length - 1].sku}`, { total, next })
 }
-/** { total, next } of the list in this order after this record, or null. */
+/** { total, next } of the whole shop in this order after this record, or null. */
 export const goesOnAfter = (sort, sku) => after.get(`${sort} ${sku}`) ?? null
 
 /** The row of a place as it was last on the screen: it opens again with it, even without the network. */

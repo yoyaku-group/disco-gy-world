@@ -254,6 +254,25 @@ describe('lists', () => {
     vi.restoreAllMocks()
   })
 
+  it('goes on where the whole shop does, although the list of a genre ends on the same record', async () => {
+    forgetSeen()
+    const all = [record(1), record(2), record(3)]
+    vi.spyOn(shopApi, 'inStock').mockImplementation(async ({ genre }) => ({
+      outcome: 'answer',
+      data: genre ? { total: 1, items: [all[1]], next: null, stale: false } : { total: 3, items: all.slice(0, 2), next: 'two', stale: false },
+    }))
+    useStore.setState({ stop: null, page: { name: 'stock', q: 'new' } })
+    const list = renderHook(() => useList({ state: 'buy', sort: 'new' }))
+    await vi.waitFor(() => expect(list.result.current.status).toBe('ok'))
+    const place = renderHook(() => useList({ genre: 'meadow', state: 'buy', sort: 'new' }))
+    await vi.waitFor(() => expect(place.result.current.status).toBe('ok'))
+    openRecord(all[1], list.result.current.records)
+    const row = renderHook(() => useStopRecords(useStore((s) => s.stop)))
+    await vi.waitFor(() => expect(row.result.current.status).toBe('ok'))
+    expect(row.result.current).toMatchObject({ total: 3, goesOn: true })
+    vi.restoreAllMocks()
+  })
+
   it('says nothing of a record kept on this device before the shop has', () => {
     const { container } = render(<PriceTag record={record(1, { state: null, price: null })} />)
     expect(container).toBeEmptyDOMElement()
