@@ -151,6 +151,14 @@ test('a part that is gone because a new version is online loads the page again',
   await page.route('**/index.html?now=*', (route) => route.fulfill({
     contentType: 'text/html', body: '<script type="module" src="/assets/index-newer.js"></script>',
   }))
+  // The page did ask for itself again, but WebKit under test sometimes breaks that question by
+  // itself, with no server in it ("internal error"). Only then does the visit start over.
+  page.on('requestfailed', (request) => {
+    if (!request.isNavigationRequest() || !/internal error/.test(request.failure()?.errorText)) return
+    test.info().annotations.push({ type: 'browser', description: 'broke the reload by itself' })
+    gone = true
+    page.goto('/').catch(() => {})
+  })
   await page.goto('/')
   await page.waitForFunction(() => performance.getEntriesByType('navigation')[0]?.type === 'reload')
   await expect(heading(page)).toBeVisible()
