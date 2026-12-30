@@ -1,4 +1,4 @@
 User-agent: *
 Disallow: /api/
 
-Sitemap: https://world.yoyaku.io/sitemap.xml
+Sitemap: https://disco.gy/sitemap.xml

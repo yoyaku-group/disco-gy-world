@@ -1,0 +1,19 @@
+# Disco World clients
+
+The base is https://disco.gy/api/v1. Read-only JSON, no credentials. Keep the existing storefront for checkout, account and shop previews. Do not send shop cookies to World.
+
+* GET /map returns the small map, including genres, coordinates and families. It works independently of the archive.
+* GET /timeline?genre=disco&year_min=1970&year_max=1989 returns years for the selected genre, genre counts within the bounds and additional genre names. Zero means undated. Counts represent pressings. A pressing can be filed in several genres.
+* GET /releases or /search accepts genre, q, master, year_min, year_max, mode (all, listen or available), limit (1–100) and cursor. Pass next unchanged as cursor until null. Discard cursors when filters change. Browse by descending year then ID. Text searches use descending ID to keep broad terms fast.
+* GET /releases/1 returns [one edition](world-v1-example.json), including first_year and pressings for its master. GET /recommendations?release_id=1 returns related editions.
+* A null shop means no unique match. Only use shop.sku and shop.id from an exact match. Recheck availability in the storefront. Videos are references and require consent before loading. A 503 may mean the archive is being replaced or that a search is too broad. Keep the map available.
+
+Share /?tab=browse&genre=disco&from=1970&to=1989 or /?tab=browse&release=1 and /?tab=radio. The native scheme uses yoyaku://world with the same query. Existing genre and record links are unchanged.
+
+Build offline from the monthly time_extract shards with
+`python -m packages.pipeline.world_archive --rows DIR --output data/world-archive.db`.
+Use a fresh destination. Verify the count and sample API responses before replacing the read-only snapshot. Do not commit the database or serve it as a static file.
+
+To retain historical records export the previous releases as JSON lines, including discogs_id, artist, title, label, catno, country, year, format, styles (JSON array string) and youtube_url. Run
+`python -m packages.pipeline.world_reconcile monthly.db merged.db legacy.jsonl`.
+Only missing IDs are added and flagged legacy. Their metadata remains available without a shop link.

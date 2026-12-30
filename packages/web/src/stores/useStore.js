@@ -10,10 +10,10 @@ import usePlayerStore from './usePlayerStore'
 
 /** Names of the pages, and what the back button calls them. */
 export const PAGES = {
-  stock: 'In stock', search: 'Search', basket: 'Basket', place: 'List', places: 'All places',
+  browse: 'Browse through time', radio: 'Radio', stock: 'In stock', search: 'Search', basket: 'Basket', place: 'List', places: 'All places',
   kept: 'Kept', walk: 'Walk', shops: 'Record shops', menu: 'Menu', keys: 'Keyboard',
 }
-const BAR_PAGES = ['stock', 'search', 'basket']
+const BAR_PAGES = ['stock', 'search', 'basket', 'browse', 'radio']
 const TRAIL_KEY = 'world-trail'
 const HEARD_KEY = 'world-heard'
 const TRAIL_LENGTH = 50
@@ -48,7 +48,7 @@ export function titleOfPage({ page, details }) {
     return name ? `Record shops near ${name}` : PAGES.shops
   }
   if (page.name === 'kept') return 'Kept records'
-  if (page.name === 'menu') return 'DiscoWorld'
+  if (page.name === 'menu') return 'Disco World'
   return PAGES[page.name]
 }
 

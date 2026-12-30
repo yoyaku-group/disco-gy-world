@@ -1,0 +1,151 @@
+import { useEffect, useState } from 'react'
+import { count, t, useLanguage } from '../lib/words'
+import useStore from '../stores/useStore'
+import usePlayerStore from '../stores/usePlayerStore'
+import RecordRow from '../shop/RecordRow'
+import Video from './Video'
+
+function useResult(path) {
+  const [result, set] = useState({})
+  const [attempt, retry] = useState(0)
+  useEffect(() => {
+    if (!path) return
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch('/api/v1/' + path, { signal: controller.signal })
+        if (!response.ok) throw Error()
+        const data = await response.json()
+        if (!controller.signal.aborted) set({ path, data })
+      } catch {
+        if (!controller.signal.aborted) set({ path, failed: true })
+      }
+    }, 180)
+    return () => { clearTimeout(timer); controller.abort() }
+  }, [path, attempt])
+  if (path !== result.path) return { status: path && <p role="status">…</p> }
+  if (result.failed) return { status: <button className="link" onClick={() => { set({}); retry(attempt + 1) }}>{t('Retry')}</button> }
+  return result
+}
+
+const params = (fields) => new URLSearchParams(Object.entries(fields).filter(([, value]) => value)).toString()
+
+function Timeline({ page, update }) {
+  const genres = useStore((s) => s.map?.genres)
+  const { genre, from, to } = page
+  const { data, status } = useResult('timeline?' + params({ genre, year_min: from, year_max: to }))
+  const years = Object.keys(data?.years ?? {}).map(Number).filter(Boolean)
+  const names = new Map([...(genres ?? []), ...(data?.extra ?? [])].map((g) => [g.slug, g.name]))
+  if (genre && !names.has(genre)) names.set(genre, genre)
+  const max = Math.max(1, ...years.map((y) => data.years[y]))
+  const bounds = (key, value) => {
+    const next = { from, to, [key]: Number(value) || undefined }
+    if (next.from > next.to) next[key === 'from' ? 'to' : 'from'] = Number(value)
+    update(next)
+  }
+  return <>
+    <select aria-label={t('Genre')} value={genre || ''} onChange={(e) => update({ genre: e.target.value })}>
+      <option value="">{t('All genres')}</option>
+      {[...names].sort((a,b) => a[1].localeCompare(b[1])).map(([slug, name]) =>
+        <option key={slug} value={slug}>{name} · {data ? count(data.genres[slug] || 0) : '…'}</option>)}
+    </select>
+    {status}
+    {data && <>
+      <div className="years" aria-hidden="true">
+        {years.map((year) => <i key={year} data-in={year >= (from || 0) && year <= (to || 2100)}
+          style={{ height: Math.max(2, 100 * Math.sqrt(data.years[year] / max)) + '%' }} />)}
+      </div>
+      <div className="bounds">
+        {['from','to'].map((key) => <label key={key}>{t(key === 'from' ? 'From' : 'To')}
+          <select value={page[key] || ''} onChange={(e) => bounds(key, e.target.value)}>
+            <option value="">—</option>
+            {[...new Set([...years, page[key]].filter(Boolean))].sort((a,b) => b-a).map((y) =>
+              <option key={y}>{y}</option>)}
+          </select>
+        </label>)}
+        <button className="link" onClick={() => update({ from: null, to: null })}>{t('All years')}</button>
+      </div>
+      <div className="decades">
+        {[1960,1970,1980,1990,2000,2010,2020].map((year) =>
+          <button key={year} aria-pressed={year === from && to === year+9}
+            onClick={() => update({ from: year, to: year+9 })}>{year}s</button>)}
+      </div>
+      <p className="soft">{count(Object.entries(data.years).reduce((sum, [y,n]) =>
+        sum + (+y >= (from || 0) && +y <= (to || 2100) ? n : 0), 0))} {t('editions in this period')}</p>
+    </>}
+  </>
+}
+
+function Edition({ item, update, detail = false }) {
+  const gone = usePlayerStore((s) => s.gone)
+  const play = (clip) => {
+    const player = usePlayerStore.getState()
+    if (player.youtube === 'no') player.ask()
+    else player.playVideo({ video: clip.id, title: clip.title, section: 'browse' })
+  }
+  return <article className="edition">
+    <button className="ed-title" onClick={() => update({ release: item.id })}>
+      <time>{item.year || '—'}</time><span><b>{item.title}</b><br />{item.artist}</span>
+    </button>
+    <p className="soft">{[item.label, item.catno, item.country, item.format].filter(Boolean).join(' · ')}</p>
+    {item.shop && <RecordRow record={item.shop} />}
+    {item.videos.slice(0, detail ? undefined : 1).map((clip,i) =>
+      <button className="ed-track" key={clip.id+i} disabled={gone[clip.id]} onClick={() => play(clip)}>
+        {gone[clip.id] ? '×' : '▶'} {clip.title || item.title}
+      </button>)}
+    {detail && <>
+      <p>{item.styles.join(' · ')}</p>
+      {item.pressings > 1 && <button className="link" onClick={() => update({ master: item.master, release: null,
+        from: null, to: null, genre: '', q: '', mode: '' })}>{count(item.pressings)} {t('editions')} · {item.first_year}</button>}
+      <a className="link" href={`https://www.discogs.com/release/${item.id}`} target="_blank" rel="noreferrer">Discogs ↗</a>
+    </>}
+  </article>
+}
+
+function Results({ path, update }) {
+  const [cursor, setCursor] = useState('')
+  const [previous, setPrevious] = useState([])
+  const { data, status } = useResult(path + (cursor ? '&cursor=' + cursor : ''))
+  return <>
+    {[...previous, ...(data?.items || [])].map((item) => <Edition key={item.id} item={item} update={update} />)}
+    {status}
+    {data?.next && <button className="link" onClick={() => {
+      setPrevious([...previous, ...data.items])
+      setCursor(data.next)
+    }}>{t('Show more')}</button>}
+    {data && !previous.length && !data.items.length && <p>{t('No results')}</p>}
+  </>
+}
+
+function Details({ id, update }) {
+  const { data, status } = useResult('releases/' + id)
+  const related = useResult('recommendations?release_id=' + id)
+  return <>
+    <button className="link" onClick={() => update({ release: null })}>← {t('Browse')}</button>
+    {status}
+    {data && <Edition item={data} detail update={update} />}
+    {!!related.data?.items?.length && <h3>{t('Related records')}</h3>}
+    {related.data?.items.map((item) => <Edition key={item.id} item={item} update={update} />)}
+  </>
+}
+
+export default function Browse({ page }) {
+  useLanguage()
+  const update = (patch) => useStore.getState().openPage({ ...page, ...patch })
+  const { genre, from, to, q, mode, master, release } = page
+  const path = 'releases?' + params({ genre, year_min: from, year_max: to, q, mode, master })
+  return <div className="explore">
+    <Video section="browse" />
+    {release ? <Details id={release} update={update} /> : <>
+      {master && <button className="link" onClick={() => update({ master: null })}>← {t('All editions')}</button>}
+      <Timeline page={page} update={update} />
+      <input type="search" aria-label={t('Search')} placeholder={t('Artist, title, label or reference')}
+        maxLength={300} value={q || ''} onChange={(e) => update({ q: e.target.value })} />
+      <div className="modes">
+        {[['','All editions'],['listen','Listen'],['available','In stock']].map(([value,label]) =>
+          <button key={value} aria-pressed={(mode || '') === value} onClick={() => update({ mode: value })}>{t(label)}</button>)}
+      </div>
+      <Results key={path} path={path} update={update} />
+    </>}
+  </div>
+}

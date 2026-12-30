@@ -22,6 +22,10 @@ class Image(BaseModel):
 
 
 class Record(BaseModel):
+    discogs_id: int | None = None
+    year: int | None = None
+    bpm: int | None = None
+    camelot: str | None = None
     id: int
     sku: str
     title: str

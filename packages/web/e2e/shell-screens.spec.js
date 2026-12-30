@@ -61,7 +61,7 @@ test('home, place, search and menu fit every size, with controls of 44 px', asyn
     await expect(heading(page), at).toHaveText(height < 320 ? 'Pick a place. Hear it.' : 'Your walk')
     expect(await faults(page), `your walk ${at}`).toEqual([])
     await press(page.getByRole('button', { name: 'Menu', exact: true }))
-    await expect(heading(page)).toHaveText('DiscoWorld')
+    await expect(heading(page)).toHaveText('Disco World')
     expect(await faults(page), `menu ${at}`).toEqual([])
   }
 })

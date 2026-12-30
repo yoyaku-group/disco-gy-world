@@ -1,0 +1,48 @@
+{
+  "id": 1,
+  "master": 1660109,
+  "year": 1999,
+  "country": "Sweden",
+  "styles": [
+    "Deep House"
+  ],
+  "format": "Vinyl",
+  "artist": "The Persuader",
+  "title": "Stockholm",
+  "label": "Svek",
+  "catno": "SK032",
+  "legacy": false,
+  "videos": [
+    {
+      "id": "afMHNll9EVM",
+      "title": "The Persuader - Gamla Stan"
+    },
+    {
+      "id": "XExCZfMCXdo",
+      "title": "The Persuader - Kungsholmen"
+    },
+    {
+      "id": "WDZqiENap_U",
+      "title": "The Persuader - Södermalm"
+    },
+    {
+      "id": "EBBHR3EMN50",
+      "title": "The Persuader - Norrmalm"
+    },
+    {
+      "id": "Cawyll0pOI4",
+      "title": "The Persuader - Vasastaden"
+    },
+    {
+      "id": "MpmbntGDyNE",
+      "title": "The Persuader - Östermalm"
+    },
+    {
+      "id": "QFeFn44B3Jk",
+      "title": "The Persuader – Stockholm"
+    }
+  ],
+  "shop": null,
+  "first_year": 1999,
+  "pressings": 2
+}

@@ -65,7 +65,7 @@ export default function RecordSheet({ record, stop, dock }) {
   const styles = record.styles ?? []
   // Its hills first: the shop sends its styles in the order of the alphabet.
   const kinds = [...new Set([...hills, ...styles])].slice(0, 3)
-  const meta = [record.sku, record.format, kinds.join(', ')].filter(Boolean).join(' · ')
+  const meta = [record.sku, record.year, record.format, record.bpm && `${record.bpm} BPM`, record.camelot, kinds.join(', ')].filter(Boolean).join(' · ')
 
   // The page of the shop is offered once: here beside Buy, in the dock in every other state.
   const links = (

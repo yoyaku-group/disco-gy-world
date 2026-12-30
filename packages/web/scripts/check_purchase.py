@@ -70,6 +70,8 @@ BUILT = {
 # Visible, and staying in English on purpose: only what concerns buying or the YouTube choice exists in French.
 # A new sentence of the code belongs either here or in purchase.fr.json: that is the decision this check asks for.
 ENGLISH = {
+    "world": """Disco World|Disco World: a map of electronic music|Put Disco World on your home screen
+        |Explore genres, editions and the years that connect them|Discogs ↗|Bearer|Radio|Open in YOYAKU ↗""",
     "names": """DiscoWorld: a map of electronic music|by YOYAKU|Various artists|© OpenStreetMap contributors
         |14 boulevard de la Chapelle|Paris|is made by YOYAKU, record shop, 14 boulevard de la Chapelle, 75018 Paris""",
     "links to the pages about the site": """About this site|Legal|Privacy|Credits|Mentions légales|Confidentialité|Français|English|Français / English

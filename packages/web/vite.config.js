@@ -87,8 +87,8 @@ export default defineConfig({
       includeManifestIcons: false,
       manifest: {
         id: '/',
-        name: 'DiscoWorld: a map of electronic music',
-        short_name: 'DiscoWorld',
+        name: 'Disco World: a map of electronic music',
+        short_name: 'Disco World',
         description: 'A 3D map of the genres of electronic music.',
         lang: 'en',
         theme_color: '#F3F6F5',

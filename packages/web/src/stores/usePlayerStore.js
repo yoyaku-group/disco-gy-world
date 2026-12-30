@@ -233,7 +233,9 @@ const usePlayerStore = create((set, get) => {
     const { current, record, tracks, auto } = get()
     // After a track comes the next one of the same record.
     if ((tracks[current.sku]?.list.length ?? 0) > current.k + 1) return get().play(record, current.k + 1)
-    if (!auto || buying()) return finish()
+    const radio = get().list === get().radioList
+    if ((!auto && !radio) || buying()) return finish()
+    if (radio && current.sku === get().list.at(-1)?.sku) return finish()
     const next = neighbour(1)
     // The visitor follows the row: it walks on with the sound.
     const { stop, index } = useStore.getState()
@@ -283,6 +285,7 @@ const usePlayerStore = create((set, get) => {
       grown(state.stop, before.stop)
       const { video, current, status } = get()
       // A video never moves to the strip: leaving it pauses it.
+      if (video?.section && state.page?.name !== video.section) leaveVideo()
       if (video && sameTrack(frontTrack(before), video) && !sameTrack(frontTrack(state), video)) leaveVideo()
       const [now, then] = [state.stop, before.stop]
       const gone = !now || !then || state.page || before.page || now.kind !== then.kind || now.id !== then.id
@@ -478,7 +481,7 @@ useYouTube.subscribe(({ answer, question, failed }, before) => {
   } else if (asking) {
     // "Allow and play" was about this very track, if the visitor is still on it.
     const now = useStore.getState()
-    if (!now.stop || sameTrack(frontTrack(now), asking)) player.playVideo(asking)
+    if ((asking.section && asking.section === now.page?.name) || !now.stop || sameTrack(frontTrack(now), asking)) player.playVideo(asking)
   }
   if (failed !== before.failed) player.videoFailed()
 })

@@ -30,6 +30,8 @@ export default function BottomBar() {
   return (
     <nav className="bar" aria-label="Sections" data-part="BottomBar">
       {tab('map', 'map', 'Map', home)}
+      {tab('browse', 'browse', 'Browse', () => openPage({ name: 'browse' }))}
+      {tab('radio', 'radio', 'Radio', () => openPage({ name: 'radio' }))}
       {!off && tab('stock', 'crate', 'In stock', () => openPage({ name: 'stock' }))}
       {tab('search', 'search', 'Search', openSearch)}
       {!off && tab('basket', 'bag', 'Basket', () => openPage({ name: 'basket' }), <BasketCount />)}

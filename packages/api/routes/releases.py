@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
+from .. import map_data
 from ..db import get_db, like, whole_table
 from ..inputs import Offset, Text, Year
 from ..limits import limited
@@ -30,6 +31,13 @@ def search_releases(
             conditions = []
             params: list = []
 
+            if genre:
+                world = map_data.current()
+                place = world.genres.get(world.now(genre))
+                if not place:
+                    return {"releases": [], "total": 0, "limit": limit, "offset": offset}
+                conditions.append("styles LIKE ? ESCAPE '!'")
+                params.append(f'%"{like(place.name)}"%')
             if style:
                 conditions.append("styles LIKE ? ESCAPE '!'")
                 params.append(f'%"{like(style)}"%')

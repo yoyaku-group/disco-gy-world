@@ -403,3 +403,19 @@ label.row { min-height: 50px; cursor: pointer; }
 @container app ((max-width: 21.9rem) and (min-width: 351px)) or (max-width: 19.9rem) {
   .app[data-layout='portrait'] .stop { --sleeve: 132px; }
 }
+
+/* The touch targets stay on a single row even when the shop is enabled. */
+.app .bar button { min-width: 0; padding-inline: 1px; font-size: clamp(11px, 3vw, 14px); }
+.app[data-layout='computer'] .bar button { flex-direction: column; padding-inline: 2px; gap: 1px; font-size: 13px; }
+.app .bar .count { position: absolute; top: 0; right: 2px; }
+.app .bar button > span:not(.count) { white-space: normal; line-height: 1.05; }
+.app:is([data-layout='small'],[data-layout='portrait']) .stop:has(.slot-record[data-front]) {
+  --sleeve: min(calc((100vw - 2 * var(--m) - 14px) / 2), 23dvh, 214px);
+}
+.app:is([data-layout='small'],[data-layout='portrait']) .stop-track:has(.slot-record[data-front]) .slot:not([data-front],[data-front] + .slot-record) { visibility: hidden; }
+.app .record-row { position: relative; }
+.app .record-row > .row-play {
+  display: grid; place-items: center; grid-template-columns: 1fr; position: absolute;
+  bottom: 10px; left: 0; width: 44px; height: 44px; padding: 0;
+  color: var(--paper); background: rgba(15,30,27,.88); border-radius: 50%;
+}

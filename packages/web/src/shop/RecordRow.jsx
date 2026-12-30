@@ -1,12 +1,21 @@
 // One record of a list, everywhere.
 // Props: record, list (the records around it: opening keeps the list as the row).
 // States: buy with price, other states in short words, silent, sold.
+import usePlayerStore from '../stores/usePlayerStore'
+import Icon from '../shell/Icon'
 import Cover from './Cover'
 import PriceTag from './PriceTag'
 import { openRecord } from './openRecord'
 import { who } from './offer'
 
 export default function RecordRow({ record, list = [record] }) {
+  const playing = usePlayerStore((s) => s.current?.sku === record.sku && s.status === 'playing')
+  const listen = () => {
+    const player = usePlayerStore.getState()
+    if (player.current?.sku === record.sku) return player.toggle()
+    player.unlock()
+    player.play(record, 0, list)
+  }
   return (
     <div className="record-row" data-part="RecordRow">
       <button type="button" data-sku={record.sku} onClick={() => openRecord(record, list)}>
@@ -18,6 +27,9 @@ export default function RecordRow({ record, list = [record] }) {
         </span>
         <PriceTag record={record} />
       </button>
+      {record.has_audio && <button className="row-play" type="button" aria-label={`${playing ? 'Pause' : 'Play'} ${record.title}`} onClick={listen}>
+        {playing ? 'Ⅱ' : <Icon name="play" />}
+      </button>}
     </div>
   )
 }

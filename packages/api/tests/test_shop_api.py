@@ -21,7 +21,7 @@ from packages.api.tests.fake_shop import (
 
 RECORD_KEYS = {
     "id", "sku", "title", "artists", "labels", "format", "styles", "genres", "state", "price",
-    "url", "image", "added_at", "has_audio",
+    "url", "image", "added_at", "has_audio", "year", "bpm", "discogs_id", "camelot",
 }
 
 

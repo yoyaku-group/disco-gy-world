@@ -101,6 +101,10 @@ def clean_record(item: object, settings: ShopSettings) -> dict | None:
     added_at = item.get("added_at")
     return {
         "id": record_id,
+        **{key: item[key] for key, low, high in (
+            ("discogs_id", 1, 2**31-1), ("year", 1000, 2100), ("bpm", 60, 200))
+           if type(item.get(key)) is int and low <= item[key] <= high},
+        **({"camelot": plain_text(item["camelot"])} if item.get("camelot") else {}),
         "sku": sku,
         "title": plain_text(item.get("title")) or sku,
         "artists": _texts(item.get("artists")),

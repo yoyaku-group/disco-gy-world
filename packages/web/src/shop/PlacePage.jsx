@@ -42,6 +42,8 @@ function Genre({ genre, page, stop, silent, priced }) {
   return (
     <>
       <p className="sub">{[family, genre.period].filter(Boolean).join(', ')}</p>
+      <Say as="button" className="link" english="Browse through time"
+        onClick={() => useStore.getState().openPage({ name: 'browse', genre: genre.slug })} />
       {list.status === 'ok' && list.total === 0 && !silent && priced
         ? <Say as="p" className="after" english="No {genre} in stock today" values={{ genre: genre.name }} />
         : (
