@@ -101,6 +101,9 @@ ENGLISH = {
         |Open the place in the middle of the map|Arrows move the map. Plus and minus zoom. Enter opens the place in the middle|Space|Play or pause|Esc|This list|This site|Loading…
         |That excerpt did not play. Next one|That excerpt did not play|This screen stopped working|A new version is ready|Reload|Leave
         |Shop preview is on for this device|Put DiscoWorld on your home screen|About""",
+    "the years (time.html)": """Browse through time|the first|are here|Nothing here in|Nothing to hear yet|One year back|One year on|Playing
+        |Show more|The years did not load. Reload the page to try again|These records did not load|Year|Years|records, to
+        |Catalogue data: Discogs monthly files (CC0). Not affiliated with Discogs""",
     "genres on the plain pages and their pictures": """A map of electronic music|The map of electronic music|On the map of electronic music
         |on the map of electronic music|Period|Neighbours|Neighbours on the map|Family|Families|Born in|Also called
         |what it is and records to know|Records to know

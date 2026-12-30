@@ -38,7 +38,8 @@ const firstQuestions = {
   name: 'first-questions',
   transformIndexHtml: {
     order: 'post',
-    handler(_html, { bundle }) {
+    handler(_html, { bundle, path }) {
+      if (path === '/time.html') return // the page of the years has no map to ask for
       const file = Object.values(bundle ?? {}).find((f) => f.name === 'first')?.fileName
       return file && [true, false].map((async) => (
         { tag: 'script', attrs: { type: 'module', async, crossorigin: '', src: `/${file}` }, injectTo: 'head-prepend' }
@@ -137,7 +138,7 @@ export default defineConfig({
             // render code choked on → black world on soft-reload while a hard
             // reload (bypassing the SW) worked. NetworkFirst keeps data fresh
             // and still falls back to cache when offline.
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/data/'),
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/data/') && !url.pathname.startsWith('/data/time/'),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'world-data',
@@ -176,6 +177,7 @@ export default defineConfig({
     // third-party-licenses.js completes this file, and makes of it the page that the others link to.
     license: { fileName: 'third-party-licenses.txt' },
     rollupOptions: {
+      input: ['index.html', 'time.html'],
       output: {
         // A group also takes everything its modules import, unless a group with a
         // higher priority already owns it. Shared libraries therefore come first:
