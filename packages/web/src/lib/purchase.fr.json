@@ -26,7 +26,7 @@
    "The English sentence is the key: t(\"Undo\"), t(\"You left for yoyaku.io at {time}.\", { time }). Without French for it, the English is shown. The ids pages.* and shop.* belong to the plain pages and to the shop: t() leaves them out.",
    "Words in {braces} and %s are filled in by the code. Both languages hold the same ones.",
    "[Words in brackets] are links. `links` gives their addresses in the same order. Without brackets, the link goes on the sentence or right beside it.",
-   "Prices in French: 12,90\u00a0€, written by Intl.NumberFormat(\"fr-FR\", { style: \"currency\", currency: \"EUR\" }). Above 999, prices and counts get the character U+202F, which Space Grotesk does not have: replace it with U+00A0.",
+   "Prices in French: 12,90 €, written by Intl.NumberFormat(\"fr-FR\", { style: \"currency\", currency: \"EUR\" }). Above 999, prices and counts get the character U+202F, which Space Grotesk does not have: replace it with U+00A0.",
    "{time} is 14:05 in both languages. {date} is 25 décembre 2026: toLocaleDateString(\"fr-FR\", { day: \"numeric\", month: \"long\", year: \"numeric\" }).",
    "An id ending in .one is for exactly one, .many for two or more. With 0, French uses the singular.",
    "U+00A0 is written \\u00a0 in this file, so that nobody deletes it by accident. It keeps : ; ? ! € » on the same line as the word before.",
@@ -133,7 +133,7 @@
     "design"
    ],
    "en": "Other countries: taxes and delivery are settled at checkout.",
-   "fr": "Autres pays\u00a0: taxes et livraison calculées au moment du paiement."
+   "fr": "Autres pays : taxes et livraison calculées au moment du paiement."
   },
   {
    "id": "price.none_yet",
@@ -412,7 +412,7 @@
     "design"
    ],
    "en": "The price has changed:",
-   "fr": "Le prix a changé\u00a0:"
+   "fr": "Le prix a changé :"
   },
   {
    "id": "buy.changed.text",
@@ -821,7 +821,7 @@
     "design"
    ],
    "en": "No hill for this record yet. The shop files it under {styles}.",
-   "fr": "Pas encore de colline pour ce disque. La boutique le classe dans\u00a0: {styles}.",
+   "fr": "Pas encore de colline pour ce disque. La boutique le classe dans : {styles}.",
    "note": "Describes a record on sale."
   },
   {
@@ -926,7 +926,7 @@
     "design"
    ],
    "en": "See all {n} in {genre}",
-   "fr": "Tout voir ({n})\u00a0: {genre}",
+   "fr": "Tout voir ({n}) : {genre}",
    "note": "Read aloud by a screen reader. It starts like the button it names."
   },
   {
@@ -937,7 +937,7 @@
     "design"
    ],
    "en": "See all in {genre}",
-   "fr": "Tout voir\u00a0: {genre}",
+   "fr": "Tout voir : {genre}",
    "note": "Read aloud by a screen reader, when stock is not known."
   },
   {
@@ -948,7 +948,7 @@
     "design"
    ],
    "en": "All {n} in {genre}",
-   "fr": "{genre}\u00a0: les {n} disques",
+   "fr": "{genre} : les {n} disques",
    "note": "Shown only from 2 records."
   },
   {
@@ -979,7 +979,7 @@
     "design"
    ],
    "en": "{n} more records have no hill yet. Find them under Newest or in Search.",
-   "fr": "{n} autres disques n’ont pas encore de colline. Vous les trouverez dans «\u00a0Récents\u00a0» ou par la recherche.",
+   "fr": "{n} autres disques n’ont pas encore de colline. Vous les trouverez dans « Récents » ou par la recherche.",
    "note": "Same words as list.newest."
   },
   {
@@ -1042,7 +1042,7 @@
     "design"
    ],
    "en": "{genre} you can buy today",
-   "fr": "{genre}\u00a0: à acheter aujourd’hui"
+   "fr": "{genre} : à acheter aujourd’hui"
   },
   {
    "id": "list.none",
@@ -1052,7 +1052,7 @@
     "design"
    ],
    "en": "No {genre} in stock today",
-   "fr": "{genre}\u00a0: rien en stock aujourd’hui",
+   "fr": "{genre} : rien en stock aujourd’hui",
    "note": "Name first: \"pas de\" would have to change before a vowel."
   },
   {
@@ -1063,7 +1063,7 @@
     "design"
    ],
    "en": "Nothing in stock today for the sounds of {city}",
-   "fr": "{city}\u00a0: rien en stock aujourd’hui pour les sons de cette ville",
+   "fr": "{city} : rien en stock aujourd’hui pour les sons de cette ville",
    "note": "Name first, for the same reason."
   },
   {
@@ -1074,7 +1074,7 @@
     "design"
    ],
    "en": "Nothing by {name} in stock today",
-   "fr": "{name}\u00a0: rien en stock aujourd’hui",
+   "fr": "{name} : rien en stock aujourd’hui",
    "note": "The sentence of list.none, for an artist."
   },
   {
@@ -1085,7 +1085,7 @@
     "design"
    ],
    "en": "Nothing on {name} in stock today",
-   "fr": "{name}\u00a0: rien en stock aujourd’hui",
+   "fr": "{name} : rien en stock aujourd’hui",
    "note": "The sentence of list.none, for a label."
   },
   {
@@ -1273,7 +1273,7 @@
     "design"
    ],
    "en": "A record on top means you can hear and buy right there. {n} records in stock today across the site.",
-   "fr": "Un disque au sommet\u00a0: on peut écouter et acheter sur place. {n} disques en stock aujourd’hui sur tout le site.",
+   "fr": "Un disque au sommet : on peut écouter et acheter sur place. {n} disques en stock aujourd’hui sur tout le site.",
    "note": "{n} is on_sale: only what can be bought now, with or without a place on the map."
   },
   {
@@ -1335,7 +1335,7 @@
     "design"
    ],
    "en": "This browser cannot draw the 3D world, so here is the flat map.",
-   "fr": "Ce navigateur ne peut pas afficher le monde en 3D\u00a0: voici la carte à plat."
+   "fr": "Ce navigateur ne peut pas afficher le monde en 3D : voici la carte à plat."
   },
   {
    "id": "home.flat.stopped",
@@ -1625,7 +1625,7 @@
     "design"
    ],
    "en": "Ordered there? Take it out first.",
-   "fr": "Commande passée là-bas\u00a0? Retirez-le d’abord."
+   "fr": "Commande passée là-bas ? Retirez-le d’abord."
   },
   {
    "id": "basket.sent.take.one",
@@ -1655,7 +1655,7 @@
     "design"
    ],
    "en": "Ordered there? Take them out first.",
-   "fr": "Commande passée là-bas\u00a0? Retirez-les d’abord."
+   "fr": "Commande passée là-bas ? Retirez-les d’abord."
   },
   {
    "id": "basket.sent.take.many",
@@ -1715,7 +1715,7 @@
     "design"
    ],
    "en": "Ordered there? Then empty this basket.",
-   "fr": "Commande passée là-bas\u00a0? Alors videz ce panier."
+   "fr": "Commande passée là-bas ? Alors videz ce panier."
   },
   {
    "id": "basket.clear",
@@ -1735,7 +1735,7 @@
     "design"
    ],
    "en": "Nothing here yet. “+ Basket” beside Buy keeps a record while you walk on.",
-   "fr": "Rien ici pour l’instant. «\u00a0+ Panier\u00a0», à côté d’Acheter, garde un disque pendant que vous continuez la promenade."
+   "fr": "Rien ici pour l’instant. « + Panier », à côté d’Acheter, garde un disque pendant que vous continuez la promenade."
   },
   {
    "id": "basket.see_stock",
@@ -1786,7 +1786,7 @@
     "design"
    ],
    "en": "Play this video from YouTube?",
-   "fr": "Lancer cette vidéo depuis YouTube\u00a0?"
+   "fr": "Lancer cette vidéo depuis YouTube ?"
   },
   {
    "id": "youtube.ask.title_all",
@@ -1796,7 +1796,7 @@
     "design"
    ],
    "en": "Play videos from YouTube?",
-   "fr": "Lancer des vidéos depuis YouTube\u00a0?"
+   "fr": "Lancer des vidéos depuis YouTube ?"
   },
   {
    "id": "youtube.ask.now_yes",
@@ -1806,7 +1806,7 @@
     "design"
    ],
    "en": "Your choice now: allowed, {date}.",
-   "fr": "Votre choix actuel\u00a0: autorisé, le {date}."
+   "fr": "Votre choix actuel : autorisé, le {date}."
   },
   {
    "id": "youtube.ask.now_no",
@@ -1816,7 +1816,7 @@
     "design"
    ],
    "en": "Your choice now: refused, {date}.",
-   "fr": "Votre choix actuel\u00a0: refusé, le {date}."
+   "fr": "Votre choix actuel : refusé, le {date}."
   },
   {
    "id": "youtube.ask.what",
@@ -1990,7 +1990,7 @@
     "design"
    ],
    "en": "Play on YouTube: {artist}, {title}",
-   "fr": "Lancer sur YouTube\u00a0: {artist}, {title}",
+   "fr": "Lancer sur YouTube : {artist}, {title}",
    "note": "Read aloud by a screen reader."
   },
   {
@@ -2295,7 +2295,7 @@
     "shop"
    ],
    "en": "\"%s\" is sold out and was not added.",
-   "fr": "«\u00a0%s\u00a0» est épuisé et n’a pas été ajouté."
+   "fr": "« %s » est épuisé et n’a pas été ajouté."
   },
   {
    "id": "shop.not_now",
@@ -2305,7 +2305,7 @@
     "shop"
    ],
    "en": "\"%s\" cannot be added right now.",
-   "fr": "«\u00a0%s\u00a0» ne peut pas être ajouté pour le moment."
+   "fr": "« %s » ne peut pas être ajouté pour le moment."
   },
   {
    "id": "shop.reserve",
@@ -2315,7 +2315,7 @@
     "shop"
    ],
    "en": "\"%s\" is a Reserve record: reserve it from its own page.",
-   "fr": "«\u00a0%s\u00a0» est un disque à réserver\u00a0: réservez-le depuis sa page."
+   "fr": "« %s » est un disque à réserver : réservez-le depuis sa page."
   },
   {
    "id": "shop.preorder",
@@ -2325,7 +2325,7 @@
     "shop"
    ],
    "en": "\"%s\" is a pre-order: order it from its own page.",
-   "fr": "«\u00a0%s\u00a0» est en précommande\u00a0: commandez-le depuis sa page."
+   "fr": "« %s » est en précommande : commandez-le depuis sa page."
   },
   {
    "id": "shop.soon",
@@ -2335,7 +2335,7 @@
     "shop"
    ],
    "en": "\"%s\" is not on sale yet.",
-   "fr": "«\u00a0%s\u00a0» n’est pas encore en vente."
+   "fr": "« %s » n’est pas encore en vente."
   },
   {
    "id": "shop.failed",
@@ -2345,7 +2345,7 @@
     "shop"
    ],
    "en": "\"%s\" could not be added.",
-   "fr": "«\u00a0%s\u00a0» n’a pas pu être ajouté."
+   "fr": "« %s » n’a pas pu être ajouté."
   },
   {
    "id": "shop.open",
@@ -2356,6 +2356,198 @@
    ],
    "en": "Open the page",
    "fr": "Ouvrir la page"
+  },
+  {
+   "id": "world.browse",
+   "source": [
+    "design"
+   ],
+   "en": "Browse",
+   "fr": "Explorer"
+  },
+  {
+   "id": "world.browse_through_time",
+   "source": [
+    "design"
+   ],
+   "en": "Browse through time",
+   "fr": "Explorer par année"
+  },
+  {
+   "id": "world.archive",
+   "source": [
+    "design"
+   ],
+   "en": "Archive",
+   "fr": "Archives"
+  },
+  {
+   "id": "world.genre",
+   "source": [
+    "design"
+   ],
+   "en": "Genre",
+   "fr": "Genre"
+  },
+  {
+   "id": "world.all_genres",
+   "source": [
+    "design"
+   ],
+   "en": "All genres",
+   "fr": "Tous les genres"
+  },
+  {
+   "id": "world.from",
+   "source": [
+    "design"
+   ],
+   "en": "From",
+   "fr": "De"
+  },
+  {
+   "id": "world.to",
+   "source": [
+    "design"
+   ],
+   "en": "To",
+   "fr": "À"
+  },
+  {
+   "id": "world.all_years",
+   "source": [
+    "design"
+   ],
+   "en": "All years",
+   "fr": "Toutes les années"
+  },
+  {
+   "id": "world.editions_in_this_period",
+   "source": [
+    "design"
+   ],
+   "en": "editions in this period",
+   "fr": "éditions sur cette période"
+  },
+  {
+   "id": "world.artist_title_label_or_reference",
+   "source": [
+    "design"
+   ],
+   "en": "Artist, title, label or reference",
+   "fr": "Artiste, titre, label ou référence"
+  },
+  {
+   "id": "world.retry",
+   "source": [
+    "design"
+   ],
+   "en": "Retry",
+   "fr": "Réessayer"
+  },
+  {
+   "id": "world.all_editions",
+   "source": [
+    "design"
+   ],
+   "en": "All editions",
+   "fr": "Toutes les éditions"
+  },
+  {
+   "id": "world.listen",
+   "source": [
+    "design"
+   ],
+   "en": "Listen",
+   "fr": "Écouter"
+  },
+  {
+   "id": "world.show_more",
+   "source": [
+    "design"
+   ],
+   "en": "Show more",
+   "fr": "Voir plus"
+  },
+  {
+   "id": "world.related_records",
+   "source": [
+    "design"
+   ],
+   "en": "Related records",
+   "fr": "Disques similaires"
+  },
+  {
+   "id": "world.no_results",
+   "source": [
+    "design"
+   ],
+   "en": "No results",
+   "fr": "Aucun résultat"
+  },
+  {
+   "id": "world.for_you",
+   "source": [
+    "design"
+   ],
+   "en": "For you",
+   "fr": "Pour vous"
+  },
+  {
+   "id": "world.new_arrivals",
+   "source": [
+    "design"
+   ],
+   "en": "New arrivals",
+   "fr": "Nouveautés"
+  },
+  {
+   "id": "world.deep_cuts",
+   "source": [
+    "design"
+   ],
+   "en": "Deep cuts",
+   "fr": "Pépites"
+  },
+  {
+   "id": "world.less_like_this",
+   "source": [
+    "design"
+   ],
+   "en": "Less like this",
+   "fr": "Moins de ce style"
+  },
+  {
+   "id": "world.like",
+   "source": [
+    "design"
+   ],
+   "en": "Like",
+   "fr": "J’aime"
+  },
+  {
+   "id": "world.play_station",
+   "source": [
+    "design"
+   ],
+   "en": "Play station",
+   "fr": "Écouter la radio"
+  },
+  {
+   "id": "world.no_video_available",
+   "source": [
+    "design"
+   ],
+   "en": "No video available",
+   "fr": "Aucune vidéo disponible"
+  },
+  {
+   "id": "world.please_try_again",
+   "source": [
+    "design"
+   ],
+   "en": "Please try again",
+   "fr": "Réessaie"
   }
  ]
 }

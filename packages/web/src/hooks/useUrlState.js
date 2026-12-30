@@ -26,6 +26,13 @@ export function addressOf(state, { earth = null, auto = false, hash = '', pathna
   const { view, stop, index, sku, year } = state
   const query = []
   const add = (name, value) => query.push(`${name}=${encodeURIComponent(value)}`)
+  if (['browse', 'radio'].includes(state.page?.name)) {
+    add('tab', state.page.name)
+    for (const key of ['genre', 'from', 'to', 'release', 'master', 'q', 'mode']) {
+      if (state.page[key]) add(key, state.page[key])
+    }
+    return `${pathname}?${query.join('&')}${hash}`
+  }
   if (view !== 'genres') add('view', view)
   if (stop?.kind === 'genre') add('genre', stop.id)
   if (stop?.kind === 'city') add('city', stop.id)
@@ -173,6 +180,22 @@ export function startHistory(win = window) {
   }
 
   const asked = readAddress(location)
+  const params = new URLSearchParams(location.search)
+  const tab = params.get('tab')
+  if (tab === 'radio' || tab === 'browse') {
+    const page = { name: tab }
+    if (tab === 'browse') {
+      if (asked.genre) page.genre = asked.genre.slice(0, 100)
+      if (params.get('q')) page.q = params.get('q').slice(0, 300)
+      if (['available', 'listen'].includes(params.get('mode'))) page.mode = params.get('mode')
+      for (const key of ['from', 'to', 'master', 'release']) {
+        const value = Number(params.get(key))
+        if (Number.isInteger(value) && value > 0 && value <= (['to', 'from'].includes(key) ? 2100 : 2147483647)) page[key] = value
+      }
+      if (page.from > page.to) [page.from, page.to] = [page.to, page.from]
+    }
+    Object.assign(asked, { page, genre: null, city: null, record: null, path: null })
+  }
   if (asked.preview !== null) useShopStore.getState().setPreview(decoded(asked.preview))
   if (asked.drift) usePlayerStore.getState().setAuto(true)
   if (asked.earth) useSceneStore.setState({ earth: asked.earth })
@@ -184,6 +207,7 @@ export function startHistory(win = window) {
     useStore.setState({
       view: asked.city ? 'earth' : asked.view,
       year: asked.year,
+      ...(asked.page && { page: asked.page }),
       ...(asked.path && { page: { name: 'walk', id: 'path', q: asked.path } }),
     })
   }
@@ -231,7 +255,7 @@ export function startHistory(win = window) {
         goingHome = true
         history.go(-steps)
       } else if (mode === 'push') write('pushState')
-      else if (state.year !== before.year) soon()
+      else if (state.year !== before.year || state.page?.name === 'browse') soon()
       else if (state.page?.name === 'search' && before.page?.name === 'search' && state.page.q !== before.page.q) soon()
       else write('replaceState')
     }),

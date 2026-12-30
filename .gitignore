@@ -50,3 +50,6 @@ tiles/
 
 # The years of Discogs (packages/pipeline/time_map.py): too large, copied to the server
 packages/web/public/data/time/
+
+# Local catalogue builds
+data/world-archive*.db*

@@ -2,9 +2,9 @@
 
 [Lire cette page en français](/fr/privacy)
 
-Last updated: 27 December 2026
+Last updated: 30 December 2026
 
-**In short:** no account, no advertising, no tracking. YouTube loads only if you say yes. We count what happens on the site, not who does it.
+**In short:** no account required and no advertising. YouTube loads only if you say yes. The map uses anonymous counts. Radio remembers your preferences.
 
 ## Who is responsible
 
@@ -20,11 +20,13 @@ YOYAKU SARL, 14 boulevard de la Chapelle, 75018 Paris, France. For any question 
 
 ## Cookies
 
-DiscoWorld sets no cookie of its own.
+Disco World sets no cookie of its own.
 
 **One exception, for security.** Cloudflare, which protects the site, may set a cookie named `cf_clearance`. It records that your browser passed a security check, and lasts up to one year.
 
-If you have visited our shop yoyaku.io, your browser may also send the shop's cookies here, because both addresses share the same domain. DiscoWorld does not read or store them.
+## Radio
+
+When you open Radio, your browser asks yoyaku.io for a personal queue. It sends a random listener ID and may send your existing shop cookies to the shop. Your browser saves the ID and a temporary session token. If you like or dismiss a record, the shop receives that choice and the product ID to personalise your station.
 
 ## What stays on your device
 
@@ -41,7 +43,7 @@ These are kept in your browser, only to do what you asked. We do not receive the
 
 The site also keeps a copy of the map and of its own files, so that it opens faster and offline: map data up to 7 days, the site’s files until the next version, the outlines of the countries until you clear your browser.
 
-To erase everything, clear the data of world.yoyaku.io in your browser settings.
+To erase everything, clear the data of disco.gy in your browser settings.
 
 ## YouTube, only if you say yes
 
@@ -57,7 +59,7 @@ The legal basis is your consent. In Europe, Google Ireland Limited is responsibl
 
 Covers of records on sale come from yoyaku.io. Sound excerpts come from our shop's storage at DigitalOcean, or from our own server label.yoyaku.fr. As soon as a cover is shown, or when you play an excerpt, that server receives your IP address, as with any web page.
 
-When you buy, you go to yoyaku.io. The link carries record numbers only, nothing about you. The shop notes on your order that it came from DiscoWorld. From there, the [shop's privacy policy](https://yoyaku.io/privacy-policy/) applies.
+When you buy, you go to yoyaku.io. The link carries record numbers only, nothing about you. The shop notes on your order that it came from Disco World. From there, the [shop's privacy policy](https://yoyaku.io/privacy-policy/) applies.
 
 ## If your name is on the map
 

@@ -23,7 +23,7 @@ from packages.api.shop.styles import genres_of
 from packages.api.tests import small_map
 from packages.api.tests.test_shop_api import fake, server, start  # noqa: F401 (fixtures)
 
-SITE = "https://world.yoyaku.io"
+SITE = "https://disco.gy"
 WEB = Path(__file__).resolve().parent.parent.parent / "web"
 TEXTS = Path(pages.__file__).resolve().parent / "texts"
 WORLD = read_map(WEB / "public" / "data")
@@ -131,7 +131,7 @@ def check_sharing(page, path):
     assert page.meta["og:description"] == page.meta["description"]
     assert page.meta["og:image"].startswith(("https://", "http://127.0.0.1"))
     assert page.meta["twitter:image"] == page.meta["og:image"]
-    assert page.meta["og:site_name"] == "DiscoWorld"
+    assert page.meta["og:site_name"] == "Disco World"
 
 
 def wait_until(client, condition):
@@ -205,10 +205,10 @@ class TestGenre:
         page = get(client, "/genre/tintechno")
         assert re.search(r"Records to know [^:]+: [^:]+\. The Shed: Rivet & Bolt Tin Can, 1991 Hammers in four parts "
                          "The Shed: Undated Tin Can Hammers in four parts Neighbours on the map", page.text)
-        assert page.title == "Tin Techno: what it is and records to know | DiscoWorld"
+        assert page.title == "Tin Techno: what it is and records to know | Disco World"
         page = get(client, "/genre/harbourhouse")
         assert "Records to know" not in page.text
-        assert page.title == "Harbour House on the map of electronic music | DiscoWorld"
+        assert page.title == "Harbour House on the map of electronic music | Disco World"
 
     def test_a_walk_goes_on_from_page_to_page(self, client, use_map):
         files = small_map.version_2()
@@ -279,7 +279,7 @@ class TestGenre:
         for path in (HOUSE, "/genres"):
             page = get(client, path)
             assert "€" not in page.text and "tock" not in page.text
-            said = page.text.split("DiscoWorld is made")[0]
+            said = page.text.split("Disco World is made")[0]
             for chosen in WORLD.records[DEEP]:  # to know, not to buy
                 said = said.replace(chosen["why"], "")
             assert "First Light" not in said and " record " not in said
@@ -376,7 +376,7 @@ class TestGenre:
         listed = [h for p in (first, second) for h in p.hrefs if h.startswith("/record/")]
         assert len(first.images) == PER_PAGE and len(listed) == len(set(listed)) > PER_PAGE
         assert second.links["canonical"] == SITE + f"{HOUSE}?page=2"
-        assert second.title == f"{GENRES[DEEP].name}: more records, page 2 | DiscoWorld" != first.title
+        assert second.title == f"{GENRES[DEEP].name}: more records, page 2 | Disco World" != first.title
         assert "Records to know" in first.text and "Records to know" not in second.text
         for wrong in ("3", "0", "-1", "x", "1e3", "99999999999"):
             get(client, f"{HOUSE}?page={wrong}", status=404)
@@ -539,8 +539,8 @@ class TestRecord:
         response = client.get("/record/ZZT001")
         page = get(client, "/record/ZZT001")
         whole = f"Nora Plume: {fake.records[1001]['title']}"
-        assert len(page.title) <= 65 and page.title.endswith(" | DiscoWorld")
-        cut = page.title.removesuffix(" | DiscoWorld")
+        assert len(page.title) <= 65 and page.title.endswith(" | Disco World")
+        cut = page.title.removesuffix(" | Disco World")
         assert cut.endswith("…") and whole.startswith(cut[:-1]) and whole[len(cut) - 1] == " "
         assert f"<h1>{fake.records[1001]['title']}</h1>" in response.text
 
@@ -841,7 +841,7 @@ class TestTexts:
         assert page.hrefs[-9:] == [
             "/", "/genres", "https://yoyaku.io/fr/", "/fr/legal", "/fr/privacy", "/credits",
             "/third-party-licenses.html", pages.SOURCE, "/#youtube-choice"]
-        for words in ("DiscoWorld est réalisé par YOYAKU", "La carte", "Tous les genres", "Mentions légales",
+        for words in ("Disco World est réalisé par YOYAKU", "La carte", "Tous les genres", "Mentions légales",
                       "Confidentialité", "Crédits", "Licences", "Code source (AGPL-3.0)", "Choix YouTube"):
             assert words in page.text
         for words in ("is made by", "The map", "All genres", "Third-party", "YouTube choice"):
@@ -948,7 +948,7 @@ class TestStructuredData:
         assert [d["@type"] for d in trail] == ["BreadcrumbList"]
         steps = trail[0]["itemListElement"]
         assert [(s["position"], s["name"], s["item"]) for s in steps] == [
-            (1, "DiscoWorld", SITE + "/"), (2, "Genres", SITE + "/genres"),
+            (1, "Disco World", SITE + "/"), (2, "Genres", SITE + "/genres"),
             (3, GENRES[DEEP].name, SITE + HOUSE),
         ]
 

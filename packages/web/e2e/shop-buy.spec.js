@@ -251,7 +251,7 @@ test('shop switched off: the first drawing knows it, and nothing appears to be t
   await page.goto('/?genre=meadow')
   await expect(dock(page)).toContainText('Listening here')
   await page.waitForLoadState('networkidle')
-  expect(await page.evaluate(() => window.drawn)).toEqual([expect.stringMatching(/^Record 1 of \d+See all false true$/)])
+  expect(await page.evaluate(() => window.drawn)).toEqual([expect.stringMatching(/^Record 1 of \d+ArchiveSee all false true$/)])
 })
 
 test('preview: closed without the key, open with it, and the key goes along', async ({ page, shop }) => {

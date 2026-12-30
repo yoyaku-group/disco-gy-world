@@ -1,0 +1,39 @@
+import { expect, test } from './fixtures.js'
+
+test('the archive filters one genre without changing its map date, then opens a pressing', async ({ page }) => {
+  const item = { id: 8, year: 1974, title: 'In the meadow', artist: 'Example', videos: [], styles: ['Meadow'] }
+  await page.route('**/api/v1/**', (route) => {
+    const { pathname, searchParams } = new URL(route.request().url())
+    const json = pathname.endsWith('/timeline') ? { years: { 1974: 1 }, genres: { meadow: 1 } }
+      : pathname.endsWith('/8') ? item : { items: searchParams.get('year_min') === '1970' ? [item] : [] }
+    return route.fulfill({ json })
+  })
+  await page.goto('/?genre=meadow')
+  await page.locator('.stop-line button', { hasText: 'Archive' }).click()
+  await page.getByRole('button', { name: '1970s' }).click()
+  await page.locator('.ed-title').click()
+  await expect(page).toHaveURL(/release=8/)
+  await expect(page.getByRole('link', { name: /Discogs ↗/ })).toHaveAttribute('href', 'https://www.discogs.com/release/8')
+  await page.goto('/?tab=browse&genre=meadow&from=1970&to=1979')
+  await expect(page.locator('.ed-title')).toContainText('In the meadow')
+  expect(await page.locator('.bar').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+})
+
+test('personal station reuses the previous listener and asks before showing YouTube', async ({ page }) => {
+  const origin = 'https://station.example.test/wp-json/yoyaku/v1/radio/'
+  await page.route('**/api/v1/radio', route => route.fulfill({ json: { endpoint: origin } }))
+  await page.addInitScript(() => localStorage.setItem('disco_gy_anon_v1', 'test-id'))
+  await page.route(origin + '**', async (route) => {
+    const url = new URL(route.request().url())
+    const json = url.pathname.endsWith('session') ? { token: 'test', expires: Date.now() / 1000 + 500 }
+      : url.pathname.endsWith('youtube') ? { youtube_id: 'abcdefghijk' }
+      : { queue: [{ product_id: 1, title: 'Test record', artist: 'Example' }] }
+    await route.fulfill({ json, headers: { 'Access-Control-Allow-Origin': new URL(page.url()).origin, 'Access-Control-Allow-Credentials': 'true' } })
+  })
+  const identity = page.waitForRequest(origin + 'session?anon_id=test-id')
+  await page.goto('/?tab=radio')
+  await identity
+  await page.locator('.radio-actions button').first().click()
+  await expect(page.locator('.youtube-choice')).toBeVisible()
+  await expect(page.locator('iframe')).toHaveCount(0)
+})

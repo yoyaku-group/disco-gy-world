@@ -507,3 +507,18 @@ describe('a video', () => {
     })
   })
 })
+
+it('radio keeps its own queue across tracks and removes disliked records immediately', async () => {
+  await start(advance)
+  player.setState({ radioList: ROW })
+  state().skipRadio(B.sku)
+  expect(state().list).toEqual([A, C, D])
+  state().play(A, 1)
+  await settle()
+  expect(state().list).toBe(state().radioList)
+  state().skipRadio(A.sku)
+  await settle()
+  expect(state().current.sku).toBe(C.sku)
+  state().skipRadio(A.sku)
+  expect(state().current.sku).toBe(C.sku)
+})

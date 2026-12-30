@@ -5,6 +5,13 @@
 import { dataUrl } from './lib/build'
 import { STOP_PAGE, heardFirst, pictureOf } from './shop/front'
 
+// The former host remains available for legacy service workers and immutable assets.
+if (window.location.hostname === 'world.yoyaku.io') {
+  const target = new URL(window.location.href)
+  target.hostname = 'disco.gy'
+  window.location.replace(target.href)
+}
+
 const asked = new Map() // path: { answer, given, data }
 
 function ask(path) {

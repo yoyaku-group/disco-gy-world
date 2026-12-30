@@ -19,7 +19,7 @@ from ..shop.styles import MAP_FILE
 from .markup import Safe, fill, first_sentences, from_markdown, json_ld, shorten
 from .words import DELIVERY_EUROS, FRENCH, PHONE, SHIPPING, french_date, money
 
-NAME = "DiscoWorld"
+NAME = "Disco World"
 PER_PAGE = 48
 SOURCE = "https://github.com/yoyaku-group/disco-gy-world"
 # "no-transform": nothing on the way may add a script or rewrite an address of these pages.
@@ -38,11 +38,11 @@ _TEXTS = {
     path: ((_HERE / "texts" / f"{name}.md").read_text(encoding="utf-8").replace("{phone}", PHONE), description)
     for path, name, description in (
         ("/legal", "legal",
-         "Who publishes and hosts DiscoWorld, how buying a record works, and the terms of use."),
+         "Who publishes and hosts Disco World, how buying a record works, and the terms of use."),
         ("/privacy", "privacy",
-         "What DiscoWorld knows about a visit, what stays on your device, and your rights."),
+         "What Disco World knows about a visit, what stays on your device, and your rights."),
         ("/credits", "credits",
-         "Where the genres, records, shops, pictures, sounds, fonts and code of DiscoWorld come from."),
+         "Where the genres, records, shops, pictures, sounds, fonts and code of Disco World come from."),
         ("/fr/legal", "legal.fr", _FR["descriptions"]["/fr/legal"]),
         ("/fr/privacy", "privacy.fr", _FR["descriptions"]["/fr/privacy"]),
     )
@@ -181,7 +181,7 @@ def _shelf(shop, slug: str) -> str:
 
 def _site() -> str:
     """Address of the site: link previews and search engines need it in full."""
-    return settings.site_origin() or "https://world.yoyaku.io"
+    return settings.site_origin() or "https://disco.gy"
 
 
 def _letters(name: str) -> str:

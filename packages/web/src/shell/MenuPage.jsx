@@ -32,7 +32,7 @@ export default function MenuPage() {
 
   return (
     <div data-part="MenuPage">
-      <p className="soft page-sub">Electronic music as a place. Made by YOYAKU, the record shop in Paris.</p>
+      <p className="soft page-sub">Explore genres, editions and the years that connect them.</p>
       {preview && (
         <p className="menu-preview">
           Shop preview is on for this device{' '}
@@ -52,7 +52,7 @@ export default function MenuPage() {
       </ul>
       <h2>This site</h2>
       <ul className="rows">
-        {offered && <Row label="Put DiscoWorld on your home screen" onClick={install} />}
+        {offered && <Row label="Put Disco World on your home screen" onClick={install} />}
         <Row label="Français / English" value={lang === 'fr' ? 'Français' : 'English'} onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} />
         {(layout === 'computer' || !touch) && <Row label="Keyboard" value="?" onClick={() => openPage({ name: 'keys' })} />}
       </ul>

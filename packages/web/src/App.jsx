@@ -118,8 +118,8 @@ export default function App() {
   useTooSlow(map3d && !mapError && status === 'loading' && !firstFrame)
 
   useEffect(() => {
-    document.title = title === 'DiscoWorld' ? title
-      : title ? `${title}, DiscoWorld` : 'DiscoWorld: a map of electronic music'
+    document.title = title === 'Disco World' ? title
+      : title ? `${title}, Disco World` : 'Disco World: a map of electronic music'
   }, [title])
 
   const skip = (event) => {

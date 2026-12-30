@@ -31,7 +31,7 @@ def dev_mode() -> bool:
 
 def site_origin() -> str | None:
     """Address of the site, or None when it is not set. https, except on this machine."""
-    raw = os.environ.get("DISCOWORLD_ORIGIN", "").strip().rstrip("/").lower()
+    raw = (os.environ.get("WORLD_PUBLIC_ORIGIN") or os.environ.get("DISCOWORLD_ORIGIN", "")).strip().rstrip("/").lower()
     if not raw and dev_mode():
         raw = DEV_ORIGINS[0]
     try:

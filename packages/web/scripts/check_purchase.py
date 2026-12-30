@@ -70,13 +70,15 @@ BUILT = {
 # Visible, and staying in English on purpose: only what concerns buying or the YouTube choice exists in French.
 # A new sentence of the code belongs either here or in purchase.fr.json: that is the decision this check asks for.
 ENGLISH = {
-    "names": """DiscoWorld: a map of electronic music|by YOYAKU|Various artists|© OpenStreetMap contributors
+    "world": """Disco World|Disco World: a map of electronic music|Put Disco World on your home screen
+        |Explore genres, editions and the years that connect them|Discogs ↗|Bearer|Radio|Open in YOYAKU ↗""",
+    "names": """Disco World: a map of electronic music|by YOYAKU|Various artists|© OpenStreetMap contributors
         |14 boulevard de la Chapelle|Paris|is made by YOYAKU, record shop, 14 boulevard de la Chapelle, 75018 Paris""",
     "links to the pages about the site": """About this site|Legal|Privacy|Credits|Mentions légales|Confidentialité|Français|English|Français / English
         |Source code|Source code (AGPL-3.0)|Third-party licences|The map|All genres|Breadcrumb|Sections
-        |Who publishes and hosts DiscoWorld, how buying a record works, and the terms of use
-        |What DiscoWorld knows about a visit, what stays on your device, and your rights
-        |Where the genres, records, shops, pictures, sounds, fonts and code of DiscoWorld come from""",
+        |Who publishes and hosts Disco World, how buying a record works, and the terms of use
+        |What Disco World knows about a visit, what stays on your device, and your rights
+        |Where the genres, records, shops, pictures, sounds, fonts and code of Disco World come from""",
     "moving on the map and walks": """Skip the map|Nearby on the map|A sound of|a sound of|Where this record lives|The fullest hill today|Stop
         |Grew out of|Led to|Back|List|Walk|Kept|Close|Views|Genres|Cities|Planet|City|List of places|All places|All in|Start with Funk
         |Places|Places to start|Your walk|Where next?|See it as a list|Tap a place. Hear it|Tap a city. Hear it
@@ -100,7 +102,7 @@ ENGLISH = {
         |Use these keys|Genres, Cities, Planet|Arrows|On the map: move. On a record: previous, next|Zoom|Enter
         |Open the place in the middle of the map|Arrows move the map. Plus and minus zoom. Enter opens the place in the middle|Space|Play or pause|Esc|This list|This site|Loading…
         |That excerpt did not play. Next one|That excerpt did not play|This screen stopped working|A new version is ready|Reload|Leave
-        |Shop preview is on for this device|Put DiscoWorld on your home screen|About""",
+        |Shop preview is on for this device|Put Disco World on your home screen|About""",
     "the years (time.html)": """Browse through time|the first|are here|Nothing here in|Nothing to hear yet|One year back|One year on|Playing
         |Show more|The years did not load. Reload the page to try again|These records did not load|Year|Years|records, to
         |Catalogue data: Discogs monthly files (CC0). Not affiliated with Discogs""",

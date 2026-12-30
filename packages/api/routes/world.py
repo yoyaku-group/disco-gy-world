@@ -1,0 +1,191 @@
+"""Edition catalogue shared by the website and Records on iPhone."""
+import json
+import re
+import sqlite3
+import time
+from contextlib import contextmanager
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+
+from .. import map_data, settings
+from ..inputs import ReleaseId, Text, Year
+from ..limits import limited, turn
+from ..shop.config import _base_url
+from ..shop.routes import get_shop
+from ..shop.service import Shop
+
+router = APIRouter(prefix="/api/v1", tags=["World"], dependencies=[Depends(limited("catalogue"))])
+
+
+@contextmanager
+def archive(request):
+    path = settings.database("world-archive.db", "WORLD_ARCHIVE")
+    if not path.is_file():
+        raise HTTPException(503, "Edition catalogue offline")
+    with turn("catalogue", request):
+        db = sqlite3.connect(path.resolve().as_uri() + "?immutable=1&mode=ro", uri=True)
+        try:
+            db.row_factory = sqlite3.Row
+            deadline = time.monotonic() + 2
+            db.set_progress_handler(lambda: int(time.monotonic() > deadline), 5000)
+            yield db
+        except sqlite3.OperationalError as exc:
+            if str(exc) != "interrupted":
+                raise
+            raise HTTPException(503, "Please narrow this search") from exc
+        finally:
+            db.close()
+
+
+@router.get("/radio")
+def radio(response: Response):
+    """The station follows the same host as the storefront, including in rehearsals."""
+    response.headers["Cache-Control"] = "no-store"
+    base = _base_url()
+    if not base:
+        raise HTTPException(503, "Station offline")
+    return {"endpoint": base + "/wp-json/yoyaku/v1/radio/"}
+
+
+@router.get("/map")
+def world_map():
+    """The same coordinates and colours as the interactive map."""
+    return json.loads((map_data.data_folder() / "map.json").read_text(encoding="utf-8"))
+
+
+@router.get("/timeline")
+def timeline(request: Request, genre: Text = None, year_min: Year = 0, year_max: Year = 2100):
+    """Exact counts by pressing year. Zero denotes an undated edition."""
+    if year_min > year_max:
+        raise HTTPException(422, "Reversed years")
+    with archive(request) as db:
+        series = db.execute("SELECT year,n FROM volume WHERE genre=? ORDER BY year", (genre or "",))
+        return {
+            "years": {r["year"]: r["n"] for r in series},
+            "genres": {g: n for g, n in db.execute(
+                "SELECT genre,SUM(n) FROM volume WHERE genre != '' AND year BETWEEN ? AND ? GROUP BY genre",
+                (year_min, year_max))},
+            "extra": [dict(row) for row in db.execute("SELECT * FROM extra ORDER BY name")],
+        }
+
+
+def offers(shop, rows=None):
+    catalogue = shop.catalogue.current.editions
+    values = catalogue.values() if rows is None else (
+        catalogue[row["id"]] for row in rows if row["id"] in catalogue)
+    return {r["discogs_id"]: r for r in shop.show(list(values))}
+
+
+def edition(row, sale):
+    item = dict(row)
+    videos = []
+    for value in item.pop("videos").split("|"):
+        parts = value.split("~", 2)
+        if len(parts) == 3 and re.fullmatch(r"[a-zA-Z0-9_-]{11}", parts[0]):
+            videos.append({"id": parts[0], "title": parts[2]})
+    item["videos"] = videos
+    item["styles"] = [s for s in item["styles"].split("|") if s]
+    item["year"] = item["year"] or None
+    item["legacy"] = bool(item.get("legacy"))
+    item["shop"] = None if item["legacy"] else sale.get(item["id"])
+    return item
+
+
+@router.get("/search")
+@router.get("/releases")
+def releases(request: Request, response: Response, genre: Text = None, q: Text = None,
+             year_min: Year = 0, year_max: Year = 2100, mode: Literal["all", "listen", "available"] = "all",
+             master: int | None = Query(None, ge=1, le=2**31 - 1),
+             cursor: str | None = Query(None, pattern=r"^\d{1,4}-\d{1,10}$"),
+             limit: int = Query(30, ge=1, le=100), shop: Shop = Depends(get_shop)):
+    """Newest year first when browsing, descending edition ID for text searches. Pass next as cursor with exactly the same filters."""
+    response.headers["Cache-Control"] = "private, no-store"
+    if year_min > year_max:
+        raise HTTPException(422, "Reversed years")
+    tokens = re.findall(r"[^\W_]+", q or "")[:8]
+    if q and not tokens:
+        return {"items": [], "next": None}
+    # Scan the covering index in order for ordinary browsing. Start with the FTS hits
+    # for text queries so that rare names never scan an entire genre.
+    filed = genre and not (tokens or master or mode == "available")
+    src = "filing f CROSS JOIN edition e ON e.id=f.release" if filed else "edition e"
+    key = "f.year,f.release" if filed else "e.year,e.id"
+    if tokens:
+        src = "words CROSS JOIN edition e ON e.id=words.rowid"
+    year, identifier = key.split(",")
+    clauses = [year + " BETWEEN ? AND ?"]
+    params = [year_min, year_max]
+    if genre:
+        clauses.append("f.genre=?" if filed else
+                       "EXISTS (SELECT 1 FROM filing WHERE genre=? AND year=e.year AND release=e.id)")
+        params.append(genre)
+    if cursor and tokens:
+        clauses.append("words.rowid < ?")
+        params.append(int(cursor.split("-")[1]))
+    elif cursor:
+        clauses.append(f"({key}) < (?,?)")
+        params.extend(map(int, cursor.split("-")))
+    if master:
+        clauses.append("e.master=?")
+        params.append(master)
+    if tokens:
+        clauses.append("words MATCH ?")
+        params.append(" AND ".join('"' + t + '"' for t in tokens))
+    if mode != "all":
+        sale = offers(shop)
+    if mode == "available":
+        clauses.append("e.legacy=0 AND e.id IN (SELECT value FROM json_each(?))")
+        params.append(json.dumps([k for k, item in sale.items() if item["state"] == "buy"]))
+    if mode == "listen":
+        clauses.append("(" + ("f.playable=1" if filed else "e.videos<>''")
+                       + " OR (e.legacy=0 AND e.id IN (SELECT value FROM json_each(?))))")
+        params.append(json.dumps([k for k, item in sale.items() if item["has_audio"]]))
+    order = "words.rowid DESC" if tokens else f"{year} DESC,{identifier} DESC"
+    sql = f"SELECT e.* FROM {src} WHERE {' AND '.join(clauses)} ORDER BY {order} LIMIT ?"
+    with archive(request) as db:
+        rows = db.execute(sql, [*params, limit + 1]).fetchall()
+    if mode == "all":
+        sale = offers(shop, rows)
+    more = None if len(rows) <= limit else f"{rows[limit-1]['year']}-{rows[limit-1]['id']}"
+    return {"items": [edition(r, sale) for r in rows[:limit]], "next": more}
+
+
+def lookup(db, release_id):
+    row = db.execute("SELECT * FROM edition WHERE id=?", (release_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, "Edition not found")
+    return row
+
+
+@router.get("/releases/{release_id}")
+def detail(release_id: ReleaseId, request: Request, response: Response, shop: Shop = Depends(get_shop)):
+    response.headers["Cache-Control"] = "private, no-store"
+    with archive(request) as db:
+        row = lookup(db, release_id)
+        item = edition(row, offers(shop, [row]))
+        first, count = db.execute("SELECT MIN(NULLIF(year,0)),COUNT(*) FROM edition WHERE master=?",
+                                  (row["master"],)).fetchone()
+        return {**item, "first_year": first or item["year"], "pressings": count or 1}
+
+
+@router.get("/recommendations")
+def recommendations(request: Request, response: Response, release_id: int = Query(ge=1, le=2**31-1),
+                    shop: Shop = Depends(get_shop)):
+    """Contemporaries on the same label or in the same style, excluding other pressings."""
+    response.headers["Cache-Control"] = "private, no-store"
+    with archive(request) as db:
+        base = lookup(db, release_id)
+        tokens = re.findall(r"[^\W_]+", base["styles"].split("|")[0])[:4]
+        if not tokens:
+            return {"items": []}
+        query = " AND ".join('"' + t + '"' for t in tokens)
+        rows = db.execute("""SELECT * FROM edition WHERE id IN
+            (SELECT rowid FROM words WHERE words MATCH ? LIMIT 2000)
+            AND id<>? AND (? IS NULL OR master IS NOT ?) AND videos<>''
+            AND instr('|'||styles||'|', '|'||?||'|')>0
+            ORDER BY (label=?) DESC, abs(year-?), id LIMIT 12""",
+            (query, release_id, base["master"], base["master"], base["styles"].split("|")[0],
+             base["label"], base["year"])).fetchall()
+        sale = offers(shop, rows)
+        return {"items": [edition(r, sale) for r in rows]}

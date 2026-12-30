@@ -13,7 +13,7 @@ import Icon from './Icon'
 import useShopView from './useShopView'
 import { openSearch } from './actions'
 
-const BAR_PAGES = ['stock', 'search', 'basket']
+const BAR_PAGES = ['stock', 'search', 'basket', 'browse', 'radio']
 
 export default function TopBar() {
   useLanguage()
@@ -40,7 +40,7 @@ export default function TopBar() {
         </button>
       ) : (
         <button type="button" className="wordmark" onClick={home}>
-          DiscoWorld <small>by YOYAKU</small>
+          Disco World
         </button>
       )}
       <span className="top-tools">

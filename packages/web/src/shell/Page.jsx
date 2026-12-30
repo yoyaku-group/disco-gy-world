@@ -1,7 +1,8 @@
+import { addressOf } from '../hooks/useUrlState'
 // A full list over the map or over a stop.
 // Props: none. Each page component gets `page` ({ name, id?, q? }); Page adds the
 // title and the site links. On a computer the column has its own Close.
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import useStore, { isSiteName, titleOfPage } from '../stores/useStore'
 import useDevice from '../hooks/useDevice'
 import { langOf, t, useLanguage } from '../lib/words'
@@ -19,6 +20,8 @@ import SiteLinks from './SiteLinks'
 import Icon from './Icon'
 
 const COMPONENTS = {
+  browse: lazy(() => import('../explore/Browse')),
+  radio: lazy(() => import('../explore/Radio')),
   stock: StockPage, search: SearchPage, basket: BasketPage, place: PlacePage, places: PlacesPage,
   kept: KeptPage, walk: WalkPage, shops: RecordShopsPage, menu: MenuPage, keys: KeyboardPage,
 }
@@ -53,7 +56,9 @@ export default function Page() {
           </button>
         )}
       </div>
-      <Content page={page} />
+      <Suspense fallback={<p role="status">…</p>}><Content page={page} /></Suspense>
+      {['browse','radio'].includes(page.name) && /iPhone|iPad/.test(navigator.userAgent) &&
+        <a className="link" href={'yoyaku://world' + addressOf(useStore.getState()).slice(1)}>Open in YOYAKU ↗</a>}
       <SiteLinks rows={page.name === 'menu'} />
     </section>
   )

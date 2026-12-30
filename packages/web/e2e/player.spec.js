@@ -173,7 +173,7 @@ test.describe('the player', () => {
     await press(page.getByRole('button', { name: 'Newest' }))
     const row = page.locator('[data-part="RecordRow"]').nth(1)
     const title = await row.locator('b').textContent()
-    await press(row.locator('button'))
+    await press(row.locator('button[data-sku]'))
     await press(playButton(page))
     await expect(playButton(page)).toHaveAccessibleName('Pause')
     await press(leavePlace(page))

@@ -1,0 +1,31 @@
+.explore { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); padding-bottom: 20px; }
+.explore :is(input, select) { width: 100%; min-width: 0; border: 1px solid var(--line); background: var(--paper); padding: 9px; font: inherit; color: inherit; font-size: 16px; border-radius: 6px; min-height: 44px; }
+.explore button { min-height: 44px; }
+.explore .link { text-align: left; margin-right: 14px; }
+.explore .years { height: 74px; display: flex; align-items: end; gap: 1px; border-bottom: 1px solid var(--ink); }
+.years i { background: var(--line); flex: 1; }
+.years i[data-in=true] { background: linear-gradient(#1b675d, #9bdbc5); }
+.bounds, .decades, .modes, .radio-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.bounds label { display: flex; align-items: center; gap: 7px; flex: 1; }
+.bounds select { width: auto; }
+.explore .soft, .bounds, .decades, .radio-actions { font-size: 14px; }
+.decades { gap: 0; }
+.decades button { flex: 1; font-variant-numeric: tabular-nums; min-width: 43px; }
+.modes { padding: 3px; border-radius: 8px; background: #e3ebe8; }
+.modes button, .radio-actions button { padding: 0 6px; flex: 1 1 auto; font-size: 14px; }
+.explore [aria-pressed=true], .start-radio { background: var(--ink); color: var(--paper); border-radius: 6px; }
+.edition, .radio-item { padding: 12px 0; overflow-wrap: anywhere; border-top: 1px solid var(--line); }
+.ed-title { display: flex; gap: 12px; align-items: baseline; text-align: left; width: 100%; }
+.ed-title time { font-size: 14px; font-variant-numeric: tabular-nums; padding: 4px 7px; border-radius: 4px; background: #c9eadf; }
+.edition .soft { margin: 5px 0; }
+.ed-track { display: block; font-size: 14px; width: 100%; text-align: left; color: #15574b; }
+.radio-item[data-active=true] { border-color: #cf321c; }
+.compact-video { display: grid; justify-items: center; }
+.app .explore .compact-video .youtube-frame { width: min(100%, 340px); min-height: 200px; height: 200px; }
+.ed-title time { flex: none; white-space: nowrap; }
+.ed-title > span { min-width: 0; }
+.decades button { font-size: 13px; letter-spacing: -.025em; }
+@media (max-width: 355px) {
+  .decades button { flex-basis: 24%; }
+  .bounds .link { margin-right: 0; }
+}

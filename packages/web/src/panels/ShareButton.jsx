@@ -56,7 +56,7 @@ export default function ShareButton({ target }) {
     try {
       if (navigator.share) {
         try {
-          await navigator.share({ title: target.title ? `${target.title}, DiscoWorld` : 'DiscoWorld', url })
+          await navigator.share({ title: target.title ? `${target.title}, Disco World` : 'Disco World', url })
           return
         } catch (error) {
           if (error?.name === 'AbortError') return // the visitor closed the sheet

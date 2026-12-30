@@ -217,7 +217,7 @@ describe('share', () => {
     device({ share, clipboard: { writeText } })
     render(<ShareButton target={target} />)
     await press()
-    expect(share).toHaveBeenCalledWith({ title: 'Meadow, DiscoWorld', url })
+    expect(share).toHaveBeenCalledWith({ title: 'Meadow, Disco World', url })
     expect(writeText).not.toHaveBeenCalled()
     expect(useNote.getState().note).toBeNull()
   })

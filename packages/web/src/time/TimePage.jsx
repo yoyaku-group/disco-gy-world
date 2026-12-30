@@ -115,7 +115,7 @@ export default function TimePage() {
     <main className="time">
       <header>
         <p className="year" aria-hidden="true">{year}</p>
-        <h1>Browse through time</h1>
+        <h1>{t('Browse through time')}</h1>
         <p>{data ? `${number(data.total)} records, ${data.first} to ${data.last}` : ' '}</p>
       </header>
       <section className="stage" aria-label="Years">
@@ -141,7 +141,7 @@ export default function TimePage() {
         <ul>
           {list.slice(0, most).map((record) => <Card key={record[0]} record={record} hue={family?.hue} playing={current?.video} play={play} />)}
         </ul>
-        {list.length > most && <button type="button" className="more" onClick={() => setMost(most + PAGE)}>Show more</button>}
+        {list.length > most && <button type="button" className="more" onClick={() => setMost(most + PAGE)}>{t('Show more')}</button>}
       </section>
       <footer>
         <p>Catalogue data: Discogs monthly files (CC0). Not affiliated with Discogs. <a href="/legal">{t('Legal')}</a> <a href="/privacy">{t('Privacy')}</a></p>
