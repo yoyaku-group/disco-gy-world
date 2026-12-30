@@ -43,6 +43,7 @@ def search_releases(
                 if not place:
                     return {"releases": [], "total": 0, "limit": limit, "offset": offset}
                 names = STYLES.get(place.slug) or [place.name]
+                names = sorted({json.dumps(name, ensure_ascii=escape)[1:-1] for name in names for escape in (True, False)})
                 conditions.append("(" + " OR ".join("styles LIKE ? ESCAPE '!'" for _ in names) + ")")
                 params.extend(f'%"{like(name)}"%' for name in names)
             if style:

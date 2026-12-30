@@ -8,13 +8,14 @@ import PriceTag from './PriceTag'
 import { openRecord } from './openRecord'
 import { who } from './offer'
 
-export default function RecordRow({ record, list = [record] }) {
+export default function RecordRow({ record, list = [record], onListen }) {
   const playing = usePlayerStore((s) => s.current?.sku === record.sku && (s.status === 'playing' || s.status === 'loading'))
   const listen = () => {
+    if (onListen) return onListen(record, list)
     const player = usePlayerStore.getState()
     if (player.current?.sku === record.sku) return player.toggle()
     player.unlock()
-    player.play(record, 0, list)
+    player.play(record, 0, list, 0)
   }
   return (
     <div className="record-row" data-part="RecordRow">

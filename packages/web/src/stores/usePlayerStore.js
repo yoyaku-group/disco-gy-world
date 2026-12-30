@@ -237,6 +237,7 @@ const usePlayerStore = create((set, get) => {
     if ((!auto && !radio) || buying()) return finish()
     if (radio && current.sku === get().list.at(-1)?.sku) return finish()
     const next = neighbour(1)
+    if (radio) return next ? playEntry(next, 1) : finish()
     // The visitor follows the row: it walks on with the sound.
     const { stop, index } = useStore.getState()
     const follows = watching()

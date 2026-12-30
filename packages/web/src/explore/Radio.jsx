@@ -31,6 +31,7 @@ function Queue({ station }) {
     pending.current?.abort()
     const controller = new AbortController()
     pending.current = controller
+    controller.product = row.product_id
     setMessage('…')
     try {
       const result = await radio('youtube?product_id=' + row.product_id + '&track_index=0', undefined, controller.signal)
@@ -39,14 +40,32 @@ function Queue({ station }) {
       setMessage('')
       const player = usePlayerStore.getState()
       if (player.youtube === 'no') player.ask()
-      else player.playVideo({ video: result.youtube_id, title: row.title, section: 'radio' })
+      else player.playVideo({ video: result.youtube_id, title: row.title, section: 'radio', product: row.product_id })
     } catch { if (!controller.signal.aborted) setMessage(t('No video available')) }
   }
+  function playRadio(record, list) {
+    pending.current?.abort()
+    setMessage('')
+    const player = usePlayerStore.getState()
+    if (player.current?.sku === record.sku && player.list === player.radioList) return player.toggle()
+    player.unlock()
+    usePlayerStore.setState({ radioList: list })
+    player.play(record, 0, list, 1)
+  }
+
   async function mark(row, action) {
+    if (action === 'dislike' && pending.current?.product === row.product_id) {
+      pending.current.abort()
+      setMessage('')
+    }
     try {
       await radio(action, { product_id: row.product_id })
       setFeedback((previous) => ({ ...previous, [row.product_id]: action }))
-      if (action === 'dislike') usePlayerStore.getState().skipRadio(row.sku)
+      if (action === 'dislike') {
+        const player = usePlayerStore.getState()
+        if (player.video?.section === 'radio' && player.video.product === row.product_id) player.quit()
+        else player.skipRadio(row.sku)
+      }
     } catch { setMessage(t('Please try again')) }
   }
   if (queue === undefined) return <p role="status">…</p>
@@ -56,15 +75,11 @@ function Queue({ station }) {
   return <>
     <Video section="radio" />
     {message && <p role="status">{message}</p>}
-    {!!playable.length && <button className="start-radio" onClick={() => {
-      pending.current?.abort()
-      const player = usePlayerStore.getState()
-      player.unlock()
-      player.play(playable[0], 0, playable, 1)
-      usePlayerStore.setState({ radioList: playable })
-    }}>▶ {t('Play station')}</button>}
+    {!!playable.length && <button className="start-radio" onClick={() => playRadio(playable[0], playable)}>
+      ▶ {t('Play station')}
+    </button>}
     {visible.map((row) => <article key={row.product_id} className="radio-item" data-active={current === row.sku}>
-      {row.record ? <RecordRow record={row.record} list={playable} /> : <p><b>{row.title}</b><br />{row.artist}</p>}
+      {row.record ? <RecordRow record={row.record} list={playable} onListen={playRadio} /> : <p><b>{row.title}</b><br />{row.artist}</p>}
       <p className="soft">{[row.year, row.label, row.sku].filter(Boolean).join(' · ')}</p>
       <div className="radio-actions">
         <button onClick={() => video(row)}>YouTube</button>

@@ -23,6 +23,8 @@ def merge(source, target, legacy):
                 db.execute("ALTER TABLE edition ADD COLUMN legacy INTEGER NOT NULL DEFAULT 0")
             for row in legacy:
                 rid = row['discogs_id']
+                if type(rid) is not int or rid <= 0 or rid > 2**31 - 1:
+                    raise ValueError("Invalid legacy edition identifier")
                 if db.execute("SELECT id FROM edition WHERE id=?", (rid,)).fetchone():
                     continue
                 names = json.loads(row['styles'] or '[]')

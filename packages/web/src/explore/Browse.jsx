@@ -102,10 +102,11 @@ function Edition({ item, update, detail = false }) {
   </article>
 }
 
-function Results({ path, update }) {
+function Results({ path, update, hidden }) {
   const [cursor, setCursor] = useState('')
   const [previous, setPrevious] = useState([])
-  const { data, status } = useResult(path + (cursor ? '&cursor=' + cursor : ''))
+  const { data, status } = useResult(hidden ? null : path + (cursor ? '&cursor=' + cursor : ''))
+  if (hidden) return null
   return <>
     {[...previous, ...(data?.items || [])].map((item) => <Edition key={item.id} item={item} update={update} />)}
     {status}
@@ -146,7 +147,7 @@ export default function Browse({ page }) {
         {[['','All editions'],['listen','Listen'],['available','In stock']].map(([value,label]) =>
           <button key={value} aria-pressed={(mode || '') === value} onClick={() => update({ mode: value })}>{t(label)}</button>)}
       </div>
-      <Results key={path} path={path} update={update} />
     </>}
+    <Results key={path} path={path} update={update} hidden={!!release} />
   </div>
 }
