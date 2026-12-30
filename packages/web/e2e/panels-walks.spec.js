@@ -40,6 +40,9 @@ test('the first walk goes on from the end card to its second stop', async ({ pag
   await page.press(next)
   await expect(page).toHaveURL(/\?genre=birdtape&record=/)
   await expect(part(page, 'WalkNote')).toContainText('Stop 2 of 5')
+  // On a computer the words about the genre wait behind their line.
+  const about = page.getByRole('button', { name: 'About Birdtape' })
+  if (page.viewportSize().width >= 1000) await about.click()
   await expect(part(page, 'PlaceText')).toContainText('About Birdtape')
 })
 

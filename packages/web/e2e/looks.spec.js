@@ -84,7 +84,7 @@ test('a video takes its own height, not that of a sleeve', async ({ page, isMobi
 })
 
 // The sleeve of the design on a small and on a large computer.
-for (const [width, height, sleeve] of [[1024, 768, 268], [1920, 1080, 400]]) {
+for (const [width, height, sleeve] of [[1024, 768, 213], [1920, 1080, 232]]) {
   test(`at ${width} wide the card of our selection is as wide as its video and as high as a sleeve`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone has one width for every card')
     await page.setViewportSize({ width, height })
@@ -104,6 +104,28 @@ for (const [width, height, sleeve] of [[1024, 768, 268], [1920, 1080, 400]]) {
     await sheet.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)))
     const [over, title] = await Promise.all([slot.boundingBox(), sheet.locator('> h2').boundingBox()])
     expect(Math.round(title.y - (over.y + over.height))).toBeGreaterThanOrEqual(10)
+  })
+}
+
+for (const [width, height] of [[1280, 720], [1440, 820]]) {
+  test(`at ${width} by ${height} two whole sleeves stand side by side, and the page of the shop is offered once`, async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a computer')
+    await page.setViewportSize({ width, height })
+    await page.goto('/?genre=meadow')
+    const stop = page.locator('[data-part="Stop"]')
+    await expect(stop.locator('[data-part="RecordSheet"]')).toBeVisible()
+    // The next record is not cut by the edge of the column, and no third one shows its edge.
+    await expect.poll(() => stop.evaluate((column) => {
+      const { right } = column.getBoundingClientRect()
+      const seen = [...column.querySelectorAll('.slot')].filter((slot) => getComputedStyle(slot).visibility === 'visible')
+      return seen.map((slot) => slot.getBoundingClientRect().right <= right)
+    })).toEqual([true, true])
+    await expect(stop.locator('a[href*="/release/"]')).toHaveCount(1)
+    // The words about the genre wait behind their line.
+    const about = stop.getByRole('button', { name: /^About / })
+    await expect(stop.locator('[data-part="PlaceText"]')).toHaveCount(0)
+    await about.click()
+    await expect(stop.locator('[data-part="PlaceText"]')).toBeVisible()
   })
 }
 
