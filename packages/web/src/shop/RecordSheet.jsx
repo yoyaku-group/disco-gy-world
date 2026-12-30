@@ -102,10 +102,10 @@ export default function RecordSheet({ record, stop, dock }) {
         {sold && genre && (
           <RecordStrip genre={genre} except={record.sku} title={t('{genre} you can buy today', { genre: genreName })} />
         )}
-        <TrackList sku={record.sku} awaited={record.has_audio} />
+        <TrackList sku={record.sku} artist={record.artists.length === 1 ? record.artists[0] : null} awaited={record.has_audio} />
         <div className="sheet-more">
           {genre && stop.kind !== 'city' && (
-            <button type="button" className="about-line" aria-expanded={about} onClick={() => setAbout(!about)}>About {genreName}</button>
+            <button type="button" className="about-line" aria-expanded={about} onClick={() => setAbout(!about)}>{t('About {genre}', { genre: genreName })}</button>
           )}
           {links}
         </div>

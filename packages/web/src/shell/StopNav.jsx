@@ -3,10 +3,12 @@
 // Props: children (the play button), end ({ name, open } of the next place once past
 // the last card). States: first position (Previous cannot act), past the last card
 // ("Next" names the next place, or cannot act when there is none).
+import { t, useLanguage } from '../lib/words'
 import useStore from '../stores/useStore'
 import Icon from './Icon'
 
 export default function StopNav({ children, end }) {
+  useLanguage()
   const index = useStore((s) => s.index)
   const step = useStore((s) => s.step)
   const first = index === 0
@@ -20,7 +22,7 @@ export default function StopNav({ children, end }) {
         type="button"
         className="stop-previous"
         data-key="previous"
-        aria-label="Previous"
+        aria-label={t('Previous')}
         aria-disabled={first}
         onClick={() => !first && step(-1)}
       >
@@ -28,7 +30,7 @@ export default function StopNav({ children, end }) {
       </button>
       <span className="stop-play">{children}</span>
       <button type="button" className="stop-next" data-key="next" aria-disabled={blocked} onClick={next}>
-        <span>{end?.name ?? 'Next'}</span>
+        <span>{end?.name ?? t('Next')}</span>
         <Icon name="next" />
       </button>
     </div>

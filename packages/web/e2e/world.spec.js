@@ -14,8 +14,13 @@ test('the archive filters one genre without changing its map date, then opens a 
   await page.locator('.ed-title').click()
   await expect(page).toHaveURL(/release=8/)
   await expect(page.getByRole('link', { name: /Discogs ↗/ })).toHaveAttribute('href', 'https://www.discogs.com/release/8')
+  await page.setViewportSize({ width: 390, height: 664 })
   await page.goto('/?tab=browse&genre=meadow&from=1970&to=1979')
   await expect(page.locator('.ed-title')).toContainText('In the meadow')
+  await expect.poll(() => page.evaluate(() => {
+    const item = document.querySelector('.edition').getBoundingClientRect()
+    return item.bottom <= document.querySelector('.bar').getBoundingClientRect().top
+  })).toBe(true)
   expect(await page.locator('.bar').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
 })
 

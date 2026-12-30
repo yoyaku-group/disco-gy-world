@@ -29,3 +29,12 @@
   .decades button { flex-basis: 24%; }
   .bounds .link { margin-right: 0; }
 }
+.start-radio { display: flex; align-items: center; justify-content: center; gap: 8px; padding-inline: 12px; }
+@media (max-width: 600px) {
+  .explore:has(.years) { gap: 6px; }
+  .explore .years { height: clamp(36px, 6dvh, 60px); }
+  .explore .bounds { column-gap: 8px; }
+  .explore .bounds label { flex: 0 1 auto; gap: 4px; }
+  .explore .bounds select { padding: 6px 3px; }
+  .explore .bounds .link { margin: 0 0 0 auto; }
+}

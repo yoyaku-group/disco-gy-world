@@ -3,6 +3,7 @@
 // Props: target ({ kind, id, title }). States: ready, copied, not copied; nothing at
 // all when there is no address to give.
 import { useRef } from 'react'
+import { t, useLanguage } from '../lib/words'
 import useStore from '../stores/useStore'
 import { clearNote, note, useNote } from '../lib/announce'
 import { Icon } from './parts'
@@ -39,6 +40,7 @@ function say(text) {
 }
 
 export default function ShareButton({ target }) {
+  useLanguage()
   const busy = useRef(false)
   const sku = useStore((s) => s.sku)
   const isWalk = target.kind === 'walk'
@@ -76,7 +78,7 @@ export default function ShareButton({ target }) {
   return (
     <button type="button" className="link share" data-part="ShareButton" data-kind={target.kind} onClick={share}>
       <Icon name="share" />
-      <span className="share-word">{isWalk ? 'Share this walk' : 'Share'}</span>
+      <span className="share-word">{isWalk ? t('Share this walk') : t('Share')}</span>
     </button>
   )
 }
