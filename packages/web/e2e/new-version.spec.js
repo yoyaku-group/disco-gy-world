@@ -155,6 +155,8 @@ site('a tab of the first visit takes the new version too', async ({ page, online
   online.is(one)
   await page.goto(online.address)
   await expect(start(page)).toBeVisible()
+  // Every part of the page has come: with one missing, it would take the new version unasked.
+  await expect(page.locator('[data-part="WorldCanvas"] .world-3d canvas')).toHaveCount(1)
   await page.evaluate(async () => { await navigator.serviceWorker.ready })
   const first = await version(page)
   expect(await page.evaluate(() => navigator.serviceWorker.controller)).toBe(null)
