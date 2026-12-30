@@ -44,6 +44,18 @@
   display: inline-flex; align-items: center; gap: var(--s1); min-width: var(--tap); min-height: var(--tap);
   font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px;
 }
+/* Computer: the tracks in two columns, then one line for the words about the genre and Share. */
+.app[data-layout='computer'] .sheet .track-list ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s4); }
+.app[data-layout='computer'] .sheet .track-list h3 { margin: var(--s3) 0 0; }
+.app[data-layout='computer'] .sheet > .site-links { display: none; } /* they stand on the home panel and in the menu */
+.sheet-more { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); margin-top: var(--s1); }
+.sheet-more .links { margin: 0 0 0 auto; }
+.about-line { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--tap); font-weight: 600; text-align: left; }
+.about-line::after { content: ''; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.about-line[aria-expanded='true']::after { margin-top: 4px; transform: rotate(225deg); }
+@media (pointer: fine) {
+  .app[data-layout='computer'] .sheet .track-list button { min-height: 38px; }
+}
 .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; }
 
 /* ---- price and buttons */

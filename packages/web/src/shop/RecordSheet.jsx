@@ -2,9 +2,10 @@
 // Props: record, stop, dock (element, placed after the track line). The sheet and its dock
 // stay from one record to the next; what is said of the record is drawn anew, by its key.
 // States: buy and every other purchase state; on a walk; no genres ("On the map").
-import { Fragment, useEffect, useRef } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import useStore from '../stores/useStore'
 import useShopStore, { watch } from '../stores/useShopStore'
+import useDevice from '../hooks/useDevice'
 import { pulse } from '../lib/pulse'
 import { DELIVERY, amount, langOf, t, useLanguage } from '../lib/words'
 import KeepButton from '../player/KeepButton'
@@ -41,6 +42,10 @@ export default function RecordSheet({ record, stop, dock }) {
   const view = useView(record)
   const sheet = useRef(null)
   const tall = useDockRoom(sheet)
+  const computer = useDevice().layout === 'computer'
+  // On a computer the words about the genre wait behind one line, so that the sleeves, the
+  // tracks and the buttons stand on the screen together. Open, they stay from record to record.
+  const [about, setAbout] = useState(false)
   useLiveCheck(record)
   const genre = stop.kind === 'genre' && record.genres.includes(stop.id) ? stop.id : record.genres[0]
   const genreName = useStore((s) => s.map?.genres.find((g) => g.slug === genre)?.name ?? genre)
@@ -61,6 +66,14 @@ export default function RecordSheet({ record, stop, dock }) {
   // Its hills first: the shop sends its styles in the order of the alphabet.
   const kinds = [...new Set([...hills, ...styles])].slice(0, 3)
   const meta = [record.sku, record.format, kinds.join(', ')].filter(Boolean).join(' · ')
+
+  // The page of the shop is offered once: here beside Buy, in the dock in every other state.
+  const links = (
+    <p className="links">
+      {view.kind === 'buy' && <a href={inLanguage(record.url, lang)}><Say english="This record on yoyaku.io" /><Out /></a>}
+      <ShareButton target={{ kind: 'record', id: record.sku, title: record.title }} />
+    </p>
+  )
 
   return (
     <article className={tall ? 'sheet tall' : 'sheet'} data-part="RecordSheet" data-sku={record.sku} ref={sheet}>
@@ -92,7 +105,16 @@ export default function RecordSheet({ record, stop, dock }) {
           <RecordStrip genre={genre} except={record.sku} title={t('{genre} you can buy today', { genre: genreName })} />
         )}
         <TrackList sku={record.sku} awaited={record.has_audio} />
-        {(genre || stop.kind === 'city') && <PlaceText stop={stop} genre={genre} />}
+        {computer && (
+          <div className="sheet-more">
+            {genre && stop.kind !== 'city' && (
+              <button type="button" className="about-line" aria-expanded={about} onClick={() => setAbout(!about)}>About {genreName}</button>
+            )}
+            {links}
+          </div>
+        )}
+        {computer && about && genre && stop.kind !== 'city' && <PlaceText stop={stop} genre={genre} />}
+        {(computer ? stop.kind === 'city' : genre || stop.kind === 'city') && <PlaceText stop={stop} genre={genre} />}
         {!genre && (
           <section className="block">
             <h3>On the map</h3>
@@ -109,10 +131,7 @@ export default function RecordSheet({ record, stop, dock }) {
             </p>
           </section>
         )}
-        <p className="links">
-          <a href={inLanguage(record.url, lang)}><Say english="This record on yoyaku.io" /><Out /></a>
-          <ShareButton target={{ kind: 'record', id: record.sku, title: record.title }} />
-        </p>
+        {!computer && links}
         <SiteLinks />
       </Fragment>
     </article>

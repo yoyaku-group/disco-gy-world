@@ -352,7 +352,12 @@ label.row { min-height: 50px; cursor: pointer; }
   position: fixed; top: 0; right: 0; bottom: 0; width: 536px; z-index: 4; background: var(--paper); border-left: 1px solid var(--line);
 }
 .app[data-layout='computer'] .layer-page { padding-top: var(--s4); }
-.app[data-layout='computer'] .stop { --sleeve: clamp(200px, calc(100dvh - 500px), 400px); padding-top: var(--s4); }
+/* Two sleeves stand side by side, both whole: the record in front and the next one.
+   536 px, less the border, both margins and the space between them. */
+.app[data-layout='computer'] .stop { --sleeve: clamp(160px, calc(100dvh - 555px), 232px); padding-top: var(--s4); }
+.app[data-layout='computer'] .slot:not([data-front]) > * { opacity: .8; }
+.app[data-layout='computer'] .slot:not([data-front], [data-front] + .slot) { visibility: hidden; } /* no edge of a third one */
+.app[data-layout='computer'] .slot-end:not([data-front]) { width: var(--sleeve); }
 .app[data-layout='computer'] .stop-head { position: relative; min-height: 84px; padding-right: 122px; background: none; }
 .app[data-layout='computer'] .stop-head > div { max-width: 100%; }
 .app[data-layout='computer'] .stop-head h1 { font-size: 1.75rem; }
