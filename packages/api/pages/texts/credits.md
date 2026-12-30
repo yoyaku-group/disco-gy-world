@@ -1,6 +1,6 @@
 # Credits
 
-DiscoWorld is made by [YOYAKU](https://yoyaku.io), a record shop in Paris.
+Disco World is made by [YOYAKU](https://yoyaku.io), a record shop in Paris.
 
 ## The genre map
 

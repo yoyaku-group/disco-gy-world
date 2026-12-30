@@ -6,7 +6,7 @@ Last updated: 25 December 2026
 
 ## Who publishes this site
 
-DiscoWorld (world.yoyaku.io) is made by YOYAKU, the record shop in Paris.
+Disco World (disco.gy) is made by YOYAKU, the record shop in Paris.
 
 - **Company:** YOYAKU SARL, a French limited liability company (société à responsabilité limitée)
 - **Share capital:** €285

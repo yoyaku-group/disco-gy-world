@@ -6,7 +6,7 @@ Dernière mise à jour : 25 décembre 2026
 
 ## Qui publie ce site
 
-DiscoWorld (world.yoyaku.io) est réalisé par YOYAKU, le disquaire parisien.
+Disco World (disco.gy) est réalisé par YOYAKU, le disquaire parisien.
 
 - **Société :** YOYAKU SARL, société française à responsabilité limitée
 - **Capital social :** 285 €

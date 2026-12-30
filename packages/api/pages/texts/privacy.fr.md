@@ -2,9 +2,9 @@
 
 [Read this page in English](/privacy)
 
-Dernière mise à jour : 27 décembre 2026
+Dernière mise à jour : 30 décembre 2026
 
-**En bref :** pas de compte, pas de publicité, pas de pistage. YouTube ne se charge que si vous dites oui. Nous comptons ce qui se passe sur le site, pas qui le fait.
+**En bref :** aucun compte requis et aucune publicité. YouTube ne se charge que si vous dites oui. La carte utilise des compteurs anonymes. Radio mémorise vos préférences.
 
 ## Qui est responsable
 
@@ -20,11 +20,13 @@ YOYAKU SARL, 14 boulevard de la Chapelle, 75018 Paris, France. Pour toute questi
 
 ## Cookies
 
-DiscoWorld ne dépose lui-même aucun cookie.
+Disco World ne dépose lui-même aucun cookie.
 
 **Une exception, pour la sécurité.** Cloudflare, qui protège le site, peut déposer un cookie nommé `cf_clearance`. Il indique que votre navigateur a réussi un contrôle de sécurité, et dure un an au plus.
 
-Si vous avez visité notre boutique yoyaku.io, votre navigateur peut aussi envoyer ici les cookies de la boutique, car les deux adresses partagent le même domaine. DiscoWorld ne les lit pas et ne les enregistre pas.
+## Radio
+
+Quand vous ouvrez Radio, votre navigateur demande une sélection à yoyaku.io. Il transmet un identifiant aléatoire et peut envoyer les cookies existants de la boutique à celle-ci. Il conserve cet identifiant et un jeton temporaire sur votre appareil. Si vous aimez ou écartez un disque, la boutique reçoit ce choix et l’identifiant du produit pour personnaliser votre radio.
 
 ## Ce qui reste sur votre appareil
 
@@ -41,7 +43,7 @@ Ces éléments sont gardés dans votre navigateur, seulement pour faire ce que v
 
 Le site garde aussi une copie de la carte et de ses propres fichiers, pour s’ouvrir plus vite et hors ligne : les données de la carte 7 jours au plus, les fichiers du site jusqu’à la version suivante, le tracé des pays jusqu’à ce que vous effaciez les données de votre navigateur.
 
-Pour tout effacer, supprimez les données de world.yoyaku.io dans les réglages de votre navigateur.
+Pour tout effacer, supprimez les données de disco.gy dans les réglages de votre navigateur.
 
 ## YouTube, seulement si vous dites oui
 
@@ -57,7 +59,7 @@ La base légale est votre consentement. En Europe, Google Ireland Limited est re
 
 Les pochettes des disques en vente viennent de yoyaku.io. Les extraits sonores viennent de l’espace de stockage de notre boutique chez DigitalOcean, ou de notre propre serveur label.yoyaku.fr. Dès qu’une pochette s’affiche ou que vous écoutez un extrait, le serveur qui l’envoie reçoit votre adresse IP, comme pour toute page web.
 
-Quand vous achetez, vous passez sur yoyaku.io. Le lien ne contient que des numéros de disques, rien sur vous. La boutique note sur votre commande qu’elle vient de DiscoWorld. À partir de là, la [politique de confidentialité de la boutique](https://yoyaku.io/fr/privacy-policy/) s’applique.
+Quand vous achetez, vous passez sur yoyaku.io. Le lien ne contient que des numéros de disques, rien sur vous. La boutique note sur votre commande qu’elle vient de Disco World. À partir de là, la [politique de confidentialité de la boutique](https://yoyaku.io/fr/privacy-policy/) s’applique.
 
 ## Si votre nom est sur la carte
 

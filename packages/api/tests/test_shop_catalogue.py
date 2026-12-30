@@ -625,6 +625,16 @@ class TestCleaning:
     def clean(self, **changes):
         return clean_record({**self.GOOD, **changes}, self.SETTINGS)
 
+    def test_exact_edition_link(self, tmp_path, monkeypatch):
+        path = tmp_path / "edition-links.json"
+        path.write_text('{"7":{"sku":"ZZ/7 X","discogs_id":12,"year":1998,"state":"sold_out"}}')
+        monkeypatch.setenv("WORLD_EDITION_LINKS", str(path))
+        assert self.clean()["discogs_id"] == 12 and self.clean()["year"] == 1998
+        assert self.clean()["state"] == "buy"
+        assert "discogs_id" not in self.clean(sku="another")
+        assert "discogs_id" not in self.clean(discogs_id=None)
+        assert self.clean(discogs_id=42)["discogs_id"] == 42
+
     @pytest.mark.parametrize("changes", [
         {"id": "7"}, {"id": True}, {"id": 0}, {"id": None}, {"sku": ""}, {"sku": None},
         {"sku": "../x"}, {"sku": "a?b"}, {"sku": "a%2fb"}, {"sku": "a\nb"}, {"sku": "a" * 65},

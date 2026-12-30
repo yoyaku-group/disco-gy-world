@@ -94,7 +94,7 @@ class Drawing:
             pen.text((64 * ZOOM, y), line, font=font, fill=INK)
             y += size * 1.08 * ZOOM
         pen.text((64 * ZOOM, y + 20 * ZOOM), below, font=_font(30, 400), fill=INK_2)
-        pen.text((64 * ZOOM, 548 * ZOOM), "world.yoyaku.io", font=_font(28, 600), fill=INK)
+        pen.text((64 * ZOOM, 548 * ZOOM), "disco.gy", font=_font(28, 600), fill=INK)
         return image.resize(SIZE, Image.LANCZOS)
 
 
@@ -148,7 +148,7 @@ def main() -> None:
         _save(drawing.draw(genre.name, "On the map of electronic music", slug),
               PREVIEWS / preview_file(slug),
               [INK, INK_2, HAIR, *(_mix(genre.colour, s) for _, s in RINGS)], genre.name)
-    _save(drawing.draw("DiscoWorld", "A map of electronic music", None),
+    _save(drawing.draw("Disco World", "A map of electronic music", None),
           PUBLIC / "social-preview.png",
           [INK, INK_2, HAIR, *sorted({g.colour for g in drawing.genres.values()})])
 

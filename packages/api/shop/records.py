@@ -1,6 +1,10 @@
 """Cleaning of what the shop sends. Nothing reaches a visitor unchecked."""
 
 import html
+import json
+import os
+from functools import lru_cache
+from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
@@ -89,6 +93,17 @@ def is_music(record: dict) -> bool:
     return record["has_audio"] or any(compact(s) != "merchandising" for s in record["styles"])
 
 
+@lru_cache(maxsize=1)
+def _edition_links(path):
+    if not path:
+        return {}
+    try:
+        index = json.loads(Path(path).read_text(encoding="utf-8"))
+        return index if isinstance(index, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def clean_record(item: object, settings: ShopSettings) -> dict | None:
     """A Record of the contract, or None when the item cannot be identified."""
     if not isinstance(item, dict):
@@ -96,6 +111,11 @@ def clean_record(item: object, settings: ShopSettings) -> dict | None:
     record_id, sku = item.get("id"), item.get("sku")
     if type(record_id) is not int or record_id <= 0 or not valid_sku(sku):
         return None
+    # Older shop exports lack edition fields. Never import prices, audio or state from a sidecar.
+    if "discogs_id" not in item:
+        extra = _edition_links(os.environ.get("WORLD_EDITION_LINKS")).get(str(record_id))
+        if isinstance(extra, dict) and extra.get("sku") == sku:
+            item = {**{k: extra[k] for k in ("year", "bpm", "camelot", "discogs_id") if k in extra}, **item}
     styles = _texts(item.get("styles"))
     image = item.get("image") if isinstance(item.get("image"), dict) else {}
     added_at = item.get("added_at")
