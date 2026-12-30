@@ -22,3 +22,10 @@
 .radio-item[data-active=true] { border-color: #cf321c; }
 .compact-video { display: grid; justify-items: center; }
 .app .explore .compact-video .youtube-frame { width: min(100%, 340px); min-height: 200px; height: 200px; }
+.ed-title time { flex: none; white-space: nowrap; }
+.ed-title > span { min-width: 0; }
+.decades button { font-size: 13px; letter-spacing: -.025em; }
+@media (max-width: 355px) {
+  .decades button { flex-basis: 24%; }
+  .bounds .link { margin-right: 0; }
+}

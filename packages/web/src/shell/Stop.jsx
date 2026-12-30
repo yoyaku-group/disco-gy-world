@@ -250,7 +250,7 @@ export default function Stop() {
           <h1 tabIndex={-1}>{stop.title}</h1>
           <p className="soft stop-line">
             <span lang={line?.lang}>{line?.text}</span>
-            {stop.kind === 'genre' && <Say as="button" className="link" english="Archive"
+            {stop.kind === 'genre' && !end && <Say as="button" className="link" english="Archive"
               onClick={() => useStore.getState().openPage({ name: 'browse', genre: stop.id })} />}
             {many && (
               <Say

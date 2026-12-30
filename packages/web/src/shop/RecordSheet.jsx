@@ -5,7 +5,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import useStore from '../stores/useStore'
 import useShopStore, { watch } from '../stores/useShopStore'
-import useDevice from '../hooks/useDevice'
 import { pulse } from '../lib/pulse'
 import { DELIVERY, amount, langOf, t, useLanguage } from '../lib/words'
 import KeepButton from '../player/KeepButton'
@@ -42,8 +41,7 @@ export default function RecordSheet({ record, stop, dock }) {
   const view = useView(record)
   const sheet = useRef(null)
   const tall = useDockRoom(sheet)
-  const computer = useDevice().layout === 'computer'
-  // On a computer the words about the genre wait behind one line, so that the sleeves, the
+  // The words about the genre wait behind one line, so that the sleeves, the
   // tracks and the buttons stand on the screen together. Open, they stay from record to record.
   const [about, setAbout] = useState(false)
   useLiveCheck(record)
@@ -105,16 +103,14 @@ export default function RecordSheet({ record, stop, dock }) {
           <RecordStrip genre={genre} except={record.sku} title={t('{genre} you can buy today', { genre: genreName })} />
         )}
         <TrackList sku={record.sku} awaited={record.has_audio} />
-        {computer && (
-          <div className="sheet-more">
-            {genre && stop.kind !== 'city' && (
-              <button type="button" className="about-line" aria-expanded={about} onClick={() => setAbout(!about)}>About {genreName}</button>
-            )}
-            {links}
-          </div>
-        )}
-        {computer && about && genre && stop.kind !== 'city' && <PlaceText stop={stop} genre={genre} />}
-        {(computer ? stop.kind === 'city' : genre || stop.kind === 'city') && <PlaceText stop={stop} genre={genre} />}
+        <div className="sheet-more">
+          {genre && stop.kind !== 'city' && (
+            <button type="button" className="about-line" aria-expanded={about} onClick={() => setAbout(!about)}>About {genreName}</button>
+          )}
+          {links}
+        </div>
+        {about && genre && stop.kind !== 'city' && <PlaceText stop={stop} genre={genre} />}
+        {stop.kind === 'city' && <PlaceText stop={stop} genre={genre} />}
         {!genre && (
           <section className="block">
             <h3>On the map</h3>
@@ -131,7 +127,6 @@ export default function RecordSheet({ record, stop, dock }) {
             </p>
           </section>
         )}
-        {!computer && links}
         <SiteLinks />
       </Fragment>
     </article>

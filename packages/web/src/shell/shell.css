@@ -419,3 +419,7 @@ label.row { min-height: 50px; cursor: pointer; }
   bottom: 10px; left: 0; width: 44px; height: 44px; padding: 0;
   color: var(--paper); background: rgba(15,30,27,.88); border-radius: 50%;
 }
+.stop-line .link + .link { margin-inline-start: 14px; }
+.app:is([data-layout='small'],[data-layout='portrait']) .stop-head > div:has(.stop-line .link + .link) {
+  max-width: 90%;
+}

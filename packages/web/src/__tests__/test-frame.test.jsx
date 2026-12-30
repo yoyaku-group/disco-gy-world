@@ -131,8 +131,11 @@ describe('the frame', () => {
     await go((s) => s.open({ kind: 'genre', id: 'meadow', title: 'Meadow' }))
     await shows(
       'Stop', 'RecordSleeve', 'RecordSheet', 'RecordDock', 'PriceLine', 'StopNav', 'PlayButton',
-      'KeepButton', 'TrackLine', 'TrackList', 'PlaceText', 'ShareButton', 'SiteLinks',
+      'KeepButton', 'TrackLine', 'TrackList', 'ShareButton', 'SiteLinks',
     )
+    expect(parts()).not.toContain('PlaceText')
+    fireEvent.click(document.querySelector('.about-line'))
+    await shows('PlaceText')
     expect(parts()).not.toContain('BottomBar')
     expect(useStore.getState().stop.skus).toEqual(['ZZT001', 'ZZT002'])
     await go((s) => { s.step(1); s.step(1) })
