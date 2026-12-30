@@ -8,13 +8,17 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 
+from .time_extract import WORKERS
 from .time_map import more, styles
 
 
 def build(folder: Path, target: Path, sample: int | None = None):
     files = sorted(folder.glob("r*.tsv"))
-    if not files:
-        raise ValueError("No release shards")
+    if not files or (sample is None and (
+        files != [folder / f"r{i:02d}.tsv" for i in range(WORKERS)] or
+        any(not f.stat().st_size for f in files)
+    )):
+        raise ValueError("Missing or empty release shards")
     style_map = styles()
     broad, extra, names = more()
     counts = Counter()
@@ -28,7 +32,7 @@ def build(folder: Path, target: Path, sample: int | None = None):
         PRAGMA synchronous=OFF;
         PRAGMA cache_size=-300000;
         CREATE TABLE edition(id INTEGER PRIMARY KEY, master INTEGER, year INTEGER, country TEXT,
-            styles TEXT, format TEXT, artist TEXT, title TEXT, label TEXT, catno TEXT, videos TEXT);
+            styles TEXT, format TEXT, artist TEXT, title TEXT, label TEXT, catno TEXT, videos TEXT, legacy INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE filing(genre TEXT, year INTEGER, release INTEGER, playable INTEGER);
         CREATE TABLE extra(slug TEXT PRIMARY KEY, name TEXT, family TEXT);
         CREATE TABLE volume(genre TEXT, year INTEGER, n INTEGER, PRIMARY KEY(genre,year)) WITHOUT ROWID;
@@ -38,7 +42,7 @@ def build(folder: Path, target: Path, sample: int | None = None):
             records, tags = [], []
 
             def flush():
-                db.executemany("INSERT INTO edition VALUES(?,?,?,?,?,?,?,?,?,?,?)", records)
+                db.executemany("INSERT INTO edition VALUES(?,?,?,?,?,?,?,?,?,?,?,0)", records)
                 db.executemany("INSERT INTO filing VALUES(?,?,?,?)", tags)
                 records.clear()
                 tags.clear()

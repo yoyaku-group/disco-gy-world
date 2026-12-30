@@ -192,6 +192,7 @@ export function startHistory(win = window) {
         const value = Number(params.get(key))
         if (Number.isInteger(value) && value > 0 && value <= (['to', 'from'].includes(key) ? 2100 : 2147483647)) page[key] = value
       }
+      if (page.from > page.to) [page.from, page.to] = [page.to, page.from]
     }
     Object.assign(asked, { page, genre: null, city: null, record: null, path: null })
   }

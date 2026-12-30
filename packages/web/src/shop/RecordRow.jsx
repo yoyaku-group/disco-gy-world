@@ -9,7 +9,7 @@ import { openRecord } from './openRecord'
 import { who } from './offer'
 
 export default function RecordRow({ record, list = [record] }) {
-  const playing = usePlayerStore((s) => s.current?.sku === record.sku && s.status === 'playing')
+  const playing = usePlayerStore((s) => s.current?.sku === record.sku && (s.status === 'playing' || s.status === 'loading'))
   const listen = () => {
     const player = usePlayerStore.getState()
     if (player.current?.sku === record.sku) return player.toggle()

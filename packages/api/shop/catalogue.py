@@ -90,6 +90,13 @@ class Catalogue:
         self._by_sku = {e.record["sku"].casefold(): e.record for e in self._entries}
         self._by_sku.update({e.record["sku"]: e.record for e in self._entries})
         self.by_id = {e.record["id"]: e.record for e in self._entries}
+        # Index a snapshot once. Duplicate Discogs IDs must never select an arbitrary SKU.
+        exclusive = {}
+        for item in self.by_id.values():
+            key = item.get("discogs_id")
+            if key:
+                exclusive[key] = None if key in exclusive else item
+        self.editions = {key: item for key, item in exclusive.items() if item}
         self._sorted = {
             sort: sorted(self._entries, key=lambda e: e.keys[sort])
             for sort in ("new", "price_asc", "price_desc")

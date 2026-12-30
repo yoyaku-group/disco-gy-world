@@ -1,11 +1,17 @@
 """Release search endpoint — filter by style, country, year, label, text."""
 
+import json
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 
 from .. import map_data
 from ..db import get_db, like, whole_table
 from ..inputs import Offset, Text, Year
 from ..limits import limited
+
+# Derived from the same genre table as the full archive. Checked by test_world.
+STYLES = json.loads(Path(__file__).with_name("release_styles.json").read_text(encoding="utf-8"))
 
 router = APIRouter(
     prefix="/api/releases", tags=["releases"], dependencies=[Depends(limited("catalogue"))]
@@ -36,8 +42,9 @@ def search_releases(
                 place = world.genres.get(world.now(genre))
                 if not place:
                     return {"releases": [], "total": 0, "limit": limit, "offset": offset}
-                conditions.append("styles LIKE ? ESCAPE '!'")
-                params.append(f'%"{like(place.name)}"%')
+                names = STYLES.get(place.slug) or [place.name]
+                conditions.append("(" + " OR ".join("styles LIKE ? ESCAPE '!'" for _ in names) + ")")
+                params.extend(f'%"{like(name)}"%' for name in names)
             if style:
                 conditions.append("styles LIKE ? ESCAPE '!'")
                 params.append(f'%"{like(style)}"%')

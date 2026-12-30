@@ -10,15 +10,17 @@ from .time_map import styles
 
 
 def merge(source, target, legacy):
-    if target.exists():
+    stage = target.with_suffix('.db.building')
+    if target.exists() or stage.exists():
         raise FileExistsError(target)
-    with source.open('rb') as original, target.open('xb') as copy:
+    with source.open('rb') as original, stage.open('xb') as copy:
         shutil.copyfileobj(original, copy, length=1024**2)
-    db = sqlite3.connect(target)
+    db = sqlite3.connect(stage)
     places = styles()
     try:
         with db:
-            db.execute("ALTER TABLE edition ADD COLUMN legacy INTEGER NOT NULL DEFAULT 0")
+            if "legacy" not in {col[1] for col in db.execute("PRAGMA table_info(edition)")}:
+                db.execute("ALTER TABLE edition ADD COLUMN legacy INTEGER NOT NULL DEFAULT 0")
             for row in legacy:
                 rid = row['discogs_id']
                 if db.execute("SELECT id FROM edition WHERE id=?", (rid,)).fetchone():
@@ -42,6 +44,7 @@ def merge(source, target, legacy):
         print(db.execute("SELECT COUNT(*) FROM edition").fetchone())
     finally:
         db.close()
+    stage.rename(target)
 
 
 if __name__ == '__main__':

@@ -264,7 +264,7 @@ const usePlayerStore = create((set, get) => {
   /** The row of the place that plays has more records: the queue has them too. */
   const grown = (stop, before) => {
     const { place, current } = get()
-    if (!stop || !place || !current || stop.skus === before?.skus) return
+    if (get().list === get().radioList || !stop || !place || !current || stop.skus === before?.skus) return
     if (stop.kind !== place.kind || stop.id !== place.id || !stop.skus.includes(current.sku)) return
     set({ list: stop.skus.map((sku) => records.get(sku) ?? recordOf(sku) ?? { sku }), place: { ...place, skus: stop.skus } })
   }
@@ -329,7 +329,8 @@ const usePlayerStore = create((set, get) => {
       const state = get()
       records.set(record.sku, record)
       list?.forEach((r) => { if (r.title !== undefined) records.set(r.sku, r) })
-      const queue = listOf(record, list, state.list)
+      const continuing = state.list === state.radioList && state.current?.sku === record.sku
+      const queue = listOf(record, list ?? (continuing ? state.radioList : undefined), state.list)
       // The same excerpt asked twice (the sleeve and the button) stays one.
       if (state.current?.sku === record.sku && state.current.k === k
         && (state.status === 'loading' || state.status === 'playing')) return set({ list: queue })
@@ -403,6 +404,16 @@ const usePlayerStore = create((set, get) => {
       else get().play(record, current.k) // after its end, or before its address had come
     },
 
+    skipRadio: (sku) => {
+      const { list, radioList, current } = get()
+      if (list !== radioList || !current || !list.some(r => r.sku === sku)) return
+      const index = list.findIndex(r => r.sku === sku)
+      const keep = list.filter(r => r.sku !== sku)
+      set({ list: keep, radioList: keep })
+      if (current.sku !== sku) return
+      if (keep[index]) get().play(keep[index], 0, keep, 1)
+      else get().quit()
+    },
     next: () => move(1),
     previous: () => {
       const { current } = get()
@@ -417,7 +428,7 @@ const usePlayerStore = create((set, get) => {
       silence()
       videoPlayer()?.pauseVideo?.()
       lock.told('none')
-      set({ current: null, record: null, video: null, status: 'off', time: 0, length: 0, place: null })
+      set({ current: null, record: null, radioList: null, video: null, status: 'off', time: 0, length: 0, place: null })
     },
 
     /** The heart: kept on this device, and nobody is told. */

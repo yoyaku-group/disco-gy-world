@@ -15,7 +15,7 @@ def editions(tmp_path, monkeypatch):
                      + ("abcdefghijk~30~Title" if rid == 1 else ""))
     (folder / "r00.tsv").write_text("\n".join(lines))
     target = tmp_path / "world.db"
-    build(folder, target)
+    build(folder, target, sample=4)
     monkeypatch.setenv("WORLD_ARCHIVE", str(target))
 
 
@@ -62,3 +62,34 @@ def test_preserve_missing_legacy_edition(client, editions, tmp_path, monkeypatch
     assert result["legacy"] and result["shop"] is None
     assert client.get("/api/v1/releases/1").json()["year"] == 1991
     assert client.get("/api/v1/timeline?genre=disco").json()["years"]["1975"] == 1
+
+
+def test_station_uses_only_configured_shop(client, monkeypatch):
+    monkeypatch.setenv("SHOP_BASE_URL", "https://practice.example.test")
+    assert client.get("/api/v1/radio").json()["endpoint"] == "https://practice.example.test/wp-json/yoyaku/v1/radio/"
+    monkeypatch.setenv("SHOP_BASE_URL", "http://insecure.example.test")
+    assert client.get("/api/v1/radio").status_code == 503
+
+
+def test_genre_names_follow_the_extraction_table():
+    from packages.api.routes.releases import STYLES
+    from packages.pipeline.time_map import styles
+
+    names = {}
+    for style, slugs in styles().items():
+        if not style.startswith("~"):
+            for slug in slugs:
+                names.setdefault(slug, []).append(style)
+    assert STYLES == names
+
+
+def test_incomplete_files_cannot_be_published(tmp_path, editions):
+    from packages.pipeline.world_reconcile import merge
+
+    destination = tmp_path / "final.db"
+    with pytest.raises(ValueError):
+        build(tmp_path / "rows", destination)
+    assert not destination.exists()
+    with pytest.raises(KeyError):
+        merge(tmp_path / "world.db", destination, [{}])
+    assert not destination.exists()

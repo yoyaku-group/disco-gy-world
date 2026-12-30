@@ -46,7 +46,7 @@ function Queue({ station }) {
     try {
       await radio(action, { product_id: row.product_id })
       setFeedback((previous) => ({ ...previous, [row.product_id]: action }))
-      if (action === 'dislike' && current === row.sku) usePlayerStore.getState().next()
+      if (action === 'dislike') usePlayerStore.getState().skipRadio(row.sku)
     } catch { setMessage(t('Please try again')) }
   }
   if (queue === undefined) return <p role="status">…</p>

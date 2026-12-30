@@ -124,6 +124,7 @@ function Details({ id, update }) {
     <button className="link" onClick={() => update({ release: null })}>← {t('Browse')}</button>
     {status}
     {data && <Edition item={data} detail update={update} />}
+    {related.status}
     {!!related.data?.items?.length && <h3>{t('Related records')}</h3>}
     {related.data?.items.map((item) => <Edition key={item.id} item={item} update={update} />)}
   </>

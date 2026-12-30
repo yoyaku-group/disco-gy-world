@@ -1,0 +1,447 @@
+{
+  "2-stepgarage": [
+    "2-step"
+  ],
+  "acid": [
+    "acid"
+  ],
+  "acidhouse": [
+    "acid house"
+  ],
+  "acidjazz": [
+    "acid jazz"
+  ],
+  "afrobeat": [
+    "afrobeat"
+  ],
+  "afrocuban": [
+    "afro-cuban",
+    "son",
+    "son montuno",
+    "mambo",
+    "guaracha",
+    "cha-cha",
+    "guaguancó",
+    "descarga",
+    "guajira",
+    "cubano"
+  ],
+  "amapiano": [
+    "amapiano"
+  ],
+  "ambient": [
+    "ambient"
+  ],
+  "ambienthouse": [
+    "ambient house"
+  ],
+  "bailefunk": [
+    "favela funk"
+  ],
+  "balearic": [
+    "balearic"
+  ],
+  "baltimoreclub": [
+    "baltimore club"
+  ],
+  "bassmusic": [
+    "bass music",
+    "bass"
+  ],
+  "berlinschool": [
+    "berlin-school"
+  ],
+  "bigbeat": [
+    "big beat"
+  ],
+  "bleeptechno": [
+    "bleep"
+  ],
+  "boogie": [
+    "boogie"
+  ],
+  "bossanova": [
+    "bossa nova"
+  ],
+  "breakcore": [
+    "breakcore"
+  ],
+  "breaks": [
+    "breakbeat",
+    "breaks"
+  ],
+  "brokenbeat": [
+    "broken beat"
+  ],
+  "chicagohouse": [
+    "chicago house"
+  ],
+  "chiptune": [
+    "chiptune"
+  ],
+  "coldwave": [
+    "coldwave"
+  ],
+  "dancehall": [
+    "dancehall",
+    "ragga"
+  ],
+  "darkambient": [
+    "dark ambient"
+  ],
+  "darkwave": [
+    "darkwave",
+    "ethereal"
+  ],
+  "deephouse": [
+    "deep house"
+  ],
+  "deeptechno": [
+    "deep techno"
+  ],
+  "detroithouse": [
+    "beatdown"
+  ],
+  "disco": [
+    "disco"
+  ],
+  "downtempo": [
+    "downtempo"
+  ],
+  "drone": [
+    "drone"
+  ],
+  "drumandbass": [
+    "drum n bass",
+    "halftime"
+  ],
+  "dub": [
+    "dub"
+  ],
+  "dubstep": [
+    "dubstep"
+  ],
+  "dubtechno": [
+    "dub techno"
+  ],
+  "ebm": [
+    "ebm",
+    "dark electro"
+  ],
+  "electro": [
+    "electro"
+  ],
+  "electroacoustic": [
+    "electroacoustic"
+  ],
+  "electroclash": [
+    "electroclash"
+  ],
+  "electrohouse": [
+    "electro house"
+  ],
+  "electronica": [
+    "leftfield"
+  ],
+  "eurodance": [
+    "eurodance",
+    "euro house",
+    "italodance",
+    "hands up"
+  ],
+  "eurodisco": [
+    "euro-disco"
+  ],
+  "experimental": [
+    "experimental",
+    "abstract",
+    "avantgarde",
+    "sound art",
+    "free improvisation"
+  ],
+  "fieldrecording": [
+    "field recording"
+  ],
+  "footwork": [
+    "footwork",
+    "juke"
+  ],
+  "freestyle": [
+    "freestyle"
+  ],
+  "freetekno": [
+    "freetekno"
+  ],
+  "frenchhouse": [
+    "french house"
+  ],
+  "funk": [
+    "funk",
+    "p.funk",
+    "go-go"
+  ],
+  "gabber": [
+    "gabber"
+  ],
+  "garage": [
+    "garage house"
+  ],
+  "ghettohouse": [
+    "ghetto house",
+    "ghetto"
+  ],
+  "ghettotech": [
+    "ghettotech"
+  ],
+  "glitch": [
+    "glitch"
+  ],
+  "goatrance": [
+    "goa trance"
+  ],
+  "gqom": [
+    "gqom"
+  ],
+  "grime": [
+    "grime"
+  ],
+  "happyhardcore": [
+    "happy hardcore",
+    "bouncy techno"
+  ],
+  "hardcore": [
+    "speedcore"
+  ],
+  "hardstyle": [
+    "hardstyle",
+    "jumpstyle"
+  ],
+  "hardtechno": [
+    "hard techno",
+    "schranz"
+  ],
+  "hardtrance": [
+    "hard trance"
+  ],
+  "highlife": [
+    "highlife"
+  ],
+  "hinrg": [
+    "hi nrg",
+    "eurobeat"
+  ],
+  "hiphop": [
+    "hip hop",
+    "boom bap",
+    "conscious",
+    "gangsta",
+    "jazzy hip-hop",
+    "hardcore hip-hop",
+    "turntablism"
+  ],
+  "hiphouse": [
+    "hip-house"
+  ],
+  "house": [
+    "house"
+  ],
+  "idm": [
+    "idm"
+  ],
+  "indie": [
+    "chillwave"
+  ],
+  "industrial": [
+    "industrial"
+  ],
+  "instrumentalhiphop": [
+    "beats",
+    "glitch hop"
+  ],
+  "italodisco": [
+    "italo-disco"
+  ],
+  "italohouse": [
+    "italo house"
+  ],
+  "jazz": [
+    "jazz",
+    "bop",
+    "hard bop",
+    "modal",
+    "post bop",
+    "free jazz",
+    "soul-jazz",
+    "spiritual jazz",
+    "cool jazz",
+    "contemporary jazz",
+    "latin jazz"
+  ],
+  "jazzfunk": [
+    "jazz-funk",
+    "jazzdance"
+  ],
+  "jazzfusion": [
+    "fusion",
+    "jazz-rock"
+  ],
+  "jerseyclub": [
+    "jersey club"
+  ],
+  "jungle": [
+    "jungle"
+  ],
+  "krautrock": [
+    "krautrock"
+  ],
+  "kuduro": [
+    "kuduro"
+  ],
+  "kwaito": [
+    "kwaito"
+  ],
+  "miamibass": [
+    "miami bass"
+  ],
+  "microhouse": [
+    "minimal house"
+  ],
+  "minimal": [
+    "minimal"
+  ],
+  "minimalism": [
+    "minimalism"
+  ],
+  "minimaltechno": [
+    "minimal techno"
+  ],
+  "modernclassical": [
+    "modern classical"
+  ],
+  "musiqueconcrete": [
+    "musique concrète",
+    "sound collage",
+    "plunderphonics"
+  ],
+  "neotrance": [
+    "neo trance"
+  ],
+  "newage": [
+    "new age"
+  ],
+  "newbeat": [
+    "new beat",
+    "hard beat"
+  ],
+  "newwave": [
+    "new wave",
+    "ndw"
+  ],
+  "noise": [
+    "noise",
+    "power electronics",
+    "rhythmic noise"
+  ],
+  "nudisco": [
+    "nu-disco"
+  ],
+  "nujazz": [
+    "future jazz"
+  ],
+  "nuskoolbreaks": [
+    "progressive breaks"
+  ],
+  "postpunk": [
+    "post-punk",
+    "no wave"
+  ],
+  "progressivehouse": [
+    "progressive house"
+  ],
+  "progressivetrance": [
+    "progressive trance"
+  ],
+  "psychedelictrance": [
+    "psy-trance"
+  ],
+  "r&b": [
+    "rhythm & blues",
+    "rnb/swing",
+    "contemporary r&b",
+    "new jack swing"
+  ],
+  "reggae": [
+    "reggae",
+    "roots reggae",
+    "lovers rock"
+  ],
+  "reggaeton": [
+    "reggaeton"
+  ],
+  "rocksteady": [
+    "rocksteady"
+  ],
+  "salsa": [
+    "salsa"
+  ],
+  "samba": [
+    "samba",
+    "batucada"
+  ],
+  "ska": [
+    "ska"
+  ],
+  "soul": [
+    "soul",
+    "neo soul",
+    "uk street soul"
+  ],
+  "speedgarage": [
+    "speed garage"
+  ],
+  "synthpop": [
+    "synth-pop"
+  ],
+  "synthwave": [
+    "synthwave"
+  ],
+  "techhouse": [
+    "tech house"
+  ],
+  "techno": [
+    "techno"
+  ],
+  "trance": [
+    "trance",
+    "tech trance"
+  ],
+  "trap": [
+    "trap",
+    "crunk"
+  ],
+  "tribalhouse": [
+    "tribal house",
+    "tribal"
+  ],
+  "triphop": [
+    "trip hop",
+    "illbient"
+  ],
+  "ukfunky": [
+    "uk funky"
+  ],
+  "ukgarage": [
+    "uk garage",
+    "bassline"
+  ],
+  "ukhardhouse": [
+    "hard house",
+    "donk"
+  ],
+  "vaporwave": [
+    "vaporwave"
+  ],
+  "worldbeat": [
+    "ethno-pop"
+  ]
+}

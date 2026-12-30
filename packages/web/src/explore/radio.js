@@ -1,15 +1,21 @@
 // The original station and identity on disco.gy survive the move of the home page.
-const endpoint = 'https://yoyaku.io/wp-json/yoyaku/v1/radio/'
+// The API resolves the URL from the same configuration as the shop catalogue.
+let endpoint
 const tokenKey = 'disco_gy_token_v1'
 const anonKey = 'disco_gy_anon_v1'
 let session
 
 async function start() {
+  const configuration = await fetch('/api/v1/radio', { cache: 'no-store' })
+  if (!configuration.ok) throw Error()
+  const address = new URL((await configuration.json()).endpoint)
+  if (address.protocol !== 'https:' && !['127.0.0.1', 'localhost'].includes(address.hostname)) throw Error()
+  endpoint = address.href
   let anon
   try {
     anon = localStorage.getItem(anonKey)
     const previous = JSON.parse(localStorage.getItem(tokenKey))
-    if (previous?.token && previous.expires * 1000 > Date.now() + 60000) return previous
+    if (previous?.token && previous.origin === address.origin && previous.expires * 1000 > Date.now() + 60000) return previous
   } catch { /* private browsing */ }
   anon ||= crypto.randomUUID()
   const response = await fetch(endpoint + 'session?anon_id=' + encodeURIComponent(anon), { credentials: 'include' })
@@ -18,7 +24,7 @@ async function start() {
   if (!result.token) throw Error()
   try {
     localStorage.setItem(anonKey, anon)
-    localStorage.setItem(tokenKey, JSON.stringify(result))
+    localStorage.setItem(tokenKey, JSON.stringify({ ...result, origin: address.origin }))
   } catch { /* session only */ }
   return result
 }

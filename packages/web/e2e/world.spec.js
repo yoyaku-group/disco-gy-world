@@ -20,7 +20,8 @@ test('the archive filters one genre without changing its map date, then opens a 
 })
 
 test('personal station reuses the previous listener and asks before showing YouTube', async ({ page }) => {
-  const origin = 'https://yoyaku.io/wp-json/yoyaku/v1/radio/'
+  const origin = 'https://station.example.test/wp-json/yoyaku/v1/radio/'
+  await page.route('**/api/v1/radio', route => route.fulfill({ json: { endpoint: origin } }))
   await page.addInitScript(() => localStorage.setItem('disco_gy_anon_v1', 'test-id'))
   await page.route(origin + '**', async (route) => {
     const url = new URL(route.request().url())

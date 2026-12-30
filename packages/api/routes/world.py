@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from .. import map_data, settings
 from ..inputs import ReleaseId, Text, Year
 from ..limits import limited, turn
+from ..shop.config import _base_url
 from ..shop.routes import get_shop
 from ..shop.service import Shop
 
@@ -37,6 +38,16 @@ def archive(request):
             db.close()
 
 
+@router.get("/radio")
+def radio(response: Response):
+    """The station follows the same host as the storefront, including in rehearsals."""
+    response.headers["Cache-Control"] = "no-store"
+    base = _base_url()
+    if not base:
+        raise HTTPException(503, "Station offline")
+    return {"endpoint": base + "/wp-json/yoyaku/v1/radio/"}
+
+
 @router.get("/map")
 def world_map():
     """The same coordinates and colours as the interactive map."""
@@ -59,14 +70,11 @@ def timeline(request: Request, genre: Text = None, year_min: Year = 0, year_max:
         }
 
 
-def offers(shop):
-    # A pressing is the only safe unit of sale. Never match on a work, title or catalogue number.
-    unique = {}
-    for item in shop.catalogue.current.by_id.values():
-        key = item.get("discogs_id")
-        if key:
-            unique[key] = None if key in unique else item
-    return {r["discogs_id"]: r for r in shop.show([item for item in unique.values() if item])}
+def offers(shop, rows=None):
+    catalogue = shop.catalogue.current.editions
+    values = catalogue.values() if rows is None else (
+        catalogue[row["id"]] for row in rows if row["id"] in catalogue)
+    return {r["discogs_id"]: r for r in shop.show(list(values))}
 
 
 def edition(row, sale):
@@ -95,7 +103,6 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
     response.headers["Cache-Control"] = "private, no-store"
     if year_min > year_max:
         raise HTTPException(422, "Reversed years")
-    sale = offers(shop)
     tokens = re.findall(r"[^\W_]+", q or "")[:8]
     if q and not tokens:
         return {"items": [], "next": None}
@@ -125,17 +132,21 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
     if tokens:
         clauses.append("words MATCH ?")
         params.append(" AND ".join('"' + t + '"' for t in tokens))
+    if mode != "all":
+        sale = offers(shop)
     if mode == "available":
-        clauses.append("e.id IN (SELECT value FROM json_each(?))")
+        clauses.append("e.legacy=0 AND e.id IN (SELECT value FROM json_each(?))")
         params.append(json.dumps([k for k, item in sale.items() if item["state"] == "buy"]))
     if mode == "listen":
         clauses.append("(" + ("f.playable=1" if filed else "e.videos<>''")
-                       + " OR e.id IN (SELECT value FROM json_each(?)))")
+                       + " OR (e.legacy=0 AND e.id IN (SELECT value FROM json_each(?))))")
         params.append(json.dumps([k for k, item in sale.items() if item["has_audio"]]))
     order = "words.rowid DESC" if tokens else f"{year} DESC,{identifier} DESC"
     sql = f"SELECT e.* FROM {src} WHERE {' AND '.join(clauses)} ORDER BY {order} LIMIT ?"
     with archive(request) as db:
         rows = db.execute(sql, [*params, limit + 1]).fetchall()
+    if mode == "all":
+        sale = offers(shop, rows)
     more = None if len(rows) <= limit else f"{rows[limit-1]['year']}-{rows[limit-1]['id']}"
     return {"items": [edition(r, sale) for r in rows[:limit]], "next": more}
 
@@ -152,7 +163,7 @@ def detail(release_id: ReleaseId, request: Request, response: Response, shop: Sh
     response.headers["Cache-Control"] = "private, no-store"
     with archive(request) as db:
         row = lookup(db, release_id)
-        item = edition(row, offers(shop))
+        item = edition(row, offers(shop, [row]))
         first, count = db.execute("SELECT MIN(NULLIF(year,0)),COUNT(*) FROM edition WHERE master=?",
                                   (row["master"],)).fetchone()
         return {**item, "first_year": first or item["year"], "pressings": count or 1}
@@ -176,5 +187,5 @@ def recommendations(request: Request, response: Response, release_id: int = Quer
             ORDER BY (label=?) DESC, abs(year-?), id LIMIT 12""",
             (query, release_id, base["master"], base["master"], base["styles"].split("|")[0],
              base["label"], base["year"])).fetchall()
-        sale = offers(shop)
+        sale = offers(shop, rows)
         return {"items": [edition(r, sale) for r in rows]}
