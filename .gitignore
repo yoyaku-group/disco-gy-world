@@ -47,3 +47,6 @@ tiles/
 # SQLite write-ahead log and shared memory, live runtime files
 *.db-shm
 *.db-wal
+
+# The years of Discogs (packages/pipeline/time_map.py): too large, copied to the server
+packages/web/public/data/time/
