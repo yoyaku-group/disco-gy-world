@@ -33,6 +33,15 @@ def test_silent_exact_edition():
     }
 
 
+def test_repeated_label_scans_do_not_invent_additional_discs():
+    label = "https://yoyaku.io/wp-content/uploads/2026/12/viewer-label.png"
+    assets = {"label_" + side: label for side in "abcdef"}
+    data = {"sku": "SAH010", "disc_count": 1, "assets": assets}
+    assert sorted(project("SAH010", data)["assets"]) == ["label_a", "label_b"]
+    data["disc_count"] = "3"
+    assert project("SAH010", data)["assets"] == assets
+
+
 def test_one_low_priority_question_per_pressing():
     async def run():
         http = AsyncMock()

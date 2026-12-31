@@ -34,7 +34,10 @@ def project(sku: str, data: dict) -> dict:
         raise ShopUnreachable("invalid tracklist")
     images = images or {}
     labels = {}
-    for letter in "abcdefgh":
+    # The shop can pad a single record with the same scan for sides C–F.
+    count = str(data.get("disc_count"))
+    limit = 2 * int(count) if count in ("1", "2", "3", "4") else 8
+    for letter in "abcdefgh"[:limit]:
         key = "label_" + letter
         url = images.get(key)
         # Some editions repeat the square sleeve as a placeholder for every face.
