@@ -10,7 +10,7 @@ import './vinyl.css'
 // existing track cache supplies an immediate layout when the shop is slow.
 function useEdition(sku, enabled) {
   const [edition, setEdition] = useState(null)
-  const verified = edition?.sku === sku && edition.verified
+  const verified = edition?.sku === sku && edition.verified === true
   useEffect(() => {
     if (!enabled || verified) return
     const controller = new AbortController()
