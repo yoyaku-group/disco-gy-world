@@ -19,7 +19,7 @@ def test_silent_exact_edition():
     }, "tracklist": [
         {"position": "01", "viewer_position": "B1", "edition_track_id": 12,
          "title": "– Closing", "stream_url": "private", "token": "private"},
-        None, {"position": "Not a groove"}, {"position": "C1", "title": "Last"},
+        None, {"position": "Not a groove"}, {"position": "C1", "viewer_position": "01", "title": "Last"},
     ]}
     with pytest.raises(ShopUnreachable):
         project("ZZT002", data)
@@ -48,3 +48,16 @@ def test_only_shop_skus_and_graceful_failure(start):
     response = client.get("/api/shop/vinyl/ZZT001")
     assert response.status_code == 200
     assert response.json() == {"sku": "ZZT001", "assets": {}, "tracklist": []}
+
+
+@pytest.mark.parametrize("failure", [TimeoutError(), ShopUnreachable(), {"sku": "OTHER"}])
+def test_upstream_errors_are_not_cached_as_empty_editions(failure):
+    async def run():
+        http = AsyncMock()
+        http.get_json.side_effect = [failure, {"sku": "ZZT001", "tracklist": [{"position": "A1"}]}]
+        service = Vinyl(http)
+        with pytest.raises(ShopUnreachable):
+            await service.of("ZZT001")
+        assert (await service.of("ZZT001"))["tracklist"][0]["position"] == "A1"
+        assert http.get_json.await_count == 2
+    asyncio.run(run())

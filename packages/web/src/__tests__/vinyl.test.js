@@ -20,7 +20,15 @@ describe('physical vinyl track selection', () => {
   it('never guesses an ambiguous, missing or conflicting match', () => {
     expect(sidesOf([{ position: 'B1' }, { position: 'B1' }], clips).B.map((row) => row.k)).toEqual([undefined, undefined])
     expect(sidesOf([{ position: 'B1', track_id: '11' }], [{ title: 'B1 Wrong', track_id: '12' }]).B[0].k).toBeUndefined()
+    const physical = { position: 'A1', edition_track_id: '98', track_id: '11' }
+    const clip = { title: 'A1 Other', edition_track_id: '98', track_id: '12' }
+    expect(sidesOf([physical], [clip]).A[0].k).toBeUndefined()
     expect(sidesOf([], [{ title: 'Unnumbered' }])).toEqual({})
+  })
+  it('only treats a single letter as a side if the pressing confirms it', () => {
+    const list = [{ title: 'A New Beginning' }, { title: 'Unnumbered' }]
+    expect(sidesOf([], list)).toEqual({})
+    expect(sidesOf([{ position: 'A', title: 'New Beginning' }], list).A[0].k).toBe(0)
   })
   it('delivers the exact multi-disc artwork through the viewer adapter', async () => {
     const viewer = { loadAssets(assets) { this.labels = assets } }

@@ -2,7 +2,8 @@
 // list of authorized clips are never physical positions.
 export const isVinyl = (format) => /(?:^|[^0-9])(?:7|10|12)\s*(?:"|″|”|''|inch)|\bvinyl\b|(?:^|\d|x|\s)lp\b/i.test(format ?? '')
 
-const position = /^([A-H]\d{0,2})(?:\s+|$)/i
+// Only infer a position from a numbered prefix. A title can start with "A".
+const position = /^([A-H]\d{1,2})(?:\s+|$)/i
 
 function clipRow(track, k) {
   const match = position.exec(track.title)
@@ -13,8 +14,15 @@ function clipRow(track, k) {
 }
 
 function score(a, b) {
-  if (a.edition_track_id && b.edition_track_id) return String(a.edition_track_id) === String(b.edition_track_id) ? 3 : 0
-  if (a.track_id && b.track_id) return String(a.track_id) === String(b.track_id) ? 2 : 0
+  const edition = a.edition_track_id && b.edition_track_id
+  const recording = a.track_id && b.track_id
+  if (edition && String(a.edition_track_id) !== String(b.edition_track_id)) return 0
+  if (recording && String(a.track_id) !== String(b.track_id)) return 0
+  if (edition) return 3
+  if (recording) return 2
+  // A single letter is only a side when the edition also confirms the title.
+  if (/^[A-H]$/.test(a.position) && a.title && b.title === a.position + ' ' + a.title) return 1
+  if (/^[A-H]$/.test(b.position) && b.title && a.title === b.position + ' ' + b.title) return 1
   return a.position && a.position === b.position ? 1 : 0
 }
 

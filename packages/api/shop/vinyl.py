@@ -1,13 +1,16 @@
 """Small, silent projection of the shop's physical edition. Never proxy sound or arbitrary assets."""
 
 import asyncio
+import logging
 import re
 import time
 from collections import OrderedDict
 from urllib.parse import quote
 
 from .records import plain_text, track_keys
-from .upstream import AHEAD, ShopHTTP, ShopUnreachable
+from .upstream import AHEAD, NotPublished, ShopHTTP, ShopUnreachable
+
+logger = logging.getLogger(__name__)
 
 _LABEL = re.compile(r"https://yoyaku\.io/wp-content/uploads/[\w./%+-]+\.(?:png|jpe?g|webp|avif)", re.I)
 _POSITION = re.compile(r"[A-H](?:[0-9]{1,2})?")
@@ -31,8 +34,9 @@ def project(sku: str, data: dict) -> dict:
     for row in rows[:100] if isinstance(rows, list) else []:
         if not isinstance(row, dict):
             continue
-        physical = plain_text(row.get("viewer_position")) or plain_text(row.get("position"))
-        position = physical.upper()
+        position = plain_text(row.get("viewer_position")).upper()
+        if not _POSITION.fullmatch(position):
+            position = plain_text(row.get("position")).upper()
         if not _POSITION.fullmatch(position):
             continue
         item = {"position": position, "title": plain_text(row.get("title")).lstrip("–—- ")}
@@ -78,9 +82,12 @@ class Vinyl:
                 )
                 result = project(sku, body)
                 ttl = 1800
-        except (ShopUnreachable, TimeoutError):
+        except NotPublished:
             result = {"sku": sku, "assets": {}, "tracklist": []}
             ttl = 60
+        except (ShopUnreachable, TimeoutError) as error:
+            logger.warning("Vinyl metadata unavailable for %s (%s)", sku, type(error).__name__)
+            raise ShopUnreachable("edition unavailable") from error
         finally:
             self.pending.pop(sku, None)
         self.cache[sku] = (time.monotonic() + ttl, result)
