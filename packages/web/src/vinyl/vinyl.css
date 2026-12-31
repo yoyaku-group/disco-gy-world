@@ -41,6 +41,7 @@
 .vinyl-plane circle.vinyl-cut { stroke: #08090bd9; pointer-events: none; }
 .vinyl-plane circle[data-playable="true"] { cursor: pointer; }
 .vinyl-plane circle[data-current="true"] { stroke: #1e90ff66; }
+@media (hover: none) { .vinyl-tip { display: none; } }
 @media (hover: hover) {
   .vinyl-plane circle[data-playable="true"]:hover { stroke: #56b5ff88; }
 }

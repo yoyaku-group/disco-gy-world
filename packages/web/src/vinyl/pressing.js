@@ -13,6 +13,15 @@ function clipRow(track, k) {
   }
 }
 
+// Printed titles may include the artist credit or differ in case.
+const name = (title) => title.trim().toLowerCase().replace(/\s+/g, ' ')
+function sameTitle(left, right) {
+  if (!left || !right) return true
+  const a = name(left)
+  const b = name(right)
+  return a === b || a.endsWith(' - ' + b) || b.endsWith(' - ' + a)
+}
+
 function score(a, b) {
   const edition = a.edition_track_id && b.edition_track_id
   const recording = a.track_id && b.track_id
@@ -21,9 +30,9 @@ function score(a, b) {
   if (edition) return 3
   if (recording) return 2
   // A single letter is only a side when the edition also confirms the title.
-  if (!b.position && /^[A-H]$/.test(a.position) && a.title && b.title === a.position + ' ' + a.title) return 1
-  if (!a.position && /^[A-H]$/.test(b.position) && b.title && a.title === b.position + ' ' + b.title) return 1
-  return a.position && a.position === b.position ? 1 : 0
+  if (!b.position && /^[A-H]$/.test(a.position) && a.title && b.title && name(b.title) === name(a.position + ' ' + a.title)) return 1
+  if (!a.position && /^[A-H]$/.test(b.position) && b.title && a.title && name(a.title) === name(b.position + ' ' + b.title)) return 1
+  return a.position && a.position === b.position && sameTitle(a.title, b.title) ? 1 : 0
 }
 
 // Exact identity outranks a coincidentally matching side number. Resolve
@@ -39,10 +48,12 @@ export function sidesOf(tracks = [], clips = [], assets) {
   const playable = clips.map(clipRow)
   // Older payloads can omit a side. Only supplement a missing position
   // when the clip has no physical counterpart or conflicting identity.
-  const missing = playable.filter((clip) => clip.position && !tracks.some((row) =>
-    row.position === clip.position ||
-    (row.edition_track_id && String(row.edition_track_id) === String(clip.edition_track_id)) ||
-    (row.track_id && String(row.track_id) === String(clip.track_id))))
+  const missing = playable.filter((clip) =>
+    clip.position && playable.filter((other) => other.position === clip.position).length === 1 &&
+    !tracks.some((row) =>
+      row.position === clip.position ||
+      (row.edition_track_id && String(row.edition_track_id) === String(clip.edition_track_id)) ||
+      (row.track_id && String(row.track_id) === String(clip.track_id))))
   const rows = [...tracks, ...missing]
   const sides = {}
   for (const row of rows) {
@@ -64,6 +75,12 @@ export function sidesOf(tracks = [], clips = [], assets) {
     if (labelOf(assets, side)) sides[side] ??= []
   }
   return sides
+}
+
+// Keep authorized extras accessible by title, outside the physical side.
+export function unplaced(sides, clips = []) {
+  const placed = new Set(Object.values(sides).flat().map((row) => row.k))
+  return clips.flatMap(({ title }, k) => placed.has(k) ? [] : [{ title, k }])
 }
 
 export function faceOf(sides, k) {

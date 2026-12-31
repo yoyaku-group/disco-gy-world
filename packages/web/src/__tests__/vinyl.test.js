@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { faceOf, isVinyl, labelOf, sidesOf } from '../vinyl/pressing'
+import { faceOf, isVinyl, labelOf, sidesOf, unplaced } from '../vinyl/pressing'
 import { applyViewerPayload } from '#vinyl-payload'
 
 describe('physical vinyl track selection', () => {
@@ -33,11 +33,20 @@ describe('physical vinyl track selection', () => {
     expect(sidesOf(tracks, [{ title: 'B1 A New Beginning' }]).A[0].k).toBeUndefined()
   })
   it('fills only missing numbered grooves, in order, without duplicating a moved clip', () => {
-    const sides = sidesOf([{ position: 'B2', title: 'Last' }], clips)
+    const sides = sidesOf([{ position: 'B2', title: 'LOST IN THE ABYSS' }], clips)
     expect(sides.B.map((row) => row.k)).toEqual([1, 2])
     expect(sides.A[0].k).toBe(0)
     const moved = sidesOf([{ position: 'C1', track_id: 8 }], [{ title: 'B1 A Title', track_id: '8' }])
     expect(Object.keys(moved)).toEqual(['C'])
+  })
+  it('keeps bonus tracks and ambiguous positions off the physical grooves', () => {
+    const list = [{ title: 'A1 Other', track_id: 1 }, { title: 'A1 Different', track_id: 2 },
+      { title: 'Bonus' }, { title: 'B1 Gabbs - Much Bigger' }]
+    const sides = sidesOf([{ position: 'B1', title: 'MUCH BIGGER' }], list)
+    expect(sides.A).toBeUndefined()
+    expect(sides.B[0].k).toBe(3)
+    expect(unplaced(sides, list).map(({ k }) => k)).toEqual([0, 1, 2])
+    expect(sidesOf([{ position: 'A1', title: 'Opening' }], [{ title: 'A1 Closing' }]).A[0].k).toBeUndefined()
   })
   it('delivers the exact multi-disc artwork through the viewer adapter', async () => {
     const viewer = { loadAssets(assets) { this.labels = assets } }

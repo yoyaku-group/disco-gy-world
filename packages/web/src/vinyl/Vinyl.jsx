@@ -3,7 +3,7 @@ import { shopApi } from '../lib/shopApi'
 import { clock, share } from '../player/clock'
 import { t, useLanguage } from '../lib/words'
 import usePlayerStore from '../stores/usePlayerStore'
-import { faceOf, labelOf, sidesOf } from './pressing'
+import { faceOf, labelOf, sidesOf, unplaced } from './pressing'
 import './vinyl.css'
 
 // No extra work on a phone until the visitor opens the viewer. The player's
@@ -164,7 +164,7 @@ function Expanded({ record, close, children, rows, current, running, select }) {
               <li key={i}>
                 <button type="button" disabled={row.k == null} aria-current={row.k === current || undefined}
                   onClick={() => select(row.k)}>
-                  <b>{row.position}</b><span>{row.title}</span>
+                  <b>{row.position || '–'}</b><span>{row.title}</span>
                   <span>{row.k == null ? t('No excerpt') : running && row.k === current ? 'Ⅱ' : '▶'}</span>
                 </button>
               </li>
@@ -197,9 +197,7 @@ export default function Vinyl({ record, desktop }) {
   // same pressing. Pausing and opening the dialog leave the inspection intact.
   if (inspection && inspection.key !== key) setInspection(null)
   const face = (sides[inspection?.face] && inspection.face) || selected || names[0] || ''
-  // An unnumbered clip can still be selected by name. Never paint it as a groove.
-  const rows = Object.values(sides).some((side) => side.length)
-    ? sides[face] : (clips ?? []).map((clip, k) => ({ k, title: clip.title }))
+  const rows = [...(sides[face] ?? []), ...unplaced(sides, clips)]
   const open = () => setExpanded(true)
   const close = () => {
     setExpanded(false)

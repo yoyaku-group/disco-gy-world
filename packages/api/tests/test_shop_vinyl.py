@@ -53,7 +53,10 @@ def test_only_shop_skus_and_graceful_failure(start):
     assert response.json() == {"sku": "ZZT001", "assets": {}, "tracklist": []}
 
 
-@pytest.mark.parametrize("failure", [TimeoutError(), ShopUnreachable(), {"sku": "OTHER"}])
+@pytest.mark.parametrize("failure", [
+    TimeoutError(), ShopUnreachable(), {"sku": "OTHER"},
+    {"sku": "ZZT001", "assets": "bad"}, {"sku": "ZZT001", "tracklist": {}},
+])
 def test_upstream_errors_are_not_cached_as_empty_editions(failure):
     async def run():
         http = AsyncMock()

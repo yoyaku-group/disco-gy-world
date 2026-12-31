@@ -27,8 +27,12 @@ def _label(url: object) -> bool:
 def project(sku: str, data: dict) -> dict:
     if data.get("sku") != sku:
         raise ShopUnreachable("different pressing")
-    images = data.get("assets")
-    images = images if isinstance(images, dict) else {}
+    images, rows = data.get("assets"), data.get("tracklist")
+    if images is not None and not isinstance(images, dict):
+        raise ShopUnreachable("invalid artwork")
+    if rows is not None and not isinstance(rows, list):
+        raise ShopUnreachable("invalid tracklist")
+    images = images or {}
     labels = {}
     for letter in "abcdefgh":
         key = "label_" + letter
@@ -37,8 +41,7 @@ def project(sku: str, data: dict) -> dict:
         if _label(url) and url not in (images.get("cover_front"), images.get("cover_back")):
             labels[key] = url
     tracks = []
-    rows = data.get("tracklist")
-    for row in rows[:100] if isinstance(rows, list) else []:
+    for row in (rows or [])[:100]:
         if not isinstance(row, dict):
             continue
         position = plain_text(row.get("viewer_position")).upper()
