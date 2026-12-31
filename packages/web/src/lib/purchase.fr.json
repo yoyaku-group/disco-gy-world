@@ -2808,6 +2808,78 @@
    "fr": "Ordre des macarons non confirmé"
   },
   {
+   "id": "vision.promo",
+   "source": [
+    "design"
+   ],
+   "en": "Promo",
+   "fr": "Promo"
+  },
+  {
+   "id": "vision.limited_edition",
+   "source": [
+    "design"
+   ],
+   "en": "Limited edition",
+   "fr": "Édition limitée"
+  },
+  {
+   "id": "vision.discogs_source",
+   "source": [
+    "design"
+   ],
+   "en": "Discogs",
+   "fr": "Discogs"
+  },
+  {
+   "id": "vision.case",
+   "source": [
+    "design"
+   ],
+   "en": "CD case",
+   "fr": "Boîtier CD"
+  },
+  {
+   "id": "vision.front",
+   "source": [
+    "design"
+   ],
+   "en": "Front cover",
+   "fr": "Recto"
+  },
+  {
+   "id": "vision.back",
+   "source": [
+    "design"
+   ],
+   "en": "Back cover",
+   "fr": "Verso"
+  },
+  {
+   "id": "vision.enlarge",
+   "source": [
+    "design"
+   ],
+   "en": "Enlarge",
+   "fr": "Agrandir"
+  },
+  {
+   "id": "vision.unconfirmed",
+   "source": [
+    "design"
+   ],
+   "en": "Unconfirmed",
+   "fr": "Non confirmé"
+  },
+  {
+   "id": "vision.difference",
+   "source": [
+    "design"
+   ],
+   "en": "The CD case and Discogs disagree. Highlighted positions are unconfirmed.",
+   "fr": "Le boîtier du CD et Discogs diffèrent. Les positions marquées d’un astérisque restent à confirmer."
+  },
+  {
    "id": "vision.no_verified_label",
    "source": [
     "design"

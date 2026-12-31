@@ -18,7 +18,7 @@ export function projectDiscogsEdition(raw) {
     tracks: (raw.tracklist || []).map((t, i) => ({ ...t, edition_track_id: String(i), printed: t.position })),
     miniature: raw.miniature || { disc: .95, label: .346, spindle: .024 },
     display: label ? [{ scan: label, confidence: 'presentation' }] : [],
-    gallery: scans.filter(s => s !== cover && s !== label),
+    gallery: hasObject ? scans.filter(s => s !== cover && s !== label) : scans,
   }
 }
 

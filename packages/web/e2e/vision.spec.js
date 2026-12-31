@@ -81,6 +81,69 @@ test('the native host only requests the chosen edition, never a sibling pressing
   expect(unexpected).toEqual([])
 })
 
+test('rapid native Next opens only the last requested object without starting media', async ({ page }) => {
+  const unexpected = await example(page)
+  await page.route('**/api/v1/releases/*/viewer', r => r.fulfill({
+    json: r.request().url().endsWith('/7/viewer') ? one : two,
+  }))
+  for (const id of [7, 8, 7, 8]) {
+    await page.goto('/vision.html?release_id=' + id + '&view=object', { waitUntil: 'domcontentloaded' })
+  }
+  await expect(page.locator('.dv-edition')).toContainText('#8')
+  await expect(page.locator('.dv-info h1')).toHaveText(two.title)
+  await expect(page.locator('.dv-strip,.dv-nav,.dv-head,iframe,audio,video')).toHaveCount(0)
+  expect(unexpected).toEqual([])
+})
+
+test('a CD shows its own case and both lists with no borrowed grooves or media', async ({ page }) => {
+  const unexpected = await example(page)
+  const cd = {
+    ...two, release_id: 9, format: 'CD', variant: 'Limited Edition', diameter: undefined,
+    images: [
+      { key: 'front', role: 'sleeve_front', src: '/test/case.svg', order: 0 },
+      { key: 'back', role: 'sleeve_back', src: '/test/back.svg', order: 1 },
+    ],
+    tracklist: [{ position: '1', title: 'Light', artist: 'Guest', duration: '3:40' }, { position: '2', title: 'Shade' }],
+    package: { key: 'back', differences: ['2', '3'], tracklist: [
+      { position: '1', title: 'Light' }, { position: '2', title: 'Shadow' }, { position: '3', title: 'Coda' },
+    ] },
+  }
+  await page.route('**/api/v1/vision', r => r.fulfill({ json: { items: [two, cd] } }))
+  await page.goto('/vision.html?release_id=9')
+  await expect(page.locator('.dv-edition')).toContainText('CD · Limited edition · #9')
+  await expect(page.getByRole('button', { name: /Edition videos/ })).toHaveCount(0)
+  await expect(page.locator('.dv-strip [aria-current=true] img')).toHaveAttribute('src', '/test/case.svg')
+  await expect(page.locator('.dv-case img')).toHaveAttribute('src', '/test/case.svg')
+  await page.getByRole('button', { name: 'Back cover', exact: true }).click()
+  await expect(page.locator('.dv-case img')).toHaveAttribute('src', '/test/back.svg')
+  await expect(page.locator('.dv-sides,.dv-stage canvas,.dv-stage .dv-disc,iframe,audio,video')).toHaveCount(0)
+  await expect(page.locator('.dv-comparison [data-difference=true]')).toHaveCount(2)
+  await expect(page.locator('.dv-comparison time')).toHaveText('3:40')
+  await expect(page.locator('.dv-comparison small')).toContainText('Guest')
+  await expect(page.locator('.dv-comparison tr').last().locator('td')).toHaveText(['—', 'Coda'])
+  await page.getByRole('button', { name: 'Grid', exact: true }).click()
+  await page.locator('.dv-grid').getByRole('button', { name: /Vinyl · #8/ }).click()
+  await expect(page).toHaveURL(/release_id=8/)
+  await expect(page.locator('.dv-edition')).toContainText('Vinyl · #8')
+  await expect(page.locator('.dv-comparison,.dv-case')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.locator('.dv-case img')).toHaveAttribute('src', '/test/case.svg')
+  expect(unexpected).toEqual([])
+})
+
+test('ambiguous links and duplicate rows cannot choose an edition', async ({ page }) => {
+  const unexpected = await example(page)
+  for (const query of ['master_id=8', 'release_id=7&release_id=8', 'master=8&release_id=7']) {
+    await page.goto('/vision.html?' + query)
+    await expect(page.getByText('This edition could not be loaded.')).toBeVisible()
+    await expect(page.locator('.dv-info,.dv-strip,canvas,iframe')).toHaveCount(0)
+  }
+  await page.route('**/api/v1/vision', r => r.fulfill({ json: { items: [one, { ...two, release_id: 7 }] } }))
+  await page.goto('/vision.html?release_id=7')
+  await expect(page.getByText('This edition could not be loaded.')).toBeVisible()
+  expect(unexpected).toEqual([])
+})
+
 test('a direct pressing link works while the crate is busy', async ({ page }) => {
   const unexpected = await example(page)
   await page.route('**/api/v1/vision', r => r.fulfill({ status: 503 }))

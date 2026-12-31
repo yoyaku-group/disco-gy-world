@@ -14,7 +14,7 @@ from typing import Literal
 
 import httpx
 from fastapi import HTTPException, Response
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from . import settings
 
@@ -78,14 +78,53 @@ class Miniature(Public):
     spindle: float = Field(gt=0, lt=1)
 
 
+class PrintedTrack(Public):
+    position: str = Field(pattern=r"^[1-9][0-9]{0,2}$")
+    title: str = Field(min_length=1, max_length=400)
+
+
+class Package(Public):
+    # Keep a conflicting transcription separate, without audio, durations or
+    # any reference to another pressing. The key must point at this case.
+    key: str = Field(pattern=KEY)
+    tracklist: list[PrintedTrack] = Field(min_length=1, max_length=200)
+
+
 class Reviewed(Public):
     title: str
-    diameter: Literal["7", "10", "12"]
+    format: Literal["Vinyl", "CD"] = "Vinyl"
+    variant: Literal["Promo", "LP", "Limited Edition"] | None = None
+    diameter: Literal["7", "10", "12"] | None = None
     disc_count: int = Field(ge=1, le=4)
     large_spindle: bool = False
     tracklist: list[Track] = Field(max_length=200)
     images: list[Scan] = Field(max_length=40)
     miniature: Miniature | None = None
+    package: Package | None = None
+
+    @model_validator(mode="after")
+    def consistent_medium(self):
+        if self.format == "Vinyl":
+            # LP is sometimes the only size description in the catalogue.
+            if self.package or (not self.diameter and self.variant != "LP"):
+                raise ValueError("unverified vinyl dimensions or packaging")
+            return self
+        if (self.diameter or self.large_spindle or self.miniature or self.variant == "LP"
+                or self.disc_count != 1 or not self.tracklist or not self.images):
+            raise ValueError("expected a single CD without vinyl geometry")
+        roles = [s.role for s in self.images]
+        if roles.count("sleeve_front") != 1 or roles.count("sleeve_back") > 1:
+            raise ValueError("ambiguous CD case panels")
+        for scan in self.images:
+            if (scan.role not in ("sleeve_front", "sleeve_back", "gallery")
+                    or scan.print or scan.aperture or scan.window or scan.frame):
+                raise ValueError("expected a case or gallery photo")
+        if self.package and not any(s.role == "sleeve_back" and s.key == self.package.key for s in self.images):
+            raise ValueError("missing printed source")
+        for tracks in [self.tracklist, self.package.tracklist if self.package else []]:
+            if any(track.position != str(i) for i, track in enumerate(tracks, 1)):
+                raise ValueError("ambiguous CD positions")
+        return self
 
 
 def directory() -> Path:
@@ -145,7 +184,7 @@ def _load(path, inode, size, modified, changed):
 
 def matched(item, index):
     viewed = index.get(item["id"])
-    if viewed and item["format"] == "Vinyl" and viewed.title == item["title"]:
+    if viewed and item["format"] == viewed.format and viewed.title == item["title"]:
         return viewed
     if viewed:
         LOG.warning("DiscoVision title or format mismatch on release %s", item["id"])
@@ -162,7 +201,17 @@ def viewer(item, index):
     }
     reviewed = matched(item, index)
     if reviewed:
-        result.update(reviewed.model_dump(exclude_none=True))
+        exclude = {"large_spindle"} if reviewed.format == "CD" else set()
+        result.update(reviewed.model_dump(exclude_none=True, exclude=exclude))
+        if reviewed.package:
+            def titles(tracks):
+                return {t.position: " ".join(t.title.casefold().replace("’", "'").split()) for t in tracks}
+            database = titles(reviewed.tracklist)
+            printed = titles(reviewed.package.tracklist)
+            result["package"]["differences"] = [
+                pos for pos in sorted(printed.keys() | database.keys(), key=int)
+                if printed.get(pos) != database.get(pos)
+            ]
         for scan in result["images"]:
             scan["src"] = f"/api/v1/releases/{release}/viewer/scans/{scan['key']}"
     return result

@@ -104,6 +104,60 @@ def test_price_free_edition_by_id(client, sighted, monkeypatch):
     assert client.get("/api/v1/releases/888/viewer/scans/front").status_code == 404
 
 
+def test_identical_titles_and_catalogues_cannot_mix_lp_and_cd(client, sighted, monkeypatch):
+    import sqlite3
+    from fastapi import Response
+    from packages.api import edition_viewer
+
+    with sqlite3.connect(sighted.parent.parent / "world.db") as db:
+        db.execute("UPDATE edition SET format='CD',catno='R1' WHERE id=2")
+    lp = json.loads(sighted.read_text())["1"]
+    lp.pop("diameter")
+    lp.update(variant="LP", disc_count=2)
+    cd = {
+        "title": "Night", "format": "CD", "variant": "Limited Edition", "disc_count": 1,
+        "images": [{"role": "sleeve_front", "key": "front", "order": 0},
+                   {"role": "sleeve_back", "key": "case", "order": 1}],
+        "tracklist": [{"title": "Don't", "position": "1", "duration": "1:23", "artist": "Guest"},
+                      {"title": "Late", "position": "2"}],
+        "package": {"key": "case", "price": "private", "differences": [],
+                    "tracklist": [{"position": "1", "title": "DON’T", "url": "private"},
+                                  {"position": "2", "title": "Early", "duration": "5:55"},
+                                  {"position": "3", "title": "One more"}]},
+    }
+
+    async def scan(release, key):
+        assert (release, key) == (2, "case")
+        return Response(b"case", media_type="image/jpeg")
+
+    monkeypatch.setattr(edition_viewer, "read_scan", scan)
+    base = "/api/v1/releases/2/viewer"
+    sighted.write_text(json.dumps({"1": lp, "2": cd}))
+    left, right = client.get("/api/v1/vision").json()["items"]
+    assert left["format"] == "Vinyl" and left["variant"] == "LP" and "diameter" not in left
+    assert right == client.get(base).json()
+    assert right["format"] == "CD" and right["release_id"] == 2
+    assert not {"miniature", "diameter", "large_spindle"}.intersection(right)
+    assert right["tracklist"] == cd["tracklist"]
+    assert right["package"]["differences"] == ["2", "3"]
+    assert right["package"]["tracklist"][1] == {"title": "Early", "position": "2"}
+    assert "private" not in json.dumps(right)
+    assert client.get(base + "/scans/case").content == b"case"
+    assert client.get("/api/v1/releases/1/viewer/scans/case").status_code == 404
+    sighted.write_text(json.dumps({"1": cd, "2": lp}))
+    assert client.get("/api/v1/vision").json() == {"items": []}
+    assert client.get(base).json()["images"] == []
+    assert client.get(base + "/scans/case").status_code == 404
+    for bad in [{"diameter": "12"}, {"miniature": lp["miniature"]}, {"disc_count": 2},
+                {"images": lp["images"]}, {"tracklist": lp["tracklist"]},
+                {"images": [{"role": "gallery", "key": "other", "order": 0}], "package": None},
+                {"images": cd["images"] + [{"role": "sleeve_back", "key": "other", "order": 2}]},
+                {"images": cd["images"] + [{"role": "sleeve_front", "key": "other", "order": 2}]},
+                {"package": {**cd["package"], "key": "front"}}, {"format": "File"}]:
+        sighted.write_text(json.dumps({"1": lp, "2": {**cd, **bad}}))
+        assert client.get("/api/v1/vision").json() == {"items": [left]}
+
+
 def test_pilot_fails_closed(client, sighted, caplog):
     from packages.api import edition_viewer
 

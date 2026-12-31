@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadPreview } from './previews'
+import { casePhotos } from './edition'
 
 export function Icon({ name }) {
   const paths = {
@@ -32,7 +33,11 @@ export function Scan({ src, frame, alt = '' }) {
 // Every size of the lightweight object, including the fallback when the
 // GPU is unavailable. Only a verified sleeve occupies a square.
 export function Miniature({ item, side = 'A', open = false, spinning = false, scan }) {
-  if (!item.payload) return <span className="dv-empty"><Icon name="record" /></span>
+  if (!item.payload) {
+    const cover = casePhotos(item).find(s => s.role === 'sleeve_front')
+    return cover ? <span className="dv-mini"><span className="dv-jacket"><Scan src={cover.src} /></span></span>
+      : <span className="dv-empty"><Icon name="record" /></span>
+  }
   const i = Math.max(0, item.sides.indexOf(side))
   const art = scan || item.display[i]?.scan
   const { disc, label, spindle } = item.miniature
