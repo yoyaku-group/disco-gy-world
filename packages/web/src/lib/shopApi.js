@@ -52,6 +52,7 @@ export const shopApi = {
   record: (sku, options) => ask(`/api/shop/record/${encodeURIComponent(sku)}`, options),
   records: (skus, options) => ask(`/api/shop/records?${skus.map((sku) => `sku=${encodeURIComponent(sku)}`).join('&')}`, options),
   live: (ids, options) => ask(`/api/shop/live?ids=${ids.map(Number).join(',')}`, options),
+  vinyl: (sku, options) => ask(`/api/shop/vinyl/${encodeURIComponent(sku)}`, options),
   tracks: (sku, options) => ask(`/api/shop/tracks/${encodeURIComponent(sku)}`, options),
   search: (q, options) => ask(`/api/search${query({ q })}`, options),
 }

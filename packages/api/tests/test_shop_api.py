@@ -517,9 +517,9 @@ class TestShapes:
         paths = {p for p in schema["paths"] if p.startswith("/api/shop/")}
         assert paths == {f"/api/shop/{p}" for p in (
             "status", "genres", "in-stock", "record/{sku}", "records", "live", "tracks/{sku}",
-            "clip/{index}/{sku}")}
+            "clip/{index}/{sku}", "vinyl/{sku}")}
         assert set(schema["components"]["schemas"]["Record"]["properties"]) == RECORD_KEYS
-        for path in ("live", "records", "tracks/{sku}"):
+        for path in ("live", "records", "tracks/{sku}", "vinyl/{sku}"):
             assert "503" in schema["paths"][f"/api/shop/{path}"]["get"]["responses"]
         assert "records" in schema["components"]["schemas"]["SearchResult"]["properties"]
 

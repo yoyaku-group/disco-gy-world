@@ -108,16 +108,16 @@ for (const [width, height, sleeve] of [[1024, 768, 213], [1920, 1080, 232]]) {
 }
 
 for (const [width, height] of [[1280, 720], [1440, 820]]) {
-  test(`at ${width} by ${height} two whole sleeves stand side by side, and the page of the shop is offered once`, async ({ page, isMobile }) => {
+  test(`at ${width} by ${height} one whole sleeve and its vinyl stand side by side, and the page of the shop is offered once`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'a computer')
     await page.setViewportSize({ width, height })
     await page.goto('/?genre=meadow')
     const stop = page.locator('[data-part="Stop"]')
     await expect(stop.locator('[data-part="RecordSheet"]')).toBeVisible()
-    // The next record is not cut by the edge of the column, and no third one shows its edge.
+    // The selected sleeve and its own disc fit. No sliver of the next record.
     await expect.poll(() => stop.evaluate((column) => {
       const { right } = column.getBoundingClientRect()
-      const seen = [...column.querySelectorAll('.slot')].filter((slot) => getComputedStyle(slot).visibility === 'visible')
+      const seen = [...column.querySelectorAll('.slot, .vinyl-inline')].filter((slot) => getComputedStyle(slot).visibility === 'visible')
       return seen.map((slot) => slot.getBoundingClientRect().right <= right)
     })).toEqual([true, true])
     await expect(stop.locator('a[href*="/release/"]')).toHaveCount(1)

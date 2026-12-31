@@ -73,7 +73,18 @@ const wholeFile = {
 }
 
 // https://vite.dev/config/
+// Official builds supply the canonical @yoyaku/vinyl-viewer source directory.
+// Keep its private sources out of the public tree and its heavy scene out of the map.
+const vinylSource = process.env.WORLD_VINYL_VIEWER
+const vinylModule = (file) => vinylSource
+  ? resolve(vinylSource, file)
+  : resolve(import.meta.dirname, 'src/vinyl/standalone.js')
+
 export default defineConfig({
+  resolve: { alias: {
+    '#vinyl-payload': vinylModule('apply-viewer-payload.js'),
+    '#vinyl-geometry': vinylModule('vinyl-appearance-three.js'),
+  } },
   define: { __BUILD__: JSON.stringify(BUILD) },
   plugins: [
     react(),

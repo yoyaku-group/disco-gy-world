@@ -13,6 +13,8 @@ import { city as findCity, nextPlaces, place as findPlace } from '../lib/mapData
 import { announce } from '../lib/announce'
 import { amount, langOf, t, useLanguage } from '../lib/words'
 import { viewOf, wordOf } from '../shop/offer'
+import Vinyl from '../vinyl/Vinyl'
+import { isVinyl } from '../vinyl/pressing'
 import RecordSleeve from '../shop/RecordSleeve'
 import RecordSheet from '../shop/RecordSheet'
 import RecordDock, { Say } from '../shop/RecordDock'
@@ -79,6 +81,11 @@ function useSleeveGestures(track, index) {
   }, [track])
   return {
     onPointerDown: (e) => {
+      if (e.target.closest('dialog')) {
+        from.current = null
+        swiped.current = false
+        return
+      }
       swiped.current = !e.isPrimary // a second finger enlarges the page: neither a swipe nor a tap
       from.current = e.isPrimary && !enlarged() ? { x: e.clientX, y: e.clientY } : null
     },
@@ -92,8 +99,11 @@ function useSleeveGestures(track, index) {
       swiped.current = true // whatever its length, a swipe is never a tap
       if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1)
     },
+    onClickCapture: (e) => {
+      if (swiped.current && e.detail && e.target.closest('[data-part="Vinyl"]')) e.stopPropagation()
+    },
     onClick: (e) => {
-      if (swiped.current || e.target.closest('button, a, iframe, input, label, [data-part="WhereNext"]')) return
+      if (swiped.current || e.target.closest('[data-part="Vinyl"], button, a, iframe, input, label, [data-part="WhereNext"]')) return
       const front = track.current.children[index]?.getBoundingClientRect()
       if (!front) return
       if (e.clientX > front.right) step(1)
@@ -222,6 +232,7 @@ export default function Stop() {
   const inCard = empty && status === 'ok' && layout === 'sideways'
   const bare = empty && !inCard
   const sharing = layout === 'computer'
+  const vinyl = record && isVinyl(record.format)
   const many = records.length > 1 && (stop.kind === 'genre' || stop.kind === 'city')
   const dock = (
     <div className="dock">
@@ -275,7 +286,7 @@ export default function Stop() {
         )}
       </header>
 
-      <div className="stop-row" data-covers={layout === 'portrait' ? 'bottom' : undefined} {...gestures}>
+      <div className={vinyl ? 'stop-row pressing-row' : 'stop-row'} data-covers={layout === 'portrait' ? 'bottom' : undefined} {...gestures}>
         <div className="stop-track" ref={row}>
           {slots.map((slot, i) => (
             <div
@@ -299,8 +310,8 @@ export default function Stop() {
             </div>
           ))}
         </div>
+        {vinyl && <Vinyl record={record} desktop={layout === 'computer'} />}
       </div>
-
       {(loading || waiting) && <p className="stop-wait" role="status" aria-label={t('Loading')} lang={langOf('Loading')}><span /><span /></p>}
       {record && <RecordSheet record={record} stop={stop} dock={dock} />}
       {track && <SelectionSheet track={track} stop={stop} dock={dock} />}

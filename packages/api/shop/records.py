@@ -27,6 +27,12 @@ _UNSEEN = re.compile("[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\ufeff]
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
+def track_keys(row: dict) -> dict[str, str]:
+    """Only public identity keys shared by a physical track and its preview."""
+    return {key: str(row[key]) for key in ("edition_track_id", "track_id")
+            if type(row.get(key)) in (str, int) and re.fullmatch(r"[\w:.-]{1,96}", str(row[key]))}
+
+
 def valid_sku(value: object) -> bool:
     return isinstance(value, str) and ".." not in value and bool(_SKU.fullmatch(value))
 

@@ -97,7 +97,7 @@ test('the map can be skipped, and the address keeps no trace of it', async ({ pa
   await expect(page).toHaveURL('/')
 })
 
-test('the sleeve beside steps on a tap, a swipe steps and is never a tap', async ({ page }) => {
+test('a tap beside the sleeve steps, a swipe steps and is never a tap', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/?genre=meadow')
   await expect(sheet(page)).toBeVisible()
@@ -105,18 +105,18 @@ test('the sleeve beside steps on a tap, a swipe steps and is never a tap', async
   const row = page.locator('.stop-row')
   const box = await row.boundingBox()
   const tapAt = (x) => (test.info().project.use.hasTouch
-    ? page.touchscreen.tap(x, box.y + 60) : page.mouse.click(x, box.y + 60))
-  // The edge of the next sleeve shows at the right.
-  await tapAt(385)
+    ? page.touchscreen.tap(x, box.y + 24) : page.mouse.click(x, box.y + 24))
+  // The free space to the right of the compact viewer still steps.
+  await tapAt(300)
   await expect(sheet(page)).not.toHaveText(first)
   await expect(page.locator('.stop-line')).toContainText('Record 2 of 5 in stock')
   await tapAt(3)
   await expect(sheet(page)).toHaveText(first)
 
   const swipe = async (from, to) => {
-    await page.mouse.move(from, box.y + 60)
+    await page.mouse.move(from, box.y + 24)
     await page.mouse.down()
-    await page.mouse.move(to, box.y + 64, { steps: 4 })
+    await page.mouse.move(to, box.y + 28, { steps: 4 })
     await page.mouse.up()
   }
   await swipe(300, 80)
