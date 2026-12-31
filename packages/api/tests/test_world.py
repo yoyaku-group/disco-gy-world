@@ -105,6 +105,43 @@ def test_price_free_edition_by_id(client, sighted, monkeypatch):
     assert client.get("/api/v1/releases/888/viewer/scans/front").status_code == 404
 
 
+def test_reviewed_video_links_in_both_surfaces_do_not_cross_pressings(client, sighted):
+    row = json.loads(sighted.read_text())["1"]
+    row["tracklist"].append({"position": "B1", "title": "Coda", "video_id": "untrusted00"})
+    clip = {"id": "abcdefghijk", "title": "Title", "track_title": "Intro", "url": "private"}
+    row["track_videos"] = {"A": clip}
+    sighted.write_text(json.dumps({"1": row, "2": {**row, "track_videos": {
+        "B1": dict(clip, id="12345678901", title="Coda alternate", track_title="Coda", suggested=True)}}}))
+    left, right = client.get("/api/v1/vision").json()["items"]
+    assert left == client.get("/api/v1/releases/1/viewer").json()
+    assert right == client.get("/api/v1/releases/2/viewer").json()
+    assert left["tracklist"][0]["video_id"] == "abcdefghijk"
+    assert left["tracklist"][1] == {"position": "B1", "title": "Coda"}
+    assert len(left["videos"]) == 1
+    assert "video_id" not in right["tracklist"][0]
+    assert right["tracklist"][1] == {"position": "B1", "title": "Coda", "suggested_video_id": "12345678901"}
+    assert right["videos"] == [{"id": "12345678901", "title": "Coda alternate"}]
+    for denied in ("private", "track_videos", "track_title"):
+        assert denied not in json.dumps([left, right])
+
+
+def test_conflicting_track_links_leave_the_object_intact(client, sighted):
+    row = json.loads(sighted.read_text())["1"]
+    row["tracklist"].append({"position": "B1", "title": "Coda"})
+    clip = {"id": "abcdefghijk", "title": "Title", "track_title": "Intro"}
+    for links in ({"A": dict(clip, id="12345678901")}, {"A": dict(clip, title="Wrong video")},
+                  {"A": dict(clip, track_title="Wrong cut")}, {"A": dict(clip, suggested="yes")},
+                  {"A": clip, "B1": dict(clip, track_title="Coda")}, {"A": dict(clip, id="not a link")},
+                  {"A": clip, "A1": dict(clip, id="12345678901")}):
+        sighted.write_text(json.dumps({"1": {**row, "track_videos": links}}))
+        viewer = client.get("/api/v1/releases/1/viewer").json()
+        assert len(viewer["images"]) == 1 and len(viewer["tracklist"]) == 2
+        assert "video_id" not in json.dumps(viewer)
+    row["tracklist"].append({"position": "A1", "title": "Ambiguous"})
+    sighted.write_text(json.dumps({"1": {**row, "track_videos": {"A": clip}}}))
+    assert "video_id" not in client.get("/api/v1/releases/1/viewer").text
+
+
 def test_vision_taxonomy_follows_the_pressing_without_detail_requests(client, sighted, monkeypatch):
     import sqlite3
     from packages.api.routes import world

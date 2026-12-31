@@ -61,6 +61,102 @@ test('a label stays on a black disc throughout the crate and grid, and inspectio
   expect(unexpected).toEqual([])
 })
 
+// A deliberately shuffled list and two similarly titled mixes. No media,
+// external page, thumbnail or YouTube script is ever loaded in this test.
+const listen = {
+  ...two,
+  videos: [{ id: '00000000002', title: 'The other side' }, { id: '00000000003', title: 'Glass 1' },
+    { id: '00000000001', title: 'Glass dub' }],
+  tracklist: [
+    { position: 'A1', title: 'Glass', suggested_video_id: '00000000003' },
+    { position: 'A2', title: 'Glass dub', video_id: '00000000001' },
+    { position: 'B1', title: 'The other side', video_id: '00000000002' },
+    { position: 'B2', title: 'Unavailable' },
+  ],
+}
+
+async function listening(page) {
+  await example(page)
+  await page.route('**/api/v1/releases/8/viewer', r => r.fulfill({ json: listen }))
+  await page.route('**/api/v1/vision', r => r.fulfill({ json: { items: [one, listen] } }))
+  const visits = []
+  await page.route('https://www.youtube-nocookie.com/**', r => {
+    visits.push(new URL(r.request().url()).pathname)
+    return r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Player slot</title>' })
+  })
+  return visits
+}
+
+test('listening needs a gesture, honors suggestions and replaces the same visible player', async ({ page }) => {
+  const visits = await listening(page)
+  await page.goto('/vision.html?release_id=8&view=object')
+  await expect(page.locator('.dv-stage')).toHaveAttribute('data-render', /^(ready|flat)$/)
+  await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
+  await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0)
+  const exact = page.locator('.dv-cut [aria-label^="Play video"]')
+  await expect(exact).toHaveCount(2)
+  await exact.first().click()
+  await expect(page.getByRole('button', { name: 'Allow YouTube' })).toBeVisible()
+  expect(visits).toEqual([])
+  await page.getByRole('button', { name: 'Allow YouTube' }).click()
+  const player = page.locator('iframe')
+  const visible = async id => {
+    await expect(player).toHaveCount(1)
+    await expect(player).toHaveAttribute('src',
+      'https://www.youtube-nocookie.com/embed/0000000000' + id + '?playsinline=1&autoplay=1')
+    await expect(player).toBeInViewport({ ratio: .99 })
+    const box = await player.boundingBox()
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(200)
+    await expect.poll(() => visits.at(-1)).toBe('/embed/0000000000' + id)
+  }
+  await visible(1)
+  for (const [width, height] of [[320, 568], [844, 330], [390, 844]]) {
+    await page.setViewportSize({ width, height })
+    await visible(1)
+  }
+  await exact.last().click()
+  await visible(2)
+  await page.locator('.dv-suggestion').click()
+  await visible(3)
+  await page.getByRole('button', { name: 'Close video' }).click()
+  await expect(player).toHaveCount(0)
+  expect(visits).toEqual(['/embed/00000000001', '/embed/00000000002', '/embed/00000000003'])
+  await page.reload()
+  await expect(exact).toHaveCount(2)
+  await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0)
+})
+
+test('a reviewed clip selected by title finds the right groove even in a shuffled video list', async ({ page }) => {
+  const visits = await listening(page)
+  await page.goto('/vision.html?release_id=8&view=object')
+  await expect(page.locator('.dv-stage')).toHaveAttribute('data-render', /^(ready|flat)$/)
+  await page.getByRole('button', { name: /Edition videos/ }).click()
+  await page.getByRole('button', { name: 'The other side' }).click()
+  await expect(page.locator('.dv-consent strong')).toHaveText('The other side')
+  await page.getByRole('button', { name: /Tracklist/ }).click()
+  await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)
+  expect(visits).toEqual([])
+})
+
+test('choosing a record in the crate starts the first exact cut, Next and Back stay silent', async ({ page }) => {
+  const visits = await listening(page)
+  await page.goto('/vision.html?release_id=7')
+  await page.getByRole('button', { name: 'Grid' }).click()
+  await page.locator('.dv-grid button').last().click()
+  await expect(page.locator('.dv-consent strong')).toHaveText('Glass dub')
+  await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('button', { name: 'Grid' }).click()
+  await page.getByRole('button', { name: 'Crate', exact: true }).click()
+  await expect(page.locator('.dv-now')).toHaveCount(0)
+  const next = page.getByRole('button', { name: 'Next', exact: true })
+  await next.click()
+  await next.click()
+  await expect(page.getByRole('heading', { name: 'Cut paper' })).toBeVisible()
+  await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0)
+  expect(visits).toEqual([])
+})
+
 test('the native host only requests the chosen edition, never a sibling pressing', async ({ page }) => {
   const unexpected = await example(page)
   const lookups = []
@@ -81,10 +177,7 @@ test('the native host only requests the chosen edition, never a sibling pressing
   expect(unexpected).toEqual([])
 })
 
-test('tilting a jacket leaves room for its near corner and the extracted record', async ({ page }) => {
-  const unexpected = await example(page)
-  await page.setViewportSize({ width: 1230, height: 742 })
-  await page.emulateMedia({ reducedMotion: 'reduce' })
+async function retainFrame(page) {
   // Keep the last frame readable for the test even when the renderer is idle.
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext
@@ -92,6 +185,52 @@ test('tilting a jacket leaves room for its near corner and the extracted record'
       return original.call(this, type, type === 'webgl2' ? { ...options, preserveDrawingBuffer: true } : options)
     }
   })
+}
+
+test('all four typeset inserts paint on a double vinyl, including the first WebKit upload', async ({ page }) => {
+  const unexpected = await example(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await retainFrame(page)
+  // Only the generated paper can be light. A dark jacket avoids measuring
+  // a bright sleeve or any of the DOM above the WebGL framebuffer.
+  await page.route('**/test/paper.svg', r => r.fulfill({ contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect fill="#111" width="64" height="64"/></svg>' }))
+  const sides = ['A', 'B', 'C', 'D']
+  await page.route('**/api/v1/releases/8/viewer', r => r.fulfill({ json: {
+    ...two, disc_count: 2, tracklist: sides.map(position => ({ position, title: 'Untitled' })),
+  } }))
+  await page.goto('/vision.html?release_id=8&view=object')
+  const stage = page.locator('.dv-stage')
+  await expect(stage).toHaveAttribute('data-render', /^(ready|flat)$/)
+  if (await stage.getAttribute('data-render') === 'flat') {
+    await expect(stage.locator('.dv-jacket')).toBeVisible()
+    await expect(stage.locator('.dv-disc .dv-label')).toBeVisible()
+  } else {
+    for (const side of sides) {
+      if (side !== 'A') await page.getByRole('button', { name: 'Side ' + side }).click()
+      await expect(stage.locator('.dv-position')).toHaveText('Side ' + side)
+      await expect.poll(() => stage.locator('canvas').evaluate(el => {
+        const gl = el.getContext('webgl2')
+        const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight
+        const rgba = new Uint8Array(4 * w * h)
+        gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rgba)
+        let paper = 0
+        for (let i = 0; i < rgba.length; i += 4) {
+          if (rgba[i + 3] > 230 && rgba[i] > 160 && rgba[i + 1] > 160 && rgba[i + 2] > 160) paper++
+        }
+        return paper / (w * h)
+      })).toBeGreaterThan(.005)
+    }
+  }
+  expect(unexpected).toEqual([])
+})
+
+test('tilting a jacket leaves room for its near corner and the extracted record', async ({ page }) => {
+  const unexpected = await example(page)
+  await page.setViewportSize({ width: 1230, height: 742 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await retainFrame(page)
   await page.goto('/vision.html?release_id=8')
   const stage = page.locator('.dv-stage')
   await expect(stage).toHaveAttribute('data-render', /^(ready|flat)$/)

@@ -8,10 +8,41 @@ This mode requests only the chosen edition. It has no account bridge.
 The host can open a candidate immediately without confirming a pressing or
 changing a collection. Supply one exact release ID for each selection. Keep the
 host's swipe to advance outside the object, where a drag orbits and a pinch zooms.
-A tap on a closed jacket extracts the record before spinning it. A tap on an
-exposed label toggles rotation. With reduced motion, extraction waits for an
-explicit spin. A tap during loading applies once to the current object only.
-A later side or track choice wins. All these actions are silent.
+Object mode starts with the vinyl out. Loading a URL, swiping, turning the
+object, changing sides and pressing Next are silent. A user picking a vinyl
+in the standalone crate opens it directly and requests its first verified
+video if available. A tap on the visible disc requests the selected cut or
+the first verified one on that face. With no link the tap controls motion.
+The spin control is independent of audio. A tap during loading belongs only
+to the current object. A later side or track choice wins.
+
+## Listening contract for native and web hosts
+
+Read the following optional fields in the exact edition already in memory.
+There is no second lookup, web-to-native script bridge or autoplay parameter.
+
+| Field | Meaning |
+|---|---|
+| `tracklist[].position` | Printed slot. For vinyl, A/B are disc one, C/D disc two and so on. |
+| `tracklist[].video_id` | Reviewed link to exactly one `videos[].id` on this edition. Eligible for a listening gesture. |
+| `tracklist[].suggested_video_id` | Possible version. Only a separate, explicitly labelled suggestion can start it. |
+| `images[].print.letter` | Face letter where verified in the print. Missing does not imply A. |
+
+Never infer a track from array order, thumbnail, title similarity or the
+master release. Missing, conflicting or duplicated links confer no play action.
+The shared projection exposes `trackVideos` and `suggestedTrackVideos` keyed by
+`edition_track_id`. Choosing a release video can highlight a groove only
+when the reverse lookup resolves to a reviewed exact link.
+The scene option `startOpen` controls the first pose.
+`onActivate({side, track, open, spinning})` is synchronous and gesture-only.
+Return true for a handled object tap. Programmatic selection never emits it.
+
+The standalone web page mounts one visible YouTube privacy-enhanced embed
+after a listening gesture and consent. The frame remains outside scrolling
+lists. Another choice replaces it. Closing, leaving the object or revoking
+consent removes it. Device settings may require a tap in the official player.
+The archive delegates to its existing deck. Native hosts using their own
+listening view should use the same fields with one visible player.
 
 ## Public data
 
@@ -42,9 +73,10 @@ A later side or track choice wins. All these actions are silent.
 - `miniature` carries a scan key and three ratios from the shared geometry. Disc diameter
   is relative to a jacket. Label and spindle diameters are relative to the disc.
   A measured `frame` is a normalized rectangle in the original scan, before masking.
-- Only visual evidence determines side labels. Keep presentation order separate from
-  printed positions. A release video belongs to the edition. Selecting a groove or
-  moving to the next pressing can never select a video.
+- Only visual evidence determines side labels. Keep presentation order separate
+  from printed positions. Missing labels use a locally typeset insert on the
+  same disc geometry. These inserts never enter the scan list, gallery or
+  verified artwork payload. Never substitute a jacket for a label.
 
 Each release links to its source. Data provided by [Discogs](https://www.discogs.com/).
 This application uses Discogs' API but is not affiliated with, sponsored or endorsed by
