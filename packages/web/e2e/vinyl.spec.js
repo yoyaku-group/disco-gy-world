@@ -103,7 +103,7 @@ test('select a groove directly, inspect another face and retain the same player'
   await expect(page.locator('.vinyl-now')).toContainText('A1 Opening')
   await page.locator('.vinyl-now').click()
   await expect(page.locator('.vinyl-disc')).toHaveAttribute('data-running', 'false')
-  await page.getByRole('button', { name: 'Close' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click()
   await expect(page.locator(active)).toHaveText('B')
   expect(await page.evaluate(() => window.starts.length)).toBe(1)
 })
