@@ -89,7 +89,7 @@ test('a CD shows its own case and both lists with no borrowed grooves or media',
       { key: 'front', role: 'sleeve_front', src: '/test/case.svg', order: 0 },
       { key: 'back', role: 'sleeve_back', src: '/test/back.svg', order: 1 },
     ],
-    tracklist: [{ position: '1', title: 'Light', duration: '3:40' }, { position: '2', title: 'Shade' }],
+    tracklist: [{ position: '1', title: 'Light', artist: 'Guest', duration: '3:40' }, { position: '2', title: 'Shade' }],
     package: { key: 'back', differences: ['2', '3'], tracklist: [
       { position: '1', title: 'Light' }, { position: '2', title: 'Shadow' }, { position: '3', title: 'Coda' },
     ] },
@@ -105,6 +105,7 @@ test('a CD shows its own case and both lists with no borrowed grooves or media',
   await expect(page.locator('.dv-sides,.dv-stage canvas,.dv-stage .dv-disc,iframe,audio,video')).toHaveCount(0)
   await expect(page.locator('.dv-comparison [data-difference=true]')).toHaveCount(2)
   await expect(page.locator('.dv-comparison time')).toHaveText('3:40')
+  await expect(page.locator('.dv-comparison small')).toContainText('Guest')
   await expect(page.locator('.dv-comparison tr').last().locator('td')).toHaveText(['—', 'Coda'])
   await page.getByRole('button', { name: 'Grid', exact: true }).click()
   await page.locator('.dv-grid').getByRole('button', { name: /Vinyl · #8/ }).click()

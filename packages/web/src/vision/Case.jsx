@@ -55,7 +55,8 @@ export function CDTracks({ item }) {
       const uncertain = differing.has(pos)
       return <tr key={pos} data-difference={uncertain}>
         <th scope="row" className="dv-mono">{pos}{uncertain && <span aria-label={t('Unconfirmed')}>*</span>}</th>
-        <td>{track?.title || '—'}{track?.duration && <time>{item.raw.tracklist[i].duration}</time>}</td>
+        <td>{track?.artist && <small>{track.artist} · </small>}{track?.title || '—'}
+          {track?.duration && <time>{item.raw.tracklist[i].duration}</time>}</td>
         {compare && <td>{printed[i]?.title || '—'}</td>}
       </tr>
     })}</tbody>

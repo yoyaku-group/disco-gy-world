@@ -112,6 +112,9 @@ class Reviewed(Public):
         if (self.diameter or self.large_spindle or self.miniature or self.variant == "LP"
                 or self.disc_count != 1 or not self.tracklist or not self.images):
             raise ValueError("expected a single CD without vinyl geometry")
+        roles = [s.role for s in self.images]
+        if roles.count("sleeve_front") != 1 or roles.count("sleeve_back") > 1:
+            raise ValueError("ambiguous CD case panels")
         for scan in self.images:
             if (scan.role not in ("sleeve_front", "sleeve_back", "gallery")
                     or scan.print or scan.aperture or scan.window or scan.frame):

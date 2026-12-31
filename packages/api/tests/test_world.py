@@ -118,7 +118,7 @@ def test_identical_titles_and_catalogues_cannot_mix_lp_and_cd(client, sighted, m
         "title": "Night", "format": "CD", "variant": "Limited Edition", "disc_count": 1,
         "images": [{"role": "sleeve_front", "key": "front", "order": 0},
                    {"role": "sleeve_back", "key": "case", "order": 1}],
-        "tracklist": [{"title": "Don't", "position": "1", "duration": "1:23"},
+        "tracklist": [{"title": "Don't", "position": "1", "duration": "1:23", "artist": "Guest"},
                       {"title": "Late", "position": "2"}],
         "package": {"key": "case", "price": "private", "differences": [],
                     "tracklist": [{"position": "1", "title": "DON’T", "url": "private"},
@@ -150,6 +150,9 @@ def test_identical_titles_and_catalogues_cannot_mix_lp_and_cd(client, sighted, m
     assert client.get(base + "/scans/case").status_code == 404
     for bad in [{"diameter": "12"}, {"miniature": lp["miniature"]}, {"disc_count": 2},
                 {"images": lp["images"]}, {"tracklist": lp["tracklist"]},
+                {"images": [{"role": "gallery", "key": "other", "order": 0}], "package": None},
+                {"images": cd["images"] + [{"role": "sleeve_back", "key": "other", "order": 2}]},
+                {"images": cd["images"] + [{"role": "sleeve_front", "key": "other", "order": 2}]},
                 {"package": {**cd["package"], "key": "front"}}, {"format": "File"}]:
         sighted.write_text(json.dumps({"1": lp, "2": {**cd, **bad}}))
         assert client.get("/api/v1/vision").json() == {"items": [left]}
