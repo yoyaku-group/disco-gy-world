@@ -84,11 +84,12 @@ function Shelf({ rows, item, pick, grid }) {
   </div>
 }
 
-export default function Vision({ releaseId, close, play, objectOnly = false }) {
+export default function Vision({ releaseId, close, Player, objectOnly = false }) {
   const t = useCopy()
   const [language] = useLanguage()
   const [rows, setRows] = useState()
   const [position, setPosition] = useState(0)
+  const [selection, select] = useState(null)
   const [attempt, retry] = useState(0)
   const [grid, setGrid] = useState(false)
   const [full, setFull] = useState(false)
@@ -99,15 +100,16 @@ export default function Vision({ releaseId, close, play, objectOnly = false }) {
     const { signal } = controller
     const load = () => crate(releaseId, signal, objectOnly).then(items => {
       if (signal.aborted) return
+      select(null)
       setPosition(Math.max(0, items.findIndex(it => it.id === releaseId)))
       setRows(items)
     }).catch(() => { if (!signal.aborted) setRows(null) })
-    // The native Next button replaces this document. Let WebKit discard a
-    // superseded sheet before it starts a fetch during navigation.
-    const frame = objectOnly ? requestAnimationFrame(load) : null
+    // Let a superseded sheet be discarded. A WKWebView that hasn't painted
+    // its first frame yet still needs the metadata to render the object.
+    const timer = objectOnly ? setTimeout(load, 16) : null
     if (!objectOnly) load()
     return () => {
-      if (frame !== null) cancelAnimationFrame(frame)
+      if (timer !== null) clearTimeout(timer)
       controller.abort()
     }
   }, [releaseId, attempt, objectOnly])
@@ -129,6 +131,7 @@ export default function Vision({ releaseId, close, play, objectOnly = false }) {
         !['ArrowLeft', 'ArrowRight'].includes(event.key)) return
       event.preventDefault()
       event.stopPropagation()
+      select(null)
       setPosition(p => (size + p + (event.key === 'ArrowLeft' ? -1 : 1)) % size)
     }
     document.addEventListener('fullscreenchange', sync)
@@ -139,15 +142,20 @@ export default function Vision({ releaseId, close, play, objectOnly = false }) {
     }
   }, [grid, size])
   function pick(entry) {
+    select(previous => ({ id: entry.id, key: (previous?.key || 0) + 1 }))
     setPosition(rows.indexOf(entry))
     setGrid(false)
+  }
+  function step(delta) {
+    select(null)
+    setPosition(p => (size + p + delta) % size)
   }
   return <main className="dv" ref={host} lang={language} data-object-only={objectOnly}>
     {!objectOnly && <header className="dv-head">
       <Brand />
       <nav>
         <button aria-pressed={!grid} onClick={() => setGrid(false)}><Icon name="crate" />{t('Crate')}</button>
-        <button aria-pressed={grid} onClick={() => setGrid(true)}><Icon name="grid" />{t('Grid')}</button>
+        <button aria-pressed={grid} onClick={() => { select(null); setGrid(true) }}><Icon name="grid" />{t('Grid')}</button>
       </nav>
       <div>
         {!close && document.fullscreenEnabled && <button aria-label={t(full ? 'Exit full screen' : 'Full screen')}
@@ -160,15 +168,16 @@ export default function Vision({ releaseId, close, play, objectOnly = false }) {
       <p>{t(rows === null ? 'This edition could not be loaded.' : rows ? 'No records in this crate.' : 'Loading')}</p>
       {rows === null && <button onClick={() => retry(v => v + 1)}>{t('Try again')}</button>}
     </div> : grid ? <Shelf {...{ rows, item, pick, grid }} />
-      : <Record item={item} key={item.id} play={play} objectOnly={objectOnly} />}
+      : <Record item={item} key={item.id + '-' + (selection?.key || 0)} Player={Player}
+          picked={selection?.id === item.id} objectOnly={objectOnly} />}
     {!objectOnly && item && !grid && <footer>
       <span className="dv-counter dv-mono"><strong>{String(position + 1).padStart(2, '0')}</strong>
         <span> / </span>{String(size).padStart(2, '0')}</span>
       <Shelf {...{ rows, item, pick, grid }} />
       <div className="dv-nav">
-        <button disabled={size < 2} onClick={() => setPosition(p => (p + size - 1) % size)}
+          <button disabled={size < 2} onClick={() => step(-1)}
           aria-label={t('Previous')}><Icon name="back" /></button>
-        <button disabled={size < 2} onClick={() => setPosition(p => (p + 1) % size)}
+          <button disabled={size < 2} onClick={() => step(1)}
           aria-label={t('Next')}>{t('Next')} <Icon name="next" /></button>
       </div>
     </footer>}

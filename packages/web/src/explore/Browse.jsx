@@ -11,7 +11,7 @@ function playClip(clip) {
   else player.playVideo({ video: clip.id, title: clip.title, section: 'browse' })
 }
 
-function VisionButton({ releaseId, update }) {
+function VisionButton({ releaseId }) {
   const [scene, setScene] = useState(null)
   async function inspect() {
     setScene({ loading: true })
@@ -19,14 +19,10 @@ function VisionButton({ releaseId, update }) {
     catch { setScene({ failed: true }) }
   }
   const VisionDialog = scene?.default
-  function play(clip, id) {
-    if (id !== releaseId) update({ release: id })
-    playClip(clip)
-  }
   return <>
     <button className="link" aria-haspopup="dialog" disabled={scene?.loading} onClick={inspect}>DiscoVision 3D</button>
     {scene?.failed && <span role="status">{t('This edition could not be loaded.')}</span>}
-    {VisionDialog && <VisionDialog releaseId={releaseId} close={() => setScene(null)} play={play} />}
+    {VisionDialog && <VisionDialog releaseId={releaseId} close={() => setScene(null)} />}
   </>
 }
 
@@ -75,7 +71,7 @@ function Timeline({ page, update }) {
         {[...names].sort((a,b) => a[1].localeCompare(b[1])).map(([slug, name]) =>
           <option key={slug} value={slug}>{name} · {data ? count(data.genres[slug] || 0) : '…'}</option>)}
       </select>
-      <VisionButton update={update} />
+      <VisionButton />
     </div>
     {status}
     {data && <>
@@ -112,7 +108,7 @@ function Edition({ item, update, detail = false }) {
       <time>{item.year || '—'}</time><span><b>{item.title}</b><br />{item.artist}</span>
     </button>
     <p className="soft">{[item.label, item.catno, item.country, item.format].filter(Boolean).join(' · ')}</p>
-    {detail && item.format === 'Vinyl' && <VisionButton releaseId={item.id} update={update} />}
+    {detail && item.format === 'Vinyl' && <VisionButton releaseId={item.id} />}
     {item.shop && <RecordRow record={item.shop} />}
     {item.videos.slice(0, detail ? undefined : 1).map((clip,i) =>
       <button className="ed-track" key={clip.id+i} disabled={gone[clip.id]} onClick={() => playClip(clip)}>

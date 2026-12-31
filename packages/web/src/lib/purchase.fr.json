@@ -2776,12 +2776,20 @@
    "fr": "Arrêter"
   },
   {
-   "id": "vision.inspect_in_3d",
+   "id": "vision.suggested_video",
    "source": [
     "design"
    ],
-   "en": "Inspect in 3D",
-   "fr": "Voir en 3D"
+   "en": "Suggested video",
+   "fr": "Vidéo suggérée"
+  },
+  {
+   "id": "vision.suggestion",
+   "source": [
+    "design"
+   ],
+   "en": "Suggestion",
+   "fr": "Suggestion"
   },
   {
    "id": "vision.flat_view",
@@ -2888,12 +2896,12 @@
    "fr": "Le boîtier du CD et Discogs diffèrent. Les positions marquées d’un astérisque restent à confirmer."
   },
   {
-   "id": "vision.no_verified_label",
+   "id": "vision.typeset_label",
    "source": [
     "design"
    ],
-   "en": "No verified label",
-   "fr": "Macaron non vérifié"
+   "en": "Typeset label",
+   "fr": "Macaron généré"
   },
   {
    "id": "vision.artwork",

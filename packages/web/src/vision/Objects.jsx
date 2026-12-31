@@ -4,6 +4,8 @@ import { casePhotos } from './edition'
 
 export function Icon({ name }) {
   const paths = {
+    playing: 'M4 10v4M8 5v14M12 8v8M16 3v18M20 9v6',
+    privacy: 'M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5z M9 11l2 2 4-4',
     crate: 'M3 9h18v12H3z M5 6h14M7 3h10M9 13h6',
     grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
     full: 'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6',
@@ -40,15 +42,19 @@ export function Miniature({ item, side = 'A', open = false, spinning = false, sc
   }
   const i = Math.max(0, item.sides.indexOf(side))
   const art = scan || item.display[i]?.scan
+  const paper = !art && item.display[i]?.paper
   const { disc, label, spindle } = item.miniature
   const { cover_front, cover_back } = item.payload.assets
-  const jacket = !scan && !open && cover_front && (i % 2 ? cover_back : cover_front)
-  return <span className="dv-mini">
-    {jacket ? <span className="dv-jacket"><Scan src={jacket} /></span> :
+  const jacket = !scan && cover_front && (i % 2 ? cover_back : cover_front)
+  return <span className={'dv-mini' + (jacket && open ? ' dv-pair' : '')}>
+    {jacket && <span className="dv-jacket"><Scan src={jacket} /></span>}
+    {(!jacket || open) &&
       <span className={'dv-disc' + (spinning ? ' turning' : '')} style={{
         '--disc': 100 * disc + '%', '--label': 100 * label + '%', '--hole': 100 * spindle + '%',
       }}>
-        <span className="dv-label"><Scan src={art?.src} frame={art?.frame} /></span>
+        <span className="dv-label">{art ? <Scan src={art.src} frame={art.frame} /> :
+          paper ? <img src={paper} alt="" draggable="false" /> :
+          <span className="dv-type" aria-hidden="true">{item.catalogue || '#' + item.id}</span>}</span>
       </span>}
   </span>
 }

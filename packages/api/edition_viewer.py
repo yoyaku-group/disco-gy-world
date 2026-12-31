@@ -5,6 +5,7 @@ for the pilot and a local image socket. Without it an edition still has a
 useful, price-free identity and release videos. Never borrow another pressing.
 """
 import asyncio
+from collections import Counter
 from functools import lru_cache
 import json
 import logging
@@ -14,7 +15,7 @@ from typing import Annotated, Literal
 
 import httpx
 from fastapi import HTTPException, Response
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from . import settings
 
@@ -90,6 +91,16 @@ class Package(Public):
     tracklist: list[PrintedTrack] = Field(min_length=1, max_length=200)
 
 
+class TrackVideo(Public):
+    id: str = Field(pattern=r"^[a-zA-Z0-9_-]{11}$")
+    title: str = Field(min_length=1, max_length=240)
+    track_title: str = Field(min_length=1, max_length=400)
+    suggested: bool = False
+
+
+Position = Annotated[str, Field(pattern=r"^[A-H](?:[1-9][0-9]?)?$")]
+
+
 class Reviewed(Public):
     title: str
     # Older archive snapshots retain only the style column. Keep the
@@ -101,9 +112,19 @@ class Reviewed(Public):
     disc_count: int = Field(ge=1, le=4)
     large_spindle: bool = False
     tracklist: list[Track] = Field(max_length=200)
+    track_videos: dict[Position, TrackVideo] = Field(default_factory=dict, max_length=200, exclude=True)
     images: list[Scan] = Field(max_length=40)
     miniature: Miniature | None = None
     package: Package | None = None
+
+    @field_validator("track_videos", mode="wrap")
+    @classmethod
+    def valid_links(cls, value, handler):
+        try:
+            return handler(value)
+        except ValidationError:
+            # A broken optional decision must never hide the physical object.
+            return {}
 
     @model_validator(mode="after")
     def consistent_medium(self):
@@ -173,6 +194,8 @@ def _load(path, inode, size, modified, changed):
         except ValidationError:
             LOG.warning("DiscoVision fields rejected for release %s", key)
             continue
+        if raw.get("track_videos") and not reviewed.track_videos:
+            LOG.warning("Invalid DiscoVision video links for release %s", key)
         mini = reviewed.miniature
         if mini and (mini.spindle >= mini.label or not any(
                 s.key == mini.key and s.role in ("label", "sleeve_front", "die_cut") for s in reviewed.images)):
@@ -194,6 +217,48 @@ def matched(item, index):
     return None
 
 
+@lru_cache(maxsize=256)
+def report_unlinked(release: int, positions: tuple[str, ...]):
+    # Avoid logging once per visitor. Only validated slot names enter the log.
+    LOG.warning("Review DiscoVision video links for release %s at %s", release, ", ".join(positions))
+
+
+def bind_videos(result, reviewed):
+    """Expose reviewed decisions only. Video order never establishes an association."""
+    links = reviewed.track_videos
+    if not links or reviewed.format != "Vinyl":
+        return
+
+    def slot(position):
+        name = position.strip().upper()
+        return name + "1" if len(name) == 1 else name
+
+    positions = Counter(slot(row["position"]) for row in result["tracklist"])
+    claims = Counter(slot(position) for position in links)
+    uses = Counter(video.id for video in links.values())
+    archive = result["videos"].copy()
+    unlinked = set(links)
+    for row in result["tracklist"]:
+        pos = row["position"]
+        video = links.get(pos)
+        if (not video or video.track_title != row["title"] or uses[video.id] != 1
+                or positions[slot(pos)] != 1 or claims[slot(pos)] != 1
+                or ord(pos[0]) - ord("A") >= 2 * reviewed.disc_count or not video.title.strip()):
+            continue
+        # A reviewed proxy result can fill an empty archive. A disagreement
+        # with an existing list requires fresh review of that exact pressing.
+        if archive:
+            matches = [v for v in archive if v["id"] == video.id]
+            if len(matches) != 1 or " ".join(matches[0]["title"].split()) != video.title:
+                continue
+        else:
+            result["videos"].append({"id": video.id, "title": video.title})
+        row["suggested_video_id" if video.suggested else "video_id"] = video.id
+        unlinked.discard(pos)
+    if unlinked:
+        report_unlinked(result["release_id"], tuple(sorted(unlinked)))
+
+
 def viewer(item, index):
     release = item["id"]
     result = {
@@ -207,6 +272,7 @@ def viewer(item, index):
     if reviewed:
         exclude = {"large_spindle"} if reviewed.format == "CD" else set()
         result.update(reviewed.model_dump(exclude_none=True, exclude=exclude))
+        bind_videos(result, reviewed)
         if reviewed.package:
             def titles(tracks):
                 return {t.position: " ".join(t.title.casefold().replace("’", "'").split()) for t in tracks}

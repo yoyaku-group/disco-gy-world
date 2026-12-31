@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import afterResize from '../lib/afterResize'
 import { Icon, Miniature, Scan } from './Objects'
 import { useCopy } from './words'
-import Clips from './Clips'
+import Clips, { ListeningPanel } from './Clips'
+import { listeningCut } from './playback'
 import { Case, CDTracks } from './Case'
 import { casePhotos, editionName, medium } from './edition'
 
@@ -11,7 +12,7 @@ function duration(value) {
   return Math.floor(value / 60) + ':' + String(Math.floor(value % 60)).padStart(2, '0')
 }
 
-function Tracks({ item, state, showSide, select }) {
+function Tracks({ item, state, showSide, select, listen, chosen }) {
   const t = useCopy()
   const list = useRef(null)
   const previousSide = useRef('A')
@@ -29,7 +30,7 @@ function Tracks({ item, state, showSide, select }) {
       // The sticky face buttons can cover a row that the browser still
       // considers in view. Move only this panel, never the hosting page.
       const { top, bottom } = row.getBoundingClientRect()
-      const start = sides.getBoundingClientRect().bottom
+      const start = (sides || panel.querySelector('.dv-tabs')).getBoundingClientRect().bottom
       const end = panel.getBoundingClientRect().bottom
       if (top < start) panel.scrollTop += Math.floor(top - start)
       else if (bottom > end) panel.scrollTop += Math.ceil(bottom - end)
@@ -46,23 +47,41 @@ function Tracks({ item, state, showSide, select }) {
         onClick={() => showSide(letter)}>{letter}</button>)}
     </div>}
     <div ref={list} className="dv-tracks">
-      {item.tracks.map(track => <button key={track.edition_track_id}
-        data-face={track.position?.[0] === state.side} disabled={!track.position || !item.sides.length}
-        aria-pressed={track.edition_track_id === state.track} onClick={() => select(track)}>
-        <span className="dv-mono">{track.printed || '—'}</span>
-        <span>{track.artist && <small>{track.artist} · </small>}{track.title || '—'}</span>
-        <time>{duration(track.duration)}</time>
-      </button>)}
+      {item.tracks.map(track => {
+        const id = track.edition_track_id
+        const clip = item.trackVideos?.[id]
+        const suggestion = item.suggestedTrackVideos?.[id]
+        const name = [track.printed, track.artist, track.title].filter(Boolean).join(' · ')
+        return <div key={id} className="dv-cut">
+          <button data-face={track.position?.[0] === state.side}
+            disabled={!clip && (!track.position || !item.sides.length)}
+            aria-label={clip ? t('Play video') + ' · ' + name : undefined}
+            aria-pressed={id === state.track} onClick={() => clip ? listen(clip, track) : select(track)}>
+            <span className="dv-mono">{track.printed || '—'}</span>
+            <span>{track.artist && <small>{track.artist} · </small>}{track.title || '—'}</span>
+            <span className="dv-cut-action"><time>{duration(track.duration)}</time>
+              {clip && <Icon name={chosen?.id === clip.id ? 'playing' : 'video'} />}
+            </span>
+          </button>
+          {suggestion && <button className="dv-suggestion"
+            title={suggestion.title} aria-label={t('Suggested video') + ' · ' + suggestion.title}
+            onClick={() => listen(suggestion, track)}>
+            {t('Suggestion')}<Icon name="video" />
+          </button>}
+        </div>
+      })}
       {!item.tracks.length && <p>{t('The tracklist is unavailable.')}</p>}
     </div>
   </>
 }
 
-function Stage({ item, engine, state, update, inspect, setInspect, objectOnly }) {
+function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, activateCut }) {
   const t = useCopy()
   const ref = useRef(null)
   const selection = useRef(state)
   const gesture = useRef(null)
+  const activateRef = useRef(activateCut)
+  useLayoutEffect(() => { activateRef.current = activateCut }, [activateCut])
   useLayoutEffect(() => { selection.current = state }, [state])
   const [status, set] = useState('idle')
   const sleeved = !!item.payload?.assets.cover_front
@@ -92,8 +111,11 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly })
         ])
         if (disposed) return
         if (!mountDiscogsViewer) return unavailable()
+        const startOpen = selection.current.open
         scene = mountDiscogsViewer(slot, item, {
           cameraControlsModule: controls, onUnavailable: unavailable,
+          startOpen,
+          onActivate: next => activateRef.current(next),
           onChange: next => { if (!disposed && engine.current === scene) update(next) },
         })
         const ready = await scene.ready
@@ -103,7 +125,9 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly })
         const { side, track, open, pendingTap } = selection.current
         engine.current = scene
         if (track) scene.select(track)
-        else if (side !== 'A' || (sleeved && open)) scene.showSide(side)
+        else if (side !== 'A' || (sleeved && open && !startOpen)) scene.showSide(side)
+        // A selection may have opened a sleeve the visitor has since closed.
+        if (sleeved && !open) scene.shelve()
         visibility()
         set('ready')
         if (pendingTap) scene.tap()
@@ -120,7 +144,8 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly })
     }
   }, [item, engine, inspect, update, sleeved, objectOnly])
 
-  function activate() {
+  function activate(fromObject = false) {
+    if (fromObject && activateCut(state, true)) return
     if (engine.current) return engine.current.tap()
     if (status === 'flat') {
       update({ ...state, open: true, spinning: !state.spinning })
@@ -146,7 +171,7 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly })
     movePreview(e)
     if (!gesture.current) return
     gesture.current = null
-    activate()
+    activate(true)
   }
   function flip() {
     if (engine.current) return engine.current.flip()
@@ -158,13 +183,14 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly })
     set('idle')
     update(prev => ({ ...prev, pendingTap: false, spinning: false }))
   }
-  const action = !inspect ? 'Inspect in 3D' : sleeved && !state.open ? 'Slide out' : state.spinning ? 'Stop spin' : 'Spin'
+  const playable = state.open && listeningCut(item, state)
+  const action = !inspect && playable ? 'Listen' : sleeved && !state.open ? 'Slide out' : state.spinning ? 'Stop spin' : 'Spin'
   const loading = inspect && (status === 'pending' || status === 'idle')
   const waiting = loading && state.pendingTap
   const cut = state.track && item.tracks.find(track => track.edition_track_id === state.track)
   const labelNote = side?.confidence === 'presentation'
     ? item.display.filter(entry => entry.scan).length === 1 ? t('Label side unknown') : t('Label order unconfirmed')
-    : side?.confidence === 'missing' && state.open ? t('No verified label') : null
+    : side?.paper && state.open ? t('Typeset label') : null
   return <section className="dv-stage" aria-label={item.title} data-render={status}>
     {item.payload ? <>
       <div className="dv-caption dv-mono">
@@ -179,15 +205,18 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly })
       </div>
       <div className="dv-object" onPointerMove={movePreview} onPointerUp={endPreview}
         onPointerCancel={() => { gesture.current = null }}>
-        {status !== 'ready' && <button className="dv-placeholder" aria-label={t(action)} disabled={waiting}
-          onPointerDown={startPreview} onClick={e => { if (!e.detail) activate() }}>
+        {status !== 'ready' && <button className="dv-placeholder" aria-label={t(playable ? 'Listen' : action)} disabled={waiting}
+          onPointerDown={startPreview} onClick={e => { if (!e.detail) activate(true) }}>
           <Miniature item={item} side={state.side} open={state.open} spinning={state.spinning} />
         </button>}
         <div className="dv-scene" ref={ref} aria-hidden="true" />
       </div>
       <div className="dv-stage-foot">
         <div className="dv-tools">
-          <button onClick={activate} disabled={waiting}><Icon name={state.spinning ? 'stop' : action === 'Slide out' ? 'eject' : 'spin'} />{waiting ? t('Loading') : t(action)}</button>
+          <button onClick={() => activate(!inspect)} disabled={waiting}>
+            <Icon name={state.spinning ? 'stop' : action === 'Slide out' ? 'eject' : action === 'Listen' ? 'video' : 'spin'} />
+            {waiting ? t('Loading') : t(action)}
+          </button>
           {inspect && item.sides.length > 0 && <button disabled={loading} onClick={flip}><Icon name="flip" />{t('Flip')}</button>}
           {sleeved && state.open && <button onClick={() => engine.current ? engine.current.shelve() :
             update({ ...state, pendingTap: false, open: false, spinning: false })}><Icon name="crate" />{t('Put away')}</button>}
@@ -204,13 +233,24 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly })
   </section>
 }
 
-export default function Record({ item, play, objectOnly }) {
+function motionAllowed() {
+  return !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+}
+
+export default function Record({ item, Player, objectOnly, picked }) {
   const engine = useRef(null)
   const t = useCopy()
   const [mode, setMode] = useState('tracks')
-  // Opening the native inspection sheet is already an explicit opt-in.
-  const [inspect, setInspect] = useState(() => objectOnly || !window.matchMedia?.('(max-width: 720px)').matches)
-  const [state, update] = useState({ side: 'A', track: null, open: !item.payload?.assets.cover_front, spinning: false })
+  // Explicit selection in the crate is a gesture. A link, reload, swipe or
+  // Next opens the edition without requesting any third-party resources.
+  const [first] = useState(() => picked ? listeningCut(item) : null)
+  const [chosen, setChosen] = useState(first?.clip || null)
+  const [inspect, setInspect] = useState(() => objectOnly || picked || !window.matchMedia?.('(max-width: 720px)').matches)
+  const [state, update] = useState(() => ({
+    side: first?.cut.position?.[0] || 'A', track: first?.cut.edition_track_id || null,
+    open: objectOnly || picked || !item.payload?.assets.cover_front, spinning: false,
+    pendingTap: !!first && motionAllowed(),
+  }))
   function showSide(side) {
     if (engine.current) engine.current.showSide(side)
     else update({ ...state, side, track: null, pendingTap: false, open: true })
@@ -218,6 +258,32 @@ export default function Record({ item, play, objectOnly }) {
   function select(track) {
     if (engine.current) engine.current.select(track.edition_track_id)
     else update({ ...state, side: track.position[0], track: track.edition_track_id, pendingTap: false, open: true })
+  }
+  function listen(clip, selectedCut, gesture) {
+    setChosen({ ...clip })
+    // Choosing a video by title can reveal a verified groove. Unbound
+    // release videos and suggestions have no implicit track selection.
+    const cut = selectedCut || item.tracks.find(track =>
+      item.trackVideos?.[track.edition_track_id]?.id === clip.id)
+    if (!cut) return
+    setInspect(true)
+    const spin = motionAllowed()
+    if (engine.current) {
+      // A groove emits the selected track synchronously. Reselecting it
+      // would reset the listener's camera angle after a drag.
+      if (gesture?.track !== cut.edition_track_id) engine.current.select(cut.edition_track_id)
+      if (!gesture && !state.spinning && spin) engine.current.tap()
+    } else {
+      update(prev => ({ ...prev, open: true, track: cut.edition_track_id,
+        side: cut.position[0], pendingTap: spin, spinning: spin || prev.spinning }))
+    }
+  }
+  function activateCut(selection, preview = false) {
+    if (!selection.open) return false
+    const linked = listeningCut(item, selection)
+    if (!linked) return false
+    listen(linked.clip, linked.cut, preview ? null : selection)
+    return true
   }
   const photos = casePhotos(item)
   const gallery = item.gallery.filter(scan => !photos.includes(scan))
@@ -227,7 +293,8 @@ export default function Record({ item, play, objectOnly }) {
   if (gallery.length) tabs.push(['gallery', 'Gallery', gallery.length])
   return <div className="dv-detail" data-inspect={inspect}>
     {photos.length ? <Case {...{ photos, inspect, setInspect }} /> :
-      <Stage {...{ item, engine, state, update, inspect, setInspect, objectOnly }} />}
+      <Stage {...{ item, engine, state, update, inspect, setInspect, objectOnly, activateCut }} />}
+    {chosen && <ListeningPanel chosen={chosen} Player={Player} close={() => setChosen(null)} />}
     <article className="dv-info">
       <header>
         <p className="dv-mono dv-edition"><span>{[item.raw.country, item.raw.year, item.catalogue].filter(Boolean).join(' / ')}</span>
@@ -243,8 +310,8 @@ export default function Record({ item, play, objectOnly }) {
       </nav>
       <section className="dv-list" key={mode}>
         {mode === 'tracks' && (photos.length ? <CDTracks item={item} /> :
-          <Tracks {...{ item, state, showSide, select }} />)}
-        {mode === 'videos' && <Clips item={item} play={play} />}
+          <Tracks {...{ item, state, showSide, select, listen, chosen }} />)}
+        {mode === 'videos' && <Clips {...{ item, chosen, listen }} />}
         {mode === 'gallery' && <div className="dv-gallery">
           {gallery.map(scan => scan.role === 'label'
             ? <Miniature key={scan.key} item={item} scan={scan} />
