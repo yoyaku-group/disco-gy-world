@@ -287,6 +287,19 @@ def viewer(item, index):
     return result
 
 
+def detail_videos(item):
+    """Keep the catalogue list intact. Fill a gap only from this pressing's confirmed tracks."""
+    if item["videos"] or item["legacy"]:
+        return item["videos"]
+    index = pilot()
+    if item["id"] not in index:
+        return []
+    # Detail clients can play the first clip. Leave manual suggestions in the viewer.
+    projection = viewer(item, index)
+    confirmed = {track["video_id"] for track in projection["tracklist"] if "video_id" in track}
+    return [clip for clip in projection["videos"] if clip["id"] in confirmed]
+
+
 async def read_scan(release, key):
     # A local socket only. No user-supplied URL, redirection or header forwarding.
     transport = httpx.AsyncHTTPTransport(uds=str(directory() / "scans.sock"), verify=_CONTEXT,
