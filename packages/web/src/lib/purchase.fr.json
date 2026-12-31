@@ -2588,6 +2588,14 @@
    ],
    "en": "About {genre}",
    "fr": "À propos de {genre}"
+  },
+  {
+   "id": "world.about_site",
+   "source": [
+    "design"
+   ],
+   "en": "About this site",
+   "fr": "À propos de ce site"
   }
  ]
 }

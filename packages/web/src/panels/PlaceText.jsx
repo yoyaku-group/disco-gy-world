@@ -3,7 +3,7 @@
 import { useData } from './data'
 import { Failed, Loading } from './parts'
 import { city as findCity } from '../lib/mapData'
-import { useLanguage } from '../lib/words'
+import { t, useLanguage } from '../lib/words'
 
 /** `brief`: the page already says the family and the period under its title. */
 export default function PlaceText({ stop, genre, brief = false }) {
@@ -32,14 +32,14 @@ export default function PlaceText({ stop, genre, brief = false }) {
       {!failed && asked.some((d) => d.status === 'loading') && <Loading rows={1} />}
       {name && genreText && (
         <section>
-          <h3>About {name}</h3>
+          <h3>{t('About {genre}', { genre: name })}</h3>
           {facts.length > 0 && <p className="place-facts">{facts.map((fact) => <span key={fact}>{fact}</span>)}</p>}
           <p>{genreText}</p>
         </section>
       )}
       {city?.text && (
         <section>
-          <h3>About {city.name}</h3>
+          <h3>{t('About {genre}', { genre: city.name })}</h3>
           <p>{city.text}</p>
         </section>
       )}

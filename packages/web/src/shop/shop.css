@@ -212,11 +212,13 @@
   .record-row > button > .tag { grid-column: 2; }
 }
 
-/* Put the four sides of a typical EP within reach above the player. Longer
+/* Put the four tracks of a typical EP within reach above the player. Longer
    titles can grow. The full track name stays on the playback line. */
 @media (min-width: 360px) {
-  .app[data-layout='portrait'] .sheet .track-list ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
-  .app[data-layout='portrait'] .sheet .track-list h3 { margin: 6px 0 0; font-size: .9375rem; }
+  .app[data-layout='portrait'] .sheet .track-wait p { grid-column: 1 / -1; margin: 6px 0 0; }
+  .app[data-layout='portrait'] .sheet .track-wait i { height: 44px; }
+  .app[data-layout='portrait'] .sheet .track-list :is(ol, .track-wait) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+  .app[data-layout='portrait'] .sheet .track-list :is(h3, .track-wait p) { margin: 6px 0 0; font-size: .9375rem; }
   .app[data-layout='portrait'] .sheet .track-list button { gap: 6px; min-height: 44px; font-size: .9375rem; line-height: 1.24; overflow-wrap: anywhere; }
   .app[data-layout='portrait'] .sheet .track-list b { min-width: 22px; }
   .app[data-layout='portrait'] .sheet-more { margin-top: 0; }
@@ -227,7 +229,7 @@
 }
 @media (min-width: 360px) and (max-height: 740px) {
   /* Keep the heading for screen readers. Give that line to the last row of tracks. */
-  .app[data-layout='portrait'] .sheet .track-list h3 {
+  .app[data-layout='portrait'] .sheet .track-list :is(h3, .track-wait p) {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
 }
