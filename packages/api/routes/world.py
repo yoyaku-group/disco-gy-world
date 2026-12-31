@@ -174,7 +174,8 @@ def detail(release_id: ReleaseId, request: Request, response: Response, shop: Sh
         item = edition(row, offers(shop, [row]))
         first, count = db.execute("SELECT MIN(NULLIF(year,0)),COUNT(*) FROM edition WHERE master=?",
                                   (row["master"],)).fetchone()
-        return {**item, "first_year": first or item["year"], "pressings": count or 1}
+    return {**item, "videos": edition_viewer.detail_videos(item),
+            "first_year": first or item["year"], "pressings": count or 1}
 
 
 @router.get("/vision")

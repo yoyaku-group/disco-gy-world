@@ -125,6 +125,40 @@ def test_reviewed_video_links_in_both_surfaces_do_not_cross_pressings(client, si
         assert denied not in json.dumps([left, right])
 
 
+def test_detail_videos_fill_empty_archive_with_confirmed_clips_only(client, sighted):
+    # Native clients treat [] as authoritative even when /viewer has a clip.
+    path = "/api/v1/releases/2"
+    original = client.get(path).json()
+    assert original["videos"] == []
+    row = json.loads(sighted.read_text())["1"]
+    row["tracklist"].append({"position": "B1", "title": "Coda"})
+    clip = {"id": "12345678901", "title": "Test - Intro", "track_title": "Intro"}
+    suggestion = {"id": "12345678902", "title": "Test - Coda 1", "track_title": "Coda", "suggested": True}
+    row["track_videos"] = {"B1": suggestion, "A": clip}
+    sighted.write_text(json.dumps({"1": row, "2": row, "3": {**row, "title": "Another pressing"}}))
+
+    viewer = client.get(path + "/viewer").json()
+    assert viewer["tracklist"][0]["video_id"] == clip["id"]
+    assert viewer["tracklist"][1]["suggested_video_id"] == suggestion["id"]
+    response = client.get(path)
+    assert "no-store" in response.headers["cache-control"]
+    assert response.json() == {**original, "videos": [{"id": clip["id"], "title": clip["title"]}]}
+    assert client.get("/api/v1/releases/1").json()["videos"] == [{"id": "abcdefghijk", "title": "Title"}]
+    assert client.get("/api/v1/releases/3").json()["videos"] == []
+    assert [r["id"] for r in client.get("/api/v1/releases?mode=listen").json()["items"]] == [1]
+
+    for links in ({"B1": suggestion}, {"A": dict(clip, track_title="Wrong cut")}, {"A": clip, "A1": clip}):
+        sighted.write_text(json.dumps({"2": {**row, "track_videos": links}}))
+        assert client.get(path).json() == original
+
+
+@pytest.mark.parametrize("legacy, videos", [(True, []), (False, [{"id": "abcdefghijk", "title": "Title"}])])
+def test_detail_videos_preserve_archive_without_accessing_the_pilot(legacy, videos, monkeypatch):
+    from packages.api import edition_viewer
+    monkeypatch.setattr(edition_viewer, "pilot", lambda: pytest.fail("No index read expected"))
+    assert edition_viewer.detail_videos({"legacy": legacy, "videos": videos}) == videos
+
+
 def test_conflicting_track_links_leave_the_object_intact(client, sighted, caplog):
     from packages.api.edition_viewer import report_unlinked
     report_unlinked.cache_clear()
