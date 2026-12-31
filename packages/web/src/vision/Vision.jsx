@@ -3,6 +3,7 @@ import { projectDiscogsEdition } from '#edition-object'
 import afterResize from '../lib/afterResize'
 import { useLanguage } from '../lib/words'
 import { Icon, Miniature } from './Objects'
+import { editionName } from './edition'
 import { useCopy } from './words'
 import Record from './Record'
 import './vision.css'
@@ -30,7 +31,10 @@ async function crate(id, signal, objectOnly) {
     if (found.release_id !== id) throw new Error('Unmatched edition')
     rows.unshift(found)
   }
+  const seen = new Set()
   const entries = rows.flatMap(raw => {
+    if (seen.has(raw.release_id)) throw new Error('Duplicate pressing')
+    seen.add(raw.release_id)
     const item = projectDiscogsEdition(raw)
     return item ? [{ ...item, raw }] : []
   })
@@ -51,6 +55,7 @@ function Brand() {
 }
 
 function Shelf({ rows, item, pick, grid }) {
+  const t = useCopy()
   const selected = useRef(null)
   const strip = useRef(null)
   const [capacity, setCapacity] = useState(1)
@@ -69,10 +74,12 @@ function Shelf({ rows, item, pick, grid }) {
   return <div ref={strip} className={grid ? 'dv-grid' : 'dv-strip'}>
     {visible.map(entry => <button key={entry.id} aria-current={entry === item}
       ref={entry === item ? selected : undefined} onClick={() => pick(entry)}
-      aria-label={entry.title + ' · ' + entry.artist} title={entry.title + ' · ' + entry.artist}>
+      aria-label={[entry.title, entry.artist, editionName(entry, t)].join(' · ')}
+      title={[entry.title, entry.artist, editionName(entry, t)].join(' · ')}>
       <Miniature item={entry} />
       {grid && <><b>{entry.title}</b><span>{entry.artist}</span>
-        <span className="dv-mono">{[entry.raw.year, entry.catalogue].filter(Boolean).join(' · ')}</span></>}
+        <span className="dv-mono">{[entry.raw.year, entry.catalogue].filter(Boolean).join(' · ')}</span>
+        <span className="dv-mono">{editionName(entry, t)}</span></>}
     </button>)}
   </div>
 }
@@ -103,9 +110,9 @@ export default function Vision({ releaseId, close, play, objectOnly = false }) {
     const url = new URL(location.href)
     url.searchParams.set('release_id', item.id)
     history.replaceState(null, '', url)
-    document.title = item.artist + ' · ' + item.title + ' · DiscoVision'
+    document.title = item.artist + ' · ' + item.title + ' · ' + editionName(item, t) + ' · DiscoVision'
     document.documentElement.lang = language
-  }, [close, item, language])
+  }, [close, item, language, t])
 
   const size = rows?.length || 0
   useEffect(() => {

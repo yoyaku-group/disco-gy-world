@@ -14,6 +14,18 @@ This mode requests only the chosen edition. It has no account bridge.
   The inspector communicates that state and never substitutes the master image.
 - Each admitted image has a same-origin URL. A release must match its format, title and
   reviewed image key. The server reads from a local adapter and never forwards arbitrary URLs.
+- Each card carries a format and release ID. A master query, repeated release
+  parameter, missing release or duplicated ID cannot select another copy.
+  An unqualified LP uses the scene's default radius without reporting a
+  measured diameter. The `variant` field identifies LPs, promos and limited
+  editions only when reviewed against the catalogue.
+- A reviewed single CD can show a case front and back without vinyl geometry.
+  The catalogue `tracklist` is separate from the optional transcription of
+  the rear photo in `package.tracklist`. Its `key` identifies that photo.
+  `package.differences` lists the positions with missing or different titles.
+  The client shows both columns and keeps durations on the catalogue side.
+  Neither the order on the case nor a release video is evidence of a match
+  with a particular recording. The native host requests the same exact ID.
 - `miniature` carries a scan key and three ratios from the shared geometry. Disc diameter
   is relative to a jacket. Label and spindle diameters are relative to the disc.
   A measured `frame` is a normalized rectangle in the original scan, before masking.

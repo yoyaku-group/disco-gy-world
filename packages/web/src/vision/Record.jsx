@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Icon, Miniature, Scan } from './Objects'
 import { useCopy } from './words'
 import Clips from './Clips'
+import { Case, CDTracks } from './Case'
+import { casePhotos, editionName, medium } from './edition'
 
 function duration(value) {
   if (typeof value !== 'number') return value || ''
@@ -118,7 +120,7 @@ function Stage({ item, engine, state, update, inspect, setInspect }) {
   return <section className="dv-stage" aria-label={item.title} data-render={status}>
     {item.payload ? <>
       <div className="dv-caption dv-mono">
-        <span><i />{item.payload.disc_count > 1 ? item.payload.disc_count + ' × ' : ''}{item.format}″ {t('Vinyl')}</span>
+        <span><i />{medium(item, t)}</span>
         <span>{status === 'flat' ? t('Flat view') : loading ? t('Loading') : '3D'}</span>
         {inspect && <button className="dv-shrink" aria-label={t('Compact view')} onClick={shrink}>
           <Icon name="small" /></button>}
@@ -162,27 +164,34 @@ export default function Record({ item, play, objectOnly }) {
     if (engine.current) engine.current.select(track.edition_track_id)
     else update({ ...state, side: track.position[0], track: track.edition_track_id, open: true })
   }
-  const tabs = [['tracks', 'Tracklist', item.tracks.length], ['videos', 'Edition videos', item.videos.length]]
-  if (item.gallery.length) tabs.push(['gallery', 'Gallery', item.gallery.length])
+  const photos = casePhotos(item)
+  const gallery = item.gallery.filter(scan => !photos.includes(scan))
+  const comparison = item.raw.package?.differences?.length > 0
+  const tabs = [['tracks', 'Tracklist', comparison ? null : item.tracks.length]]
+  if (item.videos.length) tabs.push(['videos', 'Edition videos', item.videos.length])
+  if (gallery.length) tabs.push(['gallery', 'Gallery', gallery.length])
   return <div className="dv-detail" data-inspect={inspect}>
-    <Stage {...{ item, engine, state, update, inspect, setInspect }} />
+    {photos.length ? <Case {...{ photos, inspect, setInspect }} /> :
+      <Stage {...{ item, engine, state, update, inspect, setInspect }} />}
     <article className="dv-info">
       <header>
-        <p className="dv-mono">{[item.raw.country, item.raw.year, item.catalogue].filter(Boolean).join('   /   ')}</p>
+        <p className="dv-mono dv-edition"><span>{[item.raw.country, item.raw.year, item.catalogue].filter(Boolean).join(' / ')}</span>
+          <span>{editionName(item, t)}</span></p>
         <h1>{item.title}</h1>
         <p className="dv-artist">{item.artist}</p>
         <p>{item.raw.label}</p>
       </header>
       <nav className="dv-tabs">
         {tabs.map(([key, title, n]) => <button key={key} aria-pressed={mode === key} onClick={() => setMode(key)}>
-          {t(title)} <span className="dv-mono">{n}</span>
+          {t(title)} {n !== null && <span className="dv-mono">{n}</span>}
         </button>)}
       </nav>
       <section className="dv-list" key={mode}>
-        {mode === 'tracks' && <Tracks {...{ item, state, showSide, select }} />}
+        {mode === 'tracks' && (photos.length ? <CDTracks item={item} /> :
+          <Tracks {...{ item, state, showSide, select }} />)}
         {mode === 'videos' && <Clips item={item} play={play} />}
         {mode === 'gallery' && <div className="dv-gallery">
-          {item.gallery.map(scan => scan.role === 'label'
+          {gallery.map(scan => scan.role === 'label'
             ? <Miniature key={scan.key} item={item} scan={scan} />
             : <Scan alt={t('Artwork')} key={scan.key} src={scan.src} />)}
         </div>}
