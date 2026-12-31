@@ -23,6 +23,9 @@ describe('physical vinyl track selection', () => {
     const physical = { position: 'A1', edition_track_id: '98', track_id: '11' }
     const clip = { title: 'A1 Other', edition_track_id: '98', track_id: '12' }
     expect(sidesOf([physical], [clip]).A[0].k).toBeUndefined()
+    const conflict = sidesOf([{ position: 'A1', title: 'Other' }, { ...physical, position: 'C1' }], [clip])
+    expect(faceOf(conflict, 0)).toBeUndefined()
+    expect(unplaced(conflict, [clip])).toHaveLength(1)
     expect(sidesOf([], [{ title: 'Unnumbered' }])).toEqual({})
   })
   it('only treats a single letter as a side if the pressing confirms it', () => {
@@ -35,6 +38,8 @@ describe('physical vinyl track selection', () => {
   it('fills only missing numbered grooves, in order, without duplicating a moved clip', () => {
     const sides = sidesOf([{ position: 'B2', title: 'LOST IN THE ABYSS' }], clips)
     expect(sides.B.map((row) => row.k)).toEqual([1, 2])
+    const unordered = sidesOf([{ position: 'B2' }, { position: 'B1' }], clips.slice(1))
+    expect(unordered.B.map((row) => row.position)).toEqual(['B1', 'B2'])
     expect(sides.A[0].k).toBe(0)
     const moved = sidesOf([{ position: 'C1', track_id: 8 }], [{ title: 'B1 A Title', track_id: '8' }])
     expect(Object.keys(moved)).toEqual(['C'])

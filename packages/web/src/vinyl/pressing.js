@@ -37,9 +37,16 @@ function score(a, b) {
 
 // Exact identity outranks a coincidentally matching side number. Resolve
 // both directions so an ambiguous label can never select another recording.
+function sharedKey(a, b) {
+  return ['edition_track_id', 'track_id'].some((key) =>
+    a[key] && b[key] && String(a[key]) === String(b[key]))
+}
+
 function best(row, candidates) {
   const ranks = candidates.map((other) => score(row, other))
   const max = Math.max(0, ...ranks)
+  // Never downgrade contradictory evidence to a title/position guess.
+  if (max === 1 && candidates.some((other) => sharedKey(row, other))) return null
   const i = ranks.indexOf(max)
   return max && i === ranks.lastIndexOf(max) ? candidates[i] : null
 }
@@ -50,10 +57,7 @@ export function sidesOf(tracks = [], clips = [], assets) {
   // when the clip has no physical counterpart or conflicting identity.
   const missing = playable.filter((clip) =>
     clip.position && playable.filter((other) => other.position === clip.position).length === 1 &&
-    !tracks.some((row) =>
-      row.position === clip.position ||
-      (row.edition_track_id && String(row.edition_track_id) === String(clip.edition_track_id)) ||
-      (row.track_id && String(row.track_id) === String(clip.track_id))))
+    !tracks.some((row) => row.position === clip.position || sharedKey(row, clip)))
   const rows = [...tracks, ...missing]
   const sides = {}
   for (const row of rows) {
@@ -65,10 +69,8 @@ export function sidesOf(tracks = [], clips = [], assets) {
     const title = clip?.position ? clip.title : row.title
     sides[side].push({ position: row.position, title: title || row.title || clip?.title, k: clip?.k })
   }
-  if (missing.length) {
-    for (const list of Object.values(sides)) {
-      list.sort((a, b) => Number(a.position.slice(1)) - Number(b.position.slice(1)))
-    }
+  for (const list of Object.values(sides)) {
+    list.sort((a, b) => Number(a.position.slice(1)) - Number(b.position.slice(1)))
   }
   // Label scans can exist without any known groove positions.
   for (const side of 'ABCDEFGH') {
