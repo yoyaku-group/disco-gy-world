@@ -119,6 +119,7 @@ class Groove(BaseModel):
 
 class Vinyl(BaseModel):
     sku: str
+    disc_count: int | None = None
     assets: dict[str, str]
     tracklist: list[Groove]
 

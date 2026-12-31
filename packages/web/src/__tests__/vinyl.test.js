@@ -63,6 +63,16 @@ describe('physical vinyl track selection', () => {
     expect(remix.A[0].k).toBeUndefined()
     expect(sidesOf([{ position: 'A1', title: 'Opening' }], [{ title: 'A1 Closing' }]).A[0].k).toBeUndefined()
   })
+  it('reconciles compilation credits, initials and unnumbered bonus sides from the shop', () => {
+    const mix = sidesOf([{ position: 'A1', title: 'DJ Beluga92 - Angel' }],
+      [{ title: 'A1 Angel' }, { title: 'C1 Bonus' }], {}, ['Various Artists'], 1)
+    expect(mix.A[0].k).toBe(0)
+    expect(mix.C).toBeUndefined()
+    const ep = sidesOf([{ position: 'B1', title: 'B K S' }, { position: 'D1', title: 'What A Life' }],
+      [{ title: 'B1 BKS' }, { title: 'D What A Life' }])
+    expect(ep.B[0].k).toBe(0)
+    expect(ep.D[0].k).toBe(1)
+  })
   it('delivers the exact multi-disc artwork through the viewer adapter', async () => {
     const viewer = { loadAssets(assets) { this.labels = assets } }
     await applyViewerPayload(viewer, { sku: 'LP', assets: { label_c: 'c.png', label_h: 'h.png' } })

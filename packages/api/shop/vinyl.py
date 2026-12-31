@@ -33,16 +33,6 @@ def project(sku: str, data: dict) -> dict:
     if rows is not None and not isinstance(rows, list):
         raise ShopUnreachable("invalid tracklist")
     images = images or {}
-    labels = {}
-    # The shop can pad a single record with the same scan for sides C–F.
-    count = str(data.get("disc_count"))
-    limit = 2 * int(count) if count in ("1", "2", "3", "4") else 8
-    for letter in "abcdefgh"[:limit]:
-        key = "label_" + letter
-        url = images.get(key)
-        # Some editions repeat the square sleeve as a placeholder for every face.
-        if _label(url) and url not in (images.get("cover_front"), images.get("cover_back")):
-            labels[key] = url
     tracks = []
     for row in (rows or [])[:100]:
         if not isinstance(row, dict):
@@ -55,7 +45,24 @@ def project(sku: str, data: dict) -> dict:
         item = {"position": position, "title": plain_text(row.get("title")).lstrip("–—- ")}
         item.update(track_keys(row))
         tracks.append(item)
-    return {"sku": sku, "assets": labels, "tracklist": tracks}
+    labels = {}
+    # The shop can pad a single record with the same scan for sides C–F.
+    count = str(data.get("disc_count"))
+    # A bonus disc may not be included in the declared LP count.
+    declared = int(count) if count in ("1", "2", "3", "4") else None
+    physical = max(((ord(t["position"][0]) - ord("A")) // 2 + 1 for t in tracks), default=0)
+    discs = max(declared, physical) if declared else None
+    limit = 2 * (discs or 4)
+    for letter in "abcdefgh"[:limit]:
+        key = "label_" + letter
+        url = images.get(key)
+        # Some editions repeat the square sleeve as a placeholder for every face.
+        if _label(url) and url not in (images.get("cover_front"), images.get("cover_back")):
+            labels[key] = url
+    answer = {"sku": sku, "assets": labels, "tracklist": tracks}
+    if discs:
+        answer["disc_count"] = discs
+    return answer
 
 
 class Vinyl:

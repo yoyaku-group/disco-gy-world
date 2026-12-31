@@ -27,6 +27,7 @@ function useEdition(sku, enabled, attempt) {
           loadAssets(assets) { next.assets = assets },
           loadGrooves(tracks) { next.tracks = tracks },
         }, answer.data)
+        next.discs = answer.data.disc_count
         next.verified = true
       } catch { /* The edition is optional. Playback and the track list stand alone. */ }
       if (!signal.aborted) setEdition(next)
@@ -192,8 +193,9 @@ export default function Vinyl({ record, desktop }) {
   const edition = useEdition(sku, desktop || expanded, attempt)
   // Never offer a speculative groove while the pressing is being verified.
   // The main track list and transport stay usable throughout.
-  const sides = useMemo(() => sidesOf(edition?.tracks, edition ? clips : [], edition?.assets, record.artists),
-    [edition, clips, record.artists])
+  const sides = useMemo(() => sidesOf(
+    edition?.tracks, edition ? clips : [], edition?.assets, record.artists, edition?.discs,
+  ), [edition, clips, record.artists])
   const names = Object.keys(sides).sort()
   const selected = faceOf(sides, current)
   const key = JSON.stringify([sku, current])

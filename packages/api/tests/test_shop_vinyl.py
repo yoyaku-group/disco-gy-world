@@ -38,6 +38,9 @@ def test_repeated_label_scans_do_not_invent_additional_discs():
     assets = {"label_" + side: label for side in "abcdef"}
     data = {"sku": "SAH010", "disc_count": 1, "assets": assets}
     assert sorted(project("SAH010", data)["assets"]) == ["label_a", "label_b"]
+    assert project("SAH010", data)["disc_count"] == 1
+    data["tracklist"] = [{"position": "F1"}]
+    assert project("SAH010", data)["disc_count"] == 3
     data["disc_count"] = "3"
     assert project("SAH010", data)["assets"] == assets
 

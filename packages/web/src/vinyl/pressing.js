@@ -14,17 +14,31 @@ function clipRow(track, k, artists) {
 }
 
 // Printed titles may include the artist credit or differ in case.
-const name = (title) => title.trim().toLowerCase().replace(/\s+/g, ' ')
+function name(title) {
+  const clean = title.trim().toLowerCase().replace(/\s+/g, ' ')
+  return /^(?:[a-z] ){2,}[a-z]$/.test(clean) ? clean.replaceAll(' ', '') : clean
+}
 function sameTitle(left, right) {
   if (!left.title || !right.title) return true
   const a = name(left.title)
   const b = name(right.title)
-  return a === b || (left.artists ?? right.artists ?? []).some((artist) =>
+  const artists = left.artists ?? right.artists ?? []
+  // On compilations only the printed track may carry its artist.
+  if (artists.includes('Various Artists')) {
+    const [printed, clip] = left.k == null ? [a, b] : [b, a]
+    if (printed.endsWith(' - ' + clip)) return true
+  }
+  return a === b || artists.some((artist) =>
     a === name(artist) + ' - ' + b || b === name(artist) + ' - ' + a)
 }
 
 // A side with one track can be printed as either A or A1.
 const canonical = (pos) => pos && pos[0] + Number(pos.slice(1) || '1')
+
+function singleSide(physical, clip) {
+  return !clip.position && /^[A-H]1$/.test(canonical(physical.position)) && physical.title && clip.title &&
+    name(clip.title) === name(physical.position[0] + ' ' + physical.title)
+}
 
 function score(a, b) {
   const edition = a.edition_track_id && b.edition_track_id
@@ -34,8 +48,8 @@ function score(a, b) {
   if (edition) return 3
   if (recording) return 2
   // A single letter is only a side when the edition also confirms the title.
-  if (!b.position && /^[A-H]$/.test(a.position) && a.title && b.title && name(b.title) === name(a.position + ' ' + a.title)) return 1
-  if (!a.position && /^[A-H]$/.test(b.position) && b.title && a.title && name(a.title) === name(b.position + ' ' + b.title)) return 1
+  if (singleSide(a, b)) return 1
+  if (singleSide(b, a)) return 1
   return a.position && canonical(a.position) === canonical(b.position) && sameTitle(a, b) ? 1 : 0
 }
 
@@ -57,12 +71,13 @@ function best(row, candidates) {
   return max && i === ranks.lastIndexOf(max) ? candidates[i] : null
 }
 
-export function sidesOf(tracks = [], clips = [], assets, artists = []) {
+export function sidesOf(tracks = [], clips = [], assets, artists = [], discs = 4) {
   const playable = clips.map((track, k) => clipRow(track, k, artists))
   // Older payloads can omit a side. Only supplement a missing position
   // when the clip has no physical counterpart or conflicting identity.
   const missing = playable.filter((clip) =>
-    clip.position && playable.filter((other) => canonical(other.position) === canonical(clip.position)).length === 1 &&
+    clip.position && clip.position.charCodeAt(0) - 65 < discs * 2 &&
+    playable.filter((other) => canonical(other.position) === canonical(clip.position)).length === 1 &&
     !tracks.some((row) => canonical(row.position) === canonical(clip.position) || sharedKey(row, clip)))
   const rows = [...tracks, ...missing]
   const sides = {}
