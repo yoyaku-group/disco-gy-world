@@ -81,6 +81,40 @@ test('the native host only requests the chosen edition, never a sibling pressing
   expect(unexpected).toEqual([])
 })
 
+test('a wide record fits again after rotating the inspection sheet', async ({ page }) => {
+  const unexpected = await example(page)
+  await page.route('**/api/v1/releases/8/viewer', r => r.fulfill({ json: two }))
+  await page.setViewportSize({ width: 844, height: 337 })
+  await page.goto('/vision.html?release_id=8&view=object')
+  const stage = page.locator('.dv-stage')
+  await expect(stage).toHaveAttribute('data-render', /^(ready|flat)$/)
+  await page.locator('.dv-tools button').first().click()
+  await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
+  // The shared renderer anchors its tooltip with a positioned slot. Its canvas
+  // still has the previous width until the slot resizes. Model this in flat CI.
+  if (await stage.getAttribute('data-render') === 'flat') {
+    await page.locator('.dv-scene').evaluate(slot => {
+      slot.style.position = 'relative'
+      const canvas = document.createElement('canvas')
+      canvas.width = slot.clientWidth
+      slot.appendChild(canvas)
+    })
+  }
+  for (const [width, height] of [[390, 714], [568, 292], [375, 548]]) {
+    await page.setViewportSize({ width, height })
+    await expect.poll(() => stage.evaluate((el, width) => {
+      const bounds = el.getBoundingClientRect()
+      return Math.abs(bounds.width - width) < 1 &&
+        [...el.querySelectorAll('.dv-scene, .dv-tools button')].every(node => {
+          const box = node.getBoundingClientRect()
+          return box.width > 0 && box.left >= bounds.left - 1 && box.right <= bounds.right + 1
+        })
+    }, width > height ? width / 2 : width), { timeout: 8000 }).toBe(true)
+  }
+  await expect(page.locator('iframe,audio,video')).toHaveCount(0)
+  expect(unexpected).toEqual([])
+})
+
 test('rapid native Next opens only the last requested object without starting media', async ({ page }) => {
   const unexpected = await example(page)
   await page.route('**/api/v1/releases/*/viewer', r => r.fulfill({
