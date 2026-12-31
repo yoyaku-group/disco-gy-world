@@ -7,7 +7,7 @@ import { langOf, t, useLanguage } from '../lib/words'
 /** "A1 Opening" in its two parts: the position, and the name. */
 const parts = (title) => title.match(/^([A-Z]{1,2}\d{0,2}) (.+)$/)?.slice(1) ?? ['', title]
 
-export default function TrackList({ sku, awaited = false }) {
+export default function TrackList({ sku, artist, awaited = false }) {
   useLanguage()
   const entry = usePlayerStore((s) => s.tracks[sku])
   const playing = usePlayerStore((s) => (s.current?.sku === sku ? s.current.k : -1))
@@ -33,10 +33,13 @@ export default function TrackList({ sku, awaited = false }) {
           <ol>
             {entry.list.map((track, k) => {
               const [position, name] = parts(track.title)
+              // Retain credits on compilations and whenever the artist differs.
+              const prefix = artist && `${artist} - `
+              const title = prefix && name.startsWith(prefix) ? name.slice(prefix.length) || name : name
               return (
                 <li key={track.url}>
                   <button type="button" aria-current={k === playing || undefined} onClick={() => press(k)}>
-                    <b>{position}</b> <span>{name}</span>
+                    <b>{position}</b> <span>{title}</span>
                   </button>
                 </li>
               )

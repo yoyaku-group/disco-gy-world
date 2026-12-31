@@ -2548,6 +2548,54 @@
    ],
    "en": "Please try again",
    "fr": "Réessaie"
+  },
+  {
+   "id": "world.previous",
+   "source": [
+    "design"
+   ],
+   "en": "Previous",
+   "fr": "Précédent"
+  },
+  {
+   "id": "world.next",
+   "source": [
+    "design"
+   ],
+   "en": "Next",
+   "fr": "Suivant"
+  },
+  {
+   "id": "world.share",
+   "source": [
+    "design"
+   ],
+   "en": "Share",
+   "fr": "Partager"
+  },
+  {
+   "id": "world.share_this_walk",
+   "source": [
+    "design"
+   ],
+   "en": "Share this walk",
+   "fr": "Partager ce parcours"
+  },
+  {
+   "id": "world.about_genre",
+   "source": [
+    "design"
+   ],
+   "en": "About {genre}",
+   "fr": "À propos de {genre}"
+  },
+  {
+   "id": "world.about_site",
+   "source": [
+    "design"
+   ],
+   "en": "About this site",
+   "fr": "À propos de ce site"
   }
  ]
 }

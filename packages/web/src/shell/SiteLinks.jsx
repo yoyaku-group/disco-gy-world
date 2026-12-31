@@ -27,7 +27,7 @@ export default function SiteLinks({ rows = false }) {
   const licences = <a href="/third-party-licenses.html" {...said('Third-party licences')} />
 
   return (
-    <nav className={rows ? 'site-rows' : 'site-links'} aria-label="About this site" data-part="SiteLinks">
+    <nav className={rows ? 'site-rows' : 'site-links'} aria-label={t('About this site')} data-part="SiteLinks">
       <a href={`${prefix}/legal`} {...said('Legal')} />
       <a href={`${prefix}/privacy`} {...said('Privacy')} />
       <a href="/credits">Credits</a>

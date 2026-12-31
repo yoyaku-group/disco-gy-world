@@ -423,3 +423,14 @@ label.row { min-height: 50px; cursor: pointer; }
 .app:is([data-layout='small'],[data-layout='portrait']) .stop-head > div:has(.stop-line .link + .link) {
   max-width: 90%;
 }
+/* Keep the two links legible above the covers even when a hill sits behind them. */
+.app[data-layout='portrait'] .stop:has(.slot-record[data-front]) > :is(.stop-head, .stop-row) {
+  background: var(--paper);
+}
+@media (max-height: 740px) {
+  .app[data-layout='portrait'] .stop:has(.slot-record[data-front]) { --sleeve: min(calc((100vw - 2 * var(--m) - 14px) / 2), 19dvh); }
+  .app[data-layout='portrait'] .stop:has(.slot-record[data-front]) .stop-head { min-height: 66px; padding-block: 4px 8px; }
+}
+.app[data-layout='portrait'] .stop-row:has(.slot-record[data-front]) {
+  padding-inline: max(var(--m), calc(50% - var(--sleeve) - 7px));
+}
