@@ -3,12 +3,14 @@
 // States: play, pause, loading, "Tap to play", cannot act (aria-disabled).
 import { useLayoutEffect } from 'react'
 import usePlayerStore from '../stores/usePlayerStore'
+import { t, useLanguage } from '../lib/words'
 import { sameTrack } from './tracks'
 import { PauseIcon, PlayIcon, Spinner } from './icons'
 
 const NAMES = { playing: 'Pause', loading: 'Loading…', blocked: 'Tap to play' }
 
 export default function PlayButton({ record, track }) {
+  useLanguage()
   const status = usePlayerStore((s) => s.status)
   const mine = usePlayerStore((s) => (record ? s.current?.sku === record.sku : sameTrack(s.video, track)))
   const can = usePlayerStore((s) => {
@@ -39,7 +41,7 @@ export default function PlayButton({ record, track }) {
       data-part="PlayButton"
       data-state={state}
       // A record of the shop has excerpts, a track of our selection a video.
-      aria-label={state === 'none' ? (record ? 'No excerpt to play' : 'No video to play') : NAMES[state] ?? 'Play'}
+      aria-label={state === 'none' ? (record ? 'No excerpt to play' : 'No video to play') : t(NAMES[state] ?? 'Play')}
       aria-disabled={!can}
       onClick={press}
     >

@@ -99,7 +99,8 @@ function Timeline({ page, update }) {
             onClick={() => update({ from: year, to: year+9 })}>{year}s</button>)}
       </div>
       <p className="soft">{count(Object.entries(data.years).reduce((sum, [y,n]) =>
-        sum + (+y >= (from || 0) && +y <= (to || 2100) ? n : 0), 0))} {t('editions in this period')}</p>
+        sum + (+y >= (from || 0) && +y <= (to || 2100) ? n : 0), 0))} {t('editions in this period')}{' · '}
+        <a href={'/time.html?' + params({ g: genre, y: from })}>{t('All years, full screen')}</a></p>
     </>}
   </>
 }

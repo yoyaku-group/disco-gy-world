@@ -2926,6 +2926,246 @@
    ],
    "en": "Close video",
    "fr": "Fermer la vidéo"
+  },
+  {
+   "id": "time.n_pressings",
+   "source": [
+    "design"
+   ],
+   "en": "{n} pressings",
+   "fr": "{n} pressages"
+  },
+  {
+   "id": "time.play_title",
+   "source": [
+    "design"
+   ],
+   "en": "Play {title}",
+   "fr": "Écouter {title}"
+  },
+  {
+   "id": "time.loading",
+   "source": [
+    "design"
+   ],
+   "en": "Loading…",
+   "fr": "Chargement…"
+  },
+  {
+   "id": "time.these_records_did_not_load",
+   "source": [
+    "design"
+   ],
+   "en": "These records did not load.",
+   "fr": "Ces disques n’ont pas pu être chargés."
+  },
+  {
+   "id": "time.search_all_years",
+   "source": [
+    "design"
+   ],
+   "en": "Search all years",
+   "fr": "Chercher dans toutes les années"
+  },
+  {
+   "id": "time.back_to_the_years",
+   "source": [
+    "design"
+   ],
+   "en": "Back to the years",
+   "fr": "Retour aux années"
+  },
+  {
+   "id": "time.the_years_did_not_load_reload_the_page_to_try_again",
+   "source": [
+    "design"
+   ],
+   "en": "The years did not load. Reload the page to try again.",
+   "fr": "Les années n’ont pas pu être chargées. Rechargez la page pour réessayer."
+  },
+  {
+   "id": "time.nothing_here_in_year_move_along_the_line_or_take_another_gen",
+   "source": [
+    "design"
+   ],
+   "en": "Nothing here in {year}. Move along the line, or take another genre.",
+   "fr": "Rien ici en {year}. Avancez sur la ligne, ou choisissez un autre genre."
+  },
+  {
+   "id": "time.years",
+   "source": [
+    "design"
+   ],
+   "en": "Years",
+   "fr": "Années"
+  },
+  {
+   "id": "time.n_records_first_to_last",
+   "source": [
+    "design"
+   ],
+   "en": "{n} records, {first} to {last}",
+   "fr": "{n} disques, de {first} à {last}"
+  },
+  {
+   "id": "time.one_year_back",
+   "source": [
+    "design"
+   ],
+   "en": "One year back",
+   "fr": "Une année en arrière"
+  },
+  {
+   "id": "time.one_year_on",
+   "source": [
+    "design"
+   ],
+   "en": "One year on",
+   "fr": "Une année en avant"
+  },
+  {
+   "id": "time.year",
+   "source": [
+    "design"
+   ],
+   "en": "Year",
+   "fr": "Année"
+  },
+  {
+   "id": "time.genres",
+   "source": [
+    "design"
+   ],
+   "en": "Genres",
+   "fr": "Genres"
+  },
+  {
+   "id": "time.play_year",
+   "source": [
+    "design"
+   ],
+   "en": "Play {year}",
+   "fr": "Écouter {year}"
+  },
+  {
+   "id": "time.on_the_map",
+   "source": [
+    "design"
+   ],
+   "en": "On the map",
+   "fr": "Sur la carte"
+  },
+  {
+   "id": "time.to_hear_first",
+   "source": [
+    "design"
+   ],
+   "en": "To hear first",
+   "fr": "À écouter d’abord"
+  },
+  {
+   "id": "time.every_pressing",
+   "source": [
+    "design"
+   ],
+   "en": "Every pressing",
+   "fr": "Tous les pressages"
+  },
+  {
+   "id": "time.with_sound_only",
+   "source": [
+    "design"
+   ],
+   "en": "With sound only",
+   "fr": "Avec du son"
+  },
+  {
+   "id": "time.see_every_pressing_n",
+   "source": [
+    "design"
+   ],
+   "en": "See every pressing ({n})",
+   "fr": "Voir tous les pressages ({n})"
+  },
+  {
+   "id": "time.catalogue_data_discogs_monthly_files_cc0_not_affiliated_with",
+   "source": [
+    "design"
+   ],
+   "en": "Catalogue data: Discogs monthly files (CC0). Not affiliated with Discogs.",
+   "fr": "Données du catalogue : fichiers mensuels de Discogs (CC0). Sans lien avec Discogs."
+  },
+  {
+   "id": "time.the_map",
+   "source": [
+    "design"
+   ],
+   "en": "The map",
+   "fr": "La carte"
+  },
+  {
+   "id": "time.player",
+   "source": [
+    "design"
+   ],
+   "en": "Player",
+   "fr": "Lecteur"
+  },
+  {
+   "id": "time.pause",
+   "source": [
+    "design"
+   ],
+   "en": "Pause",
+   "fr": "Pause"
+  },
+  {
+   "id": "time.play",
+   "source": [
+    "design"
+   ],
+   "en": "Play",
+   "fr": "Lecture"
+  },
+  {
+   "id": "time.close_the_player",
+   "source": [
+    "design"
+   ],
+   "en": "Close the player",
+   "fr": "Fermer le lecteur"
+  },
+  {
+   "id": "time.youtube_did_not_answer",
+   "source": [
+    "design"
+   ],
+   "en": "YouTube did not answer.",
+   "fr": "YouTube n’a pas répondu."
+  },
+  {
+   "id": "time.youtube_refuses",
+   "source": [
+    "design"
+   ],
+   "en": "YouTube refuses to play here for now.",
+   "fr": "YouTube refuse la lecture ici pour l’instant."
+  },
+  {
+   "id": "time.all_years_full_screen",
+   "source": [
+    "design"
+   ],
+   "en": "All years, full screen",
+   "fr": "Toutes les années, en grand"
+  },
+  {
+   "id": "player.pause_title",
+   "source": [
+    "design"
+   ],
+   "en": "Pause {title}",
+   "fr": "Mettre {title} en pause"
   }
  ]
 }

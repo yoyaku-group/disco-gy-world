@@ -2,6 +2,7 @@
 // records of that year. The line in the middle is the year in front; drag to move it.
 // Props: families [{ id, name, hue, counts }], first (year), year, active (id), onYear, onFamily.
 import { useEffect, useRef } from 'react'
+import { count } from '../lib/words'
 
 const HEAD = 3.6 // rows of room above the first ridge
 const FOOT = 34 // px for the years
@@ -89,16 +90,23 @@ export default function Ridges({ families, first, last, year, active, onYear, on
     <div className="ridges">
       <canvas
         ref={canvas}
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, from: shown.current, year: shown.current } }}
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, from: shown.current, year: shown.current, speed: 0, last: e.clientX, time: e.timeStamp } }}
         onPointerMove={(e) => {
           if (!drag.current) return
+          const since = e.timeStamp - drag.current.time
+          if (since > 0) Object.assign(drag.current, { speed: (e.clientX - drag.current.last) / since, last: e.clientX, time: e.timeStamp })
           drag.current.year = clamp(drag.current.from - (e.clientX - drag.current.x) / STEP())
           onYear(Math.round(drag.current.year))
         }}
         onPointerUp={(e) => {
-          const moved = drag.current && Math.abs(e.clientX - drag.current.x) > 5
+          const held = drag.current
           drag.current = null
-          if (moved) return
+          if (!held) return
+          // Let go while moving: the years run on a little, as a list does under a thumb.
+          if (Math.abs(e.clientX - held.x) > 5) {
+            const flick = e.timeStamp - held.time < 60 && Math.abs(held.speed) > .4 ? held.speed * 180 / STEP() : 0
+            return onYear(clamp(Math.round(held.year - flick)))
+          }
           const box = e.currentTarget.getBoundingClientRect()
           onYear(clamp(Math.round(shown.current + (e.clientX - box.left - box.width / 2) / STEP())))
         }}
@@ -108,7 +116,7 @@ export default function Ridges({ families, first, last, year, active, onYear, on
       <ul className="ridge-names" style={{ top: `calc((100% - ${FOOT}px) * ${HEAD / (families.length + HEAD)})`, bottom: FOOT }}>
         {families.map((family) => (
           <li key={family.id}>
-            <button type="button" aria-pressed={active === family.id} style={{ '--hue': family.hue }} onClick={() => onFamily(family.id)}>{family.name}</button>
+            <button type="button" aria-pressed={active === family.id} style={{ '--hue': family.hue }} onClick={() => onFamily(family.id)}>{family.name}{year >= first && <small>{count(family.counts[year - first])}</small>}</button>
           </li>
         ))}
       </ul>
