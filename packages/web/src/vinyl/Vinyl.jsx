@@ -10,8 +10,9 @@ import './vinyl.css'
 // existing track cache supplies an immediate layout when the shop is slow.
 function useEdition(sku, enabled) {
   const [edition, setEdition] = useState(null)
+  const verified = edition?.sku === sku && edition.verified
   useEffect(() => {
-    if (!enabled) return
+    if (!enabled || verified) return
     const controller = new AbortController()
     const { signal } = controller
     const timer = setTimeout(async () => {
@@ -26,11 +27,12 @@ function useEdition(sku, enabled) {
           loadAssets(assets) { next.assets = assets },
           loadGrooves(tracks) { next.tracks = tracks },
         }, answer.data)
+        next.verified = true
       } catch { /* The edition is optional. Playback and the track list stand alone. */ }
       if (!signal.aborted) setEdition(next)
     }, 140)
     return () => { clearTimeout(timer); controller.abort() }
-  }, [sku, enabled])
+  }, [sku, enabled, verified])
   return edition?.sku === sku ? edition : null
 }
 
@@ -189,8 +191,8 @@ export default function Vinyl({ record, desktop }) {
   const edition = useEdition(sku, desktop || expanded)
   // Never offer a speculative groove while the pressing is being verified.
   // The main track list and transport stay usable throughout.
-  const sides = useMemo(() => sidesOf(edition?.tracks, edition ? clips : [], edition?.assets),
-    [edition, clips])
+  const sides = useMemo(() => sidesOf(edition?.tracks, edition ? clips : [], edition?.assets, record.artists),
+    [edition, clips, record.artists])
   const names = Object.keys(sides).sort()
   const selected = faceOf(sides, current)
   const key = JSON.stringify([sku, current])

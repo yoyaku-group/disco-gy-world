@@ -57,6 +57,7 @@ test('one pressing, single player and a compact mobile entry', async ({ page, is
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(page.locator(trigger)).toBeFocused()
+  expect(calls).toHaveLength(1)
   if (isMobile) {
     await page.setViewportSize({ width: 844, height: 390 })
     await page.locator(trigger).click()

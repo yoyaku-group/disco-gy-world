@@ -52,10 +52,12 @@ describe('physical vinyl track selection', () => {
   it('keeps bonus tracks and ambiguous positions off the physical grooves', () => {
     const list = [{ title: 'A1 Other', track_id: 1 }, { title: 'A1 Different', track_id: 2 },
       { title: 'Bonus' }, { title: 'B1 Gabbs - Much Bigger' }]
-    const sides = sidesOf([{ position: 'B1', title: 'MUCH BIGGER' }], list)
+    const sides = sidesOf([{ position: 'B1', title: 'MUCH BIGGER' }], list, {}, ['Gabbs'])
     expect(sides.A).toBeUndefined()
     expect(sides.B[0].k).toBe(3)
     expect(unplaced(sides, list).map(({ k }) => k)).toEqual([0, 1, 2])
+    const remix = sidesOf([{ position: 'A1', title: 'Remix' }], [{ title: 'A1 Different - Remix' }])
+    expect(remix.A[0].k).toBeUndefined()
     expect(sidesOf([{ position: 'A1', title: 'Opening' }], [{ title: 'A1 Closing' }]).A[0].k).toBeUndefined()
   })
   it('delivers the exact multi-disc artwork through the viewer adapter', async () => {

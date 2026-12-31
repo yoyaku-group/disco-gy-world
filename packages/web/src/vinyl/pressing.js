@@ -5,10 +5,10 @@ export const isVinyl = (format) => /(?:^|[^0-9])(?:7|10|12)\s*(?:"|″|”|''|in
 // Only infer a position from a numbered prefix. A title can start with "A".
 const position = /^([A-H]\d{1,2})(?:\s+|$)/i
 
-function clipRow(track, k) {
+function clipRow(track, k, artists) {
   const match = position.exec(track.title)
   return {
-    ...track, k, position: match?.[1].toUpperCase(),
+    ...track, k, artists, position: match?.[1].toUpperCase(),
     title: match ? track.title.slice(match[0].length) : track.title,
   }
 }
@@ -16,10 +16,11 @@ function clipRow(track, k) {
 // Printed titles may include the artist credit or differ in case.
 const name = (title) => title.trim().toLowerCase().replace(/\s+/g, ' ')
 function sameTitle(left, right) {
-  if (!left || !right) return true
-  const a = name(left)
-  const b = name(right)
-  return a === b || a.endsWith(' - ' + b) || b.endsWith(' - ' + a)
+  if (!left.title || !right.title) return true
+  const a = name(left.title)
+  const b = name(right.title)
+  return a === b || (left.artists ?? right.artists ?? []).some((artist) =>
+    a === name(artist) + ' - ' + b || b === name(artist) + ' - ' + a)
 }
 
 // A side with one track can be printed as either A or A1.
@@ -35,7 +36,7 @@ function score(a, b) {
   // A single letter is only a side when the edition also confirms the title.
   if (!b.position && /^[A-H]$/.test(a.position) && a.title && b.title && name(b.title) === name(a.position + ' ' + a.title)) return 1
   if (!a.position && /^[A-H]$/.test(b.position) && b.title && a.title && name(a.title) === name(b.position + ' ' + b.title)) return 1
-  return a.position && canonical(a.position) === canonical(b.position) && sameTitle(a.title, b.title) ? 1 : 0
+  return a.position && canonical(a.position) === canonical(b.position) && sameTitle(a, b) ? 1 : 0
 }
 
 // Exact identity outranks a coincidentally matching side number. Resolve
@@ -56,8 +57,8 @@ function best(row, candidates) {
   return max && i === ranks.lastIndexOf(max) ? candidates[i] : null
 }
 
-export function sidesOf(tracks = [], clips = [], assets) {
-  const playable = clips.map(clipRow)
+export function sidesOf(tracks = [], clips = [], assets, artists = []) {
+  const playable = clips.map((track, k) => clipRow(track, k, artists))
   // Older payloads can omit a side. Only supplement a missing position
   // when the clip has no physical counterpart or conflicting identity.
   const missing = playable.filter((clip) =>
