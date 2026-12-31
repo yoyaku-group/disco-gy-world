@@ -42,21 +42,27 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 .dv-head > div { display: flex; }
 .dv-detail { display: grid; grid-template-columns: minmax(0,1.52fr) minmax(370px,1fr); min-height: 0; }
 .dv-stage {
-  display: grid; position: relative; min-width: 0; min-height: 0; grid-template-rows: auto minmax(0,1fr) auto;
+  display: grid; position: relative; min-width: 0; min-height: 0;
+  grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto;
   overflow: hidden; background: radial-gradient(ellipse at 42% 42%, #41474e 0%, #30353b 47%, #212529 82%);
 }
 .dv-caption { display: flex; justify-content: space-between; color: #ccd2db; text-transform: uppercase; padding: 24px var(--dv-gutter) 0; }
 .dv-caption i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 10px; background: var(--dv-blue); vertical-align: 2px; }
 .dv-object { position: relative; min-height: 0; }
 .dv-scene, .dv-placeholder { position: absolute; inset: 0; width: 100%; height: 100%; }
-.dv-scene { opacity: 0; pointer-events: none; touch-action: none; transition: opacity .16s; }
+/* The renderer measures this slot before resizing the canvas. Its old pixel
+   width must never set the slot's minimum width after an orientation change. */
+.dv-scene { contain: size; opacity: 0; pointer-events: none; touch-action: none; transition: opacity .16s; }
 .dv-stage[data-render=ready] .dv-scene { opacity: 1; pointer-events: auto; cursor: grab; }
 .dv-scene:active { cursor: grabbing; }
 .dv-scene canvas { display: block; touch-action: none; filter: drop-shadow(0 16px 16px #0006); }
 .dv-scene .groove-tooltip { max-width: 75%; overflow-wrap: anywhere; }
 .dv-placeholder { container-type: size; }
 .dv-placeholder .dv-mini { width: 80%; width: 80cqmin; max-height: 100%; }
-.dv-stage-foot { display: grid; place-items: center; gap: 10px; position: relative; padding: 6px 12px 20px; }
+.dv-stage-foot {
+  display: grid; place-items: center; gap: 10px; position: relative; padding: 6px 12px 20px;
+  container: controls / inline-size;
+}
 .dv-stage-foot p, .dv-list p { min-height: 18px; color: var(--dv-sub); font-size: 13px; }
 .dv-tools { display: flex; justify-content: center; background: #23272bc7; border: 1px solid #525960; border-radius: 5px; }
 .dv-tools button { padding: 0 18px; font-size: 14px; }
@@ -219,9 +225,11 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
   .dv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
   .dv-grid b { font-size: 17px; }
 }
-@media (max-width: 375px) {
+@container controls (max-width: 346px) {
   .dv-tools button { font-size: 12px; padding-inline: 6px; }
   .dv-detail[data-inspect=true] .dv-tools button svg { display: none; }
+}
+@media (max-width: 375px) {
   .dv-tabs { gap: 10px; }
   .dv-tabs button { font-size: 13px; }
 }
