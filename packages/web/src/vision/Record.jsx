@@ -113,7 +113,7 @@ function Stage({ item, engine, state, update, inspect, setInspect }) {
     set('idle')
     update(prev => ({ ...prev, spinning: false }))
   }
-  const action = !inspect ? 'Inspect in 3D' : sleeved && !state.open ? 'Slide out' : state.spinning ? 'Stop' : 'Spin'
+  const action = !inspect ? 'Inspect in 3D' : sleeved && !state.open ? 'Slide out' : state.spinning ? 'Stop spin' : 'Spin'
   const loading = inspect && (status === 'pending' || status === 'idle')
   return <section className="dv-stage" aria-label={item.title} data-render={status}>
     {item.payload ? <>

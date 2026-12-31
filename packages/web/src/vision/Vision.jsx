@@ -92,7 +92,7 @@ export default function Vision({ releaseId, close, play, objectOnly = false }) {
     const url = new URL(location.href)
     url.searchParams.set('release_id', item.id)
     history.replaceState(null, '', url)
-    document.title = item.artist + ' · ' + item.title + ' | DiscoVision'
+    document.title = item.artist + ' · ' + item.title + ' · DiscoVision'
     document.documentElement.lang = language
   }, [close, item, language])
 

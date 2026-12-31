@@ -70,6 +70,7 @@ BUILT = {
 # Visible, and staying in English on purpose: only what concerns buying or the YouTube choice exists in French.
 # A new sentence of the code belongs either here or in purchase.fr.json: that is the decision this check asks for.
 ENGLISH = {
+    "DiscoVision branding, credit and frame permissions": """DiscoVision 3D|Data provided by Discogs|· DiscoVision|autoplay; encrypted-media; fullscreen""",
     "world": """Disco World|Disco World: a map of electronic music|Put Disco World on your home screen
         |Explore genres, editions and the years that connect them|Discogs ↗|Bearer|Radio|Open in YOYAKU ↗""",
     "names": """Disco World: a map of electronic music|by YOYAKU|Various artists|© OpenStreetMap contributors
