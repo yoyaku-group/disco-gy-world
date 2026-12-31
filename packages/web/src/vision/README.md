@@ -11,7 +11,8 @@ host's swipe to advance outside the object, where a drag orbits and a pinch zoom
 Object mode starts with the vinyl out. Loading a URL, swiping, turning the
 object, changing sides and pressing Next are silent. A user picking a vinyl
 in the standalone crate opens it directly and requests its first verified
-video if available. A tap on the visible disc requests the selected cut or
+video if available. Tapping a closed jacket only slides the disc out.
+A tap on the visible disc requests the selected cut or
 the first verified one on that face. With no link the tap controls motion.
 The spin control is independent of audio. A tap during loading belongs only
 to the current object. A later side or track choice wins.
@@ -41,7 +42,9 @@ The standalone web page mounts one visible YouTube privacy-enhanced embed
 after a listening gesture and consent. The frame remains outside scrolling
 lists. Another choice replaces it. Closing, leaving the object or revoking
 consent removes it. Device settings may require a tap in the official player.
-The archive delegates to its existing deck. Native hosts using their own
+Inside the archive the same deck renders its one frame in the dialog.
+Picking a track keeps the object and the archive query in place. Leaving
+the dialog stops its own video. Native hosts using their own
 listening view should use the same fields with one visible player.
 
 ## Public data

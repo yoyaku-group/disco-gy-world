@@ -389,6 +389,23 @@ for (const item of [one, two]) {
   })
 }
 
+for (const shelve of [false, true]) {
+  test('a second choice before the scene is ready ' + (shelve ? 'keeps the jacket closed' : 'keeps the disc turning'), async ({ page }) => {
+    const visits = await listening(page)
+    await duringLoad(page, listen, async () => {
+      const exact = page.locator('.dv-cut [aria-label^="Play video"]')
+      await exact.first().click()
+      await exact.last().click()
+      await expect(page.locator('.dv-consent strong')).toHaveText('The other side')
+      if (shelve) await page.getByRole('button', { name: 'Put away' }).click()
+    })
+    await expect(page.locator('.dv-tools button').first()).toHaveText(shelve ? 'Slide out' : 'Stop spin')
+    await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)
+    await expect(page.getByRole('button', { name: 'Put away' })).toHaveCount(shelve ? 0 : 1)
+    expect(visits).toEqual([])
+  })
+}
+
 test('a touch can cross the transition from preview to scene without being lost', async ({ page }) => {
   const unexpected = await example(page)
   await duringLoad(page, two, async art => {
@@ -550,6 +567,45 @@ test('the archive opens DiscoVision in place and preserves its search on close',
   await viewer.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(viewer).toHaveCount(0)
   await expect(page).toHaveURL(/q=Glass/)
+})
+
+test('the archive keeps its only player inside the inspector and leaves the search intact', async ({ page }) => {
+  const visits = await listening(page)
+  await page.route('**/api/v1/timeline*', r => r.fulfill({ json: { years: {}, genres: {} } }))
+  await page.route('**/api/v1/releases?*', r => r.fulfill({ json: { items: [] } }))
+  await page.goto('/?tab=browse&q=Glass')
+  await page.getByRole('button', { name: 'DiscoVision 3D' }).click()
+  const viewer = page.getByRole('dialog', { name: 'DiscoVision' })
+  await viewer.getByRole('button', { name: 'Grid' }).click()
+  await viewer.locator('.dv-grid button').last().click()
+  await expect(viewer.locator('.dv-consent strong')).toHaveText('Glass dub', { timeout: 5000 })
+  await viewer.getByRole('button', { name: 'Allow YouTube' }).click()
+  await expect.poll(() => page.evaluate(() => window.playingVideo)).toBe('00000000001')
+  await expect(page.locator('.youtube-frame')).toHaveCount(1)
+  await expect(viewer.locator('.youtube-frame')).toBeInViewport({ ratio: .99 })
+  await viewer.locator('.dv-cut [aria-label^="Play video"]').last().click()
+  await expect.poll(() => page.evaluate(() => window.playingVideo)).toBe('00000000002')
+  await expect(viewer.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)
+  await expect(page.locator('.youtube-frame')).toHaveCount(1)
+  await viewer.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(viewer).toHaveCount(0)
+  await expect(page.locator('.youtube-frame,iframe,audio,video')).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => window.playingVideo)).toBeNull()
+  await expect(page).toHaveURL(/q=Glass/)
+  expect(visits).toEqual([])
+})
+
+test('a jacket put away by the visitor only slides out on the next tap', async ({ page }) => {
+  const visits = await listening(page)
+  await page.goto('/vision.html?release_id=8&view=object')
+  await expect(page.locator('.dv-stage')).toHaveAttribute('data-render', /^(ready|flat)$/)
+  await page.getByRole('button', { name: 'Put away' }).click()
+  await expect(page.getByRole('button', { name: 'Slide out' }).last()).toBeVisible()
+  await page.waitForTimeout(800)
+  await page.locator('.dv-stage canvas, .dv-stage .dv-placeholder').first().click()
+  await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
+  await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0, { timeout: 2500 })
+  expect(visits).toEqual([])
 })
 
 test('a missing viewer chunk leaves the visitor in the archive', async ({ page }) => {

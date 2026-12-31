@@ -124,7 +124,6 @@ class Reviewed(Public):
             return handler(value)
         except ValidationError:
             # A broken optional decision must never hide the physical object.
-            LOG.warning("Ignoring invalid DiscoVision track links")
             return {}
 
     @model_validator(mode="after")
@@ -195,6 +194,8 @@ def _load(path, inode, size, modified, changed):
         except ValidationError:
             LOG.warning("DiscoVision fields rejected for release %s", key)
             continue
+        if raw.get("track_videos") and not reviewed.track_videos:
+            LOG.warning("Invalid DiscoVision video links for release %s", key)
         mini = reviewed.miniature
         if mini and (mini.spindle >= mini.label or not any(
                 s.key == mini.key and s.role in ("label", "sleeve_front", "die_cut") for s in reviewed.images)):
@@ -216,6 +217,12 @@ def matched(item, index):
     return None
 
 
+@lru_cache(maxsize=256)
+def report_unlinked(release: int, positions: tuple[str, ...]):
+    # Avoid logging once per visitor. Only validated slot names enter the log.
+    LOG.warning("Review DiscoVision video links for release %s at %s", release, ", ".join(positions))
+
+
 def bind_videos(result, reviewed):
     """Expose reviewed decisions only. Video order never establishes an association."""
     links = reviewed.track_videos
@@ -230,6 +237,7 @@ def bind_videos(result, reviewed):
     claims = Counter(slot(position) for position in links)
     uses = Counter(video.id for video in links.values())
     archive = result["videos"].copy()
+    unlinked = set(links)
     for row in result["tracklist"]:
         pos = row["position"]
         video = links.get(pos)
@@ -246,6 +254,9 @@ def bind_videos(result, reviewed):
         else:
             result["videos"].append({"id": video.id, "title": video.title})
         row["suggested_video_id" if video.suggested else "video_id"] = video.id
+        unlinked.discard(pos)
+    if unlinked:
+        report_unlinked(result["release_id"], tuple(sorted(unlinked)))
 
 
 def viewer(item, index):

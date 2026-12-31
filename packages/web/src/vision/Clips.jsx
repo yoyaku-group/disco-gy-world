@@ -4,7 +4,7 @@ import { useCopy } from './words'
 
 // A single visible player sits outside both scrolling lists. Changing the
 // tab or inspecting the other side must not remount it or hide its controls.
-export function ListeningPanel({ chosen, close }) {
+export function ListeningPanel({ chosen, close, Player }) {
   const t = useCopy()
   const allowed = useYouTube(s => s.answer?.choice === 'yes')
   const choose = useYouTube(s => s.choose)
@@ -15,9 +15,10 @@ export function ListeningPanel({ chosen, close }) {
       <button onClick={close}>{t('Cancel')}</button>
     </section>
   return <section className="dv-now dv-video" aria-label="YouTube">
-    <iframe title={chosen.title || 'YouTube'} key={chosen.id}
+    {Player ? <Player key={chosen.id} clip={chosen} /> :
+      <iframe title={chosen.title || 'YouTube'} key={chosen.id}
       referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen"
-      src={HOST + '/embed/' + chosen.id + '?playsinline=1&autoplay=1'} />
+      src={HOST + '/embed/' + chosen.id + '?playsinline=1&autoplay=1'} />}
     <div>
       <button onClick={close} title={t('Close video')} aria-label={t('Close video')}><Icon name="close" /></button>
       <button onClick={() => { choose('no'); close() }} title={t('YouTube choice')} aria-label={t('YouTube choice')}>

@@ -126,7 +126,8 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, a
         engine.current = scene
         if (track) scene.select(track)
         else if (side !== 'A' || (sleeved && open && !startOpen)) scene.showSide(side)
-        else if (sleeved && startOpen && !open) scene.shelve()
+        // A selection may have opened a sleeve the visitor has since closed.
+        if (sleeved && !open) scene.shelve()
         visibility()
         set('ready')
         if (pendingTap) scene.tap()
@@ -182,7 +183,7 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, a
     set('idle')
     update(prev => ({ ...prev, pendingTap: false, spinning: false }))
   }
-  const playable = listeningCut(item, state)
+  const playable = state.open && listeningCut(item, state)
   const action = !inspect && playable ? 'Listen' : sleeved && !state.open ? 'Slide out' : state.spinning ? 'Stop spin' : 'Spin'
   const loading = inspect && (status === 'pending' || status === 'idle')
   const waiting = loading && state.pendingTap
@@ -236,13 +237,13 @@ function motionAllowed() {
   return !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 }
 
-export default function Record({ item, play, objectOnly, picked }) {
+export default function Record({ item, Player, objectOnly, picked }) {
   const engine = useRef(null)
   const t = useCopy()
   const [mode, setMode] = useState('tracks')
   // Explicit selection in the crate is a gesture. A link, reload, swipe or
   // Next opens the edition without requesting any third-party resources.
-  const [first] = useState(() => picked && !play ? listeningCut(item) : null)
+  const [first] = useState(() => picked ? listeningCut(item) : null)
   const [chosen, setChosen] = useState(first?.clip || null)
   const [inspect, setInspect] = useState(() => objectOnly || picked || !window.matchMedia?.('(max-width: 720px)').matches)
   const [state, update] = useState(() => ({
@@ -258,9 +259,7 @@ export default function Record({ item, play, objectOnly, picked }) {
     if (engine.current) engine.current.select(track.edition_track_id)
     else update({ ...state, side: track.position[0], track: track.edition_track_id, pendingTap: false, open: true })
   }
-  function listen(clip, selectedCut, sceneGesture = false) {
-    // Inside Disco World the existing deck owns playback and consent.
-    if (play) { play(clip, item.id); return }
+  function listen(clip, selectedCut, gesture) {
     setChosen(clip)
     // Choosing a video by title can reveal a verified groove. Unbound
     // release videos and suggestions have no implicit track selection.
@@ -268,20 +267,22 @@ export default function Record({ item, play, objectOnly, picked }) {
       item.trackVideos?.[track.edition_track_id]?.id === clip.id)
     if (!cut) return
     setInspect(true)
-    const spin = !state.spinning && motionAllowed()
+    const spin = motionAllowed()
     if (engine.current) {
-      if (!sceneGesture || !state.track || state.track !== cut.edition_track_id)
-        engine.current.select(cut.edition_track_id)
-      if (!sceneGesture && spin) engine.current.tap()
+      // A groove emits the selected track synchronously. Reselecting it
+      // would reset the listener's camera angle after a drag.
+      if (gesture?.track !== cut.edition_track_id) engine.current.select(cut.edition_track_id)
+      if (!gesture && !state.spinning && spin) engine.current.tap()
     } else {
       update(prev => ({ ...prev, open: true, track: cut.edition_track_id,
         side: cut.position[0], pendingTap: spin, spinning: spin || prev.spinning }))
     }
   }
   function activateCut(selection, preview = false) {
+    if (!selection.open) return false
     const linked = listeningCut(item, selection)
     if (!linked) return false
-    listen(linked.clip, linked.cut, !preview)
+    listen(linked.clip, linked.cut, preview ? null : selection)
     return true
   }
   const photos = casePhotos(item)
@@ -293,7 +294,7 @@ export default function Record({ item, play, objectOnly, picked }) {
   return <div className="dv-detail" data-inspect={inspect}>
     {photos.length ? <Case {...{ photos, inspect, setInspect }} /> :
       <Stage {...{ item, engine, state, update, inspect, setInspect, objectOnly, activateCut }} />}
-    {chosen && <ListeningPanel chosen={chosen} close={() => setChosen(null)} />}
+    {chosen && <ListeningPanel chosen={chosen} Player={Player} close={() => setChosen(null)} />}
     <article className="dv-info">
       <header>
         <p className="dv-mono dv-edition"><span>{[item.raw.country, item.raw.year, item.catalogue].filter(Boolean).join(' / ')}</span>

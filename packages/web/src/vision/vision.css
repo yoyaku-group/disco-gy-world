@@ -135,11 +135,11 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 }
 .dv-now { background: #191d21; border-block: 1px solid var(--dv-line); min-width: 0; }
 .dv-video { display: grid; grid-template-columns: minmax(200px, 1fr) 44px; align-items: start; padding: 6px; }
-.dv-video iframe {
+.dv-video > :is(iframe, .youtube-frame) {
   display: block; width: 100%; height: auto; min-height: 200px; max-height: clamp(200px, 28vh, 300px);
   aspect-ratio: 16/9; border: 0; background: black;
 }
-.dv-video div { display: grid; color: var(--dv-sub); }
+.dv-video > div:last-child { display: grid; color: var(--dv-sub); }
 .dv-consent { padding: 12px var(--dv-gutter) 0; font-size: 14px; max-height: 175px; overflow: auto; }
 .dv-consent strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dv-consent p { margin-top: 6px; color: var(--dv-sub); }

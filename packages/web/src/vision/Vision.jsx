@@ -84,7 +84,7 @@ function Shelf({ rows, item, pick, grid }) {
   </div>
 }
 
-export default function Vision({ releaseId, close, play, objectOnly = false }) {
+export default function Vision({ releaseId, close, Player, objectOnly = false }) {
   const t = useCopy()
   const [language] = useLanguage()
   const [rows, setRows] = useState()
@@ -104,12 +104,12 @@ export default function Vision({ releaseId, close, play, objectOnly = false }) {
       setPosition(Math.max(0, items.findIndex(it => it.id === releaseId)))
       setRows(items)
     }).catch(() => { if (!signal.aborted) setRows(null) })
-    // The native Next button replaces this document. Let WebKit discard a
-    // superseded sheet before it starts a fetch during navigation.
-    const frame = objectOnly ? requestAnimationFrame(load) : null
+    // Let a superseded sheet be discarded. A WKWebView that hasn't painted
+    // its first frame yet still needs the metadata to render the object.
+    const timer = objectOnly ? setTimeout(load, 16) : null
     if (!objectOnly) load()
     return () => {
-      if (frame !== null) cancelAnimationFrame(frame)
+      if (timer !== null) clearTimeout(timer)
       controller.abort()
     }
   }, [releaseId, attempt, objectOnly])
@@ -168,7 +168,7 @@ export default function Vision({ releaseId, close, play, objectOnly = false }) {
       <p>{t(rows === null ? 'This edition could not be loaded.' : rows ? 'No records in this crate.' : 'Loading')}</p>
       {rows === null && <button onClick={() => retry(v => v + 1)}>{t('Try again')}</button>}
     </div> : grid ? <Shelf {...{ rows, item, pick, grid }} />
-      : <Record item={item} key={item.id + '-' + (selection?.key || 0)} play={play}
+      : <Record item={item} key={item.id + '-' + (selection?.key || 0)} Player={Player}
           picked={selection?.id === item.id} objectOnly={objectOnly} />}
     {!objectOnly && item && !grid && <footer>
       <span className="dv-counter dv-mono"><strong>{String(position + 1).padStart(2, '0')}</strong>

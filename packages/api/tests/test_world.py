@@ -125,7 +125,9 @@ def test_reviewed_video_links_in_both_surfaces_do_not_cross_pressings(client, si
         assert denied not in json.dumps([left, right])
 
 
-def test_conflicting_track_links_leave_the_object_intact(client, sighted):
+def test_conflicting_track_links_leave_the_object_intact(client, sighted, caplog):
+    from packages.api.edition_viewer import report_unlinked
+    report_unlinked.cache_clear()
     row = json.loads(sighted.read_text())["1"]
     row["tracklist"].append({"position": "B1", "title": "Coda"})
     clip = {"id": "abcdefghijk", "title": "Title", "track_title": "Intro"}
@@ -140,6 +142,8 @@ def test_conflicting_track_links_leave_the_object_intact(client, sighted):
     row["tracklist"].append({"position": "A1", "title": "Ambiguous"})
     sighted.write_text(json.dumps({"1": {**row, "track_videos": {"A": clip}}}))
     assert "video_id" not in client.get("/api/v1/releases/1/viewer").text
+    assert caplog.messages.count("Review DiscoVision video links for release 1 at A") == 1
+    assert "Invalid DiscoVision video links for release 1" in caplog.messages
 
 
 def test_vision_taxonomy_follows_the_pressing_without_detail_requests(client, sighted, monkeypatch):
