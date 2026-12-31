@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { loadPreview } from './previews'
 
 export function Icon({ name }) {
   const paths = {
@@ -16,12 +17,16 @@ export function Icon({ name }) {
     strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" aria-hidden="true"><path d={paths[name]} /></svg>
 }
 
-function Scan({ src, frame }) {
+export function Scan({ src, frame, alt = '' }) {
   const [failed, set] = useState('')
+  const ref = useRef(null)
+  useEffect(() => {
+    if (ref.current && src && src !== failed) return loadPreview(ref.current, src, () => set(src))
+  }, [src, failed])
   if (!src || failed === src) return <Icon name="record" />
   const style = frame && { width: 100 / frame.width + '%', height: 100 / frame.height + '%',
     left: -100 * frame.x / frame.width + '%', top: -100 * frame.y / frame.height + '%' }
-  return <img alt="" src={src} style={style || undefined} onError={() => set(src)} draggable="false" />
+  return <img alt={alt} ref={ref} style={style || undefined} draggable="false" />
 }
 
 // Every size of the lightweight object, including the fallback when the

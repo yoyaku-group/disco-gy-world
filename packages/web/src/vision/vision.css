@@ -92,6 +92,7 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 .dv-credit { display: inline-flex; align-items: center; min-height: 54px; margin-top: auto; padding-block: 18px; gap: 6px; color: var(--dv-sub); width: fit-content; font-size: 12px; text-underline-offset: 3px; }
 .dv-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .dv-gallery > img { width: 100%; height: auto; object-fit: contain; }
+.dv-gallery > img:not([src]) { aspect-ratio: 1; }
 .dv footer { border-top: 1px solid var(--dv-line); min-height: 88px; background: #1c2023; }
 .dv-counter { color: #a4acb5; white-space: nowrap; }
 .dv-counter strong { color: white; font-size: 16px; }

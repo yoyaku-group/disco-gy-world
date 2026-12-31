@@ -92,12 +92,12 @@ def pilot() -> dict[int, Reviewed]:
     path = directory() / "editions.json"
     try:
         st = path.stat()
+        return _load(path, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
     except FileNotFoundError:
         return {}  # Optional for installations without a reviewed pilot.
     except OSError:
         LOG.warning("DiscoVision index not accessible")
         return {}
-    return _load(path, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
 
 
 @lru_cache(maxsize=1)
@@ -114,7 +114,7 @@ def _load(path, inode, size, modified, changed):
         if not isinstance(data, dict) or len(data) > MAX_EDITIONS:
             LOG.warning("DiscoVision index must contain at most %d editions", MAX_EDITIONS)
             return {}
-    except (OSError, ValueError, RecursionError):
+    except (ValueError, RecursionError):
         LOG.warning("DiscoVision index unreadable or malformed")
         return {}
     editions = {}
@@ -143,6 +143,8 @@ def matched(item, index):
     viewed = index.get(item["id"])
     if viewed and item["format"] == "Vinyl" and viewed.title == item["title"]:
         return viewed
+    if viewed:
+        LOG.warning("DiscoVision title or format mismatch on release %s", item["id"])
     return None
 
 
@@ -185,5 +187,6 @@ async def read_scan(release, key):
                 return Response(bytes(image), media_type="image/jpeg", headers={
                     "Cache-Control": "private, max-age=900", "X-Content-Type-Options": "nosniff",
                 })
-    except (ValueError, httpx.HTTPError, OSError):
+    except (ValueError, httpx.HTTPError, OSError) as exc:
+        LOG.warning("DiscoVision scan unavailable for %s/%s (%s)", release, key, type(exc).__name__)
         raise HTTPException(503, "Scan temporarily unavailable", headers={"Cache-Control": "no-store"}) from None

@@ -81,6 +81,39 @@ test('the native host only requests the chosen edition, never a sibling pressing
   expect(unexpected).toEqual([])
 })
 
+test('a busy image origin can recover without loading a whole grid at once', async ({ page }) => {
+  const unexpected = await example(page)
+  let active = 0, peak = 0, attempts = 0
+  const items = Array.from({ length: 25 }, (_, i) => ({
+    ...one, release_id: i + 1, title: 'Release ' + i,
+    images: [{ ...one.images[0], src: '/test/illustration-' + i + '.svg' }],
+  }))
+  await page.route('**/api/v1/vision', r => r.fulfill({ json: { items } }))
+  await page.route('**/test/illustration-*.svg', async r => {
+    active++
+    peak = Math.max(peak, active)
+    await new Promise(resolve => setTimeout(resolve, 55))
+    active--
+    if (r.request().url().endsWith('-1.svg') && ++attempts === 1)
+      return r.fulfill({ status: 503, headers: { 'cache-control': 'no-store' } })
+    return r.fulfill({ contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32"/></svg>' })
+  })
+  // Keep the 3D engine out of this network test on every browser.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/vision.html?release_id=1')
+  await page.getByRole('button', { name: 'Grid' }).click()
+  await expect(page.locator('.dv-grid button')).toHaveCount(25)
+  const loaded = button => button.locator('img').evaluate(img => img.naturalWidth > 0)
+  await expect.poll(() => loaded(page.locator('.dv-grid button').nth(1))).toBe(true)
+  await page.locator('.dv-grid button').last().scrollIntoViewIfNeeded()
+  await expect.poll(() => loaded(page.locator('.dv-grid button').last())).toBe(true)
+  expect(attempts).toBeGreaterThanOrEqual(2)
+  // Up to three requests from the discarded strip can still be in flight.
+  expect(peak).toBeLessThanOrEqual(6)
+  expect(unexpected).toEqual([])
+})
+
 test('the archive opens DiscoVision in place and preserves its search on close', async ({ page }) => {
   await example(page)
   await page.route('**/api/v1/timeline*', r => r.fulfill({ json: { years: {}, genres: {} } }))

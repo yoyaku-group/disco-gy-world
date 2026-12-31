@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Icon, Miniature } from './Objects'
+import { Icon, Miniature, Scan } from './Objects'
 import { useCopy } from './words'
 import Clips from './Clips'
 
@@ -184,7 +184,7 @@ export default function Record({ item, play, objectOnly }) {
         {mode === 'gallery' && <div className="dv-gallery">
           {item.gallery.map(scan => scan.role === 'label'
             ? <Miniature key={scan.key} item={item} scan={scan} />
-            : <img alt={t('Artwork')} key={scan.key} src={scan.src} loading="lazy" />)}
+            : <Scan alt={t('Artwork')} key={scan.key} src={scan.src} />)}
         </div>}
       </section>
       <a className="dv-credit" href={'https://www.discogs.com/release/' + item.id}

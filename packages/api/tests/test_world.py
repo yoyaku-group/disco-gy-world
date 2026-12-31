@@ -127,6 +127,28 @@ def test_pilot_fails_closed(client, sighted, caplog):
     assert "private" not in caplog.text
 
 
+def test_pilot_retries_after_a_temporary_read_error(sighted, monkeypatch):
+    from pathlib import Path
+
+    from packages.api import edition_viewer
+
+    original = Path.open
+    attempts = []
+
+    def interrupted(path, *args, **kwargs):
+        if path == sighted:
+            attempts.append(path)
+            if len(attempts) == 1:
+                raise OSError("Temporary read failure")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", interrupted)
+    assert edition_viewer.pilot() == {}
+    assert 1 in edition_viewer.pilot()
+    assert 1 in edition_viewer.pilot()
+    assert len(attempts) == 2
+
+
 def test_scan_turn_and_rate_limit_are_separate_from_search(client, sighted, monkeypatch):
     from fastapi import HTTPException
 

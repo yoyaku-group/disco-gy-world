@@ -42,7 +42,7 @@ function Brand() {
 function Shelf({ rows, item, pick, grid }) {
   const selected = useRef(null)
   const strip = useRef(null)
-  const [capacity, setCapacity] = useState(rows.length)
+  const [capacity, setCapacity] = useState(1)
   useEffect(() => {
     if (grid || !strip.current || !window.ResizeObserver) return
     const el = strip.current
