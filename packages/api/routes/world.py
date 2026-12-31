@@ -6,6 +6,7 @@ import time
 from contextlib import contextmanager
 from typing import Literal
 
+from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from .. import edition_viewer, map_data, settings
@@ -16,26 +17,33 @@ from ..shop.routes import get_shop
 from ..shop.service import Shop
 
 router = APIRouter(prefix="/api/v1", tags=["World"], dependencies=[Depends(limited("catalogue"))])
+scans = APIRouter(prefix="/api/v1", tags=["World"], dependencies=[Depends(limited("edition_scans"))])
 
 
 @contextmanager
 def archive(request):
+    with turn("catalogue", request):
+        with archive_db() as db:
+            yield db
+
+
+@contextmanager
+def archive_db():
     path = settings.database("world-archive.db", "WORLD_ARCHIVE")
     if not path.is_file():
         raise HTTPException(503, "Edition catalogue offline")
-    with turn("catalogue", request):
-        db = sqlite3.connect(path.resolve().as_uri() + "?immutable=1&mode=ro", uri=True)
-        try:
-            db.row_factory = sqlite3.Row
-            deadline = time.monotonic() + 2
-            db.set_progress_handler(lambda: int(time.monotonic() > deadline), 5000)
-            yield db
-        except sqlite3.OperationalError as exc:
-            if str(exc) != "interrupted":
-                raise
-            raise HTTPException(503, "Please narrow this search") from exc
-        finally:
-            db.close()
+    db = sqlite3.connect(path.resolve().as_uri() + "?immutable=1&mode=ro", uri=True)
+    try:
+        db.row_factory = sqlite3.Row
+        deadline = time.monotonic() + 2
+        db.set_progress_handler(lambda: int(time.monotonic() > deadline), 5000)
+        yield db
+    except sqlite3.OperationalError as exc:
+        if str(exc) != "interrupted":
+            raise
+        raise HTTPException(503, "Please narrow this search") from exc
+    finally:
+        db.close()
 
 
 @router.get("/radio")
@@ -191,13 +199,19 @@ def physical_edition(release_id: ReleaseId, request: Request, response: Response
     return edition_viewer.viewer(item, edition_viewer.pilot())
 
 
-@router.get("/releases/{release_id}/viewer/scans/{key}")
+@scans.get("/releases/{release_id}/viewer/scans/{key}")
 def scan(release_id: ReleaseId, key: str, request: Request):
-    with archive(request) as db:
-        reviewed = edition_viewer.matched(lookup(db, release_id), edition_viewer.pilot())
-    if not reviewed or not any(image.key == key for image in reviewed.images):
-        raise HTTPException(404, "Scan not available for this edition")
-    return edition_viewer.read_scan(release_id, key)
+    with turn("edition_scans", request):
+        reviewed = edition_viewer.pilot()
+        entry = reviewed.get(release_id)
+        if not entry or not any(image.key == key for image in entry.images):
+            raise HTTPException(404, "Scan not available for this edition")
+        with archive_db() as db:
+            if not edition_viewer.matched(lookup(db, release_id), reviewed):
+                raise HTTPException(404, "Scan not available for this edition")
+        # Release the DB first. Keep the bounded scan turn to the end of the
+        # socket read, including the overall deadline on the event loop.
+        return from_thread.run(edition_viewer.read_scan, release_id, key)
 
 
 @router.get("/recommendations")

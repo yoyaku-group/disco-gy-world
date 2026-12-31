@@ -4,7 +4,10 @@ The optional directory alongside the read-only archive holds sighted decisions
 for the pilot and a local image socket. Without it an edition still has a
 useful, price-free identity and release videos. Never borrow another pressing.
 """
+import asyncio
+from functools import lru_cache
 import json
+import logging
 from pathlib import Path
 from typing import Literal
 
@@ -15,6 +18,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from . import settings
 
 MAX_FILE = 2 * 1024 * 1024
+MAX_INDEX = 512 * 1024
+SCAN_DEADLINE = 10
+LOG = logging.getLogger(__name__)
 MAX_EDITIONS = 25
 KEY = r"^[0-9a-z-]{1,32}$"
 
@@ -83,27 +89,53 @@ def directory() -> Path:
 
 
 def pilot() -> dict[int, Reviewed]:
+    path = directory() / "editions.json"
     try:
-        with (directory() / "editions.json").open("rb") as f:
-            data = json.loads(f.read(256 * 1024))
-        if not isinstance(data, dict) or len(data) > MAX_EDITIONS:
+        st = path.stat()
+    except FileNotFoundError:
+        return {}  # Optional for installations without a reviewed pilot.
+    except OSError:
+        LOG.warning("DiscoVision index not accessible")
+        return {}
+    return _load(path, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns)
+
+
+@lru_cache(maxsize=1)
+def _load(path, inode, size, modified, changed):
+    # Keyed on the file identity and revision. A rollout or rollback takes
+    # effect immediately. Per-request responses never mutate the index.
+    try:
+        with path.open("rb") as f:
+            raw_bytes = f.read(MAX_INDEX + 1)
+        if len(raw_bytes) > MAX_INDEX:
+            LOG.warning("DiscoVision index exceeds %d bytes", MAX_INDEX)
             return {}
-    except (OSError, ValueError):
+        data = json.loads(raw_bytes)
+        if not isinstance(data, dict) or len(data) > MAX_EDITIONS:
+            LOG.warning("DiscoVision index must contain at most %d editions", MAX_EDITIONS)
+            return {}
+    except (OSError, ValueError, RecursionError):
+        LOG.warning("DiscoVision index unreadable or malformed")
         return {}
     editions = {}
     for key, raw in data.items():
-        if not key.isascii() or not key.isdecimal() or len(key) > 10 or not 1 <= int(key) < 2**31:
+        if not key.isascii() or not key.isdecimal() or key.startswith("0") or len(key) > 10 or not 1 <= int(key) < 2**31:
+            LOG.warning("DiscoVision index contains an invalid release ID")
             continue
         try:
             reviewed = Reviewed.model_validate(raw)
         except ValidationError:
+            LOG.warning("DiscoVision fields rejected for release %s", key)
             continue
         mini = reviewed.miniature
         if mini and (mini.spindle >= mini.label or not any(
                 s.key == mini.key and s.role in ("label", "sleeve_front", "die_cut") for s in reviewed.images)):
+            LOG.warning("Invalid miniature for release %s", key)
             continue
         if len({s.key for s in reviewed.images}) == len(reviewed.images):
             editions[int(key)] = reviewed
+        else:
+            LOG.warning("Duplicate scan keys for release %s", key)
     return editions
 
 
@@ -130,19 +162,21 @@ def viewer(item, index):
     return result
 
 
-def read_scan(release, key):
+async def read_scan(release, key):
     # A local socket only. No user-supplied URL, redirection or header forwarding.
-    transport = httpx.HTTPTransport(uds=str(directory() / "scans.sock"), retries=0)
+    transport = httpx.AsyncHTTPTransport(uds=str(directory() / "scans.sock"), retries=0)
     try:
-        with httpx.Client(transport=transport, timeout=9, trust_env=False) as client:
-            with client.stream("GET", f"http://127.0.0.1/{release}/{key}") as result:
+        async with asyncio.timeout(SCAN_DEADLINE), httpx.AsyncClient(
+            transport=transport, timeout=9, trust_env=False
+        ) as client:
+            async with client.stream("GET", f"http://127.0.0.1/{release}/{key}") as result:
                 if result.status_code != 200 or result.headers.get("content-type") != "image/jpeg":
                     raise ValueError
                 size = int(result.headers.get("content-length", "0"))
                 if not 0 < size <= MAX_FILE:
                     raise ValueError
                 image = bytearray()
-                for chunk in result.iter_raw():
+                async for chunk in result.aiter_raw():
                     if len(image) + len(chunk) > size:
                         raise ValueError
                     image.extend(chunk)

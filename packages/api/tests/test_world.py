@@ -104,7 +104,9 @@ def test_price_free_edition_by_id(client, sighted, monkeypatch):
     assert client.get("/api/v1/releases/888/viewer/scans/front").status_code == 404
 
 
-def test_pilot_fails_closed(client, sighted):
+def test_pilot_fails_closed(client, sighted, caplog):
+    from packages.api import edition_viewer
+
     path = "/api/v1/releases/1/viewer"
     failure = client.get(path + "/scans/front")
     assert failure.status_code == 503
@@ -114,6 +116,43 @@ def test_pilot_fails_closed(client, sighted):
         assert client.get("/api/v1/vision").json() == {"items": []}
         assert client.get(path).json()["images"] == []
         assert client.get(path).json()["title"] == "Night"
+    assert "rejected for release 1" in caplog.text
+    before = len(caplog.records)
+    # A complete JSON value and too much padding must not parse as valid.
+    sighted.write_bytes(b"{}" + b" " * edition_viewer.MAX_INDEX)
+    assert client.get(path).json()["images"] == []
+    assert client.get(path).json()["images"] == []
+    assert len(caplog.records) == before + 1
+    assert "index exceeds" in caplog.text
+    assert "private" not in caplog.text
+
+
+def test_scan_turn_and_rate_limit_are_separate_from_search(client, sighted, monkeypatch):
+    from fastapi import HTTPException
+
+    from packages.api import edition_viewer, limits
+
+    path = "/api/v1/releases/1/viewer"
+    slots = limits.Turns(working=1, waiting=0, each=1)
+    monkeypatch.setitem(limits.TURNS, "edition_scans", slots)
+    monkeypatch.setitem(limits.LIMITS, "edition_scans", limits.Limit(2, 60))
+    monkeypatch.setattr(limits, "_window", limits.SlidingWindow())
+
+    async def stalled(release, key):
+        assert (release, key) == (1, "front")
+        # The turn must still be held after the DB read, while reading bytes.
+        with pytest.raises(HTTPException) as busy:
+            with slots.turn("another visitor"):
+                pytest.fail("No scan turn held")
+        assert busy.value.status_code == 503
+        return "read"
+
+    monkeypatch.setattr(edition_viewer, "read_scan", stalled)
+    assert client.get(path + "/scans/front").json() == "read"
+    assert client.get(path + "/scans/front").json() == "read"
+    assert client.get(path + "/scans/front").status_code == 429
+    assert client.get(path).status_code == 200
+    assert client.get("/api/v1/vision").status_code == 200
 
 
 def test_local_artwork_transport(client, sighted, monkeypatch):
@@ -130,6 +169,11 @@ def test_local_artwork_transport(client, sighted, monkeypatch):
     class Artwork(BaseHTTPRequestHandler):
         def do_GET(self):
             calls.append(self.path)
+            if self.server.wait:
+                # With no bytes at all, the overall deadline wins over
+                # the individual HTTP transport's 9-second idle timeout.
+                self.server.wait.wait(timeout=1)
+                return
             self.send_response(self.server.code)
             self.send_header("Content-Length", str(self.server.size))
             self.send_header("Content-Type", self.server.media)
@@ -149,6 +193,7 @@ def test_local_artwork_transport(client, sighted, monkeypatch):
             worker = threading.Thread(target=server.serve_forever, daemon=True)
             worker.start()
             try:
+                server.wait = None
                 path = "/api/v1/releases/1/viewer/scans/front"
                 server.image = b"\xff\xd8\xffimage\xff\xd9"
                 server.size = len(server.image)
@@ -162,6 +207,10 @@ def test_local_artwork_transport(client, sighted, monkeypatch):
                                           (200, "image/jpeg", 2**22), (200, "image/jpeg", 4)]:
                     server.code, server.media, server.size = code, media, size
                     assert client.get(path).status_code == 503
+                server.wait = threading.Event()
+                monkeypatch.setattr(edition_viewer, "SCAN_DEADLINE", .1)
+                assert client.get(path).status_code == 503
+                server.wait.set()
             finally:
                 server.shutdown()
                 worker.join()

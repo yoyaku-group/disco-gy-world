@@ -27,6 +27,8 @@ class Limit:
 LIMITS = {
     "search": Limit(600, 60),
     "catalogue": Limit(120, 60),
+    # Separate from archive filtering. A single grid can expose many scans.
+    "edition_scans": Limit(480, 60),
     # Questions that no index of the release table answers. The site sends whole
     # names; an index holds seven in eight of them.
     "whole_table": Limit(20, 60),
@@ -184,6 +186,8 @@ class Turns:
 TURNS = {
     "search": Turns(working=1, waiting=23, each=4),
     "catalogue": Turns(working=4, waiting=20, each=4),
+    # Match the local scan adapter and leave the other thread budgets intact.
+    "edition_scans": Turns(working=8, waiting=16, each=16, patience=5),
     "whole_table": Turns(working=2, waiting=4, each=2),
 }
 # Threads of the server, set when it starts. The routes that need no place keep sixteen.
