@@ -49,8 +49,9 @@ listening view should use the same fields with one visible player.
 
 The official build pins the renderer through the World operator. Verify the
 same `WORLD_VINYL_VIEWER` source with the browser tests before publishing.
-In particular the extracted pose, the four visible labels, groove taps and
-the cold selection tests need the workshop build as well as a flat run.
+Set `E2E_REQUIRE_3D=1` for the workshop run of `e2e/vision.spec.js`.
+This makes the extracted pose, spindle tap and four-label checks fail on a
+flat fallback. Run the open build separately without either variable.
 To distinguish the two, the mounted stage exposes `data-render="ready"`
 for a working 3D scene and `data-render="flat"` for its fallback.
 

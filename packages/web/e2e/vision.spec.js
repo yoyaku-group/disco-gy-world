@@ -1,4 +1,7 @@
+import process from 'node:process'
 import { expect, test } from './fixtures.js'
+
+const mounted = process.env.E2E_REQUIRE_3D === '1' ? 'ready' : /^(ready|flat)$/
 
 // Two invented pressings, no shop products. The same tests must pass in
 // the open flat distribution and in builds with the shared renderer.
@@ -90,7 +93,7 @@ async function listening(page) {
 test('listening needs a gesture, honors suggestions and replaces the same visible player', async ({ page }) => {
   const visits = await listening(page)
   await page.goto('/vision.html?release_id=8&view=object')
-  await expect(page.locator('.dv-stage')).toHaveAttribute('data-render', /^(ready|flat)$/)
+  await expect(page.locator('.dv-stage')).toHaveAttribute('data-render', mounted)
   await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
   await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0)
   const exact = page.locator('.dv-cut [aria-label^="Play video"]')
@@ -124,6 +127,21 @@ test('listening needs a gesture, honors suggestions and replaces the same visibl
   await page.reload()
   await expect(exact).toHaveCount(2)
   await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0)
+})
+
+test('a direct tap on the spindle requests the first exact video and leaves the suggestion alone', async ({ page }) => {
+  const visits = await listening(page)
+  await page.route('**/api/v1/releases/8/viewer', r => r.fulfill({ json: { ...listen, images: one.images } }))
+  await page.goto('/vision.html?release_id=8&view=object')
+  const stage = page.locator('.dv-stage')
+  await expect(stage).toHaveAttribute('data-render', mounted)
+  const disc = stage.locator('.dv-scene canvas, .dv-placeholder').first()
+  await expect(page.locator('.dv-now')).toHaveCount(0)
+  if (page.viewportSize().width < 720) await disc.tap()
+  else await disc.click()
+  await expect(page.locator('.dv-consent strong')).toHaveText('Glass dub', { timeout: 5000 })
+  await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/A2.*Glass dub/)
+  expect(visits).toEqual([])
 })
 
 test('a reviewed clip selected by title finds the right groove even in a shuffled video list', async ({ page }) => {
@@ -202,7 +220,7 @@ test('all four typeset inserts paint on a double vinyl, including the first WebK
   } }))
   await page.goto('/vision.html?release_id=8&view=object')
   const stage = page.locator('.dv-stage')
-  await expect(stage).toHaveAttribute('data-render', /^(ready|flat)$/)
+  await expect(stage).toHaveAttribute('data-render', mounted)
   if (await stage.getAttribute('data-render') === 'flat') {
     await expect(stage.locator('.dv-jacket')).toBeVisible()
     await expect(stage.locator('.dv-disc .dv-label')).toBeVisible()
@@ -593,6 +611,10 @@ test('the archive keeps its only player inside the inspector and leaves the sear
   await expect.poll(() => page.evaluate(() => window.playingVideo)).toBe('00000000002')
   await expect(viewer.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)
   await expect(page.locator('.youtube-frame')).toHaveCount(1)
+  await page.setViewportSize({ width: 640, height: 320 })
+  await expect(viewer.getByRole('button', { name: 'Next', exact: true })).toBeInViewport({ ratio: .99 })
+  await expect(viewer.getByRole('button', { name: 'Close', exact: true })).toBeInViewport({ ratio: .99 })
+  await expect(viewer.locator('.youtube-frame')).toBeInViewport({ ratio: .99 })
   await viewer.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(viewer).toHaveCount(0)
   await expect(page.locator('.youtube-frame,iframe,audio,video')).toHaveCount(0)

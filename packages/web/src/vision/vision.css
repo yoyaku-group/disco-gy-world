@@ -308,7 +308,19 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
     grid-template-columns: minmax(256px, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0,1fr);
   }
   .dv-detail:has(.dv-now) .dv-video { align-self: center; }
-  .dv:has(.dv-now) :is(.dv-head, footer) { display: none; }
-  .dv:has(.dv-now) { grid-template-rows: 100%; }
-  .dv:has(.dv-now) > .dv-detail { grid-row: 1; }
+  /* Keep the native sheet full width. On the web, reserve a narrow rail
+     for close and navigation without ever covering the video controls. */
+  .dv[data-object-only=false]:has(.dv-now) {
+    grid-template-columns: minmax(0, 1fr) 48px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .dv:has(.dv-now) > .dv-detail { grid-row: 1 / -1; grid-column: 1; }
+  .dv:has(.dv-now) :is(.dv-brand, .dv-head nav, .dv-strip, .dv-counter) { display: none; }
+  .dv:has(.dv-now) :is(.dv-head, footer) {
+    grid-column: 2; justify-content: center; padding: 0; min-height: 0; height: auto;
+  }
+  .dv:has(.dv-now) .dv-head { grid-row: 1; }
+  .dv:has(.dv-now) footer { grid-row: 3; }
+  .dv:has(.dv-now) :is(.dv-nav, .dv-head > div) { flex-direction: column; gap: 4px; }
+  .dv:has(.dv-now) .dv-nav button:last-child { padding: 0; gap: 0; font-size: 0; }
 }
