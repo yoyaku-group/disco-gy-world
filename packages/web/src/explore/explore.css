@@ -6,6 +6,7 @@
 .years i { background: var(--line); flex: 1; }
 .years i[data-in=true] { background: linear-gradient(#1b675d, #9bdbc5); }
 .bounds, .decades, .modes, .radio-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.explore-genre select { flex: 1; }
 .bounds label { display: flex; align-items: center; gap: 7px; flex: 1; }
 .bounds select { width: auto; }
 .explore .soft, .bounds, .decades, .radio-actions { font-size: 14px; }

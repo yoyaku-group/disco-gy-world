@@ -1,4 +1,6 @@
 """Public contract against a tiny offline export, including two pressings of a master."""
+import json
+
 import pytest
 
 from packages.pipeline.world_archive import build
@@ -48,6 +50,121 @@ def test_missing_snapshot(client, tmp_path, monkeypatch):
     monkeypatch.setenv("WORLD_ARCHIVE", str(tmp_path / "absent"))
     assert client.get("/api/v1/timeline").status_code == 503
     assert client.get("/api/v1/map").status_code == 200
+
+
+@pytest.fixture
+def sighted(editions, tmp_path):
+    root = tmp_path / "3discogs"
+    root.mkdir()
+    reviewed = {
+        "title": "Night", "diameter": "12", "disc_count": 1,
+        "sku": "private", "price": "private", "buyback": True,
+        "miniature": {"key": "front", "disc": .95, "label": .35, "spindle": .025, "private": "private"},
+        "tracklist": [{"title": "Intro", "position": "A", "duration": "7:19", "audio": "private"}],
+        "images": [{"role": "label", "order": 0, "key": "front", "src": "private",
+                    "print": {"letter": "A", "titles": ["Intro"], "notes": "private"}}],
+    }
+    manifest = root / "editions.json"
+    manifest.write_text(json.dumps({
+        "1": reviewed, "3": {**reviewed, "title": "Wrong pressing"},
+        "4": {**reviewed, "images": reviewed["images"] * 2},
+    }))
+    return manifest
+
+
+def test_price_free_edition_by_id(client, sighted, monkeypatch):
+    from packages.api.routes import world
+
+    def forbidden(*args):
+        pytest.fail("No shop reads or outbound calls in the object projection")
+
+    monkeypatch.setattr(world, "offers", forbidden)
+    monkeypatch.setattr(world.edition_viewer, "read_scan", forbidden)
+    path = "/api/v1/releases/1/viewer"
+    response = client.get(path)
+    assert response.status_code == 200
+    assert "no-store" in response.headers["cache-control"]
+    obj = response.json()
+    assert obj["schema"] == "3discogs/v1"
+    assert obj["release_id"] == 1
+    assert obj["videos"] == [{"id": "abcdefghijk", "title": "Title"}]
+    assert obj["tracklist"] == [{"position": "A", "title": "Intro", "duration": "7:19"}]
+    assert obj["images"][0]["src"] == path + "/scans/front"
+    assert obj["miniature"] == {"key": "front", "disc": .95, "label": .35, "spindle": .025}
+    assert "private" not in response.text
+    assert not {"master_id", "shop", "sku", "price", "buyback"}.intersection(obj)
+    assert client.get("/api/v1/vision").json() == {"items": [obj]}
+    for rid in (2, 3, 4):
+        other = f"/api/v1/releases/{rid}/viewer"
+        assert client.get(other).json()["images"] == []
+        assert client.get(other + "/scans/front").status_code == 404
+    assert client.get(path + "/scans/unknown").status_code == 404
+    assert client.get("/api/v1/releases/0/viewer").status_code == 422
+    assert client.get("/api/v1/releases/888/viewer").status_code == 404
+    assert client.get("/api/v1/releases/888/viewer/scans/front").status_code == 404
+
+
+def test_pilot_fails_closed(client, sighted):
+    path = "/api/v1/releases/1/viewer"
+    failure = client.get(path + "/scans/front")
+    assert failure.status_code == 503
+    assert "no-store" in failure.headers["cache-control"]
+    for value in ("{", "[]", json.dumps({str(i): {} for i in range(26)}), '{"1":null}'):
+        sighted.write_text(value)
+        assert client.get("/api/v1/vision").json() == {"items": []}
+        assert client.get(path).json()["images"] == []
+        assert client.get(path).json()["title"] == "Night"
+
+
+def test_local_artwork_transport(client, sighted, monkeypatch):
+    import socketserver
+    import tempfile
+    import threading
+    from http.server import BaseHTTPRequestHandler
+    from pathlib import Path
+
+    from packages.api import edition_viewer
+
+    calls = []
+
+    class Artwork(BaseHTTPRequestHandler):
+        def do_GET(self):
+            calls.append(self.path)
+            self.send_response(self.server.code)
+            self.send_header("Content-Length", str(self.server.size))
+            self.send_header("Content-Type", self.server.media)
+            self.send_header("Location", "https://example.invalid/")
+            self.end_headers()
+            self.wfile.write(self.server.image)
+
+        def log_message(self, *args):
+            pass
+
+    # Keep the socket name below the platform's Unix path limit, even on CI.
+    with tempfile.TemporaryDirectory() as short:
+        root = Path(short)
+        (root / "editions.json").write_bytes(sighted.read_bytes())
+        monkeypatch.setattr(edition_viewer, "directory", lambda: root)
+        with socketserver.UnixStreamServer(str(root / "scans.sock"), Artwork) as server:
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                path = "/api/v1/releases/1/viewer/scans/front"
+                server.image = b"\xff\xd8\xffimage\xff\xd9"
+                server.size = len(server.image)
+                server.code, server.media = 200, "image/jpeg"
+                response = client.get(path)
+                assert calls == ["/1/front"]
+                assert response.content == server.image
+                assert response.headers["content-type"] == "image/jpeg"
+                assert "private" in response.headers["cache-control"]
+                for code, media, size in [(302, "image/jpeg", 10), (200, "text/html", 10),
+                                          (200, "image/jpeg", 2**22), (200, "image/jpeg", 4)]:
+                    server.code, server.media, server.size = code, media, size
+                    assert client.get(path).status_code == 503
+            finally:
+                server.shutdown()
+                worker.join()
 
 
 def test_preserve_missing_legacy_edition(client, editions, tmp_path, monkeypatch):

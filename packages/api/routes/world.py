@@ -8,7 +8,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
-from .. import map_data, settings
+from .. import edition_viewer, map_data, settings
 from ..inputs import ReleaseId, Text, Year
 from ..limits import limited, turn
 from ..shop.config import _base_url
@@ -167,6 +167,37 @@ def detail(release_id: ReleaseId, request: Request, response: Response, shop: Sh
         first, count = db.execute("SELECT MIN(NULLIF(year,0)),COUNT(*) FROM edition WHERE master=?",
                                   (row["master"],)).fetchone()
         return {**item, "first_year": first or item["year"], "pressings": count or 1}
+
+
+@router.get("/vision")
+def vision(request: Request, response: Response):
+    """Reviewed editions for consecutive inspection. No pricing or shop reads."""
+    response.headers["Cache-Control"] = "private, no-store"
+    reviewed = edition_viewer.pilot()
+    entries = []
+    with archive(request) as db:
+        for release in reviewed:
+            row = db.execute("SELECT * FROM edition WHERE id=?", (release,)).fetchone()
+            if row and edition_viewer.matched(row, reviewed):
+                entries.append(edition_viewer.viewer(edition(row, {}), reviewed))
+    return {"items": entries}
+
+
+@router.get("/releases/{release_id}/viewer")
+def physical_edition(release_id: ReleaseId, request: Request, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    with archive(request) as db:
+        item = edition(lookup(db, release_id), {})
+    return edition_viewer.viewer(item, edition_viewer.pilot())
+
+
+@router.get("/releases/{release_id}/viewer/scans/{key}")
+def scan(release_id: ReleaseId, key: str, request: Request):
+    with archive(request) as db:
+        reviewed = edition_viewer.matched(lookup(db, release_id), edition_viewer.pilot())
+    if not reviewed or not any(image.key == key for image in reviewed.images):
+        raise HTTPException(404, "Scan not available for this edition")
+    return edition_viewer.read_scan(release_id, key)
 
 
 @router.get("/recommendations")
