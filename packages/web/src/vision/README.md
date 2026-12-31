@@ -5,10 +5,23 @@ The standalone page is `/vision.html?release_id=1`. Its ID is the pressing ID. A
 shop SKU, a digital sibling and two physical editions of one master are distinct cases.
 Use `&view=object` for a native host that already owns its list, navigation and close button.
 This mode requests only the chosen edition. It has no account bridge.
+The host can open a candidate immediately without confirming a pressing or
+changing a collection. Supply one exact release ID for each selection. Keep the
+host's swipe to advance outside the object, where a drag orbits and a pinch zooms.
+A tap on a closed jacket extracts the record before spinning it. A tap on an
+exposed label toggles rotation. With reduced motion, extraction waits for an
+explicit spin. A tap during loading applies once to the current object only.
+A later side or track choice wins. All these actions are silent.
 
 ## Public data
 
 - `GET /api/v1/vision` returns the reviewed pilot as an ordered array under `items`.
+- Both the index and the single object expose `genres` and `styles` as arrays of
+  strings for the exact release. For example, a host can render the first style
+  (`House`), falling back to the first genre (`Electronic`) or omitting the tag.
+  The archive supplies styles. Reviewed release metadata supplies broad genres.
+  Unknown values are empty arrays. Clients reading an older response can also
+  treat an absent field as empty. No detail or shop request is needed.
 - `GET /api/v1/releases/{id}/viewer` returns a `3discogs/v1` object. An edition in the
   archive can have a title and videos without reviewed physical scans or tracks.
   The inspector communicates that state and never substitutes the master image.

@@ -10,7 +10,7 @@ import json
 import logging
 from pathlib import Path
 import ssl
-from typing import Literal
+from typing import Annotated, Literal
 
 import httpx
 from fastapi import HTTPException, Response
@@ -92,6 +92,9 @@ class Package(Public):
 
 class Reviewed(Public):
     title: str
+    # Older archive snapshots retain only the style column. Keep the
+    # independently verified broad genres with the exact physical edition.
+    genres: list[Annotated[str, Field(min_length=1, max_length=64)]] = Field(default_factory=list, max_length=16)
     format: Literal["Vinyl", "CD"] = "Vinyl"
     variant: Literal["Promo", "LP", "Limited Edition"] | None = None
     diameter: Literal["7", "10", "12"] | None = None
@@ -196,6 +199,7 @@ def viewer(item, index):
     result = {
         "schema": "3discogs/v1", "release_id": release,
         **{field: item[field] for field in ("format", "artist", "title", "catno", "label", "year", "country")},
+        "genres": [], "styles": item["styles"],
         "videos": [{"id": v["id"], "title": v["title"]} for v in item["videos"]],
         "tracklist": [], "images": [],
     }

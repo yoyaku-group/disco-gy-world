@@ -81,6 +81,59 @@ test('the native host only requests the chosen edition, never a sibling pressing
   expect(unexpected).toEqual([])
 })
 
+test('tilting a jacket leaves room for its near corner and the extracted record', async ({ page }) => {
+  const unexpected = await example(page)
+  await page.setViewportSize({ width: 1230, height: 742 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  // Keep the last frame readable for the test even when the renderer is idle.
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, options) {
+      return original.call(this, type, type === 'webgl2' ? { ...options, preserveDrawingBuffer: true } : options)
+    }
+  })
+  await page.goto('/vision.html?release_id=8')
+  const stage = page.locator('.dv-stage')
+  await expect(stage).toHaveAttribute('data-render', /^(ready|flat)$/)
+  const slide = page.locator('.dv-tools button').first()
+  if (await stage.getAttribute('data-render') === 'flat') {
+    await expect(stage.locator('.dv-jacket')).toBeVisible()
+    await slide.click()
+    await expect(stage.locator('.dv-disc')).toBeVisible()
+  } else {
+    const canvas = stage.locator('canvas')
+    const box = await canvas.boundingBox()
+    const x = box.x + box.width / 2, y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 33, y + 19, { steps: 10 })
+    await page.mouse.up()
+    await expect(slide).toHaveText('Slide out')
+    await slide.click()
+    await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
+    // Sample the actual drawing buffer. WebKit can paint both surfaces
+    // onscreen but copy a blank frame into a separate 2D context.
+    await expect.poll(() => canvas.evaluate(el => {
+      const gl = el.getContext('webgl2')
+      const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight
+      const rgba = new Uint8Array(4 * w * h)
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, rgba)
+      let paper = 0, vinyl = 0
+      for (let y = 0; y < 100; y++) {
+        for (let x = 0; x < 100; x++) {
+          const i = 4 * (w * Math.floor((y + .5) * h / 100) + Math.floor((x + .5) * w / 100))
+          if (rgba[i + 3] < 220) continue // Ignore the contact shadow.
+          if (!y || y === 99 || !x || x === 99) return 'clipped'
+          if (rgba[i] > 170) paper++
+          if (rgba[i] < 80) vinyl++
+        }
+      }
+      return paper > 400 && vinyl > 400 ? 'both inside' : { paper, vinyl }
+    }), { timeout: 9000 }).toBe('both inside')
+  }
+  expect(unexpected).toEqual([])
+})
+
 test('a wide record fits again after rotating the inspection sheet', async ({ page }) => {
   const unexpected = await example(page)
   await page.route('**/api/v1/releases/8/viewer', r => r.fulfill({ json: two }))
@@ -150,6 +203,81 @@ test('a chosen side or groove stays in view on a short inspection sheet', async 
     await page.getByRole('button', { name: 'Side A' }).click()
     await visible(tracks.first())
     await expect(page.locator('.dv-tracks [aria-pressed=true]')).toHaveCount(0)
+  }
+  await expect(page.locator('iframe,audio,video')).toHaveCount(0)
+  expect(unexpected).toEqual([])
+})
+
+async function duringLoad(page, item, interact) {
+  const id = item.release_id
+  await page.route('**/api/v1/releases/' + id + '/viewer', r => r.fulfill({ json: item }))
+  let resume
+  const wait = new Promise(resolve => { resume = resolve })
+  await page.route('**/assets/camera-controls*.js', async r => { await wait; await r.continue() })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const stage = page.locator('.dv-stage')
+  try {
+    await page.goto('/vision.html?release_id=' + id + '&view=object', { waitUntil: 'domcontentloaded' })
+    await expect(stage).toHaveAttribute('data-render', 'pending')
+    await interact(page.locator('.dv-placeholder'))
+  } finally { resume() }
+  await expect(stage).toHaveAttribute('data-render', /^(ready|flat)$/)
+}
+
+for (const item of [one, two]) {
+  test('a first tap on the loading object is honored once for ' + item.title, async ({ page }) => {
+    const unexpected = await example(page)
+    const action = page.locator('.dv-tools button').first()
+    await duringLoad(page, item, async art => {
+      await expect(art).toBeEnabled()
+      // Dragging a preview while its scene loads is not a request to spin.
+      const box = await art.boundingBox()
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 4 })
+      await page.mouse.up()
+      await expect(action).toBeEnabled()
+      if (page.viewportSize().width < 720) await art.tap()
+      else await art.click()
+      await expect(action).toBeDisabled()
+    })
+    await expect(action).toHaveText('Stop spin')
+    if (item === two) await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
+    await action.click()
+    await expect(action).toHaveText('Spin')
+    await expect(page.locator('.dv-tracks [aria-pressed=true],iframe,audio,video')).toHaveCount(0)
+    expect(unexpected).toEqual([])
+  })
+}
+
+test('a touch can cross the transition from preview to scene without being lost', async ({ page }) => {
+  const unexpected = await example(page)
+  await duringLoad(page, two, async art => {
+    const box = await art.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+  })
+  await page.mouse.up()
+  await expect(page.locator('.dv-tools button').first()).toHaveText('Stop spin', { timeout: 7000 })
+  await expect(page.locator('.dv-tracks [aria-pressed=true],iframe,audio,video')).toHaveCount(0)
+  expect(unexpected).toEqual([])
+})
+
+test('a later cut choice replaces a spin request made during startup', async ({ page }) => {
+  const unexpected = await example(page)
+  const action = page.locator('.dv-tools button').first()
+  const last = page.locator('.dv-tracks button').last()
+  await duringLoad(page, two, async () => {
+    await action.click()
+    await expect(action).toBeDisabled()
+    if (await last.isEnabled()) await last.click()
+  })
+  if (await last.isEnabled()) {
+    await expect(last).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.dv-position')).toHaveText('B')
+    await expect(action).toHaveText('Spin')
+  } else {
+    await expect(action).toHaveText('Stop spin')
   }
   await expect(page.locator('iframe,audio,video')).toHaveCount(0)
   expect(unexpected).toEqual([])

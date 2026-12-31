@@ -2800,6 +2800,14 @@
    "fr": "Glisser pour orienter"
   },
   {
+   "id": "vision.label_side_unknown",
+   "source": [
+    "design"
+   ],
+   "en": "Label side unknown",
+   "fr": "Face du macaron inconnue"
+  },
+  {
    "id": "vision.label_order_unconfirmed",
    "source": [
     "design"

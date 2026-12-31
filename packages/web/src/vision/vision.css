@@ -48,6 +48,7 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 }
 .dv-caption { display: flex; justify-content: space-between; color: #ccd2db; text-transform: uppercase; padding: 24px var(--dv-gutter) 0; }
 .dv-caption i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 10px; background: var(--dv-blue); vertical-align: 2px; }
+.dv-position { color: var(--dv-blue); margin-left: 12px; }
 .dv-object { position: relative; min-height: 0; }
 .dv-scene, .dv-placeholder { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The renderer measures this slot before resizing the canvas. Its old pixel
@@ -79,7 +80,7 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 .dv-case .dv-mini { width: 88cqmin; }
 .dv-case .dv-mini img { filter: drop-shadow(0 10px 18px #0005); }
 .dv-case .dv-tools [aria-pressed=true] { color: var(--dv-blue); background: #23384d; }
-.dv-case .dv-placeholder:disabled { opacity: 1; }
+.dv-stage .dv-placeholder:disabled { opacity: 1; }
 .dv-comparison { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; font-size: 15px; }
 .dv-comparison caption {
   color: #ffda92; font-size: 14px; text-align: left; padding: 3px 0 3px 12px; margin-bottom: 12px;
@@ -226,8 +227,16 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
   .dv-grid b { font-size: 17px; }
 }
 @container controls (max-width: 346px) {
+  .dv-extra-hint { display: none; }
   .dv-tools button { font-size: 12px; padding-inline: 6px; }
   .dv-detail[data-inspect=true] .dv-tools button svg { display: none; }
+}
+/* A host opening one vinyl has opted in. Use spare height for the object
+   while keeping the title, sides and first cuts in reach on tall phones. */
+@media (max-width: 720px) and (min-height: 740px) and (orientation: portrait) {
+  .dv[data-object-only=true] .dv-detail[data-inspect=true]:has(.dv-stage[data-render]) {
+    grid-template-rows: min(54%, 100% - 360px, 100vw + 92px) minmax(0,1fr);
+  }
 }
 @media (max-width: 375px) {
   .dv-tabs { gap: 10px; }
