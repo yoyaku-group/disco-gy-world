@@ -8,6 +8,7 @@ from .catalogue import CatalogueKeeper
 from .config import ShopSettings, most_restrictive, own_mode
 from .live import LiveCheck
 from .tracks import Tracks
+from .vinyl import Vinyl
 from .upstream import ShopHTTP, ShopUnreachable, TooMany
 
 
@@ -18,6 +19,7 @@ class Shop:
         self.catalogue = CatalogueKeeper(self._http, settings)
         self.live = LiveCheck(self._http, settings, self.catalogue.hear)
         self.tracks = Tracks(self._http, settings, self.catalogue.hear_tracks)
+        self.vinyl = Vinyl(self._http)
         self._loops: list[asyncio.Task] = []
 
     @property
@@ -68,6 +70,7 @@ class Shop:
             loop.cancel()
         await asyncio.gather(*self._loops, return_exceptions=True)
         await self.live.close()
+        await self.vinyl.close()
         await self.tracks.close()
         await self.catalogue.close()
         await self._http.close()

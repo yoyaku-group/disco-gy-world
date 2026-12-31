@@ -199,7 +199,22 @@ def _on_sale(shop: Shop, sku: str) -> dict | None:
     return found
 
 
-@router.get("/tracks/{sku:path}", response_model=models.TrackList, responses=_UNREACHABLE)
+@router.get("/vinyl/{sku:path}", response_model=models.Vinyl, response_model_exclude_none=True,
+            dependencies=[Depends(limited("search"))], responses=_UNREACHABLE)
+async def vinyl(response: Response, sku: str = Path(max_length=64), shop: Shop = Depends(get_shop)):
+    """Physical positions and label photos for a current pressing, without audio."""
+    found = _on_sale(shop, sku)
+    if found is None:
+        return _unreachable()
+    try:
+        answer = await shop.vinyl.of(found["sku"])
+    except ShopUnreachable:
+        return _unreachable()
+    response.headers["Cache-Control"] = "private, max-age=60"
+    return answer
+
+
+@router.get("/tracks/{sku:path}", response_model=models.TrackList, response_model_exclude_unset=True, responses=_UNREACHABLE)
 async def tracks(
     request: Request, sku: str = Path(max_length=64), shop: Shop = Depends(get_shop)
 ):

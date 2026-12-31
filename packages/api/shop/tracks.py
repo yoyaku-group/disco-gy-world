@@ -23,7 +23,7 @@ from urllib.parse import quote, urlsplit
 from .catalogue import MAX_PAGES, PER_PAGE
 from .config import ShopSettings
 from .disk import replace_json
-from .records import BROKEN, plain_text
+from .records import BROKEN, plain_text, track_keys
 from .upstream import AHEAD, LISTENING, Breaker, NotPublished, ShopHTTP, ShopUnreachable, TooMany
 
 logger = logging.getLogger(__name__)
@@ -119,6 +119,7 @@ def read_tracks(data: dict, hosts: frozenset, clips: dict[int, str] | None = Non
             tracks.append(
                 {"title": title or "Untitled", "url": url, "duration": _seconds(row.get("duration"))}
             )
+            tracks[-1].update(track_keys(row))
     return tracks[:MAX_TRACKS]
 
 

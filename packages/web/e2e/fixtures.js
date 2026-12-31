@@ -17,8 +17,7 @@ const CORS = { 'access-control-allow-origin': '*' }
 export const SHOP = `http://localhost:${process.env.E2E_SHOP_PORT || 8788}`
 
 // Takes the place of an excerpt: a quarter of a second of silence.
-function silence() {
-  const samples = 2000
+export function silence(samples = 2000) {
   const wav = Buffer.alloc(44 + samples, 128)
   wav.write('RIFF', 0)
   wav.writeUInt32LE(36 + samples, 4)

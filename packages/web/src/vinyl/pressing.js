@@ -1,0 +1,51 @@
+// Groove positions describe a physical pressing. Indexes into the player's shorter
+// list of authorized clips are never physical positions.
+export const isVinyl = (format) => /(?:^|[^0-9])(?:7|10|12)\s*(?:"|″|”|''|inch)|\bvinyl\b|(?:^|\d|x|\s)lp\b/i.test(format ?? '')
+
+const position = /^([A-H]\d{0,2})(?:\s+|$)/i
+
+function clipRow(track, k) {
+  const match = position.exec(track.title)
+  return {
+    ...track, k, position: match?.[1].toUpperCase(),
+    title: match ? track.title.slice(match[0].length) : track.title,
+  }
+}
+
+function score(a, b) {
+  if (a.edition_track_id && b.edition_track_id) return String(a.edition_track_id) === String(b.edition_track_id) ? 3 : 0
+  if (a.track_id && b.track_id) return String(a.track_id) === String(b.track_id) ? 2 : 0
+  return a.position && a.position === b.position ? 1 : 0
+}
+
+// Exact identity outranks a coincidentally matching side number. Resolve
+// both directions so an ambiguous label can never select another recording.
+function best(row, candidates) {
+  const ranks = candidates.map((other) => score(row, other))
+  const max = Math.max(0, ...ranks)
+  const i = ranks.indexOf(max)
+  return max && i === ranks.lastIndexOf(max) ? candidates[i] : null
+}
+
+export function sidesOf(tracks = [], clips = []) {
+  const playable = clips.map(clipRow)
+  const rows = tracks.length ? tracks : playable
+  const sides = {}
+  for (const row of rows) {
+    if (!/^[A-H]\d{0,2}$/.test(row.position)) continue
+    const side = row.position[0]
+    const candidate = best(row, playable)
+    const clip = candidate && best(candidate, rows) === row ? candidate : null
+    sides[side] ??= []
+    sides[side].push({ position: row.position, title: clip?.title || row.title, k: clip?.k })
+  }
+  return sides
+}
+
+export function faceOf(sides, k) {
+  return Object.keys(sides).find((side) => sides[side].some((row) => row.k === k && k >= 0))
+}
+
+const labelKeys = ['labelA', 'labelB', 'disc2LabelA', 'disc2LabelB', 'disc3LabelA', 'disc3LabelB', 'disc4LabelA', 'disc4LabelB']
+export const labelKey = (side) => labelKeys[side.charCodeAt(0) - 65]
+export const labelOf = (assets, side) => assets?.[labelKey(side)]

@@ -803,6 +803,56 @@
    "fr": "Pas encore d’extrait pour ce disque"
   },
   {
+   "id": "vinyl.enlarge",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Enlarge vinyl",
+   "fr": "Agrandir le vinyle"
+  },
+  {
+   "id": "vinyl.sides",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Sides",
+   "fr": "Faces"
+  },
+  {
+   "id": "vinyl.side",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "Side {side}",
+   "fr": "Face {side}"
+  },
+  {
+   "id": "vinyl.open",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "3D vinyl",
+   "fr": "Vinyle 3D"
+  },
+  {
+   "id": "vinyl.silent",
+   "where": "state",
+   "why": "wise",
+   "source": [
+    "design"
+   ],
+   "en": "No excerpt",
+   "fr": "Sans extrait"
+  },
+  {
    "id": "state.tracks",
    "where": "state",
    "why": "wise",

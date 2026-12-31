@@ -110,7 +110,22 @@ class Live(BaseModel):
     items: list[LiveItem]
 
 
+class Groove(BaseModel):
+    position: str
+    title: str
+    edition_track_id: str | None = None
+    track_id: str | None = None
+
+
+class Vinyl(BaseModel):
+    sku: str
+    assets: dict[str, str]
+    tracklist: list[Groove]
+
+
 class Track(BaseModel):
+    edition_track_id: str | None = None
+    track_id: str | None = None
     title: str
     url: str
     duration: Optional[int] = Field(description="Seconds, null when the shop does not know")

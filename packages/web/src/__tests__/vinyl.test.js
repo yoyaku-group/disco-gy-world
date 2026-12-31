@@ -1,0 +1,37 @@
+import { describe, expect, it } from 'vitest'
+import { faceOf, isVinyl, labelOf, sidesOf } from '../vinyl/pressing'
+import { applyViewerPayload } from '#vinyl-payload'
+
+describe('physical vinyl track selection', () => {
+  const clips = ['A1 Bring The Bassline', 'B1 Much Bigger', 'B2 Lost In The Abyss'].map((title) => ({ title }))
+  it('finds B1 on the two-groove side of SBBAGG001 even without artwork', () => {
+    const sides = sidesOf(undefined, clips)
+    expect(faceOf(sides, 1)).toBe('B')
+    expect(sides.B).toEqual([{ position: 'B1', title: 'Much Bigger', k: 1 },
+      { position: 'B2', title: 'Lost In The Abyss', k: 2 }])
+    expect(faceOf(sides, -1)).toBeUndefined()
+  })
+  it('matches identity first across a multi-disc pressing with unavailable clips', () => {
+    const sides = sidesOf([{ position: 'A1' }, { position: 'C1', edition_track_id: '98' }],
+      [{ title: 'A1 Moved', edition_track_id: '98' }])
+    expect(sides.A[0].k).toBeUndefined()
+    expect(faceOf(sides, 0)).toEqual('C')
+  })
+  it('never guesses an ambiguous, missing or conflicting match', () => {
+    expect(sidesOf([{ position: 'B1' }, { position: 'B1' }], clips).B.map((row) => row.k)).toEqual([undefined, undefined])
+    expect(sidesOf([{ position: 'B1', track_id: '11' }], [{ title: 'B1 Wrong', track_id: '12' }]).B[0].k).toBeUndefined()
+    expect(sidesOf([], [{ title: 'Unnumbered' }])).toEqual({})
+  })
+  it('delivers the exact multi-disc artwork through the viewer adapter', async () => {
+    const viewer = { loadAssets(assets) { this.labels = assets } }
+    await applyViewerPayload(viewer, { sku: 'LP', assets: { label_c: 'c.png', label_h: 'h.png' } })
+    expect(labelOf(viewer.labels, 'C')).toBe('c.png')
+    expect(labelOf(viewer.labels, 'H')).toBe('h.png')
+    await applyViewerPayload(viewer, { sku: 'NEXT', assets: {} })
+    expect(labelOf(viewer.labels, 'C')).toBeNull()
+  })
+  it('only offers the platter on physical vinyl', () => {
+    for (const format of ['2x12" + 10"', '7″', 'LP', '2LP', 'Vinyl']) expect(isVinyl(format)).toBe(true)
+    for (const format of ['CD', 'MP3', '', null]) expect(isVinyl(format)).toBe(false)
+  })
+})
