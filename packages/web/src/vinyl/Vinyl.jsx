@@ -161,7 +161,7 @@ function Expanded({ record, close, children, rows, current, running, select }) {
           <p>{record.artists.join(', ')}</p>
           <ol>
             {rows.map((row, i) => (
-              <li key={i}>
+              <li key={row.k == null ? `unavailable-${row.position}-${i}` : record.sku + '/' + row.k}>
                 <button type="button" disabled={row.k == null} aria-current={row.k === current || undefined}
                   onClick={() => select(row.k)}>
                   <b>{row.position || '–'}</b><span>{row.title}</span>

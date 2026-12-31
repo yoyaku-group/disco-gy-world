@@ -22,6 +22,9 @@ function sameTitle(left, right) {
   return a === b || a.endsWith(' - ' + b) || b.endsWith(' - ' + a)
 }
 
+// A side with one track can be printed as either A or A1.
+const canonical = (pos) => pos?.length === 1 ? pos + '1' : pos
+
 function score(a, b) {
   const edition = a.edition_track_id && b.edition_track_id
   const recording = a.track_id && b.track_id
@@ -32,7 +35,7 @@ function score(a, b) {
   // A single letter is only a side when the edition also confirms the title.
   if (!b.position && /^[A-H]$/.test(a.position) && a.title && b.title && name(b.title) === name(a.position + ' ' + a.title)) return 1
   if (!a.position && /^[A-H]$/.test(b.position) && b.title && a.title && name(a.title) === name(b.position + ' ' + b.title)) return 1
-  return a.position && a.position === b.position && sameTitle(a.title, b.title) ? 1 : 0
+  return a.position && canonical(a.position) === canonical(b.position) && sameTitle(a.title, b.title) ? 1 : 0
 }
 
 // Exact identity outranks a coincidentally matching side number. Resolve
@@ -59,7 +62,7 @@ export function sidesOf(tracks = [], clips = [], assets) {
   // when the clip has no physical counterpart or conflicting identity.
   const missing = playable.filter((clip) =>
     clip.position && playable.filter((other) => other.position === clip.position).length === 1 &&
-    !tracks.some((row) => row.position === clip.position || sharedKey(row, clip)))
+    !tracks.some((row) => canonical(row.position) === canonical(clip.position) || sharedKey(row, clip)))
   const rows = [...tracks, ...missing]
   const sides = {}
   for (const row of rows) {
