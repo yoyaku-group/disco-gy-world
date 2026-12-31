@@ -13,15 +13,22 @@ function ArchivePlayer({ clip }) {
     video: clip.id, title: clip.title, section: 'browse', inspector: true,
   }))
   const active = usePlayerStore(s => s.video === request)
+  const unavailable = usePlayerStore(s => !!s.gone[clip.id])
   useLayoutEffect(() => {
-    usePlayerStore.getState().playVideo(request)
-    return () => {
-      const player = usePlayerStore.getState()
-      if (player.video === request) player.quit()
-    }
+    // A new explicit tap may retry a failed request. Store updates alone
+    // must never start another attempt or interrupt a healthy player.
+    const player = usePlayerStore.getState()
+    if (player.video !== request) player.playVideo(request)
+  }, [clip, request])
+  useLayoutEffect(() => () => {
+    const player = usePlayerStore.getState()
+    if (player.video === request) player.quit()
   }, [request])
-  return active ? <YouTubeFrame track={request} />
-    : <p role="status">{t('YouTube does not play this video here.')}</p>
+  if (active) return <YouTubeFrame track={request} />
+  return <div role="status">
+    {unavailable && <p>{t('YouTube does not play this video here.')}</p>}
+    <button onClick={() => usePlayerStore.getState().playVideo(request)}>{t('Try again')}</button>
+  </div>
 }
 
 export default function VisionDialog({ releaseId, close }) {

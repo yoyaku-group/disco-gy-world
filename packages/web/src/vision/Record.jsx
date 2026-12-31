@@ -260,7 +260,7 @@ export default function Record({ item, Player, objectOnly, picked }) {
     else update({ ...state, side: track.position[0], track: track.edition_track_id, pendingTap: false, open: true })
   }
   function listen(clip, selectedCut, gesture) {
-    setChosen(clip)
+    setChosen({ ...clip })
     // Choosing a video by title can reveal a verified groove. Unbound
     // release videos and suggestions have no implicit track selection.
     const cut = selectedCut || item.tracks.find(track =>

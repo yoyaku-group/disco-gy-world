@@ -47,6 +47,13 @@ Picking a track keeps the object and the archive query in place. Leaving
 the dialog stops its own video. Native hosts using their own
 listening view should use the same fields with one visible player.
 
+The official build pins the renderer through the World operator. Verify the
+same `WORLD_VINYL_VIEWER` source with the browser tests before publishing.
+In particular the extracted pose, the four visible labels, groove taps and
+the cold selection tests need the workshop build as well as a flat run.
+To distinguish the two, the mounted stage exposes `data-render="ready"`
+for a working 3D scene and `data-render="flat"` for its fallback.
+
 ## Public data
 
 - `GET /api/v1/vision` returns the reviewed pilot as an ordered array under `items`.
