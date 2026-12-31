@@ -8,7 +8,7 @@ import './vinyl.css'
 
 // No extra work on a phone until the visitor opens the viewer. The player's
 // existing track cache supplies an immediate layout when the shop is slow.
-function useEdition(sku, enabled) {
+function useEdition(sku, enabled, attempt) {
   const [edition, setEdition] = useState(null)
   const verified = edition?.sku === sku && edition.verified === true
   useEffect(() => {
@@ -32,7 +32,7 @@ function useEdition(sku, enabled) {
       if (!signal.aborted) setEdition(next)
     }, 140)
     return () => { clearTimeout(timer); controller.abort() }
-  }, [sku, enabled, verified])
+  }, [sku, enabled, verified, attempt])
   return edition?.sku === sku ? edition : null
 }
 
@@ -188,7 +188,8 @@ export default function Vinyl({ record, desktop }) {
   const clips = usePlayerStore((s) => s.tracks[sku]?.list)
   const current = usePlayerStore((s) => s.current?.sku === sku ? s.current.k : -1)
   const running = usePlayerStore((s) => s.current?.sku === sku && s.status === 'playing')
-  const edition = useEdition(sku, desktop || expanded)
+  const [attempt, setAttempt] = useState(0)
+  const edition = useEdition(sku, desktop || expanded, attempt)
   // Never offer a speculative groove while the pressing is being verified.
   // The main track list and transport stay usable throughout.
   const sides = useMemo(() => sidesOf(edition?.tracks, edition ? clips : [], edition?.assets, record.artists),
@@ -201,7 +202,10 @@ export default function Vinyl({ record, desktop }) {
   if (inspection && inspection.key !== key) setInspection(null)
   const face = (sides[inspection?.face] && inspection.face) || selected || names[0] || ''
   const rows = [...(sides[face] ?? []), ...unplaced(sides, clips)]
-  const open = () => setExpanded(true)
+  const open = () => {
+    if (desktop && edition && !edition.verified) setAttempt((n) => n + 1)
+    setExpanded(true)
+  }
   const close = () => {
     setExpanded(false)
     trigger.current?.focus({ preventScroll: true })

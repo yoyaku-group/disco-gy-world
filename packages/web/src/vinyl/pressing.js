@@ -24,7 +24,7 @@ function sameTitle(left, right) {
 }
 
 // A side with one track can be printed as either A or A1.
-const canonical = (pos) => pos?.length === 1 ? pos + '1' : pos
+const canonical = (pos) => pos && pos[0] + Number(pos.slice(1) || '1')
 
 function score(a, b) {
   const edition = a.edition_track_id && b.edition_track_id
@@ -62,7 +62,7 @@ export function sidesOf(tracks = [], clips = [], assets, artists = []) {
   // Older payloads can omit a side. Only supplement a missing position
   // when the clip has no physical counterpart or conflicting identity.
   const missing = playable.filter((clip) =>
-    clip.position && playable.filter((other) => other.position === clip.position).length === 1 &&
+    clip.position && playable.filter((other) => canonical(other.position) === canonical(clip.position)).length === 1 &&
     !tracks.some((row) => canonical(row.position) === canonical(clip.position) || sharedKey(row, clip)))
   const rows = [...tracks, ...missing]
   const sides = {}
