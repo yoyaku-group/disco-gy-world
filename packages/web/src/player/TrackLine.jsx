@@ -47,7 +47,7 @@ export default function TrackLine({ sku }) {
           Tap to play
         </button>
       ) : (
-        <span className="track-time soft">{waiting ? 'Loading…' : clock(time)}</span>
+        <span className="track-time soft">{waiting ? t('Loading…') : clock(time)}</span>
       )}
       <span className="pbar" aria-hidden="true"><i style={{ width: `${share(time, length)}%` }} /></span>
     </div>

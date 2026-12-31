@@ -71,7 +71,7 @@ BUILT = {
 # A new sentence of the code belongs either here or in purchase.fr.json: that is the decision this check asks for.
 ENGLISH = {
     "DiscoVision branding, credit and frame permissions": """DiscoVision 3D|Data provided by Discogs|· DiscoVision|autoplay; encrypted-media; fullscreen""",
-    "world": """Disco World|Disco World: a map of electronic music|Put Disco World on your home screen
+    "world": """Disco World|· Disco World|Disco World: a map of electronic music|Put Disco World on your home screen
         |Explore genres, editions and the years that connect them|Discogs ↗|Bearer|Radio|Open in YOYAKU ↗""",
     "names": """Disco World: a map of electronic music|by YOYAKU|Various artists|© OpenStreetMap contributors
         |14 boulevard de la Chapelle|Paris|is made by YOYAKU, record shop, 14 boulevard de la Chapelle, 75018 Paris""",
@@ -104,9 +104,6 @@ ENGLISH = {
         |Open the place in the middle of the map|Arrows move the map. Plus and minus zoom. Enter opens the place in the middle|Space|Play or pause|Esc|This list|This site|Loading…
         |That excerpt did not play. Next one|That excerpt did not play|This screen stopped working|A new version is ready|Reload|Leave
         |Shop preview is on for this device|Put Disco World on your home screen|About""",
-    "the years (time.html)": """Browse through time|the first|are here|Nothing here in|Nothing to hear yet|One year back|One year on|Playing
-        |Show more|The years did not load. Reload the page to try again|These records did not load|Year|Years|records, to
-        |Catalogue data: Discogs monthly files (CC0). Not affiliated with Discogs""",
     "genres on the plain pages and their pictures": """A map of electronic music|The map of electronic music|On the map of electronic music
         |on the map of electronic music|Period|Neighbours|Neighbours on the map|Family|Families|Born in|Also called
         |what it is and records to know|Records to know

@@ -40,7 +40,10 @@ export default function MenuPage() {
         </p>
       )}
       <WalkList />
-      <ul className="rows"><Row label="Take me anywhere" onClick={takeMeAnywhere} /></ul>
+      <ul className="rows">
+        <Row label="Take me anywhere" onClick={takeMeAnywhere} />
+        <li><a className="row" href="/time.html" lang={langOf('All years, full screen')}>{t('All years, full screen')}</a></li>
+      </ul>
       <h2>Listening</h2>
       <label className="row">
         <input type="checkbox" checked={auto} onChange={(e) => usePlayerStore.getState().setAuto(e.target.checked)} />

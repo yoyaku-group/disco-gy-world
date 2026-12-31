@@ -113,7 +113,7 @@ export default function RecordSheet({ record, stop, dock }) {
         {stop.kind === 'city' && <PlaceText stop={stop} genre={genre} />}
         {!genre && (
           <section className="block">
-            <h3>On the map</h3>
+            <Say as="h3" english="On the map" />
             <Say as="p" english="No hill for this record yet. The shop files it under {styles}." values={{ styles: styles.join(', ') }} />
           </section>
         )}

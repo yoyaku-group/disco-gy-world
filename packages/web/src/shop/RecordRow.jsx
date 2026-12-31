@@ -2,6 +2,7 @@
 // Props: record, list (the records around it: opening keeps the list as the row).
 // States: buy with price, other states in short words, silent, sold.
 import usePlayerStore from '../stores/usePlayerStore'
+import { t, useLanguage } from '../lib/words'
 import Icon from '../shell/Icon'
 import Cover from './Cover'
 import PriceTag from './PriceTag'
@@ -9,6 +10,7 @@ import { openRecord } from './openRecord'
 import { who } from './offer'
 
 export default function RecordRow({ record, list = [record], onListen }) {
+  useLanguage()
   const playing = usePlayerStore((s) => s.current?.sku === record.sku && (s.status === 'playing' || s.status === 'loading'))
   const listen = () => {
     if (onListen) return onListen(record, list)
@@ -28,7 +30,7 @@ export default function RecordRow({ record, list = [record], onListen }) {
         </span>
         <PriceTag record={record} />
       </button>
-      {record.has_audio && <button className="row-play" type="button" aria-label={`${playing ? 'Pause' : 'Play'} ${record.title}`} onClick={listen}>
+      {record.has_audio && <button className="row-play" type="button" aria-label={t(playing ? 'Pause {title}' : 'Play {title}', { title: record.title })} onClick={listen}>
         {playing ? 'Ⅱ' : <Icon name="play" />}
       </button>}
     </div>

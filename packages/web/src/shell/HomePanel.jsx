@@ -173,7 +173,7 @@ export default function HomePanel({ flat = false, small = false }) {
   }
 
   return (
-    <section className={page ? 'home home-page layer layer-page' : 'home'} data-part="HomePanel" aria-label="The map">
+    <section className={page ? 'home home-page layer layer-page' : 'home'} data-part="HomePanel" aria-label={t('The map')}>
       {flat && !small && <FlatMap />}
       <div className="home-side">
         {!page && !mapError && <MapButtons />}

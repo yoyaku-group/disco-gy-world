@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import usePlayerStore from '../stores/usePlayerStore'
 import useStore from '../stores/useStore'
 import useDevice from '../hooks/useDevice'
+import { t, useLanguage } from '../lib/words'
 import { share } from './clock'
 import { CloseIcon, NextIcon, PauseIcon, PlayIcon, Spinner } from './icons'
 
@@ -30,6 +31,7 @@ function openRecord() {
 }
 
 export default function PlayerStrip() {
+  useLanguage()
   const current = usePlayerStore((s) => s.current)
   const record = usePlayerStore((s) => s.record)
   const status = usePlayerStore((s) => s.status)
@@ -47,20 +49,20 @@ export default function PlayerStrip() {
   const state = status === 'loading' ? 'Loading…' : status === 'blocked' ? 'Tap to play' : null
   const artists = record.artists?.join(', ') ?? ''
   const strip = (
-    <div className="player-strip" data-part="PlayerStrip" data-state={status} role="region" aria-label="Player">
+    <div className="player-strip" data-part="PlayerStrip" data-state={status} role="region" aria-label={t('Player')}>
       <span className="pbar" aria-hidden="true"><i style={{ width: `${share(time, length)}%` }} /></span>
       <button type="button" className="strip-title" onClick={openRecord}>
         <Cover src={record.image?.thumb} />
         <span>
           <b>{record.title}</b>
-          <small className="soft">{state ?? artists}</small>
+          <small className="soft">{state ? t(state) : artists}</small>
           <span className="sr">, open this record</span>
         </span>
       </button>
       <button
         type="button"
         className="strip-button strip-toggle"
-        aria-label={playing ? 'Pause' : state ?? 'Play'}
+        aria-label={t(playing ? 'Pause' : state ?? 'Play')}
         onClick={() => usePlayerStore.getState().toggle()}
       >
         {playing ? <PauseIcon /> : status === 'loading' ? <Spinner /> : <PlayIcon />}
@@ -77,7 +79,7 @@ export default function PlayerStrip() {
       <button
         type="button"
         className="strip-button strip-close"
-        aria-label="Close the player"
+        aria-label={t('Close the player')}
         onClick={() => usePlayerStore.getState().quit()}
       >
         <CloseIcon />
