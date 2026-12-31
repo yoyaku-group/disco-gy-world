@@ -24,7 +24,7 @@ function sameTitle(left, right) {
   const b = name(right.title)
   const artists = left.artists ?? right.artists ?? []
   // On compilations only the printed track may carry its artist.
-  if (artists.includes('Various Artists')) {
+  if (artists[0] === 'Various Artists') {
     const [printed, clip] = left.k == null ? [a, b] : [b, a]
     if (printed.endsWith(' - ' + clip)) return true
   }
@@ -36,7 +36,7 @@ function sameTitle(left, right) {
 const canonical = (pos) => pos && pos[0] + Number(pos.slice(1) || '1')
 
 function singleSide(physical, clip) {
-  return !clip.position && /^[A-H]1$/.test(canonical(physical.position)) && physical.title && clip.title &&
+  return !clip.position && physical.solo && /^[A-H]1$/.test(canonical(physical.position)) && physical.title && clip.title &&
     name(clip.title) === name(physical.position[0] + ' ' + physical.title)
 }
 
@@ -79,7 +79,10 @@ export function sidesOf(tracks = [], clips = [], assets, artists = [], discs = 4
     clip.position && clip.position.charCodeAt(0) - 65 < discs * 2 &&
     playable.filter((other) => canonical(other.position) === canonical(clip.position)).length === 1 &&
     !tracks.some((row) => canonical(row.position) === canonical(clip.position) || sharedKey(row, clip)))
-  const rows = [...tracks, ...missing]
+  const combined = [...tracks, ...missing]
+  const rows = combined.map((row) => ({
+    ...row, solo: combined.filter((item) => item.position?.[0] === row.position?.[0]).length === 1,
+  }))
   const sides = {}
   for (const row of rows) {
     if (!/^[A-H]\d{0,2}$/.test(row.position)) continue

@@ -40,6 +40,8 @@ describe('physical vinyl track selection', () => {
     expect(sidesOf([{ position: 'A01' }], [{ title: 'A1 Opening' }]).A).toEqual([
       { position: 'A01', title: 'Opening', k: 0 },
     ])
+    const many = sidesOf([{ position: 'A1', title: 'New Beginning' }, { position: 'A2' }], list)
+    expect(many.A[0].k).toBeUndefined()
     expect(sidesOf(tracks, list).A[0]).toEqual({ position: 'A', title: 'New Beginning', k: 0 })
     expect(sidesOf(tracks, [{ title: 'B1 A New Beginning' }]).A[0].k).toBeUndefined()
   })

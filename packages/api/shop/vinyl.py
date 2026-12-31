@@ -53,10 +53,12 @@ def project(sku: str, data: dict) -> dict:
     physical = max(((ord(t["position"][0]) - ord("A")) // 2 + 1 for t in tracks), default=0)
     discs = max(declared, physical) if declared else None
     limit = 2 * (discs or 4)
-    for letter in "abcdefgh"[:limit]:
+    for index, letter in enumerate("abcdefgh"[:limit]):
         key = "label_" + letter
         url = images.get(key)
         # Some editions repeat the square sleeve as a placeholder for every face.
+        if not discs and index >= 2 * max(physical, 1) and url in labels.values():
+            continue
         if _label(url) and url not in (images.get("cover_front"), images.get("cover_back")):
             labels[key] = url
     answer = {"sku": sku, "assets": labels, "tracklist": tracks}
