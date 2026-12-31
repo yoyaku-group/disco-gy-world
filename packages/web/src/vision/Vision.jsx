@@ -97,12 +97,19 @@ export default function Vision({ releaseId, close, play, objectOnly = false }) {
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
-    crate(releaseId, signal, objectOnly).then(items => {
+    const load = () => crate(releaseId, signal, objectOnly).then(items => {
       if (signal.aborted) return
       setPosition(Math.max(0, items.findIndex(it => it.id === releaseId)))
       setRows(items)
     }).catch(() => { if (!signal.aborted) setRows(null) })
-    return () => controller.abort()
+    // The native Next button replaces this document. Let WebKit discard a
+    // superseded sheet before it starts a fetch during navigation.
+    const frame = objectOnly ? requestAnimationFrame(load) : null
+    if (!objectOnly) load()
+    return () => {
+      if (frame !== null) cancelAnimationFrame(frame)
+      controller.abort()
+    }
   }, [releaseId, attempt, objectOnly])
 
   useEffect(() => {

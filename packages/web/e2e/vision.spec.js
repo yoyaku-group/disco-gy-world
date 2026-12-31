@@ -81,6 +81,20 @@ test('the native host only requests the chosen edition, never a sibling pressing
   expect(unexpected).toEqual([])
 })
 
+test('rapid native Next opens only the last requested object without starting media', async ({ page }) => {
+  const unexpected = await example(page)
+  await page.route('**/api/v1/releases/*/viewer', r => r.fulfill({
+    json: r.request().url().endsWith('/7/viewer') ? one : two,
+  }))
+  for (const id of [7, 8, 7, 8]) {
+    await page.goto('/vision.html?release_id=' + id + '&view=object', { waitUntil: 'domcontentloaded' })
+  }
+  await expect(page.locator('.dv-edition')).toContainText('#8')
+  await expect(page.locator('.dv-info h1')).toHaveText(two.title)
+  await expect(page.locator('.dv-strip,.dv-nav,.dv-head,iframe,audio,video')).toHaveCount(0)
+  expect(unexpected).toEqual([])
+})
+
 test('a CD shows its own case and both lists with no borrowed grooves or media', async ({ page }) => {
   const unexpected = await example(page)
   const cd = {
