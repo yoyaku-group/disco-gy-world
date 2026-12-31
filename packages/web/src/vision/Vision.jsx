@@ -30,10 +30,14 @@ async function crate(id, signal, objectOnly) {
     if (found.release_id !== id) throw new Error('Unmatched edition')
     rows.unshift(found)
   }
-  return rows.flatMap(raw => {
+  const entries = rows.flatMap(raw => {
     const item = projectDiscogsEdition(raw)
     return item ? [{ ...item, raw }] : []
   })
+  // An older client can reject a newer schema. Never replace a requested
+  // pressing with the first compatible record in the crate.
+  if (id && !entries.some(entry => entry.id === id)) throw new Error('Unsupported pressing')
+  return entries
 }
 
 function Brand() {

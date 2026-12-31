@@ -7,7 +7,7 @@ const one = {
   artist: 'Example', catno: 'WX7', year: 1997, diameter: '12', disc_count: 1,
   images: [{ key: 'typography', role: 'label', src: '/test/label.svg', order: 0 }],
   tracklist: [{ position: 'A', title: 'Glass', duration: '5:15' }, { position: 'B', title: 'Glass', duration: '6:10' }],
-  videos: [{ id: 'abcdefghijk', title: 'A live set' }],
+  videos: [{ id: 'abcdefghijk', title: 'A live set' }, { id: 'abcdefghijk', title: 'Duplicate' }],
 }
 const two = {
   ...one, release_id: 8, title: 'Cut paper', catno: 'WX8',
@@ -88,6 +88,17 @@ test('a direct pressing link works while the crate is busy', async ({ page }) =>
   await page.goto('/vision.html?release_id=7')
   await expect(page.getByRole('heading', { name: one.title })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled()
+  expect(unexpected).toEqual([])
+})
+
+test('a rejected pressing cannot be substituted with another record', async ({ page }) => {
+  const unexpected = await example(page)
+  const path = '/api/v1/releases/87/viewer'
+  await page.route('**' + path, r => r.fulfill({ json: { ...one, release_id: 87, schema: 'unsupported' } }))
+  await page.goto('/vision.html?release_id=87')
+  await expect(page.getByText('This edition could not be loaded.')).toBeVisible()
+  await expect(page.locator('.dv-info,.dv-strip,canvas,iframe')).toHaveCount(0)
+  await expect(page).toHaveURL(/release_id=87$/)
   expect(unexpected).toEqual([])
 })
 

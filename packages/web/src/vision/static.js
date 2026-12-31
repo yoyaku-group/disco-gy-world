@@ -1,15 +1,19 @@
 // The open distribution works without the shared workshop. This adapter can
 // present a flat jacket / disc and a track list. It never asserts a side.
 export function projectDiscogsEdition(raw) {
-  if (raw?.schema !== '3discogs/v1' || !Number.isInteger(raw.release_id)) return null
+  if (raw?.schema !== '3discogs/v1' || !Number.isSafeInteger(raw.release_id) || raw.release_id < 1) return null
   const scans = raw.images || []
   const label = scans.find(s => s.role === 'label')
   const cover = scans.find(s => ['sleeve_front', 'die_cut'].includes(s.role))
   const physical = raw.format === 'Vinyl'
   const hasObject = physical && raw.disc_count > 0
+  const clips = new Map()
+  for (const clip of raw.videos || []) {
+    if (/^[\w-]{11}$/.test(clip.id) && !clips.has(clip.id)) clips.set(clip.id, clip)
+  }
   return {
     id: raw.release_id, artist: raw.artist, title: raw.title, catalogue: raw.catno,
-    physical, format: raw.diameter, sides: [], videos: raw.videos || [], scans,
+    physical, format: raw.diameter, sides: [], videos: [...clips.values()], scans,
     payload: hasObject ? { disc_count: raw.disc_count, assets: { cover_front: cover?.src } } : null,
     tracks: (raw.tracklist || []).map((t, i) => ({ ...t, edition_track_id: String(i), printed: t.position })),
     miniature: raw.miniature || { disc: .95, label: .346, spindle: .024 },
