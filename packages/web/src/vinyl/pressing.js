@@ -46,6 +46,8 @@ function best(row, candidates) {
   const ranks = candidates.map((other) => score(row, other))
   const max = Math.max(0, ...ranks)
   // Never downgrade contradictory evidence to a title/position guess.
+  if (max < 3 && row.edition_track_id && candidates.some((other) =>
+    other.edition_track_id && String(other.edition_track_id) === String(row.edition_track_id))) return null
   if (max === 1 && candidates.some((other) => sharedKey(row, other))) return null
   const i = ranks.indexOf(max)
   return max && i === ranks.lastIndexOf(max) ? candidates[i] : null

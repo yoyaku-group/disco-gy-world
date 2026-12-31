@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { shopApi } from '../lib/shopApi'
 import { clock, share } from '../player/clock'
 import { t, useLanguage } from '../lib/words'
@@ -189,7 +189,8 @@ export default function Vinyl({ record, desktop }) {
   const edition = useEdition(sku, desktop || expanded)
   // Never offer a speculative groove while the pressing is being verified.
   // The main track list and transport stay usable throughout.
-  const sides = sidesOf(edition?.tracks, edition ? clips : [], edition?.assets)
+  const sides = useMemo(() => sidesOf(edition?.tracks, edition ? clips : [], edition?.assets),
+    [edition, clips])
   const names = Object.keys(sides).sort()
   const selected = faceOf(sides, current)
   const key = JSON.stringify([sku, current])

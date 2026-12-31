@@ -25,7 +25,7 @@
 .vinyl-disc canvas, .vinyl-plane, .vinyl-plane svg, .vinyl-disc::before {
   position: absolute; inset: 0; width: 100%; height: 100%;
 }
-.vinyl-disc::before, .vinyl-mini i, .vinyl-standby {
+.vinyl-disc::before, .vinyl-mini .vinyl-expand > i, .vinyl-standby {
   content: ''; border-radius: 50%;
   background: repeating-radial-gradient(circle closest-side, #1113 0 1px, #0003 1px 2px),
     conic-gradient(from 25deg, #121315, #484c52 7%, #151619 15%, #070709 41%, #535458 57%, #17191c 68%, #121315);
@@ -90,8 +90,8 @@
 .app .pressing-row .slot-record:not([data-front]) { max-height: var(--sleeve); }
 .vinyl-mini { left: calc(var(--m) + var(--sl) + 48px); width: max-content; height: 48px; color: var(--ink); }
 .vinyl-mini .vinyl-expand { position: relative; inset: auto; height: 48px; width: auto; display: flex; gap: 8px; font-size: .9rem; font-weight: 600; }
-.vinyl-mini i { height: 46px; width: 46px; margin-left: -23px; clip-path: inset(0 0 0 50%); }
-.app[data-layout='sideways'] .vinyl-mini span { display: none; }
+.vinyl-mini .vinyl-expand > i { height: 46px; width: 46px; margin-left: -23px; clip-path: inset(0 0 0 50%); }
+.app[data-layout='sideways'] .vinyl-mini .vinyl-expand > span { display: none; }
 /* Native top layer keeps the map and its keyboard shortcuts out of the dialog. */
 .vinyl-dialog {
   margin: auto; border: 1px solid #3b4148; padding: 0; width: min(890px, 94vw);
@@ -128,6 +128,12 @@
   .vinyl-notes { padding: 18px; }
   .vinyl-notes h2 { font-size: 1.25rem; margin-top: 6px; }
   .vinyl-notes ol { margin-top: 12px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .vinyl-body { grid-template-columns: min(48%, 92dvh) 1fr; }
+  .vinyl-notes { padding: 14px; }
+  .vinyl-notes ol { margin-top: 10px; }
+  .vinyl-stage .vinyl-disc { width: min(84%, calc(92dvh - 48px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .vinyl-disc[data-running="true"] .vinyl-paper { animation: none; }

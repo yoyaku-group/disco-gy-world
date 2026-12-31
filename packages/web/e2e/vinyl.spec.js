@@ -57,6 +57,14 @@ test('one pressing, single player and a compact mobile entry', async ({ page, is
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect(page.locator(trigger)).toBeFocused()
+  if (isMobile) {
+    await page.setViewportSize({ width: 844, height: 390 })
+    await page.locator(trigger).click()
+    await expect(dialog.locator('li button span').first()).toBeVisible()
+    await expect(dialog.locator('.vinyl-now span').first()).toBeVisible()
+    await expect(dialog.locator('.vinyl-progress i')).toHaveCSS('height', '3px')
+    await dialog.getByRole('button', { name: 'Close' }).click()
+  }
   await expect(page.locator('[data-part="PlayButton"]')).toHaveAttribute('data-state', 'paused')
 })
 

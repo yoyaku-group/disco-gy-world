@@ -25,6 +25,8 @@ describe('physical vinyl track selection', () => {
     expect(sidesOf([physical], [clip]).A[0].k).toBeUndefined()
     const conflict = sidesOf([{ position: 'A1', title: 'Other' }, { ...physical, position: 'C1' }], [clip])
     expect(faceOf(conflict, 0)).toBeUndefined()
+    const weaker = sidesOf([physical, { position: 'B1', track_id: '12' }], [clip])
+    expect(faceOf(weaker, 0)).toBeUndefined()
     expect(unplaced(conflict, [clip])).toHaveLength(1)
     expect(sidesOf([], [{ title: 'Unnumbered' }])).toEqual({})
   })
