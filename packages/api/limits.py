@@ -187,7 +187,7 @@ TURNS = {
     "search": Turns(working=1, waiting=23, each=4),
     "catalogue": Turns(working=4, waiting=20, each=4),
     # Match the local scan adapter and leave the other thread budgets intact.
-    "edition_scans": Turns(working=8, waiting=16, each=16, patience=5),
+    "edition_scans": Turns(working=8, waiting=16, each=12, patience=5),
     "whole_table": Turns(working=2, waiting=4, each=2),
 }
 # Threads of the server, set when it starts. The routes that need no place keep sixteen.
