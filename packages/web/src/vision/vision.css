@@ -76,6 +76,13 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 .dv-tabs button span { color: var(--dv-sub); }
 .dv-list { margin-top: 20px; }
 .dv-sides { display: flex; margin-bottom: 12px; }
+/* On small screens changing grooves can move the song list. Keep the
+   complete set of sides within reach, including on long double albums. */
+.dv-tabs, .dv-sides { position: sticky; z-index: 1; background: var(--dv-panel); }
+.dv-tabs { top: 0; z-index: 2; }
+.dv-sides { top: 45px; padding-block: 4px; margin-bottom: 8px; }
+.dv-tracks button { scroll-margin-top: 100px; }
+.dv-clips button, .dv-sides button { scroll-margin-top: 46px; }
 .dv-sides button { font-size: 14px; border: 1px solid #474e55; min-width: min(44px,11%); flex-shrink: 0; }
 .dv-sides .dv-first:not(:first-child) { margin-left: 8px; }
 .dv-sides button[aria-pressed=true] { background: white; color: #1d2126; border-color: white; }

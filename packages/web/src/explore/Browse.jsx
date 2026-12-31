@@ -1,11 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { count, t, useLanguage } from '../lib/words'
 import useStore from '../stores/useStore'
 import usePlayerStore from '../stores/usePlayerStore'
 import RecordRow from '../shop/RecordRow'
 import Video from './Video'
-
-const VisionDialog = lazy(() => import('../vision/VisionDialog'))
 
 function playClip(clip) {
   const player = usePlayerStore.getState()
@@ -14,14 +12,21 @@ function playClip(clip) {
 }
 
 function VisionButton({ releaseId, update }) {
-  const [inspect, setInspect] = useState(false)
+  const [scene, setScene] = useState(null)
+  async function inspect() {
+    setScene({ loading: true })
+    try { setScene(await import('../vision/VisionDialog')) }
+    catch { setScene({ failed: true }) }
+  }
+  const VisionDialog = scene?.default
   function play(clip, id) {
     if (id !== releaseId) update({ release: id })
     playClip(clip)
   }
   return <>
-    <button className="link" aria-haspopup="dialog" onClick={() => setInspect(true)}>DiscoVision 3D</button>
-    {inspect && <Suspense fallback={null}><VisionDialog releaseId={releaseId} close={() => setInspect(false)} play={play} /></Suspense>}
+    <button className="link" aria-haspopup="dialog" disabled={scene?.loading} onClick={inspect}>DiscoVision 3D</button>
+    {scene?.failed && <span role="status">{t('This edition could not be loaded.')}</span>}
+    {VisionDialog && <VisionDialog releaseId={releaseId} close={() => setScene(null)} play={play} />}
   </>
 }
 

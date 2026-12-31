@@ -17,7 +17,14 @@ async function crate(id, signal, objectOnly) {
   if (id === -1 || (objectOnly && !id)) throw new Error('Invalid release ID')
   // With a native host only the chosen edition crosses the wire. The host
   // keeps its own library order, filters, navigation and private notes.
-  const rows = objectOnly ? [] : (await read('vision', signal)).items
+  let rows = []
+  if (!objectOnly) {
+    try { rows = (await read('vision', signal)).items }
+    catch (error) {
+      // An unavailable crate does not invalidate a direct pressing link.
+      if (!id || signal.aborted) throw error
+    }
+  }
   if (id && !rows.some(r => r.release_id === id)) {
     const found = await read('releases/' + id + '/viewer', signal)
     if (found.release_id !== id) throw new Error('Unmatched edition')

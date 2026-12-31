@@ -9,6 +9,7 @@ from functools import lru_cache
 import json
 import logging
 from pathlib import Path
+import ssl
 from typing import Literal
 
 import httpx
@@ -20,6 +21,9 @@ from . import settings
 MAX_FILE = 2 * 1024 * 1024
 MAX_INDEX = 512 * 1024
 SCAN_DEADLINE = 10
+# httpx prepares a TLS context even for plain HTTP on a Unix socket.
+# Never read the CA bundle on the event loop for each thumbnail.
+_CONTEXT = ssl.create_default_context()
 LOG = logging.getLogger(__name__)
 MAX_EDITIONS = 25
 KEY = r"^[0-9a-z-]{1,32}$"
@@ -166,7 +170,8 @@ def viewer(item, index):
 
 async def read_scan(release, key):
     # A local socket only. No user-supplied URL, redirection or header forwarding.
-    transport = httpx.AsyncHTTPTransport(uds=str(directory() / "scans.sock"), retries=0)
+    transport = httpx.AsyncHTTPTransport(uds=str(directory() / "scans.sock"), verify=_CONTEXT,
+                                         trust_env=False, retries=0)
     try:
         async with asyncio.timeout(SCAN_DEADLINE), httpx.AsyncClient(
             transport=transport, timeout=9, trust_env=False

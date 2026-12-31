@@ -81,6 +81,16 @@ test('the native host only requests the chosen edition, never a sibling pressing
   expect(unexpected).toEqual([])
 })
 
+test('a direct pressing link works while the crate is busy', async ({ page }) => {
+  const unexpected = await example(page)
+  await page.route('**/api/v1/vision', r => r.fulfill({ status: 503 }))
+  await page.route('**/api/v1/releases/7/viewer', r => r.fulfill({ json: one }))
+  await page.goto('/vision.html?release_id=7')
+  await expect(page.getByRole('heading', { name: one.title })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled()
+  expect(unexpected).toEqual([])
+})
+
 test('a busy image origin can recover without loading a whole grid at once', async ({ page }) => {
   const unexpected = await example(page)
   let active = 0, peak = 0, attempts = 0
@@ -89,12 +99,12 @@ test('a busy image origin can recover without loading a whole grid at once', asy
     images: [{ ...one.images[0], src: '/test/illustration-' + i + '.svg' }],
   }))
   await page.route('**/api/v1/vision', r => r.fulfill({ json: { items } }))
-  await page.route('**/test/illustration-*.svg', async r => {
+  await page.route(/\/test\/illustration-\d+\.svg(?:\?retry=1)?$/, async r => {
     active++
     peak = Math.max(peak, active)
     await new Promise(resolve => setTimeout(resolve, 55))
     active--
-    if (r.request().url().endsWith('-1.svg') && ++attempts === 1)
+    if (new URL(r.request().url()).pathname.endsWith('-1.svg') && ++attempts === 1)
       return r.fulfill({ status: 503, headers: { 'cache-control': 'no-store' } })
     return r.fulfill({ contentType: 'image/svg+xml',
       body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32"/></svg>' })
@@ -124,5 +134,17 @@ test('the archive opens DiscoVision in place and preserves its search on close',
   await expect(viewer.getByRole('heading', { name: one.title })).toBeVisible()
   await viewer.getByRole('button', { name: 'Close', exact: true }).click()
   await expect(viewer).toHaveCount(0)
+  await expect(page).toHaveURL(/q=Glass/)
+})
+
+test('a missing viewer chunk leaves the visitor in the archive', async ({ page }) => {
+  await example(page)
+  await page.route('**/api/v1/timeline*', r => r.fulfill({ json: { years: {}, genres: {} } }))
+  await page.route('**/api/v1/releases?*', r => r.fulfill({ json: { items: [] } }))
+  await page.route('**/assets/VisionDialog-*.js', r => r.abort())
+  await page.goto('/?tab=browse&q=Glass')
+  await page.getByRole('button', { name: 'DiscoVision 3D' }).click()
+  await expect(page.getByText('This edition could not be loaded.')).toBeVisible()
+  await expect(page.getByRole('searchbox')).toHaveValue('Glass')
   await expect(page).toHaveURL(/q=Glass/)
 })

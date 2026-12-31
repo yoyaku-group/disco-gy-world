@@ -28,7 +28,14 @@ export function loadPreview(image, url, failed) {
       if (retry !== undefined) failed()
       else retry = setTimeout(schedule, 950)
     }
-    image.src = url
+    // WebKit can suppress a second assignment of the same failed URL,
+    // even for a transient 503 with no-store. Revisit the same key once.
+    if (retry === undefined) image.src = url
+    else {
+      const next = new URL(url, document.baseURI)
+      next.searchParams.set('retry', '1')
+      image.src = next.href
+    }
   }
   function schedule() {
     if (disposed || running) return
