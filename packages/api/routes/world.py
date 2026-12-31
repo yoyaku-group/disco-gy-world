@@ -6,9 +6,10 @@ import time
 from contextlib import contextmanager
 from typing import Literal
 
+from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
-from .. import map_data, settings
+from .. import edition_viewer, map_data, settings
 from ..inputs import ReleaseId, Text, Year
 from ..limits import limited, turn
 from ..shop.config import _base_url
@@ -16,26 +17,33 @@ from ..shop.routes import get_shop
 from ..shop.service import Shop
 
 router = APIRouter(prefix="/api/v1", tags=["World"], dependencies=[Depends(limited("catalogue"))])
+scans = APIRouter(prefix="/api/v1", tags=["World"], dependencies=[Depends(limited("edition_scans"))])
 
 
 @contextmanager
 def archive(request):
+    with turn("catalogue", request):
+        with archive_db() as db:
+            yield db
+
+
+@contextmanager
+def archive_db():
     path = settings.database("world-archive.db", "WORLD_ARCHIVE")
     if not path.is_file():
         raise HTTPException(503, "Edition catalogue offline")
-    with turn("catalogue", request):
-        db = sqlite3.connect(path.resolve().as_uri() + "?immutable=1&mode=ro", uri=True)
-        try:
-            db.row_factory = sqlite3.Row
-            deadline = time.monotonic() + 2
-            db.set_progress_handler(lambda: int(time.monotonic() > deadline), 5000)
-            yield db
-        except sqlite3.OperationalError as exc:
-            if str(exc) != "interrupted":
-                raise
-            raise HTTPException(503, "Please narrow this search") from exc
-        finally:
-            db.close()
+    db = sqlite3.connect(path.resolve().as_uri() + "?immutable=1&mode=ro", uri=True)
+    try:
+        db.row_factory = sqlite3.Row
+        deadline = time.monotonic() + 2
+        db.set_progress_handler(lambda: int(time.monotonic() > deadline), 5000)
+        yield db
+    except sqlite3.OperationalError as exc:
+        if str(exc) != "interrupted":
+            raise
+        raise HTTPException(503, "Please narrow this search") from exc
+    finally:
+        db.close()
 
 
 @router.get("/radio")
@@ -167,6 +175,43 @@ def detail(release_id: ReleaseId, request: Request, response: Response, shop: Sh
         first, count = db.execute("SELECT MIN(NULLIF(year,0)),COUNT(*) FROM edition WHERE master=?",
                                   (row["master"],)).fetchone()
         return {**item, "first_year": first or item["year"], "pressings": count or 1}
+
+
+@router.get("/vision")
+def vision(request: Request, response: Response):
+    """Reviewed editions for consecutive inspection. No pricing or shop reads."""
+    response.headers["Cache-Control"] = "private, no-store"
+    reviewed = edition_viewer.pilot()
+    entries = []
+    with archive(request) as db:
+        for release in reviewed:
+            row = db.execute("SELECT * FROM edition WHERE id=?", (release,)).fetchone()
+            if row and edition_viewer.matched(row, reviewed):
+                entries.append(edition_viewer.viewer(edition(row, {}), reviewed))
+    return {"items": entries}
+
+
+@router.get("/releases/{release_id}/viewer")
+def physical_edition(release_id: ReleaseId, request: Request, response: Response):
+    response.headers["Cache-Control"] = "private, no-store"
+    with archive(request) as db:
+        item = edition(lookup(db, release_id), {})
+    return edition_viewer.viewer(item, edition_viewer.pilot())
+
+
+@scans.get("/releases/{release_id}/viewer/scans/{key}")
+def scan(release_id: ReleaseId, key: str, request: Request):
+    with turn("edition_scans", request):
+        reviewed = edition_viewer.pilot()
+        entry = reviewed.get(release_id)
+        if not entry or not any(image.key == key for image in entry.images):
+            raise HTTPException(404, "Scan not available for this edition")
+        with archive_db() as db:
+            if not edition_viewer.matched(lookup(db, release_id), reviewed):
+                raise HTTPException(404, "Scan not available for this edition")
+        # Release the DB first. Keep the bounded scan turn to the end of the
+        # socket read, including the overall deadline on the event loop.
+        return from_thread.run(edition_viewer.read_scan, release_id, key)
 
 
 @router.get("/recommendations")

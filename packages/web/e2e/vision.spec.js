@@ -1,0 +1,161 @@
+import { expect, test } from './fixtures.js'
+
+// Two invented pressings, no shop products. The same tests must pass in
+// the open flat distribution and in builds with the shared renderer.
+const one = {
+  schema: '3discogs/v1', release_id: 7, format: 'Vinyl', title: 'Light through glass',
+  artist: 'Example', catno: 'WX7', year: 1997, diameter: '12', disc_count: 1,
+  images: [{ key: 'typography', role: 'label', src: '/test/label.svg', order: 0 }],
+  tracklist: [{ position: 'A', title: 'Glass', duration: '5:15' }, { position: 'B', title: 'Glass', duration: '6:10' }],
+  videos: [{ id: 'abcdefghijk', title: 'A live set' }, { id: 'abcdefghijk', title: 'Duplicate' }],
+}
+const two = {
+  ...one, release_id: 8, title: 'Cut paper', catno: 'WX8',
+  images: [{ key: 'kraft', role: 'sleeve_front', src: '/test/paper.svg', order: 0 }],
+  videos: [],
+}
+
+async function example(page) {
+  const unexpected = []
+  page.on('request', request => {
+    const url = new URL(request.url())
+    if (/youtube|googlevideo/.test(url.hostname) || /\/api\/shop\/|\/clip\//.test(url.pathname) || request.resourceType() === 'media')
+      unexpected.push(request.url())
+  })
+  await page.route('**/api/v1/vision', r => r.fulfill({ json: { items: [one, two] } }))
+  await page.route('**/test/*.svg', r => r.fulfill({ contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect fill="white" width="64" height="64"/></svg>' }))
+  return unexpected
+}
+
+test('a label stays on a black disc throughout the crate and grid, and inspection stays silent', async ({ page }) => {
+  const unexpected = await example(page)
+  await page.goto('/vision.html?release_id=7')
+  await expect(page.getByRole('heading', { name: one.title })).toBeVisible()
+  await expect(page.locator('.dv-tracks time')).toHaveText(['5:15', '6:10'])
+  await expect(page.locator('.dv-strip .dv-disc .dv-label img')).toHaveCount(1)
+  await expect(page.locator('.dv-strip .dv-jacket img')).toHaveCount(1)
+  if (page.viewportSize().width < 720) {
+    await expect(page.locator('.dv-scene canvas')).toHaveCount(0)
+    await page.locator('.dv-tools button').first().click()
+  }
+  await expect(page.locator('.dv-stage')).toHaveAttribute('data-render', /^(ready|flat)$/)
+  await page.locator('.dv-tools button').first().click()
+  await page.getByRole('button', { name: 'Grid' }).click()
+  const label = page.locator('.dv-grid .dv-disc .dv-label')
+  await expect(label).toBeVisible()
+  const ratio = await label.evaluate(el => el.offsetWidth / el.parentElement.offsetWidth)
+  expect(ratio).toBeGreaterThan(.28)
+  expect(ratio).toBeLessThan(.42)
+  await page.locator('.dv-grid button').last().click()
+  await expect(page).toHaveURL(/release_id=8/)
+  const next = page.getByRole('button', { name: 'Next', exact: true })
+  for (let i = 0; i < 5; i++) await next.click()
+  await expect(page.getByRole('heading', { name: one.title })).toBeVisible()
+  await page.getByRole('button', { name: /Edition videos/ }).click()
+  await expect(page.locator('.dv-clips > button')).toHaveText(['A live set'])
+  await page.getByRole('button', { name: 'A live set' }).click()
+  await expect(page.getByRole('button', { name: 'Allow YouTube' })).toBeVisible()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.locator('iframe,audio,video')).toHaveCount(0)
+  expect(unexpected).toEqual([])
+})
+
+test('the native host only requests the chosen edition, never a sibling pressing', async ({ page }) => {
+  const unexpected = await example(page)
+  const lookups = []
+  page.on('request', request => {
+    const path = new URL(request.url()).pathname
+    if (path.startsWith('/api/v1/')) lookups.push(path)
+  })
+  const path = '/api/v1/releases/97/viewer'
+  await page.route('**' + path, r => r.fulfill({ json: { ...one, release_id: 97, format: 'File',
+    images: [], tracklist: [], disc_count: undefined } }))
+  await page.goto('/vision.html?release_id=97&view=object')
+  await expect(page.getByText('This is a digital edition.')).toBeVisible()
+  await expect(page.locator('.dv-strip,.dv-nav,.dv-head,canvas,iframe')).toHaveCount(0)
+  expect(lookups).toEqual([path])
+  await page.goto('/vision.html?release_id=7.1&view=object')
+  await expect(page.getByText('This edition could not be loaded.')).toBeVisible()
+  expect(lookups).toEqual([path])
+  expect(unexpected).toEqual([])
+})
+
+test('a direct pressing link works while the crate is busy', async ({ page }) => {
+  const unexpected = await example(page)
+  await page.route('**/api/v1/vision', r => r.fulfill({ status: 503 }))
+  await page.route('**/api/v1/releases/7/viewer', r => r.fulfill({ json: one }))
+  await page.goto('/vision.html?release_id=7')
+  await expect(page.getByRole('heading', { name: one.title })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled()
+  expect(unexpected).toEqual([])
+})
+
+test('a rejected pressing cannot be substituted with another record', async ({ page }) => {
+  const unexpected = await example(page)
+  const path = '/api/v1/releases/87/viewer'
+  await page.route('**' + path, r => r.fulfill({ json: { ...one, release_id: 87, schema: 'unsupported' } }))
+  await page.goto('/vision.html?release_id=87')
+  await expect(page.getByText('This edition could not be loaded.')).toBeVisible()
+  await expect(page.locator('.dv-info,.dv-strip,canvas,iframe')).toHaveCount(0)
+  await expect(page).toHaveURL(/release_id=87$/)
+  expect(unexpected).toEqual([])
+})
+
+test('a busy image origin can recover without loading a whole grid at once', async ({ page }) => {
+  const unexpected = await example(page)
+  let active = 0, peak = 0, attempts = 0
+  const items = Array.from({ length: 25 }, (_, i) => ({
+    ...one, release_id: i + 1, title: 'Release ' + i,
+    images: [{ ...one.images[0], src: '/test/illustration-' + i + '.svg' }],
+  }))
+  await page.route('**/api/v1/vision', r => r.fulfill({ json: { items } }))
+  await page.route(/\/test\/illustration-\d+\.svg(?:\?retry=1)?$/, async r => {
+    active++
+    peak = Math.max(peak, active)
+    await new Promise(resolve => setTimeout(resolve, 55))
+    active--
+    if (new URL(r.request().url()).pathname.endsWith('-1.svg') && ++attempts === 1)
+      return r.fulfill({ status: 503, headers: { 'cache-control': 'no-store' } })
+    return r.fulfill({ contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle cx="32" cy="32" r="32"/></svg>' })
+  })
+  // Keep the 3D engine out of this network test on every browser.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/vision.html?release_id=1')
+  await page.getByRole('button', { name: 'Grid' }).click()
+  await expect(page.locator('.dv-grid button')).toHaveCount(25)
+  const loaded = button => button.locator('img').evaluate(img => img.naturalWidth > 0)
+  await expect.poll(() => loaded(page.locator('.dv-grid button').nth(1))).toBe(true)
+  await page.locator('.dv-grid button').last().scrollIntoViewIfNeeded()
+  await expect.poll(() => loaded(page.locator('.dv-grid button').last())).toBe(true)
+  expect(attempts).toBeGreaterThanOrEqual(2)
+  // Up to three requests from the discarded strip can still be in flight.
+  expect(peak).toBeLessThanOrEqual(6)
+  expect(unexpected).toEqual([])
+})
+
+test('the archive opens DiscoVision in place and preserves its search on close', async ({ page }) => {
+  await example(page)
+  await page.route('**/api/v1/timeline*', r => r.fulfill({ json: { years: {}, genres: {} } }))
+  await page.route('**/api/v1/releases?*', r => r.fulfill({ json: { items: [] } }))
+  await page.goto('/?tab=browse&q=Glass')
+  await page.getByRole('button', { name: 'DiscoVision 3D' }).click()
+  const viewer = page.getByRole('dialog', { name: 'DiscoVision' })
+  await expect(viewer.getByRole('heading', { name: one.title })).toBeVisible()
+  await viewer.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(viewer).toHaveCount(0)
+  await expect(page).toHaveURL(/q=Glass/)
+})
+
+test('a missing viewer chunk leaves the visitor in the archive', async ({ page }) => {
+  await example(page)
+  await page.route('**/api/v1/timeline*', r => r.fulfill({ json: { years: {}, genres: {} } }))
+  await page.route('**/api/v1/releases?*', r => r.fulfill({ json: { items: [] } }))
+  await page.route('**/assets/VisionDialog-*.js', r => r.abort())
+  await page.goto('/?tab=browse&q=Glass')
+  await page.getByRole('button', { name: 'DiscoVision 3D' }).click()
+  await expect(page.getByText('This edition could not be loaded.')).toBeVisible()
+  await expect(page.getByRole('searchbox')).toHaveValue('Glass')
+  await expect(page).toHaveURL(/q=Glass/)
+})

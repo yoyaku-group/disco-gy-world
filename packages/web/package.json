@@ -13,6 +13,7 @@
     "test:vinyl": "E2E_WEB_PORT=14273 E2E_API_PORT=14787 E2E_SHOP_PORT=14788 playwright test vinyl.spec.js --project=chromium --project=iphone --project=iphone-chromium"
   },
   "dependencies": {
+    "camera-controls": "3.1.2",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "three": "^0.183.2",

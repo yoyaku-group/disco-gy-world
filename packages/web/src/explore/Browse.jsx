@@ -5,6 +5,31 @@ import usePlayerStore from '../stores/usePlayerStore'
 import RecordRow from '../shop/RecordRow'
 import Video from './Video'
 
+function playClip(clip) {
+  const player = usePlayerStore.getState()
+  if (player.youtube === 'no') player.ask()
+  else player.playVideo({ video: clip.id, title: clip.title, section: 'browse' })
+}
+
+function VisionButton({ releaseId, update }) {
+  const [scene, setScene] = useState(null)
+  async function inspect() {
+    setScene({ loading: true })
+    try { setScene(await import('../vision/VisionDialog')) }
+    catch { setScene({ failed: true }) }
+  }
+  const VisionDialog = scene?.default
+  function play(clip, id) {
+    if (id !== releaseId) update({ release: id })
+    playClip(clip)
+  }
+  return <>
+    <button className="link" aria-haspopup="dialog" disabled={scene?.loading} onClick={inspect}>DiscoVision 3D</button>
+    {scene?.failed && <span role="status">{t('This edition could not be loaded.')}</span>}
+    {VisionDialog && <VisionDialog releaseId={releaseId} close={() => setScene(null)} play={play} />}
+  </>
+}
+
 function useResult(path) {
   const [result, set] = useState({})
   const [attempt, retry] = useState(0)
@@ -44,11 +69,14 @@ function Timeline({ page, update }) {
     update(next)
   }
   return <>
-    <select aria-label={t('Genre')} value={genre || ''} onChange={(e) => update({ genre: e.target.value })}>
-      <option value="">{t('All genres')}</option>
-      {[...names].sort((a,b) => a[1].localeCompare(b[1])).map(([slug, name]) =>
-        <option key={slug} value={slug}>{name} · {data ? count(data.genres[slug] || 0) : '…'}</option>)}
-    </select>
+    <div className="bounds explore-genre">
+      <select aria-label={t('Genre')} value={genre || ''} onChange={(e) => update({ genre: e.target.value })}>
+        <option value="">{t('All genres')}</option>
+        {[...names].sort((a,b) => a[1].localeCompare(b[1])).map(([slug, name]) =>
+          <option key={slug} value={slug}>{name} · {data ? count(data.genres[slug] || 0) : '…'}</option>)}
+      </select>
+      <VisionButton update={update} />
+    </div>
     {status}
     {data && <>
       <div className="years" aria-hidden="true">
@@ -78,19 +106,15 @@ function Timeline({ page, update }) {
 
 function Edition({ item, update, detail = false }) {
   const gone = usePlayerStore((s) => s.gone)
-  const play = (clip) => {
-    const player = usePlayerStore.getState()
-    if (player.youtube === 'no') player.ask()
-    else player.playVideo({ video: clip.id, title: clip.title, section: 'browse' })
-  }
   return <article className="edition">
     <button className="ed-title" onClick={() => update({ release: item.id })}>
       <time>{item.year || '—'}</time><span><b>{item.title}</b><br />{item.artist}</span>
     </button>
     <p className="soft">{[item.label, item.catno, item.country, item.format].filter(Boolean).join(' · ')}</p>
+    {detail && item.format === 'Vinyl' && <VisionButton releaseId={item.id} update={update} />}
     {item.shop && <RecordRow record={item.shop} />}
     {item.videos.slice(0, detail ? undefined : 1).map((clip,i) =>
-      <button className="ed-track" key={clip.id+i} disabled={gone[clip.id]} onClick={() => play(clip)}>
+      <button className="ed-track" key={clip.id+i} disabled={gone[clip.id]} onClick={() => playClip(clip)}>
         {gone[clip.id] ? '×' : '▶'} {clip.title || item.title}
       </button>)}
     {detail && <>

@@ -39,7 +39,7 @@ const firstQuestions = {
   transformIndexHtml: {
     order: 'post',
     handler(_html, { bundle, path }) {
-      if (path === '/time.html') return // the page of the years has no map to ask for
+      if (path === '/time.html' || path === '/vision.html') return // Neither standalone page needs the map.
       const file = Object.values(bundle ?? {}).find((f) => f.name === 'first')?.fileName
       return file && [true, false].map((async) => (
         { tag: 'script', attrs: { type: 'module', async, crossorigin: '', src: `/${file}` }, injectTo: 'head-prepend' }
@@ -81,7 +81,9 @@ const vinylModule = (file) => vinylSource
   : resolve(import.meta.dirname, 'src/vinyl/standalone.js')
 
 export default defineConfig({
-  resolve: { alias: {
+  resolve: { dedupe: ['three'], alias: {
+    '#edition-scene': vinylSource ? vinylModule('vinyl-viewer.js') : resolve(import.meta.dirname, 'src/vision/static.js'),
+    '#edition-object': vinylSource ? vinylModule('discogs-edition.js') : resolve(import.meta.dirname, 'src/vision/static.js'),
     '#vinyl-payload': vinylModule('apply-viewer-payload.js'),
     '#vinyl-geometry': vinylModule('vinyl-appearance-three.js'),
   } },
@@ -124,7 +126,11 @@ export default defineConfig({
         dontCacheBustURLsMatching: /^(assets|fonts)\//,
         // The full font serves the plain pages of the API, not the map; the rest of the font is
         // asked for only by a page that shows a letter outside the English and French ranges.
-        globIgnores: ['take-over.js', 'third-party-licenses.html', 'fonts/SpaceGrotesk-Variable.woff2', 'fonts/SpaceGrotesk-Variable-rest.woff2'],
+        globIgnores: [
+          'vision.html', 'assets/vision-*', 'assets/Vision*', 'assets/vinyl-viewer-*',
+          'assets/vinyl-appearance-*', 'assets/camera-controls*', 'take-over.js',
+          'third-party-licenses.html', 'fonts/SpaceGrotesk-Variable.woff2', 'fonts/SpaceGrotesk-Variable-rest.woff2',
+        ],
         // The map lives at "/" only. Without this the service worker also answers
         // with it for the plain pages, the licences and the files to download.
         navigateFallbackAllowlist: [/^\/(\?|$)/],
@@ -188,7 +194,7 @@ export default defineConfig({
     // third-party-licenses.js completes this file, and makes of it the page that the others link to.
     license: { fileName: 'third-party-licenses.txt' },
     rollupOptions: {
-      input: ['index.html', 'time.html'],
+      input: ['index.html', 'time.html', 'vision.html'],
       output: {
         // A group also takes everything its modules import, unless a group with a
         // higher priority already owns it. Shared libraries therefore come first:

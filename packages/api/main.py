@@ -18,6 +18,7 @@ from .inputs import Slug
 from .limits import THREADS, TURNS, limited
 from .logs import keep_logs_short
 from .routes.world import router as world_router
+from .routes.world import scans as edition_scans_router
 from .routes.artists import router as artists_router
 from .routes.auth import router as auth_router
 from .routes.cities import router as cities_router
@@ -107,6 +108,7 @@ def invalid_request(_request, _error):
 
 # SQLite-backed routes (releases, recommendations, auth)
 app.include_router(world_router)
+app.include_router(edition_scans_router)
 app.include_router(artists_router)
 app.include_router(auth_router)
 app.include_router(cities_router)

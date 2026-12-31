@@ -16,14 +16,23 @@ const files = {
   'all-rock': { 1988: [record(5, 'Loud', [])], 1989: [record(6, 'Louder', [])] },
 }
 
+// A local /assets/youtube-*.js module owns the consent UI. Only intercept
+// external video hosts, including requests made before the first gesture.
+const videoHost = url => /youtube|google|ytimg|doubleclick/.test(url.hostname)
+
 test.beforeEach(async ({ page }) => {
   await page.route('**/data/time/*.json', (route) => {
     const name = new URL(route.request().url()).pathname.match(/([^/]+)\.json$/)[1]
     return files[name] ? route.fulfill({ json: files[name] }) : route.fulfill({ status: 404 })
   })
-  await page.route(/youtube/, (route) => route.fulfill({ contentType: 'text/html', body: '' }))
+  const contacted = []
+  await page.route(videoHost, (route) => {
+    contacted.push(route.request().url())
+    return route.fulfill({ contentType: 'text/html', body: '' })
+  })
   await page.goto('/time.html?y=1988&g=house')
   await expect(page.getByRole('heading', { name: /^House in 1988/ })).toBeVisible()
+  expect(contacted).toEqual([])
 })
 
 test('the years move, and a year without records says so', async ({ page }) => {
@@ -45,7 +54,7 @@ test('another family of music opens on its largest genre', async ({ page }) => {
 
 test('nothing of YouTube before a yes', async ({ page }) => {
   const asked = []
-  page.on('request', (request) => { if (/youtube|google/.test(request.url())) asked.push(request.url()) })
+  page.on('request', (request) => { if (videoHost(new URL(request.url()))) asked.push(request.url()) })
   await page.getByRole('button', { name: /Club Mix/ }).click()
   const question = page.getByRole('dialog', { name: 'Play this video from YouTube?' })
   await expect(question).toBeVisible()

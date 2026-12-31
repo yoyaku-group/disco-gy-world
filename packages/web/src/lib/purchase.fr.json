@@ -2646,6 +2646,286 @@
    ],
    "en": "About this site",
    "fr": "À propos de ce site"
+  },
+  {
+   "id": "vision.compact_view",
+   "source": [
+    "design"
+   ],
+   "en": "Compact view",
+   "fr": "Réduire le visuel"
+  },
+  {
+   "id": "vision.crate",
+   "source": [
+    "design"
+   ],
+   "en": "Crate",
+   "fr": "Bac"
+  },
+  {
+   "id": "vision.grid",
+   "source": [
+    "design"
+   ],
+   "en": "Grid",
+   "fr": "Grille"
+  },
+  {
+   "id": "vision.full_screen",
+   "source": [
+    "design"
+   ],
+   "en": "Full screen",
+   "fr": "Plein écran"
+  },
+  {
+   "id": "vision.exit_full_screen",
+   "source": [
+    "design"
+   ],
+   "en": "Exit full screen",
+   "fr": "Quitter le plein écran"
+  },
+  {
+   "id": "vision.vinyl",
+   "source": [
+    "design"
+   ],
+   "en": "Vinyl",
+   "fr": "Vinyle"
+  },
+  {
+   "id": "vision.record",
+   "source": [
+    "design"
+   ],
+   "en": "Record",
+   "fr": "Disque"
+  },
+  {
+   "id": "vision.side",
+   "source": [
+    "design"
+   ],
+   "en": "Side",
+   "fr": "Face"
+  },
+  {
+   "id": "vision.tracklist",
+   "source": [
+    "design"
+   ],
+   "en": "Tracklist",
+   "fr": "Pistes"
+  },
+  {
+   "id": "vision.edition_videos",
+   "source": [
+    "design"
+   ],
+   "en": "Edition videos",
+   "fr": "Vidéos de la fiche"
+  },
+  {
+   "id": "vision.gallery",
+   "source": [
+    "design"
+   ],
+   "en": "Gallery",
+   "fr": "Galerie"
+  },
+  {
+   "id": "vision.flip",
+   "source": [
+    "design"
+   ],
+   "en": "Flip",
+   "fr": "Retourner"
+  },
+  {
+   "id": "vision.slide_out",
+   "source": [
+    "design"
+   ],
+   "en": "Slide out",
+   "fr": "Sortir le disque"
+  },
+  {
+   "id": "vision.put_away",
+   "source": [
+    "design"
+   ],
+   "en": "Put away",
+   "fr": "Ranger"
+  },
+  {
+   "id": "vision.spin",
+   "source": [
+    "design"
+   ],
+   "en": "Spin",
+   "fr": "Faire tourner"
+  },
+  {
+   "id": "vision.stop_spin",
+   "source": [
+    "design"
+   ],
+   "en": "Stop spin",
+   "fr": "Arrêter"
+  },
+  {
+   "id": "vision.inspect_in_3d",
+   "source": [
+    "design"
+   ],
+   "en": "Inspect in 3D",
+   "fr": "Voir en 3D"
+  },
+  {
+   "id": "vision.flat_view",
+   "source": [
+    "design"
+   ],
+   "en": "Flat view",
+   "fr": "Vue 2D"
+  },
+  {
+   "id": "vision.drag_to_rotate",
+   "source": [
+    "design"
+   ],
+   "en": "Drag to rotate",
+   "fr": "Glisser pour orienter"
+  },
+  {
+   "id": "vision.label_order_unconfirmed",
+   "source": [
+    "design"
+   ],
+   "en": "Label order unconfirmed",
+   "fr": "Ordre des macarons non confirmé"
+  },
+  {
+   "id": "vision.no_verified_label",
+   "source": [
+    "design"
+   ],
+   "en": "No verified label",
+   "fr": "Macaron non vérifié"
+  },
+  {
+   "id": "vision.artwork",
+   "source": [
+    "design"
+   ],
+   "en": "Artwork",
+   "fr": "Visuel"
+  },
+  {
+   "id": "vision.no_verified_scans_for_this_edition",
+   "source": [
+    "design"
+   ],
+   "en": "No verified scans for this edition.",
+   "fr": "Aucun visuel vérifié pour cette édition."
+  },
+  {
+   "id": "vision.this_is_a_digital_edition",
+   "source": [
+    "design"
+   ],
+   "en": "This is a digital edition.",
+   "fr": "Cette édition est numérique."
+  },
+  {
+   "id": "vision.no_physical_preview_for_this_format",
+   "source": [
+    "design"
+   ],
+   "en": "No physical preview for this format.",
+   "fr": "Aucun aperçu physique pour ce format."
+  },
+  {
+   "id": "vision.the_tracklist_is_unavailable",
+   "source": [
+    "design"
+   ],
+   "en": "The tracklist is unavailable.",
+   "fr": "La liste des pistes est indisponible."
+  },
+  {
+   "id": "vision.this_edition_could_not_be_loaded",
+   "source": [
+    "design"
+   ],
+   "en": "This edition could not be loaded.",
+   "fr": "Impossible de charger cette édition."
+  },
+  {
+   "id": "vision.no_records_in_this_crate",
+   "source": [
+    "design"
+   ],
+   "en": "No records in this crate.",
+   "fr": "Ce bac est vide."
+  },
+  {
+   "id": "vision.videos_belong_to_the_release",
+   "source": [
+    "design"
+   ],
+   "en": "Videos belong to the release.",
+   "fr": "Vidéos associées à cette édition."
+  },
+  {
+   "id": "vision.allow_youtube",
+   "source": [
+    "design"
+   ],
+   "en": "Allow YouTube",
+   "fr": "Autoriser YouTube"
+  },
+  {
+   "id": "vision.cancel",
+   "source": [
+    "design"
+   ],
+   "en": "Cancel",
+   "fr": "Annuler"
+  },
+  {
+   "id": "vision.youtube_will_receive_your_ip_address_and_may_use_cookies",
+   "source": [
+    "design"
+   ],
+   "en": "YouTube will receive your IP address and may use cookies.",
+   "fr": "YouTube recevra votre adresse IP et pourra utiliser des cookies."
+  },
+  {
+   "id": "vision.no_videos_for_this_edition",
+   "source": [
+    "design"
+   ],
+   "en": "No videos for this edition.",
+   "fr": "Aucune vidéo pour cette édition."
+  },
+  {
+   "id": "vision.play_video",
+   "source": [
+    "design"
+   ],
+   "en": "Play video",
+   "fr": "Lire la vidéo"
+  },
+  {
+   "id": "vision.close_video",
+   "source": [
+    "design"
+   ],
+   "en": "Close video",
+   "fr": "Fermer la vidéo"
   }
  ]
 }
