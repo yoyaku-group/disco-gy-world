@@ -115,6 +115,46 @@ test('a wide record fits again after rotating the inspection sheet', async ({ pa
   expect(unexpected).toEqual([])
 })
 
+test('a chosen side or groove stays in view on a short inspection sheet', async ({ page }) => {
+  const unexpected = await example(page)
+  const tracklist = ['A1', 'A2', 'B1', 'B2', 'B3', 'C1', 'C2', 'D1']
+    .map(position => ({ position, title: 'Cut ' + position }))
+  await page.route('**/api/v1/releases/8/viewer', r => r.fulfill({ json: { ...two, disc_count: 2, tracklist } }))
+  await page.setViewportSize({ width: 390, height: 704 })
+  await page.goto('/vision.html?release_id=8&view=object')
+  const tracks = page.locator('.dv-tracks button')
+  await expect(tracks).toHaveCount(tracklist.length)
+  await expect(page.locator('.dv-stage')).toHaveAttribute('data-render', /^(ready|flat)$/)
+  // The standalone build without a physical projection has no side controls.
+  if (await tracks.last().isDisabled()) {
+    await expect(page.locator('.dv-sides,canvas')).toHaveCount(0)
+    await expect(page.locator('.dv-tracks [aria-pressed=true]')).toHaveCount(0)
+  } else {
+    const visible = row => expect.poll(() => row.evaluate(el => {
+      const box = el.getBoundingClientRect()
+      const info = el.closest('.dv-info')
+      return box.top >= info.querySelector('.dv-sides').getBoundingClientRect().bottom - 1 &&
+        box.bottom <= info.getBoundingClientRect().bottom + 1
+    }), { timeout: 5000 }).toBe(true)
+    await page.getByRole('button', { name: 'Side D' }).click()
+    await visible(tracks.last())
+    await expect(tracks.last()).toHaveAttribute('aria-pressed', 'false')
+    await page.getByRole('button', { name: 'Side A' }).click()
+    await visible(tracks.first())
+    await tracks.last().click()
+    await expect(tracks.last()).toHaveAttribute('aria-pressed', 'true')
+    for (const [width, height] of [[1280, 900], [844, 330], [320, 520]]) {
+      await page.setViewportSize({ width, height })
+      await visible(tracks.last())
+    }
+    await page.getByRole('button', { name: 'Side A' }).click()
+    await visible(tracks.first())
+    await expect(page.locator('.dv-tracks [aria-pressed=true]')).toHaveCount(0)
+  }
+  await expect(page.locator('iframe,audio,video')).toHaveCount(0)
+  expect(unexpected).toEqual([])
+})
+
 test('rapid native Next opens only the last requested object without starting media', async ({ page }) => {
   const unexpected = await example(page)
   await page.route('**/api/v1/releases/*/viewer', r => r.fulfill({

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import afterResize from '../lib/afterResize'
 import { Icon, Miniature, Scan } from './Objects'
 import { useCopy } from './words'
 import Clips from './Clips'
@@ -13,9 +14,31 @@ function duration(value) {
 function Tracks({ item, state, showSide, select }) {
   const t = useCopy()
   const list = useRef(null)
+  const previousSide = useRef('A')
   useEffect(() => {
-    if (state.track) list.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' })
-  }, [state.track])
+    // Keep the title visible when opening a record. Turning it can reveal
+    // the first cut on the new face without selecting that cut.
+    const turned = previousSide.current !== state.side
+    previousSide.current = state.side
+    if (!turned && !state.track) return
+    const row = list.current.querySelector(state.track ? '[aria-pressed=true]' : '[data-face=true]')
+    if (!row) return
+    const panel = row.closest('.dv-info')
+    const sides = panel.querySelector('.dv-sides')
+    const reveal = () => {
+      // The sticky face buttons can cover a row that the browser still
+      // considers in view. Move only this panel, never the hosting page.
+      const { top, bottom } = row.getBoundingClientRect()
+      const start = sides.getBoundingClientRect().bottom
+      const end = panel.getBoundingClientRect().bottom
+      if (top < start) panel.scrollTop += Math.floor(top - start)
+      else if (bottom > end) panel.scrollTop += Math.ceil(bottom - end)
+    }
+    reveal()
+    // The host can resize its sheet without resizing the tracklist itself.
+    // Leave manual scrolling alone between changes in the available space.
+    if (typeof ResizeObserver !== 'undefined') return afterResize([panel], reveal)
+  }, [state.track, state.side])
   return <>
     {item.sides.length > 0 && <div className="dv-sides" role="group" aria-label={t('Sides')}>
       {item.sides.map((letter, i) => <button key={letter} aria-pressed={state.side === letter}
