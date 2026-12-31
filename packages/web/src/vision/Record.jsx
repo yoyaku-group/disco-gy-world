@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import afterResize from '../lib/afterResize'
 import { Icon, Miniature, Scan } from './Objects'
 import { useCopy } from './words'
@@ -58,13 +58,13 @@ function Tracks({ item, state, showSide, select }) {
   </>
 }
 
-function Stage({ item, engine, state, update, inspect, setInspect }) {
+function Stage({ item, engine, state, update, inspect, setInspect, objectOnly }) {
   const t = useCopy()
   const ref = useRef(null)
   const selection = useRef(state)
-  useEffect(() => { selection.current = state }, [state])
+  const gesture = useRef(null)
+  useLayoutEffect(() => { selection.current = state }, [state])
   const [status, set] = useState('idle')
-  const [start, setStart] = useState(false)
   const sleeved = !!item.payload?.assets.cover_front
   const side = item.display.find(entry => entry.side === state.side) || item.display[0]
   useEffect(() => {
@@ -77,12 +77,13 @@ function Stage({ item, engine, state, update, inspect, setInspect }) {
     const unavailable = () => {
       if (disposed || failed) return
       failed = true
-      const initialTap = start && !engine.current
       scene?.dispose()
       engine.current = null
-      update(prev => ({ ...prev, open: initialTap || prev.open, spinning: initialTap || prev.spinning }))
+      update(prev => ({ ...prev, pendingTap: false, open: prev.pendingTap || prev.open,
+        spinning: prev.pendingTap || prev.spinning }))
       set('flat')
     }
+    // The host has already chosen this object. Only debounce the web crate.
     const timer = setTimeout(async () => {
       set('pending')
       try {
@@ -99,15 +100,15 @@ function Stage({ item, engine, state, update, inspect, setInspect }) {
         if (disposed || failed) { scene.dispose(); return }
         if (!ready) return unavailable()
         // Keep the side selected on the compact disc or during a slow load.
-        const { side, track, open } = selection.current
+        const { side, track, open, pendingTap } = selection.current
         engine.current = scene
         if (track) scene.select(track)
         else if (side !== 'A' || (sleeved && open)) scene.showSide(side)
         visibility()
         set('ready')
-        if (start) scene.tap()
+        if (pendingTap) scene.tap()
       } catch { unavailable() }
-    }, 60)
+    }, objectOnly ? 0 : 60)
     document.addEventListener('visibilitychange', visibility)
     return () => {
       disposed = true
@@ -117,15 +118,35 @@ function Stage({ item, engine, state, update, inspect, setInspect }) {
       engine.current = null
       slot?.replaceChildren()
     }
-  }, [item, engine, inspect, update, start, sleeved])
+  }, [item, engine, inspect, update, sleeved, objectOnly])
 
   function activate() {
-    if (!inspect) {
-      setStart(true)
-      setInspect(true)
-    } else if (status === 'flat') {
+    if (engine.current) return engine.current.tap()
+    if (status === 'flat') {
       update({ ...state, open: true, spinning: !state.spinning })
-    } else engine.current?.tap()
+    } else {
+      // Remember one explicit tap on the preview without restarting the GPU.
+      // Any later track or side choice takes precedence over that tap.
+      update(prev => ({ ...prev, pendingTap: true }))
+      setInspect(true)
+    }
+  }
+  function startPreview(e) {
+    // Capture on the stable stage. The preview button can be replaced by
+    // the canvas between pointerdown and pointerup on a cold first tap.
+    e.currentTarget.parentElement.setPointerCapture(e.pointerId)
+    gesture.current = e.isPrimary && e.button === 0 ? { id: e.pointerId, x: e.clientX, y: e.clientY } : null
+  }
+  function movePreview(e) {
+    const start = gesture.current
+    if (start && (start.id !== e.pointerId || Math.hypot(e.clientX - start.x, e.clientY - start.y) > 7))
+      gesture.current = null
+  }
+  function endPreview(e) {
+    movePreview(e)
+    if (!gesture.current) return
+    gesture.current = null
+    activate()
   }
   function flip() {
     if (engine.current) return engine.current.flip()
@@ -134,35 +155,46 @@ function Stage({ item, engine, state, update, inspect, setInspect }) {
   }
   function shrink() {
     setInspect(false)
-    setStart(false)
     set('idle')
-    update(prev => ({ ...prev, spinning: false }))
+    update(prev => ({ ...prev, pendingTap: false, spinning: false }))
   }
   const action = !inspect ? 'Inspect in 3D' : sleeved && !state.open ? 'Slide out' : state.spinning ? 'Stop spin' : 'Spin'
   const loading = inspect && (status === 'pending' || status === 'idle')
+  const waiting = loading && state.pendingTap
+  const cut = state.track && item.tracks.find(track => track.edition_track_id === state.track)
+  const labelNote = side?.confidence === 'presentation'
+    ? item.display.filter(entry => entry.scan).length === 1 ? t('Label side unknown') : t('Label order unconfirmed')
+    : side?.confidence === 'missing' && state.open ? t('No verified label') : null
   return <section className="dv-stage" aria-label={item.title} data-render={status}>
     {item.payload ? <>
       <div className="dv-caption dv-mono">
-        <span><i />{medium(item, t)}</span>
+        <span><i />{medium(item, t)}
+          {state.open && (cut || side?.confidence === 'printed' || item.sides.length > 2) && <span className="dv-position">
+            {cut?.printed || t('Side') + ' ' + state.side}
+          </span>}
+        </span>
         <span>{status === 'flat' ? t('Flat view') : loading ? t('Loading') : '3D'}</span>
         {inspect && <button className="dv-shrink" aria-label={t('Compact view')} onClick={shrink}>
           <Icon name="small" /></button>}
       </div>
-      <div className="dv-object">
-        {status !== 'ready' && <button className="dv-placeholder" aria-label={t(action)} disabled={loading} onClick={activate}>
+      <div className="dv-object" onPointerMove={movePreview} onPointerUp={endPreview}
+        onPointerCancel={() => { gesture.current = null }}>
+        {status !== 'ready' && <button className="dv-placeholder" aria-label={t(action)} disabled={waiting}
+          onPointerDown={startPreview} onClick={e => { if (!e.detail) activate() }}>
           <Miniature item={item} side={state.side} open={state.open} spinning={state.spinning} />
         </button>}
         <div className="dv-scene" ref={ref} aria-hidden="true" />
       </div>
       <div className="dv-stage-foot">
         <div className="dv-tools">
-          <button onClick={activate} disabled={loading}><Icon name={state.spinning ? 'stop' : action === 'Slide out' ? 'eject' : 'spin'} />{t(action)}</button>
+          <button onClick={activate} disabled={waiting}><Icon name={state.spinning ? 'stop' : action === 'Slide out' ? 'eject' : 'spin'} />{waiting ? t('Loading') : t(action)}</button>
           {inspect && item.sides.length > 0 && <button disabled={loading} onClick={flip}><Icon name="flip" />{t('Flip')}</button>}
           {sleeved && state.open && <button onClick={() => engine.current ? engine.current.shelve() :
-            update({ ...state, open: false, spinning: false })}><Icon name="crate" />{t('Put away')}</button>}
+            update({ ...state, pendingTap: false, open: false, spinning: false })}><Icon name="crate" />{t('Put away')}</button>}
         </div>
-        <p>{side?.confidence === 'presentation' ? t('Label order unconfirmed') :
-          side?.confidence === 'missing' && state.open ? t('No verified label') : status === 'ready' ? t('Drag to rotate') : ''}</p>
+        <p>{status === 'ready' && <span className={labelNote ? 'dv-extra-hint' : undefined}>
+          {t('Drag to rotate')}{labelNote && ' · '}
+        </span>}{labelNote}</p>
       </div>
     </> : <div className="dv-unavailable">
       <Icon name="record" />
@@ -181,11 +213,11 @@ export default function Record({ item, play, objectOnly }) {
   const [state, update] = useState({ side: 'A', track: null, open: !item.payload?.assets.cover_front, spinning: false })
   function showSide(side) {
     if (engine.current) engine.current.showSide(side)
-    else update({ ...state, side, track: null, open: true })
+    else update({ ...state, side, track: null, pendingTap: false, open: true })
   }
   function select(track) {
     if (engine.current) engine.current.select(track.edition_track_id)
-    else update({ ...state, side: track.position[0], track: track.edition_track_id, open: true })
+    else update({ ...state, side: track.position[0], track: track.edition_track_id, pendingTap: false, open: true })
   }
   const photos = casePhotos(item)
   const gallery = item.gallery.filter(scan => !photos.includes(scan))
@@ -195,7 +227,7 @@ export default function Record({ item, play, objectOnly }) {
   if (gallery.length) tabs.push(['gallery', 'Gallery', gallery.length])
   return <div className="dv-detail" data-inspect={inspect}>
     {photos.length ? <Case {...{ photos, inspect, setInspect }} /> :
-      <Stage {...{ item, engine, state, update, inspect, setInspect }} />}
+      <Stage {...{ item, engine, state, update, inspect, setInspect, objectOnly }} />}
     <article className="dv-info">
       <header>
         <p className="dv-mono dv-edition"><span>{[item.raw.country, item.raw.year, item.catalogue].filter(Boolean).join(' / ')}</span>

@@ -87,6 +87,7 @@ def test_price_free_edition_by_id(client, sighted, monkeypatch):
     obj = response.json()
     assert obj["schema"] == "3discogs/v1"
     assert obj["release_id"] == 1
+    assert obj["genres"] == [] and obj["styles"] == ["Disco"]
     assert obj["videos"] == [{"id": "abcdefghijk", "title": "Title"}]
     assert obj["tracklist"] == [{"position": "A", "title": "Intro", "duration": "7:19"}]
     assert obj["images"][0]["src"] == path + "/scans/front"
@@ -102,6 +103,43 @@ def test_price_free_edition_by_id(client, sighted, monkeypatch):
     assert client.get("/api/v1/releases/0/viewer").status_code == 422
     assert client.get("/api/v1/releases/888/viewer").status_code == 404
     assert client.get("/api/v1/releases/888/viewer/scans/front").status_code == 404
+
+
+def test_vision_taxonomy_follows_the_pressing_without_detail_requests(client, sighted, monkeypatch):
+    import sqlite3
+    from packages.api.routes import world
+
+    def forbidden(*args):
+        pytest.fail("The index must not fetch shop, artwork or detail data")
+
+    monkeypatch.setattr(world, "offers", forbidden)
+    monkeypatch.setattr(world, "detail", forbidden)
+    monkeypatch.setattr(world.edition_viewer, "read_scan", forbidden)
+    with sqlite3.connect(sighted.parent.parent / "world.db") as db:
+        db.execute("UPDATE edition SET styles='House|Deep House' WHERE id=1")
+        db.execute("UPDATE edition SET format='CD', styles='House', catno='R1' WHERE id=2")
+    record = json.loads(sighted.read_text())["1"]
+    sighted.write_text(json.dumps({
+        "1": {**record, "genres": ["Electronic"], "styles": ["private"]},
+        "2": {"title": "Night", "format": "CD", "disc_count": 1, "genres": ["Electronic", "Hip Hop"],
+              "images": [{"role": "sleeve_front", "key": "front", "order": 0}],
+              "tracklist": [{"title": "Intro", "position": "1"}]},
+        "3": {**record, "title": "Other", "genres": ["Rock"]},
+    }))
+    response = client.get("/api/v1/vision")
+    assert "no-store" in response.headers["cache-control"]
+    assert "private" not in response.text
+    lp, cd = response.json()["items"]
+    assert (lp["release_id"], lp["genres"], lp["styles"]) == (1, ["Electronic"], ["House", "Deep House"])
+    assert (cd["release_id"], cd["genres"], cd["styles"]) == (2, ["Electronic", "Hip Hop"], ["House"])
+    for item in (lp, cd):
+        assert item == client.get(f"/api/v1/releases/{item['release_id']}/viewer").json()
+    mismatch = client.get("/api/v1/releases/3/viewer").json()
+    assert mismatch["genres"] == [] and mismatch["styles"] == ["Techno"]
+    with sqlite3.connect(sighted.parent.parent / "world.db") as db:
+        db.execute("UPDATE edition SET styles='' WHERE id=4")
+    empty = client.get("/api/v1/releases/4/viewer").json()
+    assert empty["genres"] == [] and empty["styles"] == []
 
 
 def test_identical_titles_and_catalogues_cannot_mix_lp_and_cd(client, sighted, monkeypatch):
