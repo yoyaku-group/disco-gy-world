@@ -20,33 +20,40 @@ const fragmentShader = `
 export function drawRecord(canvas) {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
   if (!context) return null
-  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true })
-  const geometry = createVinylRecordGeometry(THREE, { thickness: .025 })
-  const face = new THREE.ShaderMaterial({
-    vertexShader: `varying vec2 disc;
-      void main() {
-        disc = position.xy;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
-      }`,
-    fragmentShader,
-  })
-  const rim = new THREE.MeshBasicMaterial({ color: 0x08090b })
-  const scene = new THREE.Scene()
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 10)
-  camera.position.z = 4
-  const disc = new THREE.Group()
-  disc.add(new THREE.Mesh(geometry.faceA, face), new THREE.Mesh(geometry.rim, rim))
-  // Match the projected plane used by the interactive concentric rings.
-  disc.rotation.x = -Math.acos(.94)
-  scene.add(disc)
-  const size = Math.min(1152, Math.ceil(canvas.clientWidth * Math.min(devicePixelRatio, 2)))
-  renderer.setSize(Math.max(size, 384), Math.max(size, 384), false)
-  renderer.render(scene, camera)
-  return () => {
-    geometry.dispose()
-    face.dispose()
-    rim.dispose()
-    renderer.dispose()
-    renderer.forceContextLoss()
+  let renderer, geometry, face, rim
+  const release = () => {
+    geometry?.dispose()
+    face?.dispose()
+    rim?.dispose()
+    renderer?.dispose()
+    renderer?.forceContextLoss()
+  }
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true })
+    geometry = createVinylRecordGeometry(THREE, { thickness: .025 })
+    face = new THREE.ShaderMaterial({
+      vertexShader: `varying vec2 disc;
+        void main() {
+          disc = position.xy;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+        }`,
+      fragmentShader,
+    })
+    rim = new THREE.MeshBasicMaterial({ color: 0x08090b })
+    const scene = new THREE.Scene()
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 10)
+    camera.position.z = 4
+    const disc = new THREE.Group()
+    disc.add(new THREE.Mesh(geometry.faceA, face), new THREE.Mesh(geometry.rim, rim))
+    // Match the projected plane used by the interactive concentric rings.
+    disc.rotation.x = -Math.acos(.94)
+    scene.add(disc)
+    const size = Math.min(1152, Math.ceil(canvas.clientWidth * Math.min(devicePixelRatio, 2)))
+    renderer.setSize(Math.max(size, 384), Math.max(size, 384), false)
+    renderer.render(scene, camera)
+    return release
+  } catch {
+    release()
+    return null
   }
 }

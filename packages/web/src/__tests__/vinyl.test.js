@@ -42,6 +42,7 @@ describe('physical vinyl track selection', () => {
   it('delivers the exact multi-disc artwork through the viewer adapter', async () => {
     const viewer = { loadAssets(assets) { this.labels = assets } }
     await applyViewerPayload(viewer, { sku: 'LP', assets: { label_c: 'c.png', label_h: 'h.png' } })
+    expect(sidesOf([], [], viewer.labels)).toEqual({ C: [], H: [] })
     expect(labelOf(viewer.labels, 'C')).toBe('c.png')
     expect(labelOf(viewer.labels, 'H')).toBe('h.png')
     await applyViewerPayload(viewer, { sku: 'NEXT', assets: {} })

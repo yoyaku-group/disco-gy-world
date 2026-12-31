@@ -12,7 +12,7 @@ from .upstream import AHEAD, NotPublished, ShopHTTP, ShopUnreachable
 
 logger = logging.getLogger(__name__)
 
-_LABEL = re.compile(r"https://yoyaku\.io/wp-content/uploads/[\w./%+-]+\.(?:png|jpe?g|webp|avif)", re.I)
+_LABEL = re.compile(r"https://yoyaku\.io/wp-content/uploads/[\w./%+-]+\.(?:png|jpe?g|webp|avif)", re.I | re.ASCII)
 _POSITION = re.compile(r"[A-H](?:[0-9]{1,2})?")
 
 

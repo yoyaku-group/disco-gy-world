@@ -18,6 +18,7 @@ def test_silent_exact_edition():
         "label_c": "https://example.org/c.png", "label_d": "javascript:alert(1)",
         "label_e": label.replace("2026/12", "../.."),
         "label_f": label.replace("2026/12", "%2e%2E"),
+        "label_g": label.replace(".io", ".ıo"),
     }, "tracklist": [
         {"position": "01", "viewer_position": "B1", "edition_track_id": 12,
          "title": "– Closing", "stream_url": "private", "token": "private"},

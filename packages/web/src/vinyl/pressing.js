@@ -35,7 +35,7 @@ function best(row, candidates) {
   return max && i === ranks.lastIndexOf(max) ? candidates[i] : null
 }
 
-export function sidesOf(tracks = [], clips = []) {
+export function sidesOf(tracks = [], clips = [], assets) {
   const playable = clips.map(clipRow)
   // Older payloads can omit a side. Only supplement a missing position
   // when the clip has no physical counterpart or conflicting identity.
@@ -58,6 +58,10 @@ export function sidesOf(tracks = [], clips = []) {
     for (const list of Object.values(sides)) {
       list.sort((a, b) => Number(a.position.slice(1)) - Number(b.position.slice(1)))
     }
+  }
+  // Label scans can exist without any known groove positions.
+  for (const side of 'ABCDEFGH') {
+    if (labelOf(assets, side)) sides[side] ??= []
   }
   return sides
 }

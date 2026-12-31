@@ -15,18 +15,19 @@ function useEdition(sku, enabled) {
     const controller = new AbortController()
     const { signal } = controller
     const timer = setTimeout(async () => {
+      const next = { sku }
       try {
         const [answer, { applyViewerPayload }] = await Promise.all([
           shopApi.vinyl(sku, { signal }), import('#vinyl-payload'),
         ])
-        if (signal.aborted || answer.data?.sku !== sku) return
-        const next = { sku }
+        if (signal.aborted) return
+        if (answer.data?.sku !== sku) return setEdition(next)
         await applyViewerPayload({
           loadAssets(assets) { next.assets = assets },
           loadGrooves(tracks) { next.tracks = tracks },
         }, answer.data)
-        if (!signal.aborted) setEdition(next)
       } catch { /* The edition is optional. Playback and the track list stand alone. */ }
+      if (!signal.aborted) setEdition(next)
     }, 140)
     return () => { clearTimeout(timer); controller.abort() }
   }, [sku, enabled])
@@ -186,7 +187,9 @@ export default function Vinyl({ record, desktop }) {
   const current = usePlayerStore((s) => s.current?.sku === sku ? s.current.k : -1)
   const running = usePlayerStore((s) => s.current?.sku === sku && s.status === 'playing')
   const edition = useEdition(sku, desktop || expanded)
-  const sides = sidesOf(edition?.tracks, clips)
+  // Never offer a speculative groove while the pressing is being verified.
+  // The main track list and transport stay usable throughout.
+  const sides = sidesOf(edition?.tracks, edition ? clips : [], edition?.assets)
   const names = Object.keys(sides).sort()
   const selected = faceOf(sides, current)
   const key = JSON.stringify([sku, current])
@@ -194,7 +197,9 @@ export default function Vinyl({ record, desktop }) {
   // same pressing. Pausing and opening the dialog leave the inspection intact.
   if (inspection && inspection.key !== key) setInspection(null)
   const face = (sides[inspection?.face] && inspection.face) || selected || names[0] || ''
-  const rows = sides[face] ?? (clips ?? []).map((clip, k) => ({ k, title: clip.title }))
+  // An unnumbered clip can still be selected by name. Never paint it as a groove.
+  const rows = Object.values(sides).some((side) => side.length)
+    ? sides[face] : (clips ?? []).map((clip, k) => ({ k, title: clip.title }))
   const open = () => setExpanded(true)
   const close = () => {
     setExpanded(false)
@@ -220,7 +225,7 @@ export default function Vinyl({ record, desktop }) {
     </>
   )
   return (
-    <div data-part="Vinyl" data-sku={sku} className={desktop ? 'vinyl-inline' : 'vinyl-mini'}>
+    <div data-part="Vinyl" data-sku={sku} aria-busy={(desktop || expanded) && !edition} className={desktop ? 'vinyl-inline' : 'vinyl-mini'}>
       {desktop && !expanded && platter}
       {desktop && expanded && <span className="vinyl-standby" aria-hidden="true" />}
       <button type="button" className="vinyl-expand" ref={trigger} aria-haspopup="dialog"
