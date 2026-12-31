@@ -107,7 +107,7 @@ test('a tap beside the sleeve steps, a swipe steps and is never a tap', async ({
   const tapAt = (x) => (test.info().project.use.hasTouch
     ? page.touchscreen.tap(x, box.y + 24) : page.mouse.click(x, box.y + 24))
   // The free space to the right of the compact viewer still steps.
-  await tapAt(385)
+  await tapAt(300)
   await expect(sheet(page)).not.toHaveText(first)
   await expect(page.locator('.stop-line')).toContainText('Record 2 of 5 in stock')
   await tapAt(3)

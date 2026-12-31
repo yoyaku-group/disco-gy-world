@@ -18,7 +18,7 @@ describe('physical vinyl track selection', () => {
     expect(faceOf(sides, 0)).toEqual('C')
   })
   it('never guesses an ambiguous, missing or conflicting match', () => {
-    expect(sidesOf([{ position: 'B1' }, { position: 'B1' }], clips).B.map((row) => row.k)).toEqual([undefined, undefined])
+    expect(sidesOf([{ position: 'B1' }, { position: 'B1' }], clips).B.map((row) => row.k)).toEqual([undefined, undefined, 2])
     expect(sidesOf([{ position: 'B1', track_id: '11' }], [{ title: 'B1 Wrong', track_id: '12' }]).B[0].k).toBeUndefined()
     const physical = { position: 'A1', edition_track_id: '98', track_id: '11' }
     const clip = { title: 'A1 Other', edition_track_id: '98', track_id: '12' }
@@ -28,7 +28,16 @@ describe('physical vinyl track selection', () => {
   it('only treats a single letter as a side if the pressing confirms it', () => {
     const list = [{ title: 'A New Beginning' }, { title: 'Unnumbered' }]
     expect(sidesOf([], list)).toEqual({})
-    expect(sidesOf([{ position: 'A', title: 'New Beginning' }], list).A[0].k).toBe(0)
+    const tracks = [{ position: 'A', title: 'New Beginning' }]
+    expect(sidesOf(tracks, list).A[0]).toEqual({ position: 'A', title: 'New Beginning', k: 0 })
+    expect(sidesOf(tracks, [{ title: 'B1 A New Beginning' }]).A[0].k).toBeUndefined()
+  })
+  it('fills only missing numbered grooves, in order, without duplicating a moved clip', () => {
+    const sides = sidesOf([{ position: 'B2', title: 'Last' }], clips)
+    expect(sides.B.map((row) => row.k)).toEqual([1, 2])
+    expect(sides.A[0].k).toBe(0)
+    const moved = sidesOf([{ position: 'C1', track_id: 8 }], [{ title: 'B1 A Title', track_id: '8' }])
+    expect(Object.keys(moved)).toEqual(['C'])
   })
   it('delivers the exact multi-disc artwork through the viewer adapter', async () => {
     const viewer = { loadAssets(assets) { this.labels = assets } }

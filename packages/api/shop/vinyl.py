@@ -5,7 +5,7 @@ import logging
 import re
 import time
 from collections import OrderedDict
-from urllib.parse import quote
+from urllib.parse import quote, unquote
 
 from .records import plain_text, track_keys
 from .upstream import AHEAD, NotPublished, ShopHTTP, ShopUnreachable
@@ -14,6 +14,14 @@ logger = logging.getLogger(__name__)
 
 _LABEL = re.compile(r"https://yoyaku\.io/wp-content/uploads/[\w./%+-]+\.(?:png|jpe?g|webp|avif)", re.I)
 _POSITION = re.compile(r"[A-H](?:[0-9]{1,2})?")
+
+
+def _label(url: object) -> bool:
+    if not isinstance(url, str) or len(url) > 1024 or not _LABEL.fullmatch(url):
+        return False
+    decoded = unquote(url)
+    return ("%" not in decoded and "\\" not in decoded
+            and not {".", ".."}.intersection(decoded.split("/")))
 
 
 def project(sku: str, data: dict) -> dict:
@@ -26,8 +34,7 @@ def project(sku: str, data: dict) -> dict:
         key = "label_" + letter
         url = images.get(key)
         # Some editions repeat the square sleeve as a placeholder for every face.
-        if (isinstance(url, str) and len(url) <= 1024 and _LABEL.fullmatch(url)
-                and url not in (images.get("cover_front"), images.get("cover_back"))):
+        if _label(url) and url not in (images.get("cover_front"), images.get("cover_back")):
             labels[key] = url
     tracks = []
     rows = data.get("tracklist")

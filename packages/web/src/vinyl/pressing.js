@@ -21,8 +21,8 @@ function score(a, b) {
   if (edition) return 3
   if (recording) return 2
   // A single letter is only a side when the edition also confirms the title.
-  if (/^[A-H]$/.test(a.position) && a.title && b.title === a.position + ' ' + a.title) return 1
-  if (/^[A-H]$/.test(b.position) && b.title && a.title === b.position + ' ' + b.title) return 1
+  if (!b.position && /^[A-H]$/.test(a.position) && a.title && b.title === a.position + ' ' + a.title) return 1
+  if (!a.position && /^[A-H]$/.test(b.position) && b.title && a.title === b.position + ' ' + b.title) return 1
   return a.position && a.position === b.position ? 1 : 0
 }
 
@@ -37,7 +37,13 @@ function best(row, candidates) {
 
 export function sidesOf(tracks = [], clips = []) {
   const playable = clips.map(clipRow)
-  const rows = tracks.length ? tracks : playable
+  // Older payloads can omit a side. Only supplement a missing position
+  // when the clip has no physical counterpart or conflicting identity.
+  const missing = playable.filter((clip) => clip.position && !tracks.some((row) =>
+    row.position === clip.position ||
+    (row.edition_track_id && String(row.edition_track_id) === String(clip.edition_track_id)) ||
+    (row.track_id && String(row.track_id) === String(clip.track_id))))
+  const rows = [...tracks, ...missing]
   const sides = {}
   for (const row of rows) {
     if (!/^[A-H]\d{0,2}$/.test(row.position)) continue
@@ -45,7 +51,13 @@ export function sidesOf(tracks = [], clips = []) {
     const candidate = best(row, playable)
     const clip = candidate && best(candidate, rows) === row ? candidate : null
     sides[side] ??= []
-    sides[side].push({ position: row.position, title: clip?.title || row.title, k: clip?.k })
+    const title = clip?.position ? clip.title : row.title
+    sides[side].push({ position: row.position, title: title || row.title || clip?.title, k: clip?.k })
+  }
+  if (missing.length) {
+    for (const list of Object.values(sides)) {
+      list.sort((a, b) => Number(a.position.slice(1)) - Number(b.position.slice(1)))
+    }
   }
   return sides
 }

@@ -87,8 +87,8 @@
 .app:not([data-layout='computer']) .stop .stop-row.pressing-row { --sleeve: 48px; padding-left: calc(var(--m) + var(--sl)); }
 .app:not([data-layout='computer']) .pressing-row .sleeve { --sleeve: 48px; }
 .app .pressing-row .slot-record:not([data-front]) { max-height: var(--sleeve); }
-.vinyl-mini { left: calc(var(--m) + var(--sl) + 48px); right: var(--m); height: 48px; color: var(--ink); }
-.vinyl-mini .vinyl-expand { inset: 0 auto 0 0; height: 48px; width: auto; display: flex; gap: 8px; font-size: .9rem; font-weight: 600; }
+.vinyl-mini { left: calc(var(--m) + var(--sl) + 48px); width: max-content; height: 48px; color: var(--ink); }
+.vinyl-mini .vinyl-expand { position: relative; inset: auto; height: 48px; width: auto; display: flex; gap: 8px; font-size: .9rem; font-weight: 600; }
 .vinyl-mini i { height: 46px; width: 46px; margin-left: -23px; clip-path: inset(0 0 0 50%); }
 .app[data-layout='sideways'] .vinyl-mini span { display: none; }
 /* Native top layer keeps the map and its keyboard shortcuts out of the dialog. */
