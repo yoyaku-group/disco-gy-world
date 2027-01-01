@@ -2,9 +2,9 @@
 
 [Lire cette page en français](/fr/privacy)
 
-Last updated: 30 December 2026
+Last updated: 1 January 2027
 
-**In short:** no account required and no advertising. YouTube loads only if you say yes. The map uses anonymous counts. Radio remembers your preferences.
+**In short:** no account required and no advertising. YouTube loads when you press Play on a video, never before. The map uses anonymous counts. Radio remembers your preferences.
 
 ## Who is responsible
 
@@ -35,7 +35,7 @@ These are kept in your browser, only to do what you asked. We do not receive the
 - **Your basket:** until you empty it
 - **What you sent to the shop, and when:** 30 days at most
 - **Your kept records:** until you remove them
-- **Your YouTube choice:** 6 months, then we ask again
+- **Videos switched off, if you did so:** until you switch them on again
 - **Your language for buying:** until you clear your browser
 - **The shop preview key:** if you were given one, until you choose “Leave” in the menu. It goes to yoyaku.io with your basket
 - **Single-letter keys turned off:** until you turn them on again
@@ -45,15 +45,15 @@ The site also keeps a copy of the map and of its own files, so that it opens fas
 
 To erase everything, clear the data of disco.gy in your browser settings.
 
-## YouTube, only if you say yes
+## YouTube, when you press Play
 
-Some music plays in a YouTube player, through YouTube API Services. Before the first video, we ask you. Until you say yes, nothing is loaded from YouTube or Google.
+Some music plays in a YouTube player, through YouTube API Services. Nothing is loaded from YouTube or Google until you press Play on a video.
 
-- **If you say yes:** your browser connects to YouTube. Google receives your IP address, your browser type, this site's address and the video you play. It may store or read information on your device. YouTube uses this to play the video, measure use, prevent fraud and, depending on your settings, for advertising. We use YouTube's privacy-enhanced player.
-- **If you say no:** YouTube videos do not play here. The map, the records and the shop's sound excerpts still work.
-- **To change your mind:** use "YouTube choice" at the bottom of every screen. It takes effect at once.
+- **When you press Play:** your browser connects to YouTube. Google receives your IP address, your browser type, this site's address and the video you play. It may store or read information on your device. YouTube uses this to play the video, measure use, prevent fraud and, depending on your settings, for advertising. We use YouTube's privacy-enhanced player.
+- **If you do not want this:** [switch the videos off](/#youtube-choice). The map, the records and the shop's sound excerpts still work.
+- **The pictures of the records** in Browse through time are stills of these videos. Our own server fetches them and sends them to you, so looking at them tells Google nothing about you.
 
-The legal basis is your consent. In Europe, Google Ireland Limited is responsible for what Google does with this data: [Google privacy policy](https://policies.google.com/privacy), [in French](https://policies.google.com/privacy?hl=fr).
+We load the player because you ask for the video. In Europe, Google Ireland Limited is responsible for what Google does with this data: [Google privacy policy](https://policies.google.com/privacy), [in French](https://policies.google.com/privacy?hl=fr).
 
 ## Covers, sound excerpts and orders
 

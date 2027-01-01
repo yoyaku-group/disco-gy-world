@@ -5,8 +5,10 @@ const years = {
   first: 1987, last: 1990, total: 6,
   families: [{ id: 'house', name: 'House', hue: 80 }, { id: 'rock', name: 'Rock & Metal', hue: 12 }],
   genres: [
-    { slug: 'house', name: 'House', family: 'house', counts: [1, 2, 0, 1] },
-    { slug: 'all-rock', name: 'All Rock & Metal', family: 'rock', counts: [0, 1, 1, 0] },
+    { slug: 'house', name: 'House', family: 'house', counts: [10, 300, 9, 12] },
+    { slug: 'acidhouse', name: 'Acid House', family: 'house', counts: [0, 40, 1, 0] },
+    { slug: 'dubhouse', name: 'Dub House', family: 'house', counts: [0, 9, 0, 0] }, // never enough
+    { slug: 'all-rock', name: 'All Rock & Metal', family: 'rock', counts: [9, 80, 70, 0] },
   ],
 }
 const record = (id, title, tracks) => [id, 'An Artist', title, 'A Label', 'US', 3, tracks]
@@ -17,6 +19,7 @@ const files = {
     1988: [record(2, 'Second', [['aaaaaaaaaaa', 'Club Mix'], ['bbbbbbbbbbb', 'Dub Mix']]), record(3, 'Third', []), record(7, 'Seventh', [['ccccccccccc', 'Radio Mix']])],
     1990: [record(4, 'Fourth', [['ddddddddddd', 'Late Mix']])],
   },
+  acidhouse: { 1988: [record(8, 'Acid', [['eeeeeeeeeee', 'Acid Mix']])] },
   'all-rock': { 1988: [record(5, 'Loud', [])], 1989: [record(6, 'Louder', [])] },
 }
 
@@ -43,6 +46,9 @@ const YOUTUBE = `
       this.id = options.videoId
       setTimeout(() => this.on.onReady({ target: this }))
     }
+    getDuration() { return 200 }
+    getCurrentTime() { return this.at ?? 42 }
+    seekTo(at) { this.at = at }
     getIframe() { return this.frame }
     getVideoData() { return { video_id: this.id } }
     say(data) { this.on.onStateChange({ data }) }
@@ -53,15 +59,14 @@ const YOUTUBE = `
   } }
   window.onYouTubeIframeAPIReady()`
 
-// A local /assets/youtube-*.js module owns the consent UI. Only intercept
+// Only intercept
 // external video hosts, including requests made before the first gesture.
 const videoHost = url => /youtube|google|ytimg|doubleclick/.test(url.hostname)
 const heading = (page, name) => page.getByRole('heading', { name })
 const playing = (page, id) => expect(page.locator('.dock-screen')).toHaveAttribute('data-video', id)
 const end = (page) => page.evaluate(() => window.fakePlayer.say(0))
-async function allow(page, button) {
+async function start(page, button) {
   await button.click()
-  await page.getByRole('button', { name: 'Allow and play' }).click()
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
 }
 
@@ -70,7 +75,10 @@ test.beforeEach(async ({ page }) => {
     const name = new URL(route.request().url()).pathname.match(/([^/]+)\.json$/)[1]
     return files[name] ? route.fulfill({ json: files[name] }) : route.fulfill({ status: 404 })
   })
-  await page.route('**/api/v1/**', (route) => route.fulfill({ json: archive(new URL(route.request().url())) }))
+  await page.route('**/api/v1/pictures/**', (route) => (route.request().url().includes('aaaaaaaaaaa')
+    ? route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"/>' })
+    : route.fulfill({ status: 404 })))
+  await page.route(/\/api\/v1\/(?!pictures)/, (route) => route.fulfill({ json: archive(new URL(route.request().url())) }))
   const contacted = []
   await page.route(videoHost, (route) => {
     contacted.push(route.request().url())
@@ -81,63 +89,118 @@ test.beforeEach(async ({ page }) => {
   expect(contacted).toEqual([])
 })
 
-test('the years move, and a year without records says so', async ({ page }) => {
-  await expect(page.getByRole('link', { name: 'Second' })).toBeVisible()
+const names = (page) => page.locator('.tile-words > button').allTextContents()
+
+test('a genre and a family with fewer than ten records are not there, and come back with their years', async ({ page }) => {
+  const genres = page.getByRole('navigation', { name: 'Genres' })
+  const families = page.locator('.ridge-names')
+  await expect(genres.getByRole('button')).toHaveText([/^House/, /^Acid House/])
+  await genres.getByRole('button', { name: /^Acid House/ }).click()
+  await expect(heading(page, 'Acid House · 1988')).toBeVisible()
+  await page.getByRole('button', { name: 'One year on' }).click() // nine of House: the other family is the largest
+  await expect(heading(page, 'All Rock & Metal · 1989')).toBeVisible()
+  await expect(families.getByRole('button')).toHaveText([/^Rock & Metal/])
   await page.getByRole('button', { name: 'One year on' }).click()
-  await expect(heading(page, 'House · 1989')).toBeVisible()
-  await expect(page.getByText('Nothing here in 1989.')).toBeVisible()
-  await page.getByRole('button', { name: 'One year on' }).click()
+  await expect(heading(page, 'House · 1990')).toBeVisible()
+  await expect(families.getByRole('button')).toHaveText([/^House/])
   await page.getByRole('button', { name: 'One year on' }).click() // 1990 is the last one
-  await expect(page.getByRole('link', { name: 'Fourth' })).toBeVisible()
-  await expect(page).toHaveURL(/y=1990&g=house/)
+  await expect.poll(() => names(page)).toEqual(['Fourth'])
+  await page.getByRole('slider', { name: 'Year' }).fill('1988')
+  await expect(heading(page, 'Acid House · 1988')).toBeVisible()
+  await expect(page).toHaveURL(/y=1988&g=acidhouse/)
+})
+
+test('a record shows its picture, or a drawn one, and its sheet holds every excerpt', async ({ page }) => {
+  await expect(page.locator('.tile')).toHaveCount(3)
+  await expect(page.locator('.tile').first().locator('img')).toHaveAttribute('src', '/api/v1/pictures/aaaaaaaaaaa.webp')
+  await expect(page.locator('.tile img')).toHaveCount(1) // the third has no picture, the second no video
+  await page.getByRole('button', { name: 'Third', exact: true }).first().click() // nothing to hear: its sheet
+  const sheet = page.getByRole('dialog')
+  await expect(sheet.getByRole('heading', { name: 'Third' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+  await page.locator('.tile').first().hover()
+  await page.getByRole('button', { name: 'Second', exact: true }).click()
+  await expect(sheet.getByRole('link', { name: 'See the record' })).toHaveAttribute('href', '/?tab=browse&release=2')
+  await start(page, sheet.getByRole('button', { name: /Dub Mix/ }))
+  await expect(sheet).toBeHidden()
+  await playing(page, 'bbbbbbbbbbb')
 })
 
 test('another family of music opens on its largest genre', async ({ page }) => {
   await page.getByRole('button', { name: /^Rock & Metal/ }).click()
   await expect(heading(page, 'All Rock & Metal · 1988')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Loud' })).toBeVisible()
+  await expect.poll(() => names(page)).toEqual(['Loud'])
 })
 
 test('every pressing comes, page after page, and none twice', async ({ page }) => {
   await page.getByRole('button', { name: 'See every pressing (60)' }).click()
-  await expect(page.locator('.card')).toHaveCount(48)
-  await page.locator('.card').last().scrollIntoViewIfNeeded()
-  await expect(page.locator('.card')).toHaveCount(60)
-  expect(new Set(await page.locator('.card-words > a').allTextContents()).size).toBe(60)
+  await expect(page.locator('.tile')).toHaveCount(48)
+  await page.locator('.tile').last().scrollIntoViewIfNeeded()
+  await expect(page.locator('.tile')).toHaveCount(60)
+  expect(new Set(await names(page)).size).toBe(60)
   await expect(page).toHaveURL(/all=1/)
   await page.getByLabel('With sound only').check()
-  await expect(page.locator('.card')).toHaveCount(30)
+  await expect(page.locator('.tile')).toHaveCount(30)
   await page.reload()
-  await expect(page.locator('.card')).toHaveCount(30)
+  await expect(page.locator('.tile')).toHaveCount(30)
 })
 
 test('a name searches all the years, and a year leads back to them', async ({ page }) => {
-  await page.getByRole('button', { name: 'An Artist' }).first().click()
+  await page.locator('.tile').first().hover()
+  await page.getByRole('button', { name: 'Second', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'An Artist' }).click()
   await expect(heading(page, 'An Artist')).toBeVisible()
   await expect(page).toHaveURL(/q=An\+Artist/)
-  await expect(page.locator('.card')).toHaveCount(3)
-  await page.locator('.card-year').first().click()
+  await expect(page.locator('.tile')).toHaveCount(3)
+  await page.locator('.tile').first().hover()
+  await page.locator('.tile-words > button').first().click()
+  await page.getByRole('dialog').getByRole('button', { name: '1988' }).click()
   await expect(heading(page, 'House · 1988')).toBeVisible()
   await page.getByRole('searchbox').fill('presser')
   await expect(heading(page, 'presser')).toBeVisible()
 })
 
-test('nothing of YouTube before a yes, nothing at all after a no', async ({ page }) => {
+test('one tap plays, nothing of YouTube comes before it, and nobody is asked anything', async ({ page }) => {
   const asked = []
   page.on('request', (request) => { if (videoHost(new URL(request.url()))) asked.push(request.url()) })
-  await page.getByRole('button', { name: /Club Mix/ }).click()
-  const question = page.getByRole('dialog', { name: 'Play this video from YouTube?' })
-  await expect(question).toBeVisible()
+  await page.mouse.wheel(0, 400)
   expect(asked).toEqual([])
-  await question.getByRole('button', { name: 'No thanks' }).click()
-  await expect(page.locator('.dock')).toHaveCount(0)
-  expect(asked).toEqual([])
-  await allow(page, page.getByRole('button', { name: /Club Mix/ }))
+  await start(page, page.getByRole('button', { name: 'Play Second' }))
   await playing(page, 'aaaaaaaaaaa')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(asked.length).toBeGreaterThan(0)
+  expect(await page.evaluate(() => window.localStorage.getItem('world-youtube-choice'))).toBeNull()
+  const box = await page.locator('.dock-screen').boundingBox()
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(200)
+  await page.locator('.tile-picture').first().click() // the same picture pauses it
+  await expect(page.locator('.dock')).toHaveAttribute('data-status', 'paused')
+})
+
+test('a visitor who switched the videos off gets none, until they are on again', async ({ page }) => {
+  const asked = []
+  page.on('request', (request) => { if (videoHost(new URL(request.url()))) asked.push(request.url()) })
+  await page.evaluate(() => window.localStorage.setItem('world-youtube-choice', JSON.stringify({ choice: 'no', at: '2025-01-01T00:00:00Z', text: 1 })))
+  await page.reload()
+  await page.getByRole('button', { name: 'Play Second' }).click()
+  await expect(page.getByText('Videos are switched off.')).toBeVisible()
+  await expect(page.locator('.dock-screen')).toHaveCount(0)
+  expect(asked).toEqual([])
+  await page.getByRole('button', { name: 'Switch them on' }).click()
+  await playing(page, 'aaaaaaaaaaa')
+  await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
+})
+
+test('the player says where the track is, and goes elsewhere in it', async ({ page }) => {
+  await start(page, page.getByRole('button', { name: 'Play Second' }))
+  const place = page.getByRole('slider', { name: 'Position in the track' })
+  await expect(place).toHaveAttribute('aria-valuetext', '0:42')
+  await place.fill('90')
+  expect(await page.evaluate(() => window.fakePlayer.at)).toBe(90)
 })
 
 test('one record after another, over what is gone, into the next year', async ({ page }) => {
-  await allow(page, page.getByRole('button', { name: 'Play 1988' }))
+  await start(page, page.getByRole('button', { name: 'Play 1988' }))
   await playing(page, 'aaaaaaaaaaa')
   await end(page)
   await playing(page, 'ccccccccccc') // the third record has no sound
@@ -145,11 +208,12 @@ test('one record after another, over what is gone, into the next year', async ({
   await playing(page, 'aaaaaaaaaaa')
   await page.evaluate(() => window.fakePlayer.on.onError({ data: 150 }))
   await playing(page, 'bbbbbbbbbbb')
-  // Refused here: it opens on YouTube. Gone for good: crossed out.
-  await expect(page.getByRole('link', { name: /Club Mix/ })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=aaaaaaaaaaa')
   await page.evaluate(() => window.fakePlayer.on.onError({ data: 100 }))
   await playing(page, 'ccccccccccc')
-  await expect(page.getByRole('button', { name: /Dub Mix/ })).toBeDisabled()
+  // Nothing of the second record plays here: its picture opens its sheet, where both are crossed out.
+  await page.locator('.tile-picture').first().click()
+  await expect(page.getByRole('dialog').locator('ol button:disabled')).toHaveCount(2)
+  await page.keyboard.press('Escape')
   await end(page)
   await playing(page, 'ddddddddddd')
   await expect(heading(page, 'House · 1990')).toBeVisible()
@@ -159,19 +223,17 @@ test('one record after another, over what is gone, into the next year', async ({
   await expect(page.locator('iframe')).toHaveCount(0)
 })
 
-test('when YouTube refuses everything, the page says so and crosses nothing out', async ({ page }) => {
+test('when nothing plays, the page says so and crosses nothing out', async ({ page }) => {
   await page.goto('/time.html?y=1988&g=house&all=1')
-  await allow(page, page.getByRole('button', { name: /Side 0$/ }))
+  await start(page, page.getByRole('button', { name: 'Play Pressing 0', exact: true }))
   await page.evaluate(() => { window.fakePlayer.refuses = true; window.fakePlayer.on.onError({ data: 150 }) })
-  await expect(page.getByText('YouTube refuses to play here for now.')).toBeVisible()
-  await expect(page.locator('.card ol button:disabled')).toHaveCount(0)
-  await expect(page.locator('.dock').getByRole('link', { name: 'Open on YouTube' })).toBeVisible()
+  await expect(page.getByText('This does not play here for now.')).toBeVisible()
+  await expect(page.locator('.tile').first()).not.toHaveAttribute('data-silent')
 })
 
 test('a phone that wants a tap on the video says so', async ({ page }) => {
   await page.evaluate(() => { window.blockedPlayer = true })
-  await page.getByRole('button', { name: /Club Mix/ }).click()
-  await page.getByRole('button', { name: 'Allow and play' }).click()
+  await page.getByRole('button', { name: 'Play Second' }).click()
   await expect(page.getByText('Tap the video to start it.')).toBeVisible()
   await page.evaluate(() => window.fakePlayer.say(1)) // the tap inside the video
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
@@ -180,8 +242,7 @@ test('a phone that wants a tap on the video says so', async ({ page }) => {
 
 test('a phone that refuses to start by itself says so at once', async ({ page }) => {
   await page.evaluate(() => { window.blockedPlayer = 'told' })
-  await page.getByRole('button', { name: /Club Mix/ }).click()
-  await page.getByRole('button', { name: 'Allow and play' }).click()
+  await page.getByRole('button', { name: 'Play Second' }).click()
   await expect(page.getByText('Tap the video to start it.')).toBeVisible({ timeout: 2000 })
   await page.evaluate(() => { window.blockedPlayer = false })
   await page.locator('.dock').getByRole('button', { name: 'Play', exact: true }).click()
@@ -190,15 +251,15 @@ test('a phone that refuses to start by itself says so at once', async ({ page })
 
 test('the music goes on through the pages of the archive', async ({ page }) => {
   await page.goto('/time.html?y=1988&g=house&all=1')
-  await expect(page.locator('.card')).toHaveCount(48)
-  await allow(page, page.getByRole('button', { name: /Side 46/ }))
+  await expect(page.locator('.tile')).toHaveCount(48)
+  await start(page, page.getByRole('button', { name: 'Play Pressing 46', exact: true }))
   await end(page)
   await playing(page, 'video000048')
 })
 
 test('the space bar pauses and plays', async ({ page }) => {
-  await allow(page, page.getByRole('button', { name: /Club Mix/ }))
-  await page.locator('h2').click()
+  await start(page, page.getByRole('button', { name: 'Play Second' }))
+  await page.locator('h2').first().click()
   await page.keyboard.press('Space')
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'paused')
   await page.keyboard.press('Space')

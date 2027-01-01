@@ -6,12 +6,12 @@ import { useCopy } from './words'
 // tab or inspecting the other side must not remount it or hide its controls.
 export function ListeningPanel({ chosen, close, Player }) {
   const t = useCopy()
-  const allowed = useYouTube(s => s.answer?.choice === 'yes')
+  const off = useYouTube(s => s.answer?.choice === 'no')
   const choose = useYouTube(s => s.choose)
-  if (!allowed) return <section className="dv-now dv-consent" aria-label="YouTube">
-      <strong>{chosen.title || 'YouTube'}</strong>
-      <p>{t('YouTube will receive your IP address and may use cookies.')}</p>
-      <button onClick={() => choose('yes')}>{t('Allow YouTube')}</button>
+  if (off) return <section className="dv-now dv-consent" aria-label={t('Player')}>
+      <strong>{chosen.title}</strong>
+      <p>{t('Videos are switched off.')}</p>
+      <button onClick={() => choose('yes')}>{t('Switch them on')}</button>
       <button onClick={close}>{t('Cancel')}</button>
     </section>
   return <section className="dv-now dv-video" aria-label="YouTube">
@@ -21,9 +21,6 @@ export function ListeningPanel({ chosen, close, Player }) {
       src={HOST + '/embed/' + chosen.id + '?playsinline=1&autoplay=1'} />}
     <div>
       <button onClick={close} title={t('Close video')} aria-label={t('Close video')}><Icon name="close" /></button>
-      <button onClick={() => { choose('no'); close() }} title={t('YouTube choice')} aria-label={t('YouTube choice')}>
-        <Icon name="privacy" />
-      </button>
     </div>
   </section>
 }

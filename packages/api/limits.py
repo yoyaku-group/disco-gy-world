@@ -29,6 +29,8 @@ LIMITS = {
     "catalogue": Limit(120, 60),
     # Separate from archive filtering. A single grid can expose many scans.
     "edition_scans": Limit(480, 60),
+    # A wall of records shows fifty at once, and the years go by quickly under a thumb.
+    "pictures": Limit(1200, 60),
     # Questions that no index of the release table answers. The site sends whole
     # names; an index holds seven in eight of them.
     "whole_table": Limit(20, 60),
@@ -189,6 +191,8 @@ TURNS = {
     # Match the local scan adapter and leave the other thread budgets intact.
     "edition_scans": Turns(working=8, waiting=16, each=12, patience=5),
     "whole_table": Turns(working=2, waiting=4, each=2),
+    # Only the pictures that are not kept yet: they come from elsewhere.
+    "pictures": Turns(working=10, waiting=50, each=30, patience=12),
 }
 # Threads of the server, set when it starts. The routes that need no place keep sixteen.
 THREADS = 16 + sum(turns._places for turns in TURNS.values())

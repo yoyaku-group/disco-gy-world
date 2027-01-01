@@ -80,9 +80,9 @@ test.describe('without JavaScript', () => {
   })
 })
 
-test('the YouTube choice opens from the plain pages and from the map', async ({ page }) => {
+test('videos can be switched off from the privacy page', async ({ page }) => {
   await page.goto('/privacy')
-  const link = page.getByRole('link', { name: 'YouTube choice' })
+  const link = page.getByRole('link', { name: 'switch the videos off' })
   const choice = page.getByRole('dialog', { name: 'Play videos from YouTube?' })
   await link.click()
   await expect(choice).toBeVisible()

@@ -101,7 +101,7 @@ test('from a record to the basket and the lists, in French', async ({ page, shop
   await inFrench(page, 'a place whose list did not load')
 })
 
-test('the shop away, and the YouTube question, in French', async ({ page, context, shop, request }) => {
+test('the shop away, and the question about videos, in French', async ({ page, context, shop, request }) => {
   await shop({ error: 500 })
   await page.goto('/?genre=deepquay&record=ZZT001')
   await expect(dock(page)).toContainText('La boutique ne répond pas')
@@ -117,8 +117,7 @@ test('the shop away, and the YouTube question, in French', async ({ page, contex
   await expect(dock(page)).toContainText('À écouter ici')
   await inFrench(page, 'a shop switched off')
 
-  await page.goto('/?genre=saltdisco')
-  await press(page.getByRole('button', { name: 'Écouter la sélection' }))
+  await page.goto('/#youtube-choice')
   const question = page.getByRole('dialog')
   await expect(question).toContainText('YouTube (Google) recevra')
   await inFrench(page, 'the YouTube question', 'dialog', [])

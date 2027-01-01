@@ -26,7 +26,7 @@ function ArchivePlayer({ clip }) {
   }, [request])
   if (active) return <YouTubeFrame track={request} />
   return <div role="status">
-    {unavailable && <p>{t('YouTube does not play this video here.')}</p>}
+    {unavailable && <p>{t('This video does not play here.')}</p>}
     <button onClick={() => usePlayerStore.getState().playVideo(request)}>{t('Try again')}</button>
   </div>
 }

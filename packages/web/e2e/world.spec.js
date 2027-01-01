@@ -24,7 +24,7 @@ test('the archive filters one genre without changing its map date, then opens a 
   expect(await page.locator('.bar').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
 })
 
-test('personal station reuses the previous listener and asks before showing YouTube', async ({ page }) => {
+test('personal station reuses the previous listener and shows the video at once', async ({ page }) => {
   const origin = 'https://station.example.test/wp-json/yoyaku/v1/radio/'
   await page.route('**/api/v1/radio', route => route.fulfill({ json: { endpoint: origin } }))
   await page.addInitScript(() => localStorage.setItem('disco_gy_anon_v1', 'test-id'))
@@ -39,6 +39,6 @@ test('personal station reuses the previous listener and asks before showing YouT
   await page.goto('/?tab=radio')
   await identity
   await page.locator('.radio-actions button').first().click()
-  await expect(page.locator('.youtube-choice')).toBeVisible()
-  await expect(page.locator('iframe')).toHaveCount(0)
+  await expect(page.locator('.youtube-frame')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })

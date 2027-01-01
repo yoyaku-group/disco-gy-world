@@ -67,8 +67,6 @@ test('nothing pushes the row of sleeves aside', async ({ page }) => {
 test('a video takes its own height, not that of a sleeve', async ({ page, isMobile }) => {
   // Where the sleeve is much higher than a video: a tall computer, a tablet.
   await page.setViewportSize(isMobile ? { width: 820, height: 1180 } : { width: 1440, height: 900 })
-  await page.addInitScript(() => window.localStorage.setItem('world-youtube-choice',
-    JSON.stringify({ choice: 'yes', at: new Date().toISOString(), text: 1 })))
   await page.goto('/?genre=darktunnel')
   await page.getByRole('button', { name: 'Hear the selection' }).click()
   const video = page.locator('.youtube-frame')
@@ -88,12 +86,13 @@ for (const [width, height, sleeve] of [[1024, 768, 213], [1920, 1080, 232]]) {
   test(`at ${width} wide the card of our selection is as wide as its video and as high as a sleeve`, async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone has one width for every card')
     await page.setViewportSize({ width, height })
+    await page.addInitScript(() => window.localStorage.setItem('world-youtube-choice',
+      JSON.stringify({ choice: 'no', at: '2026-01-01T00:00:00Z', text: 1 })))
     await page.goto('/?genre=darktunnel')
     await page.getByRole('button', { name: 'Hear the selection' }).click()
-    await page.keyboard.press('Escape') // the question about YouTube
     const slot = page.locator('.slot[data-front]')
     const card = slot.locator('.sel-drawn')
-    await expect(card.getByRole('button', { name: /^Play on YouTube/ })).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Change my choice' })).toBeVisible()
     // As wide as the video that takes its place, and no bare paper in it or out of it.
     await expect.poll(async () => {
       const [a, b] = await Promise.all([slot.boundingBox(), card.boundingBox()])

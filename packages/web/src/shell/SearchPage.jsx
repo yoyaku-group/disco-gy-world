@@ -44,7 +44,7 @@ function OwnName({ kind, name }) {
   return (
     <button type="button" className="row" data-key={`${kind}-${name}`} onClick={show}>
       <span>{name}</span>
-      <em lang={busy ? langOf('Loading') : undefined}>{busy ? t('Loading') : 'YouTube'}</em>
+      <em lang={langOf(busy ? 'Loading' : 'Play the video')}>{busy ? t('Loading') : t('Play the video')}</em>
     </button>
   )
 }

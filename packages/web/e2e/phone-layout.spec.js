@@ -87,10 +87,11 @@ test('behind an open place the map of a phone shows no name and no sleeve', asyn
 
 test('a card of the selection keeps its button on a short phone', async ({ page }) => {
   await size(page, 390, 664)
+  await page.addInitScript(() => window.localStorage.setItem('world-youtube-choice',
+    JSON.stringify({ choice: 'no', at: '2026-01-01T00:00:00Z', text: 1 })))
   await page.goto('/?genre=saltdisco')
   await press(page.getByRole('button', { name: 'Hear the selection' }))
-  await page.keyboard.press('Escape') // YouTube is not asked about yet: the card stays drawn
-  const play = page.getByRole('button', { name: /^Play on YouTube/ })
+  const play = page.getByRole('button', { name: 'Change my choice' })
   await expect(play).toBeVisible()
   await expect.poll(() => uncovered(play)).toBe(true)
 })
@@ -196,7 +197,7 @@ test.describe('in French', () => {
     await size(page, 390, 844)
     await page.goto('/')
     await expect(part(page, 'HomePanel').locator('[data-part="SiteLinks"] > *'))
-      .toHaveText(['Mentions légales', 'Confidentialité', 'Credits', 'Source code', 'English', 'Licences', 'Choix YouTube'])
+      .toHaveText(['Mentions légales', 'Confidentialité', 'Credits', 'Source code', 'English', 'Licences'])
   })
 
   test('the way back and the way to all records are said in French', async ({ page }) => {

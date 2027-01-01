@@ -1,9 +1,8 @@
 // What every screen owes its visitor. Every page and sheet ends
-// with it. In the Menu (`rows`) they are rows, and the language and the YouTube
-// choice, which have rows of their own there, are left out.
+// with it. In the Menu (`rows`) they are rows, and the language, which has a row
+// of its own there, is left out.
 // Props: rows. States: language of the page (changes the legal addresses and the switch).
 import { langOf, t, useLanguage } from '../lib/words'
-import usePlayerStore from '../stores/usePlayerStore'
 
 const SOURCE = 'https://github.com/yoyaku-group/disco-gy-world'
 // In two parts: the narrowest screens show the first word only.
@@ -13,11 +12,6 @@ export default function SiteLinks({ rows = false }) {
   const [lang, setLang] = useLanguage()
   const prefix = lang === 'fr' ? '/fr' : ''
   const other = lang === 'fr' ? 'en' : 'fr'
-  const ask = (event) => {
-    // The question opens in place: the address and the history stay as they are.
-    event.preventDefault()
-    usePlayerStore.getState().ask(null)
-  }
   const said = (english) => ({ lang: langOf(english), children: t(english) })
   const switchTo = !rows && (
     <button type="button" lang={other} onClick={() => setLang(other)}>
@@ -34,7 +28,6 @@ export default function SiteLinks({ rows = false }) {
       <a href={SOURCE}>{rows ? 'Source code (AGPL-3.0)' : <span>{SOURCE_WORD}<span className="site-code"> {CODE_WORD}</span></span>}</a>
       {switchTo}
       {licences}
-      {!rows && <a href="#youtube-choice" onClick={ask} {...said('YouTube choice')} />}
     </nav>
   )
 }

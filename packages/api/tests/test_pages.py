@@ -820,7 +820,7 @@ class TestTexts:
             french = (TEXTS / f"{name}.fr.md").read_text(encoding="utf-8")
             months = ("janvier février mars avril mai juin juillet août septembre octobre "
                       "novembre décembre").split()
-            said = f"{day.day} {months[day.month - 1]} {day.year}"
+            said = f"{'1er' if day.day == 1 else day.day} {months[day.month - 1]} {day.year}"
             assert re.search(r"(?m)^Dernière mise à jour\s: (.*)$", french)[1] == said
 
     @pytest.mark.parametrize("name", ["legal", "privacy"])
@@ -839,21 +839,21 @@ class TestTexts:
         for words in ('aria-label="Fil d’Ariane"', 'aria-label="À propos de ce site"'):
             assert words in response.text
         page = get(client, f"/fr/{name}")
-        assert page.hrefs[-9:] == [
+        assert page.hrefs[-8:] == [
             "/", "/genres", "https://yoyaku.io/fr/", "/fr/legal", "/fr/privacy", "/credits",
-            "/third-party-licenses.html", pages.SOURCE, "/#youtube-choice"]
+            "/third-party-licenses.html", pages.SOURCE]
         for words in ("Disco World est réalisé par YOYAKU", "La carte", "Tous les genres", "Mentions légales",
-                      "Confidentialité", "Crédits", "Licences", "Code source (AGPL-3.0)", "Choix YouTube"):
+                      "Confidentialité", "Crédits", "Licences", "Code source (AGPL-3.0)"):
             assert words in page.text
-        for words in ("is made by", "The map", "All genres", "Third-party", "YouTube choice"):
+        for words in ("is made by", "The map", "All genres", "Third-party"):
             assert words not in page.text
 
     @pytest.mark.parametrize("name, kept", [
         ("privacy", ["Your basket", "What you sent to the shop, and when", "Your kept records",
-                     "Your YouTube choice", "Your language for buying", "The shop preview key",
+                     "Videos switched off, if you did so", "Your language for buying", "The shop preview key",
                      "Single-letter keys turned off", "Your walk and the records you heard"]),
         ("privacy.fr", ["Votre panier", "Ce que vous avez envoyé à la boutique, et quand", "Vos favoris",
-                        "Votre choix YouTube", "Votre langue pour acheter", "La clé d’aperçu de la boutique",
+                        "Les vidéos désactivées, si vous l’avez choisi", "Votre langue pour acheter", "La clé d’aperçu de la boutique",
                         "Les raccourcis à une lettre désactivés", "Votre parcours et les disques écoutés"]),
     ])
     def test_what_is_kept_on_the_device(self, name, kept):
@@ -872,7 +872,8 @@ class TestTexts:
                 "address, as with any web page.") in texts["privacy"]
         assert ("**What you sent to the shop, and when:** 30 days at most") in texts["privacy"]
         assert ("**Your language for buying:** until you clear your browser") in texts["privacy"]
-        assert "“Choix YouTube”" not in texts["privacy"] and "«\u00a0Choix YouTube\u00a0»" in texts["privacy.fr"]
+        for name in ("privacy", "privacy.fr"):  # the only place that leads to the switch of the videos
+            assert texts[name].count("](/#youtube-choice)") == 1
 
     def test_the_phone_number_is_written_once(self, client):
         for name in ("legal", "legal.fr"):
@@ -897,11 +898,10 @@ class TestEveryPage:
         client = start()
         for path in self.PATHS:
             page = get(client, path, status=404 if path == "/genre/nope" else 200)
-            footer = page.hrefs[-11:]
+            footer = page.hrefs[-10:]
             assert footer == [
                 "/", "/genres", "https://yoyaku.io/", "/legal", "/fr/legal", "/privacy", "/fr/privacy",
-                "/credits", "/third-party-licenses.html", "https://github.com/yoyaku-group/disco-gy-world",
-                "/#youtube-choice"]
+                "/credits", "/third-party-licenses.html", "https://github.com/yoyaku-group/disco-gy-world"]
             assert page.tongues["/fr/legal"] == page.tongues["/fr/privacy"] == ("fr", "fr")
 
     def test_every_link_to_this_site_leads_somewhere(self, start):

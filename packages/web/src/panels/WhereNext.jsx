@@ -81,7 +81,7 @@ export default function WhereNext({ stop, none = false }) {
   const tracks = selectionOf(stop, details)
   const videos = tracks.filter((track) => track.video).length
   const hear = () => useStore.getState().hearSelection(tracks.findIndex((track) => track.video))
-  const tracksLine = videos === 1 ? '1 track to hear on YouTube' : '{n} tracks to hear on YouTube'
+  const tracksLine = videos === 1 ? '1 track to hear' : '{n} tracks to hear'
 
   // "No stock" is only said when the shop has told what it holds. While purchase is off
   // nothing is said of stock: what there is here is the selection.

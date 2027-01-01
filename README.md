@@ -17,7 +17,7 @@
 
 ## What is DiscoWorld?
 
-DiscoWorld shows electronic music as a 3D map you can walk through. Genres are hills grouped in families, cities stand on a globe, and walks lead from one genre to the next, with the reason each step leads there. A tap on a place plays short excerpts of the records the YOYAKU shop has in stock. A basket collects them, and one tap takes it all to yoyaku.io, where you pay. Music the shop does not sell plays from YouTube, and only after you say yes.
+DiscoWorld shows electronic music as a 3D map you can walk through. Genres are hills grouped in families, cities stand on a globe, and walks lead from one genre to the next, with the reason each step leads there. A tap on a place plays short excerpts of the records the YOYAKU shop has in stock. A basket collects them, and one tap takes it all to yoyaku.io, where you pay. Music the shop does not sell plays from YouTube, and nothing is loaded from there before you press Play.
 
 ### Three ways to explore
 
@@ -30,7 +30,7 @@ DiscoWorld shows electronic music as a 3D map you can walk through. Genres are h
 ### What it does
 
 - **Records you can buy**, with the price and state the shop has just confirmed: buy one at once, or keep up to 20 in a basket
-- **Excerpts from the shop** in a player that stays while you walk on; the music that is not sold plays from YouTube after your consent
+- **Excerpts from the shop** in a player that stays while you walk on; the music that is not sold plays from YouTube when you press Play
 - **Walks** through the history of the genres, and a "Where next?" that gives a reason for every suggestion
 - **Search** by artist, record, label or genre
 - **Record shops** near a city, from OpenStreetMap
@@ -129,7 +129,7 @@ packages/
 │   ├── src/
 │   │   ├── shell/         Screens, navigation, search, menu
 │   │   ├── components/    The 3D views (hills, Earth, planet) and their parts
-│   │   ├── player/        Excerpts, YouTube consent, kept records
+│   │   ├── player/        Excerpts, YouTube, kept records
 │   │   ├── shop/          Prices, states and the basket
 │   │   ├── panels/        Walks, "Where next?", record shops
 │   │   ├── stores/        Zustand state
@@ -153,7 +153,7 @@ CSV tables ──► world_map build ──► map.json, genres.json, cities.jso
 |-------|-----------|
 | **Frontend** | Vite + React 19 + Zustand, installable (PWA) |
 | **3D** | three.js (hills, planet and Earth) |
-| **Sound** | The shop's excerpts (HTML audio); YouTube after consent |
+| **Sound** | The shop's excerpts (HTML audio); YouTube when you press Play |
 | **Backend** | FastAPI (Python 3.11+), SQLite |
 | **Testing** | pytest + Vitest + Playwright |
 | **CI** | GitHub Actions (web, API, pipeline and end-to-end jobs on every PR) |

@@ -2,9 +2,9 @@
 
 [Read this page in English](/privacy)
 
-Dernière mise à jour : 30 décembre 2026
+Dernière mise à jour : 1er janvier 2027
 
-**En bref :** aucun compte requis et aucune publicité. YouTube ne se charge que si vous dites oui. La carte utilise des compteurs anonymes. Radio mémorise vos préférences.
+**En bref :** aucun compte requis et aucune publicité. YouTube ne se charge que lorsque vous lancez une vidéo, jamais avant. La carte utilise des compteurs anonymes. Radio mémorise vos préférences.
 
 ## Qui est responsable
 
@@ -35,7 +35,7 @@ Ces éléments sont gardés dans votre navigateur, seulement pour faire ce que v
 - **Votre panier :** jusqu’à ce que vous le vidiez
 - **Ce que vous avez envoyé à la boutique, et quand :** 30 jours au plus
 - **Vos favoris :** jusqu’à ce que vous les retiriez
-- **Votre choix YouTube :** 6 mois, puis nous vous posons de nouveau la question
+- **Les vidéos désactivées, si vous l’avez choisi :** jusqu’à ce que vous les réactiviez
 - **Votre langue pour acheter :** jusqu’à ce que vous effaciez les données de votre navigateur
 - **La clé d’aperçu de la boutique :** si on vous en a donné une, jusqu’à ce que vous choisissiez « Leave » dans le menu. Elle part vers yoyaku.io avec votre panier
 - **Les raccourcis à une lettre désactivés :** jusqu’à ce que vous les réactiviez
@@ -45,15 +45,15 @@ Le site garde aussi une copie de la carte et de ses propres fichiers, pour s’o
 
 Pour tout effacer, supprimez les données de disco.gy dans les réglages de votre navigateur.
 
-## YouTube, seulement si vous dites oui
+## YouTube, quand vous lancez une vidéo
 
-Une partie de la musique passe dans un lecteur YouTube, au moyen des services d’API YouTube (YouTube API Services). Avant la première vidéo, nous vous posons la question. Tant que vous n’avez pas dit oui, rien n’est chargé depuis YouTube ou Google.
+Une partie de la musique passe dans un lecteur YouTube, au moyen des services d’API YouTube (YouTube API Services). Rien n’est chargé depuis YouTube ou Google tant que vous n’avez pas lancé une vidéo.
 
-- **Si vous dites oui :** votre navigateur se connecte à YouTube. Google reçoit votre adresse IP, le type de votre navigateur, l’adresse de ce site, et sait quelle vidéo vous lancez. Google peut enregistrer ou lire des informations sur votre appareil. YouTube s’en sert pour lire la vidéo, mesurer l’utilisation, empêcher la fraude et, selon vos réglages, pour la publicité. Nous utilisons le lecteur YouTube en mode de confidentialité avancé.
-- **Si vous dites non :** les vidéos YouTube ne se lancent pas ici. La carte, les disques et les extraits sonores de la boutique fonctionnent toujours.
-- **Pour changer d’avis :** utilisez « Choix YouTube », en bas de chaque écran. L’effet est immédiat.
+- **Quand vous lancez une vidéo :** votre navigateur se connecte à YouTube. Google reçoit votre adresse IP, le type de votre navigateur, l’adresse de ce site, et sait quelle vidéo vous lancez. Google peut enregistrer ou lire des informations sur votre appareil. YouTube s’en sert pour lire la vidéo, mesurer l’utilisation, empêcher la fraude et, selon vos réglages, pour la publicité. Nous utilisons le lecteur YouTube en mode de confidentialité avancé.
+- **Si vous ne le voulez pas :** [désactivez les vidéos](/#youtube-choice). La carte, les disques et les extraits sonores de la boutique fonctionnent toujours.
+- **Les images des disques** de la page Explorer par année sont tirées de ces vidéos. Notre propre serveur va les chercher et vous les envoie : les regarder n’apprend rien à Google sur vous.
 
-La base légale est votre consentement. En Europe, Google Ireland Limited est responsable de ce que Google fait de ces données : [règles de confidentialité de Google](https://policies.google.com/privacy?hl=fr), [en anglais](https://policies.google.com/privacy?hl=en).
+Nous chargeons le lecteur parce que vous demandez la vidéo. En Europe, Google Ireland Limited est responsable de ce que Google fait de ces données : [règles de confidentialité de Google](https://policies.google.com/privacy?hl=fr), [en anglais](https://policies.google.com/privacy?hl=en).
 
 ## Pochettes, extraits sonores et commandes
 

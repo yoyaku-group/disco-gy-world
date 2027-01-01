@@ -1,10 +1,10 @@
 // The player at the bottom of the page of the years. Its video is always in sight and pauses
-// when the page is hidden, as YouTube asks. Nothing of YouTube is loaded before a yes.
+// when the page is hidden, as YouTube asks. Nothing of YouTube is loaded before the first Play.
 import { useEffect, useRef, useState } from 'react'
-import useYouTube, { HOST, setVideoPlayer } from '../player/youtube'
-import { CloseIcon, NextIcon, OutIcon, PauseIcon, PlayIcon } from '../player/icons'
+import useYouTube, { HOST, setVideoPlayer, videoPlayer } from '../player/youtube'
+import { CloseIcon, NextIcon, PauseIcon, PlayIcon } from '../player/icons'
 import { t, useLanguage } from '../lib/words'
-import usePlayer, { onYouTube, toggle } from './player'
+import usePlayer, { toggle } from './player'
 
 const STATES = { 1: 'playing', 2: 'paused', 3: 'loading' }
 const ENDED = 0
@@ -42,7 +42,7 @@ function Screen({ video }) {
         },
         // Safari on a phone: known at once, no need to wait for BLOCKED_AFTER.
         onAutoplayBlocked: () => { if (usePlayer.getState().status !== 'playing') usePlayer.getState().say('blocked') },
-        onError: ({ data }) => usePlayer.getState().lost(data),
+        onError: () => usePlayer.getState().lost(),
       },
     })
     const hide = () => { if (document.hidden) player.current?.pauseVideo?.() }
@@ -74,35 +74,70 @@ function Screen({ video }) {
   return (
     <div className="dock-screen" data-video={video}>
       <div ref={box} />
-      {!YT && failed > seen && <p role="alert">{t('YouTube did not answer.')} <button type="button" onClick={again}>{t('Retry')}</button></p>}
+      {!YT && failed > seen && <p role="alert">{t('The video did not load.')} <button type="button" onClick={again}>{t('Retry')}</button></p>}
     </div>
   )
 }
 
-export default function Dock({ onYear }) {
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+
+/** Where the track is, and a way to go elsewhere in it. */
+function Progress({ video }) {
+  const [at, setAt] = useState({ video, now: 0, whole: 0 })
+  useEffect(() => {
+    const look = () => {
+      const player = videoPlayer()
+      const whole = player?.getDuration?.() || 0
+      if (whole && player.getVideoData?.().video_id === video) setAt({ video, now: player.getCurrentTime?.() || 0, whole })
+    }
+    const timer = setInterval(look, 500)
+    return () => clearInterval(timer)
+  }, [video])
+  const { now, whole } = at.video === video ? at : { now: 0, whole: 0 }
+  const go = (to) => { videoPlayer()?.seekTo?.(to, true); setAt({ video, now: to, whole }) }
+  return (
+    <div className="dock-progress">
+      <small>{clock(now)}</small>
+      <input type="range" min="0" max={Math.max(1, Math.round(whole))} value={Math.round(now)} disabled={!whole} aria-label={t('Position in the track')} aria-valuetext={clock(now)} style={{ '--at': `${whole ? (now / whole) * 100 : 0}%` }} onChange={(e) => go(Number(e.target.value))} />
+      <small>{whole ? clock(whole) : '–:––'}</small>
+    </div>
+  )
+}
+
+export default function Dock({ open }) {
   useLanguage()
-  const { record, track, status, refused, step, close } = usePlayer()
-  const allowed = useYouTube((s) => s.answer?.choice === 'yes')
-  if (!track || !allowed) return null
+  const { record, track, list, gone, status, refused, play, step, close } = usePlayer()
+  if (!track) return null
+  const off = status === 'off'
+  const switchOn = () => { useYouTube.getState().choose('yes'); play(record, track) }
   return (
     <aside className="dock" aria-label={t('Player')} data-status={status}>
-      <Screen video={track.video} />
-      <div className="dock-words">
-        <button type="button" className="dock-year" onClick={() => onYear(record.year)}>{record.year}</button>
-        <b>{record.title}</b>
-        <span>{record.artist}</span>
-        {refused && <small role="alert">{t('YouTube refuses to play here for now.')}</small>}
-        {status === 'blocked' && <small role="status">{t('Tap the video to start it.')}</small>}
-        {!refused && status !== 'blocked' && <small>{track.name}</small>}
-        <a href={onYouTube(track.video)} target="_blank" rel="noreferrer">{t('Open on YouTube')}<OutIcon /></a>
-      </div>
+      {!off && <Screen video={track.video} />}
       <div className="dock-keys">
         <button type="button" className="back" aria-label={t('Previous')} onClick={() => step(-1)}><NextIcon /></button>
-        <button type="button" className="main" aria-label={t(status === 'playing' ? 'Pause' : 'Play')} onClick={toggle}>
+        <button type="button" className="main" aria-label={t(status === 'playing' ? 'Pause' : 'Play')} disabled={off} onClick={toggle}>
           {status === 'playing' ? <PauseIcon /> : <PlayIcon />}
         </button>
         <button type="button" aria-label={t('Next')} onClick={() => step(1)}><NextIcon /></button>
       </div>
+      <div className="dock-words">
+        <button type="button" onClick={() => open(record, list)}>{record.title}</button>
+        <span>{[record.artist, record.label, record.year].filter(Boolean).join(' · ')}</span>
+        {refused && <small role="alert">{t('This does not play here for now.')}</small>}
+        {status === 'blocked' && <small role="status">{t('Tap the video to start it.')}</small>}
+        {off && <small role="status">{t('Videos are switched off.')} <button type="button" onClick={switchOn}>{t('Switch them on')}</button></small>}
+      </div>
+      <Progress video={track.video} />
+      {record.tracks.length > 1 && (
+        <ol className="dock-tracks" aria-label={t('Tracks')}>
+          {record.tracks.map((other, i) => (
+            <li key={other.video + i}>
+              <button type="button" disabled={!!gone[other.video]} aria-current={other.video === track.video || undefined} aria-label={other.name || `${i + 1}`} title={other.name} onClick={() => play(record, other)}>{i + 1}</button>
+            </li>
+          ))}
+        </ol>
+      )}
+      {record.forSale && <a className="dock-sale" href={`/?tab=browse&release=${record.id}`}>{t('In stock')}</a>}
       <button type="button" className="dock-close" aria-label={t('Close the player')} onClick={close}><CloseIcon /></button>
     </aside>
   )

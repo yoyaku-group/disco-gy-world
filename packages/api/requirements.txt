@@ -8,3 +8,5 @@ pydantic>=2.7,<3
 httpx>=0.27,<1
 # Encrypts the Discogs access of signed-in visitors.
 cryptography>=50
+# The square pictures of the records (pictures.py).
+pillow>=12,<14

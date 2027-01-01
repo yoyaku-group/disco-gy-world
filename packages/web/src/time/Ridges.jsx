@@ -1,17 +1,21 @@
 // The years as a landscape: one ridge per family of genres, as high as the number of
-// records of that year. The line in the middle is the year in front; drag to move it.
+// records of that year. The line in the middle is the year in front; drag to move it. A family
+// with next to nothing in that year leaves, and the others take its room.
 // Props: families [{ id, name, hue, counts }], first (year), year, active (id), onYear, onFamily.
 import { useEffect, useRef } from 'react'
 import { count } from '../lib/words'
+import { inSight } from './inSight'
+import { ENOUGH } from './records'
 
-const HEAD = 3.6 // rows of room above the first ridge
-const FOOT = 34 // px for the years
+const HEAD = 3.2 // rows of room above the first ridge
+const FOOT = 30 // px for the years
 const STEP = () => Math.max(22, Math.min(46, window.innerWidth / 34)) // px per year
 
 export default function Ridges({ families, first, last, year, active, onYear, onFamily }) {
   const canvas = useRef(null)
   const shown = useRef(year) // follows the year, a little behind
   const drag = useRef(null)
+  const room = useRef({}) // how much of its row each family has now, 0 to 1
   const props = useRef({})
   useEffect(() => { props.current = { families, first, last, year, active } })
 
@@ -31,7 +35,13 @@ export default function Ridges({ families, first, last, year, active, onYear, on
       const ratio = Math.min(2, window.devicePixelRatio || 1)
       const w = element.clientWidth
       const h = element.clientHeight
-      const now = [shown.current, chosen, w, h, ratio].join()
+      const share = (row) => room.current[row.id]
+      for (const row of rows) {
+        const wanted = row.counts[goal - from] >= ENOUGH ? 1 : 0
+        const had = share(row) ?? wanted
+        room.current[row.id] = still || Math.abs(wanted - had) < .004 ? wanted : had + (wanted - had) * .16
+      }
+      const now = [shown.current, chosen, w, h, ratio, ...rows.map(share)].join()
       if (now === drawn) return
       drawn = now
       if (element.width !== w * ratio || element.height !== h * ratio) { element.width = w * ratio; element.height = h * ratio }
@@ -39,24 +49,25 @@ export default function Ridges({ families, first, last, year, active, onYear, on
       context.clearRect(0, 0, w, h)
       const step = STEP()
       const x = (y) => w / 2 + (y - shown.current) * step
-      const gap = (h - FOOT) / (rows.length + HEAD)
-      const top = gap * HEAD
-      rows.forEach((row, i) => {
-        const base = top + gap * (i + 1)
+      const gap = (h - FOOT) / (rows.reduce((sum, row) => sum + share(row), 0) + HEAD)
+      let base = gap * HEAD
+      rows.forEach((row) => {
+        const part = share(row)
+        if (!part) return
+        base += gap * part
         const most = Math.max(...row.counts)
-        const high = gap * (HEAD + .85)
+        const high = gap * (HEAD + .85) * part
         const dim = chosen && chosen !== row.id
+        const points = [[x(from) - step, base, 0], ...row.counts.map((n, k) => [x(from + k), base - (n / most) ** .8 * high, n])]
+        points.push([points.at(-1)[0] + step, base, 0])
+        const to = (path, k) => {
+          const half = (points[k - 1][0] + points[k][0]) / 2
+          path.bezierCurveTo(half, points[k - 1][1], half, points[k][1], points[k][0], points[k][1])
+        }
+        context.globalAlpha = part
         context.beginPath()
-        context.moveTo(x(from) - step, base)
-        let before = [x(from) - step, base]
-        row.counts.forEach((count, k) => {
-          const point = [x(from + k), base - (count / most) ** .8 * high]
-          const half = (before[0] + point[0]) / 2
-          context.bezierCurveTo(half, before[1], half, point[1], ...point)
-          before = point
-        })
-        const half = before[0] + step / 2
-        context.bezierCurveTo(half, before[1], half, base, before[0] + step, base)
+        context.moveTo(points[0][0], points[0][1])
+        for (let k = 1; k < points.length; k += 1) to(context, k)
         const fill = context.createLinearGradient(0, base - high, 0, base)
         fill.addColorStop(0, `hsl(${row.hue} 72% ${dim ? 20 : 36}%)`)
         fill.addColorStop(1, 'rgba(6, 8, 11, .94)')
@@ -64,7 +75,15 @@ export default function Ridges({ families, first, last, year, active, onYear, on
         context.fill()
         context.lineWidth = chosen === row.id ? 2.4 : 1.3
         context.strokeStyle = `hsl(${row.hue} ${dim ? 45 : 85}% ${dim ? 46 : 70}%)`
+        // The line only runs where there are records: an empty decade is not a flat line.
+        context.beginPath()
+        for (let k = 1; k < points.length; k += 1) {
+          if (Math.min(points[k - 1][2], points[k][2]) < ENOUGH) continue
+          context.moveTo(points[k - 1][0], points[k - 1][1])
+          to(context, k)
+        }
         context.stroke()
+        context.globalAlpha = 1
       })
       context.font = '500 12px "Space Grotesk", sans-serif'
       context.textAlign = 'center'
@@ -85,6 +104,11 @@ export default function Ridges({ families, first, last, year, active, onYear, on
     return () => cancelAnimationFrame(frame)
   }, [])
 
+  // Where the names stand in one line that scrolls, the chosen one is in sight.
+  const names = useRef(null)
+  useEffect(() => inSight(names.current), [active])
+
+  const there = (family) => family.counts[year - first] >= ENOUGH
   const clamp = (y) => Math.min(last, Math.max(first, y))
   return (
     <div className="ridges">
@@ -113,10 +137,10 @@ export default function Ridges({ families, first, last, year, active, onYear, on
         onPointerCancel={() => { drag.current = null }}
         aria-hidden="true"
       />
-      <ul className="ridge-names" style={{ top: `calc((100% - ${FOOT}px) * ${HEAD / (families.length + HEAD)})`, bottom: FOOT }}>
+      <ul ref={names} className="ridge-names" style={{ top: `calc((100% - ${FOOT}px) * ${HEAD / (families.filter(there).length + HEAD)})`, bottom: FOOT }}>
         {families.map((family) => (
-          <li key={family.id}>
-            <button type="button" aria-pressed={active === family.id} style={{ '--hue': family.hue }} onClick={() => onFamily(family.id)}>{family.name}{year >= first && <small>{count(family.counts[year - first])}</small>}</button>
+          <li key={family.id} data-away={there(family) ? undefined : ''}>
+            <button type="button" aria-pressed={active === family.id} style={{ '--hue': family.hue }} onClick={() => onFamily(family.id)}>{family.name}<small>{count(family.counts[year - first] ?? 0)}</small></button>
           </li>
         ))}
       </ul>

@@ -267,7 +267,7 @@ test('the menu holds its rows one under the other', async ({ page }) => {
   await page.goto('/')
   await press(page.getByRole('button', { name: 'Menu', exact: true }))
   const menu = page.locator('[data-part="Page"]')
-  for (const name of ['Take me anywhere', 'Kept records', 'YouTube choice', 'Français / English']) {
+  for (const name of ['Take me anywhere', 'Kept records', 'Français / English']) {
     await expect(menu.getByRole('button', { name: new RegExp(`^${name}`) })).toBeVisible()
   }
   await expect(menu.getByRole('link', { name: 'Source code (AGPL-3.0)' })).toBeVisible()

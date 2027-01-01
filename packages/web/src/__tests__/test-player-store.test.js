@@ -380,13 +380,13 @@ describe('a video', () => {
   const track = { artist: 'Someone', title: 'A song', video: 'abcdefghijk' }
   const scripts = () => [...document.querySelectorAll('script[src*="youtube"]')]
 
-  it('loads nothing before the yes, and nothing after a no', async () => {
-    state().playVideo(track)
-    expect(state().asking).toEqual({ track })
+  it('plays at the first tap, and not at all once videos are switched off', () => {
     expect(scripts()).toEqual([])
+    state().playVideo(track)
+    expect(state()).toMatchObject({ video: track, youtube: 'yes' })
     state().choose('no')
     state().playVideo(track)
-    expect(state()).toMatchObject({ video: null, asking: null, youtube: 'no' })
+    expect(state()).toMatchObject({ video: null, youtube: 'no' })
     expect(scripts()).toEqual([])
   })
 

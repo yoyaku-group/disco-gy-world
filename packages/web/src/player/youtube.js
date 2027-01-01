@@ -1,10 +1,11 @@
 import { create } from 'zustand'
 
 /**
- * Nothing is loaded from YouTube or Google before the visitor said yes.
+ * Nothing is loaded from YouTube or Google before the visitor presses Play (start()).
  *
- * The answer stays on the device: { choice: 'yes' | 'no', at: date, text: version
- * of the question }. After six months, or for another question, we ask again.
+ * Whoever does not want the videos says so once, on the privacy page. That answer stays on
+ * the device: { choice: 'yes' | 'no', at: date, text: version of the question }. A no has
+ * no end; a yes of more than six months is forgotten.
  */
 const KEY = 'world-youtube-choice'
 const TEXT = 1
@@ -18,7 +19,7 @@ function remembered() {
     const { choice, at, text } = JSON.parse(localStorage.getItem(KEY))
     const until = new Date(at)
     until.setMonth(until.getMonth() + MONTHS)
-    return ['yes', 'no'].includes(choice) && text === TEXT && until > new Date() ? { choice, at } : null
+    return text === TEXT && (choice === 'no' || (choice === 'yes' && until > new Date())) ? { choice, at } : null
   } catch {
     return null // nothing there, damaged, or no storage at all
   }
@@ -32,18 +33,23 @@ function unload() {
 }
 
 const useYouTube = create((set, get) => ({
-  answer: remembered(), // null: not asked yet
-  question: null, // on the screen: 'video' (play this one?) or 'choice' (change the answer)
+  answer: remembered(), // null: nothing said, nothing played yet
+  question: false, // the answer can be changed, on the screen
   YT: null, // the player of YouTube, once loaded
   failed: 0, // counts the times its script did not arrive
 
-  ask: (question) => set({ question }),
-  close: () => set({ question: null }),
+  /** Inside a tap on Play, which is the request for the video. False when videos are switched off. */
+  start: () => {
+    if (!get().answer) set({ answer: { choice: 'yes' } }) // for this visit: nothing is written down
+    return get().answer.choice === 'yes'
+  },
+  ask: () => set({ question: true }),
+  close: () => set({ question: false }),
 
   choose: (choice) => {
     const at = new Date().toISOString()
     try { localStorage.setItem(KEY, JSON.stringify({ choice, at, text: TEXT })) } catch { /* kept until the page closes */ }
-    set({ answer: { choice, at }, question: null, ...(choice === 'no' && unload()) })
+    set({ answer: { choice, at }, question: false, ...(choice === 'no' && unload()) })
   },
 
   load: () => {
