@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # The catalogue of one month, from the monthly release file of Discogs (CC0) to the files that
-# the server takes (.github/workflows/catalogue.yml runs it; about 15 GB of disk at its peak).
+# the server takes. About 15 GB of disk at its peak. It runs on a machine of ours: Discogs
+# refuses its files to the machines of GitHub Actions.
 #
+#   packages/pipeline/monthly.sh all DIR          the newest month, built and published once
 #   packages/pipeline/monthly.sh newest           the newest month that Discogs has finished, YYYYMM
 #   packages/pipeline/monthly.sh build YYYYMM DIR
+#   packages/pipeline/monthly.sh publish YYYYMM DIR    as a release of this repository, with gh
 #
 # DIR/out then holds: world-archive.db.zst.00, .01 ... (every pressing, for /api/v1),
 # time.tar.zst (the page of the years) and catalogue.json, which names them with their sha256.
 set -euo pipefail
 export LC_ALL=C.UTF-8 # the builds read and write names in every alphabet
 SITE=https://data.discogs.com
+REPO=${WORLD_REPO:-yoyaku-group/disco-gy-world}
 PART=1900M # GitHub takes files under 2 GB
 
 get() { curl -fsSL --retry 5 --retry-delay 20 --connect-timeout 30 -A 'disco-world-catalogue/1.0' "$@"; }
@@ -73,8 +77,46 @@ PY
   cat "$work/out/catalogue.json"
 }
 
+published() { # a release that everybody sees; any other answer than "no such release" is an error
+  local answer
+  if answer=$(gh release view "catalogue-$1" -R "$REPO" --json isDraft --jq .isDraft 2>&1); then
+    [[ $answer == false ]]
+  elif [[ $answer == *"not found"* ]]; then
+    return 1
+  else
+    echo "$answer" >&2
+    exit 1
+  fi
+}
+
+publish() {
+  local month=$1 work=$2 old
+  grep -q "\"month\": \"$month\"" "$work/out/catalogue.json"
+  if published "$month"; then echo "The catalogue of $month is already there."; return; fi
+  # A draft until every file is up: the server never sees half a month.
+  gh release delete "catalogue-$month" -R "$REPO" --yes 2>/dev/null || true # a cut one
+  gh release create "catalogue-$month" -R "$REPO" --draft --latest=false --title "Catalogue $month" \
+    --notes "Built from the monthly release file of Discogs (CC0). Not affiliated with Discogs." "$work"/out/*
+  gh release edit "catalogue-$month" -R "$REPO" --draft=false --latest=false
+  # Two months stay: the one in use and the one before it.
+  gh release list -R "$REPO" --limit 50 --json tagName --jq '.[].tagName' | { grep -E '^catalogue-20[0-9]{4}$' || true; } |
+    sort -r | tail -n +3 | while read -r old; do gh release delete "$old" -R "$REPO" --yes --cleanup-tag; done
+}
+
+all() {
+  local month
+  month=$(newest)
+  if published "$month"; then echo "The catalogue of $month is already there."; return; fi
+  rm -rf "$1/catalogue" # what a cut build left
+  build "$month" "$1/catalogue"
+  publish "$month" "$1/catalogue"
+  rm -rf "$1/catalogue"
+}
+
 case ${1:-} in
+  all) all "${2:?folder}" ;;
   newest) newest ;;
   build) build "${2:?month}" "${3:?folder}" ;;
-  *) sed -n '2,10p' "$0"; exit 2 ;;
+  publish) publish "${2:?month}" "${3:?folder}" ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
