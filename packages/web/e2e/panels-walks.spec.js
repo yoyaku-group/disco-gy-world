@@ -63,12 +63,13 @@ test('a genre without records offers three places that have some', async ({ page
   await expect(sheetTitle(page)).toBeVisible()
 })
 
-test('"Hear the selection" asks about YouTube in the same tap', async ({ page }) => {
+test('"Hear the selection" plays in the same tap, without a question', async ({ page }) => {
   await page.goto('/?genre=saltdisco')
   const card = part(page, 'WhereNext')
-  await expect(card).toContainText('3 tracks to hear on YouTube')
+  await expect(card).toContainText('3 tracks to hear')
   await page.press(card.getByRole('button', { name: 'Hear the selection' }))
-  await expect(page.getByRole('dialog', { name: 'Play this video from YouTube?' })).toBeVisible()
+  await expect(page.locator('.youtube-frame')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
 test('a walk opens from the menu, starts, and shows its note and its stops', async ({ page }) => {

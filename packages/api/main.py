@@ -25,6 +25,7 @@ from .routes.cities import router as cities_router
 from .routes.labels import router as labels_router
 from .routes.recommendations import router as recommendations_router
 from .routes.releases import router as releases_router
+from .pictures import router as pictures_router
 from .routes.search import router as search_router
 from .routes.search import _names_db, init_search_genres
 from .routes.shops import router as shops_router
@@ -116,6 +117,7 @@ app.include_router(cities_router)
 app.include_router(labels_router)
 app.include_router(recommendations_router)
 app.include_router(releases_router)
+app.include_router(pictures_router)
 app.include_router(search_router)
 app.include_router(shops_router)
 app.include_router(shop_router)

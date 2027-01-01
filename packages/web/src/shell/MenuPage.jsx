@@ -24,11 +24,9 @@ export default function MenuPage() {
   const openPage = useStore((s) => s.openPage)
   const kept = usePlayerStore((s) => s.kept.length)
   const auto = usePlayerStore((s) => s.auto)
-  const answer = usePlayerStore((s) => s.youtube)
   const preview = useShopStore((s) => s.mode === 'preview')
   const offered = useInstall((s) => !!s.offer)
   const { layout, touch } = useDevice()
-  const youtube = answer === 'yes' ? 'Allowed' : answer === 'no' ? 'Refused' : 'Not asked yet'
 
   return (
     <div data-part="MenuPage">
@@ -51,7 +49,6 @@ export default function MenuPage() {
       </label>
       <ul className="rows">
         <Row label="Kept records" value={kept} onClick={() => openPage({ name: 'kept' })} />
-        <Row label="YouTube choice" value={<span lang={langOf(youtube)}>{t(youtube)}</span>} onClick={() => usePlayerStore.getState().ask(null)} />
       </ul>
       <h2>This site</h2>
       <ul className="rows">

@@ -46,7 +46,7 @@ test('the arrows keep the focus on the heart', async ({ page }) => {
   await expect(heart).toBeFocused()
 })
 
-test('after the question about YouTube the focus is on the name of the place', async ({ page }) => {
+test('when the selection starts to play the focus is on the name of the place', async ({ page }) => {
   // A selection of one track: the end card stays beside it, set aside, not taken away.
   await page.route('**/data/genres.json*', async (route) => {
     const response = await route.fetch()
@@ -58,16 +58,16 @@ test('after the question about YouTube the focus is on the name of the place', a
   const hear = page.getByRole('button', { name: 'Hear the selection' })
   await hear.focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog', { name: 'Play this video from YouTube?' })).toBeVisible()
-  await page.keyboard.press('Escape')
+  await expect(page.locator('.youtube-frame')).toBeVisible()
   await expect(page.locator('[data-part="Stop"] h1')).toBeFocused()
 })
 
 test('a button on a card that is set aside gives the focus to the name of the place', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('world-youtube-choice',
+    JSON.stringify({ choice: 'no', at: '2026-01-01T00:00:00Z', text: 1 })))
   await page.goto('/?genre=darktunnel')
   await page.getByRole('button', { name: 'Hear the selection' }).click()
-  await page.keyboard.press('Escape') // the question about YouTube
-  const card = page.locator('.slot[data-front] .sel-drawn').getByRole('button', { name: /^Play on YouTube/ })
+  const card = page.locator('.slot[data-front] .sel-drawn').getByRole('button', { name: 'Change my choice' })
   await card.focus()
   await page.keyboard.press('ArrowRight')
   await expect(page.locator('.slot[data-front]')).toHaveCount(1)

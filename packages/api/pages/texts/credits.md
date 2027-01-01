@@ -32,7 +32,7 @@ The other pages behind each fact are listed [with the source code](https://githu
 ## Music
 
 - **Sound excerpts and covers of records on sale:** from yoyaku.io. The rights stay with the artists and labels
-- **Videos:** played by YouTube, from the channels that published them
+- **Videos:** played by YouTube, from the channels that published them. The pictures of the records in Browse through time are stills of these videos
 
 ## Fonts
 

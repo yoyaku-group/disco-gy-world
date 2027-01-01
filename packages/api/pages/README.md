@@ -33,10 +33,10 @@ link previews and people without 3D. No script runs on them.
   test refuses "to confirm" and the like, and a commit with a failing test does not go online. Change "Last updated" with
   the text, in both languages on the same day. `{phone}` is filled from `words.py`. The signs that work are those of
   `from_markdown()` in `markup.py`.
-- `/privacy` describes what the site really does: nothing from YouTube or Google before a yes, and the list of what stays
+- `/privacy` describes what the site really does: nothing from YouTube or Google before a tap on Play, and the list of what stays
   on the device. `packages/web/e2e/first-visit.spec.js` checks the first; change the second with the code of the map.
-- Every page links to the legal notice, the privacy page, the credits, the licences, the source code and
-  `/#youtube-choice`, where the map lets a visitor change the answer about YouTube.
+- Every page links to the legal notice, the privacy page, the credits, the licences, the source code.
+  `/privacy` alone leads to `/#youtube-choice`, where the videos are switched off or on again.
 - The build of `packages/web` writes `/third-party-licenses.txt`, and the page `/third-party-licenses.html` from it. It
   stops when a text is missing: add it to `packages/web/licenses`. The licences of the fonts are in
   `packages/web/public/fonts`.

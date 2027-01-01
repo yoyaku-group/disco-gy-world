@@ -54,11 +54,11 @@ BUILT = {
     "basket.added.many": [f"In your basket, {VALUE}", "record"],
     "basket.buy.one": [f"Buy {VALUE}", "1 record"],
     "basket.buy.many": [f"Buy {VALUE}", "records"],
-    "youtube.hear.one": ["on YouTube, not sold here", "track"],
-    "youtube.hear.many": ["on YouTube, not sold here", "track"],
+    "youtube.hear.one": ["to hear, not sold here", "track"],
+    "youtube.hear.many": ["to hear, not sold here", "track"],
     "youtube.ask.now_yes": ["Your choice now", "allowed"],
     "youtube.ask.now_no": ["Your choice now", "refused"],
-    "youtube.play.label": ["Play on YouTube"],
+    "youtube.play.label": ["Play the video"],
     "state.position_silent": ["Record"],
     "list.of_genre": [f"{VALUE} in stock"],
     "list.see_all.label": [f"See all {VALUE}in {VALUE}"],
@@ -80,6 +80,7 @@ ENGLISH = {
         |Who publishes and hosts Disco World, how buying a record works, and the terms of use
         |What Disco World knows about a visit, what stays on your device, and your rights
         |Where the genres, records, shops, pictures, sounds, fonts and code of Disco World come from""",
+    "countries, as Discogs writes them": """Czech Republic|Hong Kong""",
     "moving on the map and walks": """Skip the map|Nearby on the map|A sound of|a sound of|Where this record lives|The fullest hill today|Stop
         |Grew out of|Led to|Back|List|Walk|Kept|Close|Views|Genres|Cities|Planet|City|List of places|All places|All in|Start with Funk
         |Places|Places to start|Your walk|Where next?|See it as a list|Tap a place. Hear it|Tap a city. Hear it

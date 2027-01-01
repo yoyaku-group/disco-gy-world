@@ -2,15 +2,18 @@
 // like. Its address: y (year), g (genre), all=1 (every pressing), sound=1 (only what can be
 // heard), q (a search through all years).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import YouTubeChoice from '../player/YouTubeChoice'
-import useYouTube from '../player/youtube'
 import { PlayIcon } from '../player/icons'
 import { count, t, useLanguage } from '../lib/words'
+import Crate from './Crate'
 import Dock from './Dock'
+import Filters from './Filters'
+import { inSight } from './inSight'
+import { narrow } from './narrow'
 import Ridges from './Ridges'
-import { Card, Pages } from './Wall'
+import Sheet from './Sheet'
+import { Pages, Tiles } from './Wall'
 import usePlayer, { toggle } from './player'
-import { fromChoice, releases, useAnswer, usePages } from './records'
+import { ENOUGH, fromChoice, releases, useAnswer, usePages } from './records'
 
 const asked = new URLSearchParams(window.location.search)
 const FIRST = { year: 1988, slug: 'house' }
@@ -35,49 +38,74 @@ function Search({ value, onChange }) {
   )
 }
 
-function Results({ q, dig, onYear }) {
+function Results({ q, dig, open }) {
   const pages = usePages(releases({ q }))
   return (
     <section className="wall">
       <div className="wall-head"><h2>{q}</h2><button type="button" className="quiet" onClick={() => dig('')}>{t('Back to the years')}</button></div>
-      <Pages pages={pages} hue={196} dig={dig} onYear={onYear} empty={t('No results')} />
+      <Pages pages={pages} open={(record) => open(record, pages.items)} empty={t('No results')} />
     </section>
   )
-}
-
-function Everything({ slug, year, sound, hue, dig, empty }) {
-  const pages = usePages(releases({ genre: slug, year_min: year, year_max: year, mode: sound ? 'listen' : undefined }))
-  return <Pages pages={pages} hue={hue} dig={dig} empty={empty} />
 }
 
 export default function TimePage() {
   const [lang, setLang] = useLanguage()
   const [year, setYear] = useState(Number(asked.get('y')) || FIRST.year)
-  const [slug, setSlug] = useState(asked.get('g') || FIRST.slug)
+  const [wanted, setWanted] = useState(asked.get('g') || FIRST.slug) // what was chosen; `slug` is what this year has
   const [all, setAll] = useState(asked.get('all') === '1')
-  const [sound, setSound] = useState(asked.get('sound') === '1')
+  const [filters, setFilters] = useState({
+    country: asked.get('c') ?? '', format: asked.get('f') ?? '', sound: asked.get('sound') === '1', stock: asked.get('stock') === '1',
+  })
+  const { sound } = filters
+  const [crate, setCrate] = useState(asked.get('view') === 'crate')
   const [q, setQ] = useState((asked.get('q') ?? '').trim())
   const { data, failed } = useAnswer('/data/time/years.json')
-  const choice = useAnswer(fileOf(slug))
-  const editions = useAnswer(`/api/v1/timeline?genre=${encodeURIComponent(slug)}`)
   const playing = usePlayer((s) => s.record)
   const wall = useRef(null)
+  const genres = useRef(null)
 
   const at = data ? year - data.first : 0
-  const genre = data?.genres.find((g) => g.slug === slug && g.counts.some(Boolean))
   const families = useMemo(() => data?.families.map((family) => {
     const own = data.genres.filter((g) => g.family === family.id)
     const whole = own.find((g) => g.slug === `all-${family.id}`)
     const summed = whole ? [whole] : own // one that holds every record of its family is enough
-    return { ...family, counts: summed[0].counts.map((_, i) => summed.reduce((sum, g) => sum + g.counts[i], 0)) }
+    // Without one genre to open in a year, the family is not there either.
+    const open = (i) => own.some((g) => g.counts[i] >= ENOUGH)
+    return { ...family, counts: summed[0].counts.map((_, i) => (open(i) ? summed.reduce((sum, g) => sum + g.counts[i], 0) : 0)) }
   }) ?? [], [data])
+  // The genre that was chosen, when this year has enough of it. If not, the largest one of its
+  // family, or else of the largest family; the chosen one comes back with its years.
+  const largest = (id) => data.genres.filter((g) => g.family === id && g.counts[at] >= ENOUGH).sort((a, b) => b.counts[at] - a.counts[at])[0]
+  const chosenGenre = data?.genres.find((g) => g.slug === wanted && g.counts.some(Boolean))
+  let genre = chosenGenre
+  if (genre && !(genre.counts[at] >= ENOUGH)) {
+    genre = largest(genre.family)
+      ?? [...families].sort((a, b) => b.counts[at] - a.counts[at]).map((f) => largest(f.id)).find(Boolean) ?? chosenGenre
+  }
+  const slug = genre?.slug ?? wanted
   const family = families.find((f) => f.id === genre?.family)
-  const siblings = genre ? data.genres.filter((g) => g.family === genre.family && (g.counts[at] > 0 || g === genre))
+  const siblings = genre ? data.genres.filter((g) => g.family === genre.family && (g.counts[at] >= ENOUGH || g === genre))
     .sort((a, b) => b.counts[at] - a.counts[at]) : []
+  useEffect(() => inSight(genres.current), [slug])
+  const choice = useAnswer(fileOf(slug))
+  const editions = useAnswer(`/api/v1/timeline?genre=${encodeURIComponent(slug)}`)
 
   const chosen = useMemo(() => (choice.data?.[year] ?? []).map(fromChoice(year)), [choice.data, year])
   const shown = useMemo(() => (sound ? chosen.filter((r) => r.tracks.length) : chosen), [chosen, sound])
-  const pressings = editions.data?.years[year]
+  // The choices count in this year only; one that is not there comes back with its years.
+  const facets = useAnswer(genre && !q ? `/api/v1/facets?${new URLSearchParams({ genre: slug, year })}` : null, 250)
+  const left = narrow(facets.data, filters)
+  const stock = filters.stock && !(facets.data && !left.available)
+  const narrowed = !!(left.country || left.format || stock)
+  // The 48 records to hear first are a file; everything else comes from the archive, page by page.
+  const found = usePages(genre && !q && (all || narrowed) ? releases({
+    genre: slug, year_min: year, year_max: year, mode: stock ? 'available' : sound ? 'listen' : undefined,
+    country: left.country, format: left.format, sort: narrowed && !all ? 'wanted' : undefined,
+  }) : null)
+  // Of what is in stock, the archive does not tell what has a video.
+  const pages = useMemo(() => (stock && sound ? { ...found, items: found.items.filter((r) => r.tracks.length) } : found), [found, stock, sound])
+  const list = all || narrowed ? pages.items : shown
+  const pressings = (narrowed || sound) && left.total != null ? left.total : editions.data?.years[year]
 
   const go = useCallback((y) => {
     if (data) setYear(Math.min(data.last, Math.max(data.first, y)))
@@ -87,38 +115,40 @@ export default function TimePage() {
     window.scrollTo({ top: 0 })
   }, [])
   const toYear = useCallback((y) => { setQ(''); go(y); window.scrollTo({ top: 0 }) }, [go])
-  const toFamily = (id) => setSlug(data.genres.filter((g) => g.family === id).sort((a, b) => b.counts[at] - a.counts[at])[0].slug)
+  const toFamily = (id) => setWanted(largest(id)?.slug ?? wanted)
+  const [sheet, setSheet] = useState(null) // { record, list }
+  const open = (record, list) => setSheet({ record, list })
 
   // An address of the past with a genre or a year that is not there: the page opens all the same.
-  if (data && !genre) setSlug(FIRST.slug)
+  if (data && !chosenGenre && wanted !== FIRST.slug) setWanted(FIRST.slug)
   if (data && (year < data.first || year > data.last || !Number.isInteger(year))) setYear(FIRST.year)
 
   // The music goes on: after the last record of a year, the first one of the next year with sound.
   const files = choice.data
   useEffect(() => usePlayer.subscribe((now, before) => {
-    if (now.ended === before.ended || q || all || !files || now.record?.year !== year) return
+    if (now.ended === before.ended || q || all || narrowed || !files || now.record?.year !== year) return
     const next = Object.keys(files).map(Number).sort((a, b) => a - b)
-      .find((y) => y > year && y <= data.last && files[y].some((record) => record[6].length))
+      .find((y) => y > year && y <= data.last && genre?.counts[y - data.first] >= ENOUGH && files[y].some((record) => record[6].length))
     if (!next) return
     const list = files[next].map(fromChoice(next))
     const record = list.find((r) => r.tracks.length)
     setYear(next)
     now.play(record, record.tracks[0], list)
-  }), [files, data, year, q, all])
+  }), [files, data, genre, year, q, all, narrowed])
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      const address = new URLSearchParams({ y: year, g: slug, ...(all && { all: 1 }), ...(sound && { sound: 1 }), ...(q && { q }) })
+      const address = new URLSearchParams({ y: year, g: wanted, ...(all && { all: 1 }), ...(filters.country && { c: filters.country }), ...(filters.format && { f: filters.format }), ...(sound && { sound: 1 }), ...(filters.stock && { stock: 1 }), ...(crate && { view: 'crate' }), ...(q && { q }) })
       window.history.replaceState(null, '', `?${address}`)
     }, 250)
     return () => clearTimeout(timer)
-  }, [year, slug, all, sound, q])
+  }, [year, wanted, all, filters, sound, crate, q])
   useEffect(() => { document.title = `${q || (genre ? `${genre.name} ${year}` : t('Browse through time'))} · Disco World` }, [q, genre, year, lang])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
 
   useEffect(() => {
     const press = (e) => {
-      if (e.target.closest?.('dialog') || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.target.closest?.('dialog') || /INPUT|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'ArrowRight' && !q) go(year + 1)
       if (e.key === 'ArrowLeft' && !q) go(year - 1)
       if (e.key === ' ' && e.target.tagName !== 'BUTTON' && usePlayer.getState().track) { e.preventDefault(); toggle() }
@@ -127,12 +157,10 @@ export default function TimePage() {
     return () => window.removeEventListener('keydown', press)
   }, [year, q, go])
 
-  // A no to YouTube: nothing is left waiting to play.
-  const refused = useYouTube((s) => s.answer?.choice === 'no' && !s.question)
-  useEffect(() => { if (refused) usePlayer.getState().close() }, [refused])
-
   if (failed) return <p className="time-note" role="alert">{t('The years did not load. Reload the page to try again.')}</p>
-  const first = shown.find((r) => r.tracks.length)
+  const first = list.find((r) => r.tracks.length)
+  // On a phone it stands at the end of the filters, elsewhere beside the title (time.css).
+  const onMap = genre && !NOT_ON_MAP.test(slug) && <a className="quiet on-map" href={`/?genre=${encodeURIComponent(slug)}`}>{t('On the map')}</a>
   const nothing = t('Nothing here in {year}. Move along the line, or take another genre.', { year })
 
   return (
@@ -143,7 +171,7 @@ export default function TimePage() {
         <Search value={q} onChange={dig} />
       </header>
 
-      {q ? <Results key={q} q={q} dig={dig} onYear={toYear} /> : (
+      {q ? <Results key={q} q={q} dig={dig} open={open} /> : (
         <>
           <section className="stage" aria-label={t('Years')}>
             <p className="year" aria-hidden="true">{year}</p>
@@ -155,31 +183,38 @@ export default function TimePage() {
               <button type="button" aria-label={t('One year on')} onClick={() => go(year + 1)}>›</button>
             </div>
           </section>
-          <nav aria-label={t('Genres')} style={{ '--hue': family?.hue }}>
+          <nav ref={genres} aria-label={t('Genres')} style={{ '--hue': family?.hue }}>
             {siblings.map((g) => (
-              <button type="button" key={g.slug} aria-pressed={g === genre} onClick={() => setSlug(g.slug)}>{g.name} <small>{count(g.counts[at])}</small></button>
+              <button type="button" key={g.slug} aria-pressed={g === genre} onClick={() => setWanted(g.slug)}>{g.name} <small>{count(g.counts[at])}</small></button>
             ))}
           </nav>
           <section className="wall" ref={wall} style={{ '--hue': family?.hue }}>
             <div className="wall-head">
               <h2>{genre ? `${genre.name} · ${year}` : ' '}</h2>
-              {first && !all && (
-                <button type="button" className="play-year" onClick={() => usePlayer.getState().play(first, first.tracks[0], shown)}>
+              {first && (
+                <button type="button" className="play-year" onClick={() => usePlayer.getState().play(first, first.tracks[0], list)}>
                   <PlayIcon />{t('Play {year}', { year })}
                 </button>
               )}
-              {genre && !NOT_ON_MAP.test(slug) && <a className="quiet" href={`/?genre=${encodeURIComponent(slug)}`}>{t('On the map')}</a>}
+              {onMap}
               <div className="kinds">
-                <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>{t('To hear first')} {chosen.length > 0 && <small>{chosen.length}</small>}</button>
+                <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>{t('To hear first')} {chosen.length > 0 && !narrowed && <small>{shown.length}</small>}</button>
                 <button type="button" aria-pressed={all} onClick={() => setAll(true)}>{t('Every pressing')} {pressings > 0 && <small>{count(pressings)}</small>}</button>
-                <label><input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} />{t('With sound only')}</label>
               </div>
             </div>
-            {all ? <Everything slug={slug} year={year} sound={sound} hue={family?.hue} dig={dig} empty={nothing} /> : (
+            <Filters left={left} sound={sound} stock={stock} onChange={(change) => setFilters((now) => ({ ...now, ...change }))}>
+              <div className="views" role="group" aria-label={t('View')}>
+                <button type="button" aria-pressed={!crate} onClick={() => setCrate(false)}>{t('Wall')}</button>
+                <button type="button" aria-pressed={crate} onClick={() => setCrate(true)}>{t('Crate')}</button>
+              </div>
+              {onMap}
+            </Filters>
+            {crate && list.length > 0 && <Crate items={list} more={(all || narrowed) && pages.next && !pages.loading && !pages.failed ? pages.more : null} dig={dig} onYear={toYear} />}
+            {crate && list.length > 0 ? null : all || narrowed ? <Pages pages={pages} open={(record) => open(record, pages.items)} empty={nothing} /> : (
               <>
                 {choice.failed && <p className="time-note" role="alert">{t('These records did not load.')} <button type="button" onClick={choice.retry}>{t('Retry')}</button></p>}
                 {choice.data && !shown.length && <p className="time-note">{nothing}</p>}
-                <ul className="cards">{shown.map((record) => <Card key={record.id} record={record} hue={family?.hue} list={shown} dig={dig} />)}</ul>
+                <Tiles items={shown} open={(record) => open(record, shown)} />
                 {pressings > chosen.length && chosen.length > 0 && (
                   <button type="button" className="more" onClick={() => { setAll(true); wall.current.scrollIntoView() }}>{t('See every pressing ({n})', { n: count(pressings) })}</button>
                 )}
@@ -193,12 +228,11 @@ export default function TimePage() {
         <p>{t('Catalogue data: Discogs monthly files (CC0). Not affiliated with Discogs.')}</p>
         <p>
           <a href="/">{t('The map')}</a><a href="/legal">{t('Legal')}</a><a href="/privacy">{t('Privacy')}</a>
-          <button type="button" onClick={() => useYouTube.getState().ask('choice')}>{t('YouTube choice')}</button>
           <button type="button" lang={lang === 'fr' ? 'en' : 'fr'} onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')}>{lang === 'fr' ? 'English' : 'Français'}</button>
         </p>
       </footer>
-      <Dock onYear={toYear} />
-      <YouTubeChoice />
+      <Sheet record={sheet?.record} list={sheet?.list} dig={dig} onYear={toYear} onClose={() => setSheet(null)} />
+      <Dock open={open} />
     </main>
   )
 }

@@ -1828,17 +1828,6 @@
    "fr": "Acheter {n} disques"
   },
   {
-   "id": "youtube.ask.title_one",
-   "where": "youtube",
-   "why": "consent",
-   "source": [
-    "rights",
-    "design"
-   ],
-   "en": "Play this video from YouTube?",
-   "fr": "Lancer cette vidéo depuis YouTube ?"
-  },
-  {
    "id": "youtube.ask.title_all",
    "where": "youtube",
    "why": "consent",
@@ -1907,17 +1896,6 @@
    "fr": "En lançant une vidéo, vous acceptez les [conditions d’utilisation de YouTube] et notre [page Confidentialité]. Voir aussi les [règles de confidentialité de Google]."
   },
   {
-   "id": "youtube.ask.allow_play",
-   "where": "youtube",
-   "why": "consent",
-   "source": [
-    "rights",
-    "design"
-   ],
-   "en": "Allow and play",
-   "fr": "Autoriser et lancer"
-  },
-  {
    "id": "youtube.ask.allow",
    "where": "youtube",
    "why": "consent",
@@ -1949,70 +1927,6 @@
    "fr": "Fermer"
   },
   {
-   "id": "youtube.ask.change",
-   "where": "youtube",
-   "why": "consent",
-   "source": [
-    "rights",
-    "design"
-   ],
-   "en": "You can change your choice at the bottom of every screen.",
-   "fr": "Vous pouvez changer votre choix en bas de chaque écran."
-  },
-  {
-   "id": "youtube.choice",
-   "where": "youtube",
-   "why": "consent",
-   "source": [
-    "rights",
-    "pages"
-   ],
-   "en": "YouTube choice",
-   "fr": "Choix YouTube"
-  },
-  {
-   "id": "youtube.menu.yes",
-   "where": "youtube",
-   "why": "consent",
-   "source": [
-    "design"
-   ],
-   "en": "Allowed",
-   "fr": "Autorisé",
-   "note": "Agrees with \"Vidéos de YouTube\". Beside \"Choix YouTube\", write \"Autorisé\"."
-  },
-  {
-   "id": "youtube.menu.no",
-   "where": "youtube",
-   "why": "consent",
-   "source": [
-    "design"
-   ],
-   "en": "Refused",
-   "fr": "Refusé",
-   "note": "Agrees with \"Vidéos de YouTube\". Beside \"Choix YouTube\", write \"Refusé\"."
-  },
-  {
-   "id": "youtube.menu.none",
-   "where": "youtube",
-   "why": "consent",
-   "source": [
-    "design"
-   ],
-   "en": "Not asked yet",
-   "fr": "Pas encore demandé"
-  },
-  {
-   "id": "youtube.off",
-   "where": "youtube",
-   "why": "consent",
-   "source": [
-    "design"
-   ],
-   "en": "YouTube is off here.",
-   "fr": "YouTube est désactivé ici."
-  },
-  {
    "id": "youtube.off.change",
    "where": "youtube",
    "why": "consent",
@@ -2029,8 +1943,8 @@
    "source": [
     "design"
    ],
-   "en": "Play on YouTube",
-   "fr": "Lancer sur YouTube"
+   "en": "Play the video",
+   "fr": "Lancer la vidéo"
   },
   {
    "id": "youtube.play.label",
@@ -2039,8 +1953,8 @@
    "source": [
     "design"
    ],
-   "en": "Play on YouTube: {artist}, {title}",
-   "fr": "Lancer sur YouTube : {artist}, {title}",
+   "en": "Play the video: {artist}, {title}",
+   "fr": "Lancer la vidéo : {artist}, {title}",
    "note": "Read aloud by a screen reader."
   },
   {
@@ -2100,8 +2014,8 @@
    "source": [
     "design"
    ],
-   "en": "1 track to hear on YouTube",
-   "fr": "1 morceau à écouter sur YouTube"
+   "en": "1 track to hear",
+   "fr": "1 morceau à écouter"
   },
   {
    "id": "youtube.hear.many",
@@ -2110,8 +2024,8 @@
    "source": [
     "design"
    ],
-   "en": "{n} tracks to hear on YouTube",
-   "fr": "{n} morceaux à écouter sur YouTube"
+   "en": "{n} tracks to hear",
+   "fr": "{n} morceaux à écouter"
   },
   {
    "id": "youtube.none",
@@ -2130,8 +2044,8 @@
    "source": [
     "design"
    ],
-   "en": "YouTube does not play this video here.",
-   "fr": "YouTube ne lit pas cette vidéo ici."
+   "en": "This video does not play here.",
+   "fr": "Cette vidéo ne marche pas ici."
   },
   {
    "id": "pages.records",
@@ -2968,28 +2882,12 @@
    "fr": "Vidéos associées à cette édition."
   },
   {
-   "id": "vision.allow_youtube",
-   "source": [
-    "design"
-   ],
-   "en": "Allow YouTube",
-   "fr": "Autoriser YouTube"
-  },
-  {
    "id": "vision.cancel",
    "source": [
     "design"
    ],
    "en": "Cancel",
    "fr": "Annuler"
-  },
-  {
-   "id": "vision.youtube_will_receive_your_ip_address_and_may_use_cookies",
-   "source": [
-    "design"
-   ],
-   "en": "YouTube will receive your IP address and may use cookies.",
-   "fr": "YouTube recevra votre adresse IP et pourra utiliser des cookies."
   },
   {
    "id": "vision.no_videos_for_this_edition",
@@ -3224,22 +3122,6 @@
    "fr": "Fermer le lecteur"
   },
   {
-   "id": "time.youtube_did_not_answer",
-   "source": [
-    "design"
-   ],
-   "en": "YouTube did not answer.",
-   "fr": "YouTube n’a pas répondu."
-  },
-  {
-   "id": "time.youtube_refuses",
-   "source": [
-    "design"
-   ],
-   "en": "YouTube refuses to play here for now.",
-   "fr": "YouTube refuse la lecture ici pour l’instant."
-  },
-  {
    "id": "time.all_years_full_screen",
    "source": [
     "design"
@@ -3264,12 +3146,244 @@
    "fr": "Touchez la vidéo pour la lancer."
   },
   {
-   "id": "time.open_on_youtube",
+   "id": "youtube.ask.change",
+   "en": "You can change your choice on the privacy page.",
+   "fr": "Vous pouvez changer votre choix depuis la page Confidentialité.",
+   "where": "time",
+   "why": "wise",
    "source": [
     "design"
-   ],
-   "en": "Open on YouTube",
-   "fr": "Ouvrir sur YouTube"
+   ]
+  },
+  {
+   "id": "time.videos_off",
+   "en": "Videos are switched off.",
+   "fr": "Les vidéos sont désactivées.",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.switch_on",
+   "en": "Switch them on",
+   "fr": "Les activer",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.video_did_not_load",
+   "en": "The video did not load.",
+   "fr": "La vidéo ne s’est pas chargée.",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.does_not_play",
+   "en": "This does not play here for now.",
+   "fr": "La lecture ne marche pas ici pour l’instant.",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.position",
+   "en": "Position in the track",
+   "fr": "Position dans le morceau",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.see_record",
+   "en": "See the record",
+   "fr": "Voir le disque",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.see_record_sale",
+   "en": "In stock: see the record",
+   "fr": "En stock : voir le disque",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.filters",
+   "en": "Filters",
+   "fr": "Filtres",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.country",
+   "en": "Country",
+   "fr": "Pays",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.every_country",
+   "en": "Every country",
+   "fr": "Tous les pays",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.format",
+   "en": "Format",
+   "fr": "Format",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.every_format",
+   "en": "Every format",
+   "fr": "Tous les formats",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.shellac",
+   "en": "78 rpm",
+   "fr": "78 tours",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.cd",
+   "en": "CD",
+   "fr": "CD",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.cassette",
+   "en": "Cassette",
+   "fr": "Cassette",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.file",
+   "en": "Digital file",
+   "fr": "Fichier numérique",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.other",
+   "en": "Other formats",
+   "fr": "Autres formats",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.view",
+   "en": "View",
+   "fr": "Affichage",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.wall",
+   "en": "Wall",
+   "fr": "Mosaïque",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.crate.label",
+   "en": "The crate: up and down arrows flip through the records",
+   "fr": "Le bac : les flèches haut et bas font défiler les disques",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.crate.previous",
+   "en": "Previous record",
+   "fr": "Disque précédent",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.crate.next",
+   "en": "Next record",
+   "fr": "Disque suivant",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.crate.follow",
+   "en": "Play while digging",
+   "fr": "Écouter en fouillant",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
   }
  ]
 }

@@ -82,7 +82,7 @@ function Queue({ station }) {
       {row.record ? <RecordRow record={row.record} list={playable} onListen={playRadio} /> : <p><b>{row.title}</b><br />{row.artist}</p>}
       <p className="soft">{[row.year, row.label, row.sku].filter(Boolean).join(' · ')}</p>
       <div className="radio-actions">
-        <button onClick={() => video(row)}>YouTube</button>
+        <button onClick={() => video(row)}>{t('Play the video')}</button>
         <button aria-pressed={feedback[row.product_id] === 'like'} onClick={() => mark(row,'like')}>♡ {t('Like')}</button>
         <button onClick={() => mark(row,'dislike')}>{t('Less like this')}</button>
       </div>

@@ -306,7 +306,6 @@ const usePlayerStore = create((set, get) => {
     record: null, // that record, for the strip
     video: null, // the selection track whose video is on screen
     list: [], // the records of the place that plays: next() goes on from the strip
-    asking: null, // null, or { track } while the YouTube question stands (track null: "YouTube choice")
     status: 'off', // 'off' | 'loading' | 'playing' | 'paused' | 'blocked' | 'failed'
     time: 0,
     length: 0,
@@ -375,9 +374,7 @@ const usePlayerStore = create((set, get) => {
     playVideo: (track) => {
       follow()
       if (!track?.video) return
-      const { youtube } = get()
-      if (youtube === 'yes') showVideo(track)
-      else if (!youtube) get().ask(track) // after a no, the sleeve says that YouTube is off
+      if (useYouTube.getState().start()) showVideo(track) // after a no, the sleeve says that YouTube is off
     },
 
     /** Play or pause what plays now. */
@@ -450,10 +447,9 @@ const usePlayerStore = create((set, get) => {
 
     choose: (answer) => useYouTube.getState().choose(answer),
     setAuto: (auto) => set({ auto }),
-    ask: (track = null) => {
+    ask: () => {
       videoPlayer()?.pauseVideo?.() // the question covers the video
-      set({ asking: { track } })
-      useYouTube.getState().ask(track ? 'video' : 'choice')
+      useYouTube.getState().ask()
     },
     /** Inside a tap: lets the excerpt speak once its address arrives. */
     unlock: () => {
@@ -483,18 +479,11 @@ const usePlayerStore = create((set, get) => {
 })
 
 // The answer is kept by player/youtube.js: this is only its reflection.
-useYouTube.subscribe(({ answer, question, failed }, before) => {
+useYouTube.subscribe(({ answer, failed }, before) => {
   const player = usePlayerStore.getState()
   const youtube = answer?.choice ?? ''
-  const asking = !question && player.asking?.track
-  usePlayerStore.setState({ youtube, ...(!question && { asking: null }) })
-  if (youtube !== 'yes') {
-    if (player.video) usePlayerStore.setState({ video: null, status: 'off', place: null })
-  } else if (asking) {
-    // "Allow and play" was about this very track, if the visitor is still on it.
-    const now = useStore.getState()
-    if ((asking.section && asking.section === now.page?.name) || !now.stop || sameTrack(frontTrack(now), asking)) player.playVideo(asking)
-  }
+  usePlayerStore.setState({ youtube })
+  if (youtube === 'no' && player.video) usePlayerStore.setState({ video: null, status: 'off', place: null })
   if (failed !== before.failed) player.videoFailed()
 })
 

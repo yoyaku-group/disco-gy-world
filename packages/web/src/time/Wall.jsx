@@ -1,55 +1,57 @@
-// The records: a drawn disc (no picture comes from Discogs), who made it, and what can be heard.
-import { useEffect, useRef } from 'react'
+// The records as a wall of pictures: a tap on one plays it, a tap on its title opens its sheet.
+import { useEffect, useRef, useState } from 'react'
 import { t, useLanguage } from '../lib/words'
-import usePlayer, { onYouTube } from './player'
+import { PauseIcon, PlayIcon } from '../player/icons'
+import usePlayer, { toggle } from './player'
 
 const SEARCHED = 480 // records without sound in a row, then the music stops
 const AHEAD = 5 // pages that come by themselves, then a button: the foot of the page stays in reach
 
-export function Card({ record, hue, list, dig, onYear }) {
-  const video = usePlayer((s) => (s.record?.id === record.id ? s.track?.video : null))
+/** The picture over a drawn record, which stays in sight while it comes, or when there is none. */
+export function Picture({ record, eager = false }) {
+  const [lost, setLost] = useState(null)
+  return (
+    <span className="picture" style={{ '--turn': `${(record.id * 47) % 360}deg` }} aria-hidden="true">
+      <i />
+      {record.picture && lost !== record.picture && (
+        <img src={record.picture} alt="" width="400" height="400" decoding="async" loading={eager ? 'eager' : 'lazy'} onError={() => setLost(record.picture)} />
+      )}
+    </span>
+  )
+}
+
+export function Tile({ record, list, open, eager }) {
   const status = usePlayer((s) => (s.record?.id === record.id ? s.status : null))
   const gone = usePlayer((s) => s.gone)
-  const heard = record.tracks.filter((track) => !gone[track.video])
-  const play = (track) => usePlayer.getState().play(record, track, list)
+  const first = record.tracks.find(({ video }) => !gone[video])
+  const press = () => {
+    if (!first) open(record)
+    else if (status === 'playing' || status === 'paused') toggle()
+    else usePlayer.getState().play(record, first, list)
+  }
+  const does = first ? t(status === 'playing' ? 'Pause {title}' : 'Play {title}', { title: record.title }) : record.title
   return (
-    <li className="card" style={{ '--hue': hue }} data-on={video ? status : undefined}>
-      <button type="button" className="disc" disabled={!heard.length} aria-label={t('Play {title}', { title: record.title })} onClick={() => play(heard[0])}>
-        <i style={{ '--turn': `${(record.id * 47) % 360}deg` }} />
+    <li className="tile" data-on={status ?? undefined} data-silent={first ? undefined : ''}>
+      <button type="button" className="tile-picture" aria-label={does} onClick={press}>
+        <Picture record={record} eager={eager} />
+        {first && <span className="tile-sign">{status === 'playing' ? <PauseIcon /> : <PlayIcon />}</span>}
       </button>
-      <div className="card-words">
-        <a href={`/?tab=browse&release=${record.id}`}>{record.title}</a>
-        <button type="button" onClick={() => dig(record.artist)}>{record.artist}</button>
-        <small>
-          {onYear && record.year && <><button type="button" className="card-year" onClick={() => onYear(record.year)}>{record.year}</button> </>}
-          {record.label && <button type="button" onClick={() => dig(record.label)}>{record.label}</button>}
-          {record.label && record.note && ' · '}{record.note}
-        </small>
-        {record.forSale && <a className="card-sale" href={`/?tab=browse&release=${record.id}`}>{t('In stock')}</a>}
+      <div className="tile-words">
+        <button type="button" onClick={() => open(record)}>{record.title}</button>
+        <span>{record.artist}</span>
+        <small>{[record.label, record.note].filter(Boolean).join(' · ')}</small>
       </div>
-      {record.tracks.length > 0 && (
-        <ol>
-          {record.tracks.map((track, i) => (
-            <li key={track.video + i}>
-              {gone[track.video] === 'there' ? (
-                <a href={onYouTube(track.video)} target="_blank" rel="noreferrer">
-                  <em>{i + 1}</em><span>{track.name || record.title}</span><small>YouTube ↗</small>
-                </a>
-              ) : (
-                <button type="button" disabled={!!gone[track.video]} aria-current={video === track.video || undefined} onClick={() => play(track)}>
-                  <em>{i + 1}</em><span>{track.name || record.title}</span>
-                </button>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
+      {record.forSale && <span className="tile-sale">{t('In stock')}</span>}
     </li>
   )
 }
 
+export function Tiles({ items, open }) {
+  return <ul className="tiles">{items.map((record, i) => <Tile key={record.id} record={record} list={items} open={open} eager={i < 12} />)}</ul>
+}
+
 /** Pages of the archive (usePages): the next one comes when its end is near. */
-export function Pages({ pages, hue, dig, onYear, empty }) {
+export function Pages({ pages, open, empty }) {
   useLanguage()
   const end = useRef(null)
   const { items, next, more, loading, failed } = pages
@@ -72,7 +74,7 @@ export function Pages({ pages, hue, dig, onYear, empty }) {
   }, [ended, items, next, loading, more])
   return (
     <>
-      <ul className="cards">{items.map((record) => <Card key={record.id} record={record} hue={hue} list={items} dig={dig} onYear={onYear} />)}</ul>
+      <Tiles items={items} open={open} />
       <div ref={end} className="wall-end">
         {loading && <p role="status">{t('Loading…')}</p>}
         {failed && <p role="alert">{t('These records did not load.')} <button type="button" onClick={more}>{t('Retry')}</button></p>}

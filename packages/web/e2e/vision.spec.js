@@ -58,10 +58,11 @@ test('a label stays on a black disc throughout the crate and grid, and inspectio
   await page.getByRole('button', { name: /Edition videos/ }).click()
   await expect(page.locator('.dv-clips > button')).toHaveText(['A live set'])
   await page.getByRole('button', { name: 'A live set' }).click()
-  await expect(page.getByRole('button', { name: 'Allow YouTube' })).toBeVisible()
-  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(page.locator('iframe')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Close video' }).click()
   await expect(page.locator('iframe,audio,video')).toHaveCount(0)
-  expect(unexpected).toEqual([])
+  // The one video that was asked for, and nothing else.
+  expect(unexpected).toEqual(['https://www.youtube-nocookie.com/embed/abcdefghijk?playsinline=1&autoplay=1'])
 })
 
 // A deliberately shuffled list and two similarly titled mixes. No media,
@@ -98,10 +99,8 @@ test('listening needs a gesture, honors suggestions and replaces the same visibl
   await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0)
   const exact = page.locator('.dv-cut [aria-label^="Play video"]')
   await expect(exact).toHaveCount(2)
-  await exact.first().click()
-  await expect(page.getByRole('button', { name: 'Allow YouTube' })).toBeVisible()
   expect(visits).toEqual([])
-  await page.getByRole('button', { name: 'Allow YouTube' }).click()
+  await exact.first().click()
   const player = page.locator('iframe')
   const visible = async id => {
     await expect(player).toHaveCount(1)
@@ -139,9 +138,9 @@ test('a direct tap on the spindle requests the first exact video and leaves the 
   await expect(page.locator('.dv-now')).toHaveCount(0)
   if (page.viewportSize().width < 720) await disc.tap()
   else await disc.click()
-  await expect(page.locator('.dv-consent strong')).toHaveText('Glass dub', { timeout: 5000 })
+  await expect(page.locator('.dv-now iframe')).toHaveAttribute('title', 'Glass dub', { timeout: 5000 })
   await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/A2.*Glass dub/)
-  expect(visits).toEqual([])
+  await expect.poll(() => visits).toEqual(['/embed/00000000001'])
 })
 
 test('a reviewed clip selected by title finds the right groove even in a shuffled video list', async ({ page }) => {
@@ -150,10 +149,10 @@ test('a reviewed clip selected by title finds the right groove even in a shuffle
   await expect(page.locator('.dv-stage')).toHaveAttribute('data-render', /^(ready|flat)$/)
   await page.getByRole('button', { name: /Edition videos/ }).click()
   await page.getByRole('button', { name: 'The other side' }).click()
-  await expect(page.locator('.dv-consent strong')).toHaveText('The other side')
+  await expect(page.locator('.dv-now iframe')).toHaveAttribute('title', 'The other side')
   await page.getByRole('button', { name: /Tracklist/ }).click()
   await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)
-  expect(visits).toEqual([])
+  await expect.poll(() => visits).toEqual(['/embed/00000000002'])
 })
 
 test('choosing a record in the crate starts the first exact cut, Next and Back stay silent', async ({ page }) => {
@@ -161,9 +160,9 @@ test('choosing a record in the crate starts the first exact cut, Next and Back s
   await page.goto('/vision.html?release_id=7')
   await page.getByRole('button', { name: 'Grid' }).click()
   await page.locator('.dv-grid button').last().click()
-  await expect(page.locator('.dv-consent strong')).toHaveText('Glass dub')
+  await expect(page.locator('.dv-now iframe')).toHaveAttribute('title', 'Glass dub')
   await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
-  await page.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByRole('button', { name: 'Close video' }).click()
   await page.getByRole('button', { name: 'Grid' }).click()
   await page.getByRole('button', { name: 'Crate', exact: true }).click()
   await expect(page.locator('.dv-now')).toHaveCount(0)
@@ -172,7 +171,7 @@ test('choosing a record in the crate starts the first exact cut, Next and Back s
   await next.click()
   await expect(page.getByRole('heading', { name: 'Cut paper' })).toBeVisible()
   await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0)
-  expect(visits).toEqual([])
+  expect(visits).toEqual(['/embed/00000000001'])
 })
 
 test('the native host only requests the chosen edition, never a sibling pressing', async ({ page }) => {
@@ -414,13 +413,13 @@ for (const shelve of [false, true]) {
       const exact = page.locator('.dv-cut [aria-label^="Play video"]')
       await exact.first().click()
       await exact.last().click()
-      await expect(page.locator('.dv-consent strong')).toHaveText('The other side')
+      await expect(page.locator('.dv-now iframe')).toHaveAttribute('title', 'The other side')
       if (shelve) await page.getByRole('button', { name: 'Put away' }).click()
     })
     await expect(page.locator('.dv-tools button').first()).toHaveText(shelve ? 'Slide out' : 'Stop spin')
     await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)
     await expect(page.getByRole('button', { name: 'Put away' })).toHaveCount(shelve ? 0 : 1)
-    expect(visits).toEqual([])
+    await expect.poll(() => visits.at(-1)).toBe('/embed/00000000002')
   })
 }
 
@@ -596,8 +595,6 @@ test('the archive keeps its only player inside the inspector and leaves the sear
   const viewer = page.getByRole('dialog', { name: 'DiscoVision' })
   await viewer.getByRole('button', { name: 'Grid' }).click()
   await viewer.locator('.dv-grid button').last().click()
-  await expect(viewer.locator('.dv-consent strong')).toHaveText('Glass dub', { timeout: 5000 })
-  await viewer.getByRole('button', { name: 'Allow YouTube' }).click()
   await expect.poll(() => page.evaluate(() => window.playingVideo)).toBe('00000000001')
   await expect(page.locator('.youtube-frame')).toHaveCount(1)
   await expect(viewer.locator('.youtube-frame')).toBeInViewport({ ratio: .99 })

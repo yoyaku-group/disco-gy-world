@@ -1,7 +1,7 @@
 // A sleeve of our selection: a drawn record in the family's
 // colour, never a cover; the video stands here while it plays.
 // Props: track (shape of genres.json records), front (boolean).
-// States: drawn record, video, no video, video gone, "YouTube is off here".
+// States: drawn record, video, no video, video gone, "Videos are switched off".
 import usePlayerStore from '../stores/usePlayerStore'
 import { langOf, t, useLanguage } from '../lib/words'
 import useFamilyColour from './useFamilyColour'
@@ -25,13 +25,13 @@ export default function SelectionSleeve({ track, front = false }) {
 
   let act = null
   if (!track.video) act = <p className="sel-note soft">{say('No video for this record.')}</p>
-  else if (gone) act = <p className="sel-note soft">{say('YouTube does not play this video here.')}</p>
+  else if (gone) act = <p className="sel-note soft">{say('This video does not play here.')}</p>
   else if (off) {
     act = (
       <div className="sel-off">
-        <p className="soft">{say('YouTube is off here.')}</p>
+        <p className="soft">{say('Videos are switched off.')}</p>
         {front && (
-          <button type="button" className="btn btn-outline" onClick={tap((p) => p.ask(null))}>
+          <button type="button" className="btn btn-outline" onClick={tap((p) => p.ask())}>
             {say('Change my choice')}
           </button>
         )}
@@ -42,11 +42,11 @@ export default function SelectionSleeve({ track, front = false }) {
       <button
         type="button"
         className="btn btn-dark"
-        aria-label={t('Play on YouTube: {artist}, {title}', { artist: track.artist, title: track.title })}
-        lang={langOf('Play on YouTube')}
+        aria-label={t('Play the video: {artist}, {title}', { artist: track.artist, title: track.title })}
+        lang={langOf('Play the video')}
         onClick={tap((p) => p.playVideo(track))}
       >
-        <PlayIcon /> {t('Play on YouTube')}
+        <PlayIcon /> {t('Play the video')}
       </button>
     )
   }
