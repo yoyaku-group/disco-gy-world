@@ -271,6 +271,27 @@ def test_identical_titles_and_catalogues_cannot_mix_lp_and_cd(client, sighted, m
         assert client.get("/api/v1/vision").json() == {"items": [left]}
 
 
+def test_studio_reads_scoped_reviewed_artwork_only(client, sighted, monkeypatch):
+    from fastapi import Response
+    from packages.api import edition_viewer
+
+    async def scan(release, key):
+        assert (release, key) == (1, "front")
+        return Response(b"image", media_type="image/jpeg")
+
+    monkeypatch.setattr(edition_viewer, "read_scan", scan)
+    origin = "https://yoyaku.io"
+    base = "/api/v1/releases/1/viewer"
+    cors = "access-control-allow-origin"
+    for path in (base, base + "/scans/front"):
+        for headers in ({}, {"Origin": origin}, {"Origin": "https://example.test"}):
+            res = client.get(path, headers=headers)
+            assert res.status_code == 200 and res.headers.get(cors) == origin
+            assert "access-control-allow-credentials" not in res.headers
+    for path in ("/api/v1/vision", "/api/v1/releases/3/viewer", base + "/scans/unknown"):
+        assert cors not in client.get(path, headers={"Origin": origin}).headers
+
+
 def test_pilot_fails_closed(client, sighted, caplog):
     from packages.api import edition_viewer
 

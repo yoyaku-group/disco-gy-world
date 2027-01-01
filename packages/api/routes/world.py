@@ -19,6 +19,10 @@ from ..shop.service import Shop
 router = APIRouter(prefix="/api/v1", tags=["World"], dependencies=[Depends(limited("catalogue"))])
 scans = APIRouter(prefix="/api/v1", tags=["World"], dependencies=[Depends(limited("edition_scans"))])
 
+# A fixed header also works when a scan was cached by a same-site viewer
+# before opening the studio. No reflected origin, cookies or global CORS.
+STUDIO_ORIGIN = "https://yoyaku.io"
+
 
 @contextmanager
 def archive(request):
@@ -197,7 +201,10 @@ def physical_edition(release_id: ReleaseId, request: Request, response: Response
     response.headers["Cache-Control"] = "private, no-store"
     with archive(request) as db:
         item = edition(lookup(db, release_id), {})
-    return edition_viewer.viewer(item, edition_viewer.pilot())
+    result = edition_viewer.viewer(item, edition_viewer.pilot())
+    if result["images"]:
+        response.headers["Access-Control-Allow-Origin"] = STUDIO_ORIGIN
+    return result
 
 
 @scans.get("/releases/{release_id}/viewer/scans/{key}")
@@ -212,7 +219,10 @@ def scan(release_id: ReleaseId, key: str, request: Request):
                 raise HTTPException(404, "Scan not available for this edition")
         # Release the DB first. Keep the bounded scan turn to the end of the
         # socket read, including the overall deadline on the event loop.
-        return from_thread.run(edition_viewer.read_scan, release_id, key)
+        image = from_thread.run(edition_viewer.read_scan, release_id, key)
+        if isinstance(image, Response) and image.status_code == 200 and image.media_type == "image/jpeg":
+            image.headers["Access-Control-Allow-Origin"] = STUDIO_ORIGIN
+        return image
 
 
 @router.get("/recommendations")
