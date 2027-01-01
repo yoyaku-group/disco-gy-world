@@ -46,7 +46,7 @@ const YOUTUBE = `
     getIframe() { return this.frame }
     getVideoData() { return { video_id: this.id } }
     say(data) { this.on.onStateChange({ data }) }
-    playVideo() { if (window.blockedPlayer) return this.say(-1); if (this.played.at(-1) !== this.id) this.played.push(this.id); this.say(1) }
+    playVideo() { if (window.blockedPlayer) { this.say(-1); if (window.blockedPlayer === 'told') this.on.onAutoplayBlocked(); return } if (this.played.at(-1) !== this.id) this.played.push(this.id); this.say(1) }
     pauseVideo() { this.say(2) }
     loadVideoById(id) { this.id = id; if (this.refuses) setTimeout(() => this.on.onError({ data: 150 })); else this.playVideo() }
     destroy() { this.frame.remove() }
@@ -176,6 +176,16 @@ test('a phone that wants a tap on the video says so', async ({ page }) => {
   await page.evaluate(() => window.fakePlayer.say(1)) // the tap inside the video
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
   await expect(page.getByText('Tap the video to start it.')).toHaveCount(0)
+})
+
+test('a phone that refuses to start by itself says so at once', async ({ page }) => {
+  await page.evaluate(() => { window.blockedPlayer = 'told' })
+  await page.getByRole('button', { name: /Club Mix/ }).click()
+  await page.getByRole('button', { name: 'Allow and play' }).click()
+  await expect(page.getByText('Tap the video to start it.')).toBeVisible({ timeout: 2000 })
+  await page.evaluate(() => { window.blockedPlayer = false })
+  await page.locator('.dock').getByRole('button', { name: 'Play', exact: true }).click()
+  await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
 })
 
 test('the music goes on through the pages of the archive', async ({ page }) => {
