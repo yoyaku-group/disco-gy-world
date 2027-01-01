@@ -296,6 +296,15 @@ test('a video that loads slowly does not ask for a tap', async ({ page }) => {
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
 })
 
+test('the video that just played starts again when another record, or a tap, asks for it', async ({ page }) => {
+  await start(page, page.getByRole('button', { name: 'Play Second' }))
+  await page.locator('.dock').getByRole('button', { name: 'Second' }).click()
+  await page.evaluate(() => { window.loads = []; const player = window.fakePlayer; const load = player.loadVideoById.bind(player); player.loadVideoById = (id) => { window.loads.push(id); load(id) } })
+  await page.getByRole('dialog').getByRole('button', { name: 'Club Mix' }).click()
+  await expect.poll(() => page.evaluate(() => window.loads)).toEqual(['aaaaaaaaaaa'])
+  await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
+})
+
 test('the music goes on through the pages of the archive', async ({ page }) => {
   await page.goto('/time.html?y=1988&g=house&all=1')
   await expect(page.locator('.tile')).toHaveCount(48)

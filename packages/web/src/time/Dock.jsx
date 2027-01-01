@@ -18,6 +18,8 @@ function Screen({ video }) {
   const box = useRef(null)
   const player = useRef(null)
   const wanted = useRef(video)
+  const turn = usePlayer((s) => s.turn)
+  const loaded = useRef(turn)
   useEffect(() => { useYouTube.getState().load() }, [])
 
   useEffect(() => {
@@ -66,13 +68,14 @@ function Screen({ video }) {
       if (player.current?.getPlayerState?.() !== BUFFERING) usePlayer.getState().say('blocked')
     }, BLOCKED_AFTER)
     return () => clearInterval(timer)
-  }, [YT, status, video])
+  }, [YT, status, turn])
 
   useEffect(() => {
-    if (wanted.current === video) return
+    if (loaded.current === turn) return
+    loaded.current = turn
     wanted.current = video
-    player.current?.loadVideoById?.(video)
-  }, [video])
+    player.current?.loadVideoById?.(video) // also the one that just played: from its start
+  }, [turn, video])
 
   const again = () => { setSeen(failed); useYouTube.getState().load() }
   return (
