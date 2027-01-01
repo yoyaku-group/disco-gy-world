@@ -1,0 +1,31 @@
+/* The crate of the page of the years (Crate.jsx). */
+.crate { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr); gap: 0 clamp(24px, 5vw, 80px); align-items: start; --sleeve: min(42dvh, 31vw, 420px); }
+.crate-box { position: relative; height: calc(var(--sleeve) * 1.72); overflow: hidden; perspective: 1300px; perspective-origin: 50% 20%; cursor: grab; touch-action: pan-x; user-select: none; outline-offset: -3px;
+  background: linear-gradient(#0b0f13, #06080b 70%); }
+.crate[data-held] .crate-box { cursor: grabbing; }
+.crate-records { position: absolute; inset: 0; transform-style: preserve-3d; }
+.crate-records li { position: absolute; left: 50%; bottom: 7%; width: var(--sleeve); margin-left: calc(var(--sleeve) / -2); transform-origin: 50% 100%; transition: transform .32s cubic-bezier(.2, .75, .25, 1), opacity .25s; will-change: transform; }
+.crate[data-held] .crate-records li { transition: none; }
+.crate-records button { position: relative; display: block; width: 100%; cursor: inherit; }
+.crate-records .picture { box-shadow: 0 -1px 0 rgba(255, 255, 255, .3), 0 -3px 8px rgba(0, 0, 0, .55); }
+.crate-records .picture::after { content: ''; position: absolute; inset: 0; background: #06080b; opacity: var(--dim, 0); }
+.crate-records [data-front] button { cursor: pointer; }
+.crate-records [data-front] button:is(:hover, :focus-visible) .tile-sign { opacity: 1; transform: none; }
+.crate-front { position: absolute; inset: auto 0 0; z-index: 2000; height: 9%; background: linear-gradient(#1a2229, #10161b); border-top: 2px solid hsl(var(--hue) 70% 70%); pointer-events: none; }
+.crate-side { min-width: 0; padding-top: 4px; }
+.crate-side h3 { margin: 14px 0 0; font-size: clamp(1.4rem, 2.3vw, 2.1rem); line-height: 1.12; overflow-wrap: anywhere; }
+.crate-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #b9c6cc; font-variant-numeric: tabular-nums; }
+.crate-keys button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #27323a; color: #ecf3f6; }
+.crate-keys button:disabled { opacity: .35; }
+.crate-keys svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; transform: rotate(90deg); }
+.crate-keys .back svg { transform: rotate(-90deg); }
+.crate-keys span { min-width: 76px; text-align: center; }
+.crate-keys label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-left: auto; cursor: pointer; }
+.crate-keys input { width: 18px; height: 18px; accent-color: hsl(var(--hue) 70% 70%); }
+@media (max-width: 700px) {
+  .crate { grid-template-columns: minmax(0, 1fr); --sleeve: min(66vw, 36dvh); }
+  .crate-box { height: calc(var(--sleeve) * 1.66); margin-inline: -18px; }
+  .crate-side { padding-top: 10px; }
+  .crate-records [data-front] .tile-sign { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .crate-records li { transition: none; } }

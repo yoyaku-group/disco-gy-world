@@ -3224,6 +3224,166 @@
    "source": [
     "design"
    ]
+  },
+  {
+   "id": "time.filters",
+   "en": "Filters",
+   "fr": "Filtres",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.country",
+   "en": "Country",
+   "fr": "Pays",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.every_country",
+   "en": "Every country",
+   "fr": "Tous les pays",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.format",
+   "en": "Format",
+   "fr": "Format",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.every_format",
+   "en": "Every format",
+   "fr": "Tous les formats",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.shellac",
+   "en": "78 rpm",
+   "fr": "78 tours",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.cd",
+   "en": "CD",
+   "fr": "CD",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.cassette",
+   "en": "Cassette",
+   "fr": "Cassette",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.file",
+   "en": "Digital file",
+   "fr": "Fichier numérique",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.other",
+   "en": "Other formats",
+   "fr": "Autres formats",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.view",
+   "en": "View",
+   "fr": "Affichage",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.wall",
+   "en": "Wall",
+   "fr": "Mosaïque",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.crate.label",
+   "en": "The crate: up and down arrows flip through the records",
+   "fr": "Le bac : les flèches haut et bas font défiler les disques",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.crate.previous",
+   "en": "Previous record",
+   "fr": "Disque précédent",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.crate.next",
+   "en": "Next record",
+   "fr": "Disque suivant",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.crate.follow",
+   "en": "Play while digging",
+   "fr": "Écouter en fouillant",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
   }
  ]
 }

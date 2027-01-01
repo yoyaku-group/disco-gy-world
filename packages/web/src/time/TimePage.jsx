@@ -4,8 +4,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { PlayIcon } from '../player/icons'
 import { count, t, useLanguage } from '../lib/words'
+import Crate from './Crate'
 import Dock from './Dock'
+import Filters from './Filters'
 import { inSight } from './inSight'
+import { narrow } from './narrow'
 import Ridges from './Ridges'
 import Sheet from './Sheet'
 import { Pages, Tiles } from './Wall'
@@ -45,17 +48,16 @@ function Results({ q, dig, open }) {
   )
 }
 
-function Everything({ slug, year, sound, open, empty }) {
-  const pages = usePages(releases({ genre: slug, year_min: year, year_max: year, mode: sound ? 'listen' : undefined }))
-  return <Pages pages={pages} open={(record) => open(record, pages.items)} empty={empty} />
-}
-
 export default function TimePage() {
   const [lang, setLang] = useLanguage()
   const [year, setYear] = useState(Number(asked.get('y')) || FIRST.year)
   const [wanted, setWanted] = useState(asked.get('g') || FIRST.slug) // what was chosen; `slug` is what this year has
   const [all, setAll] = useState(asked.get('all') === '1')
-  const [sound, setSound] = useState(asked.get('sound') === '1')
+  const [filters, setFilters] = useState({
+    country: asked.get('c') ?? '', format: asked.get('f') ?? '', sound: asked.get('sound') === '1', stock: asked.get('stock') === '1',
+  })
+  const { sound } = filters
+  const [crate, setCrate] = useState(asked.get('view') === 'crate')
   const [q, setQ] = useState((asked.get('q') ?? '').trim())
   const { data, failed } = useAnswer('/data/time/years.json')
   const playing = usePlayer((s) => s.record)
@@ -90,7 +92,20 @@ export default function TimePage() {
 
   const chosen = useMemo(() => (choice.data?.[year] ?? []).map(fromChoice(year)), [choice.data, year])
   const shown = useMemo(() => (sound ? chosen.filter((r) => r.tracks.length) : chosen), [chosen, sound])
-  const pressings = editions.data?.years[year]
+  // The choices count in this year only; one that is not there comes back with its years.
+  const facets = useAnswer(genre && !q ? `/api/v1/facets?${new URLSearchParams({ genre: slug, year })}` : null, 250)
+  const left = narrow(facets.data, filters)
+  const stock = filters.stock && !(facets.data && !left.available)
+  const narrowed = !!(left.country || left.format || stock)
+  // The 48 records to hear first are a file; everything else comes from the archive, page by page.
+  const found = usePages(genre && !q && (all || narrowed) ? releases({
+    genre: slug, year_min: year, year_max: year, mode: stock ? 'available' : sound ? 'listen' : undefined,
+    country: left.country, format: left.format, sort: narrowed && !all ? 'wanted' : undefined,
+  }) : null)
+  // Of what is in stock, the archive does not tell what has a video.
+  const pages = useMemo(() => (stock && sound ? { ...found, items: found.items.filter((r) => r.tracks.length) } : found), [found, stock, sound])
+  const list = all || narrowed ? pages.items : shown
+  const pressings = (narrowed || sound) && left.total != null ? left.total : editions.data?.years[year]
 
   const go = useCallback((y) => {
     if (data) setYear(Math.min(data.last, Math.max(data.first, y)))
@@ -111,7 +126,7 @@ export default function TimePage() {
   // The music goes on: after the last record of a year, the first one of the next year with sound.
   const files = choice.data
   useEffect(() => usePlayer.subscribe((now, before) => {
-    if (now.ended === before.ended || q || all || !files || now.record?.year !== year) return
+    if (now.ended === before.ended || q || all || narrowed || !files || now.record?.year !== year) return
     const next = Object.keys(files).map(Number).sort((a, b) => a - b)
       .find((y) => y > year && y <= data.last && genre?.counts[y - data.first] >= ENOUGH && files[y].some((record) => record[6].length))
     if (!next) return
@@ -119,21 +134,21 @@ export default function TimePage() {
     const record = list.find((r) => r.tracks.length)
     setYear(next)
     now.play(record, record.tracks[0], list)
-  }), [files, data, genre, year, q, all])
+  }), [files, data, genre, year, q, all, narrowed])
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      const address = new URLSearchParams({ y: year, g: wanted, ...(all && { all: 1 }), ...(sound && { sound: 1 }), ...(q && { q }) })
+      const address = new URLSearchParams({ y: year, g: wanted, ...(all && { all: 1 }), ...(filters.country && { c: filters.country }), ...(filters.format && { f: filters.format }), ...(sound && { sound: 1 }), ...(filters.stock && { stock: 1 }), ...(crate && { view: 'crate' }), ...(q && { q }) })
       window.history.replaceState(null, '', `?${address}`)
     }, 250)
     return () => clearTimeout(timer)
-  }, [year, wanted, all, sound, q])
+  }, [year, wanted, all, filters, sound, crate, q])
   useEffect(() => { document.title = `${q || (genre ? `${genre.name} ${year}` : t('Browse through time'))} · Disco World` }, [q, genre, year, lang])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
 
   useEffect(() => {
     const press = (e) => {
-      if (e.target.closest?.('dialog') || e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.target.closest?.('dialog') || /INPUT|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'ArrowRight' && !q) go(year + 1)
       if (e.key === 'ArrowLeft' && !q) go(year - 1)
       if (e.key === ' ' && e.target.tagName !== 'BUTTON' && usePlayer.getState().track) { e.preventDefault(); toggle() }
@@ -143,7 +158,9 @@ export default function TimePage() {
   }, [year, q, go])
 
   if (failed) return <p className="time-note" role="alert">{t('The years did not load. Reload the page to try again.')}</p>
-  const first = shown.find((r) => r.tracks.length)
+  const first = list.find((r) => r.tracks.length)
+  // On a phone it stands at the end of the filters, elsewhere beside the title (time.css).
+  const onMap = genre && !NOT_ON_MAP.test(slug) && <a className="quiet on-map" href={`/?genre=${encodeURIComponent(slug)}`}>{t('On the map')}</a>
   const nothing = t('Nothing here in {year}. Move along the line, or take another genre.', { year })
 
   return (
@@ -174,19 +191,26 @@ export default function TimePage() {
           <section className="wall" ref={wall} style={{ '--hue': family?.hue }}>
             <div className="wall-head">
               <h2>{genre ? `${genre.name} · ${year}` : ' '}</h2>
-              {first && !all && (
-                <button type="button" className="play-year" onClick={() => usePlayer.getState().play(first, first.tracks[0], shown)}>
+              {first && (
+                <button type="button" className="play-year" onClick={() => usePlayer.getState().play(first, first.tracks[0], list)}>
                   <PlayIcon />{t('Play {year}', { year })}
                 </button>
               )}
-              {genre && !NOT_ON_MAP.test(slug) && <a className="quiet" href={`/?genre=${encodeURIComponent(slug)}`}>{t('On the map')}</a>}
+              {onMap}
               <div className="kinds">
-                <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>{t('To hear first')} {chosen.length > 0 && <small>{chosen.length}</small>}</button>
+                <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>{t('To hear first')} {chosen.length > 0 && !narrowed && <small>{shown.length}</small>}</button>
                 <button type="button" aria-pressed={all} onClick={() => setAll(true)}>{t('Every pressing')} {pressings > 0 && <small>{count(pressings)}</small>}</button>
-                <label><input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} />{t('With sound only')}</label>
               </div>
             </div>
-            {all ? <Everything slug={slug} year={year} sound={sound} open={open} empty={nothing} /> : (
+            <Filters left={left} sound={sound} stock={stock} onChange={(change) => setFilters((now) => ({ ...now, ...change }))}>
+              <div className="views" role="group" aria-label={t('View')}>
+                <button type="button" aria-pressed={!crate} onClick={() => setCrate(false)}>{t('Wall')}</button>
+                <button type="button" aria-pressed={crate} onClick={() => setCrate(true)}>{t('Crate')}</button>
+              </div>
+              {onMap}
+            </Filters>
+            {crate && list.length > 0 && <Crate items={list} more={(all || narrowed) && pages.next && !pages.loading && !pages.failed ? pages.more : null} dig={dig} onYear={toYear} />}
+            {crate && list.length > 0 ? null : all || narrowed ? <Pages pages={pages} open={(record) => open(record, pages.items)} empty={nothing} /> : (
               <>
                 {choice.failed && <p className="time-note" role="alert">{t('These records did not load.')} <button type="button" onClick={choice.retry}>{t('Retry')}</button></p>}
                 {choice.data && !shown.length && <p className="time-note">{nothing}</p>}

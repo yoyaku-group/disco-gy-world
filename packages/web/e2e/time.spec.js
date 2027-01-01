@@ -30,7 +30,14 @@ const pressing = (i) => ({
 })
 function archive(url) {
   if (url.pathname.endsWith('/timeline')) return { years: { 1988: 60 }, genres: { house: 60 } }
+  // 1988: one in three is British. No other year knows countries and formats.
+  if (url.pathname.endsWith('/facets')) {
+    return url.searchParams.get('year') !== '1988' ? { counts: [], available: 0 }
+      : { counts: [['US', 'vinyl', 40, 20], ['UK', 'vinyl', 20, 10], ['Peru', 'cd', 9, 9]], available: 1 }
+  }
   let all = Array.from({ length: 60 }, (_, i) => pressing(i))
+  if (url.searchParams.get('country') === 'UK') all = all.filter((_, i) => i % 3 === 0)
+  if (url.searchParams.get('mode') === 'available') all = all.slice(0, 1)
   if (url.searchParams.get('mode') === 'listen') all = all.filter((r) => r.videos.length)
   if (url.searchParams.get('q')) all = all.slice(0, 3)
   const from = Number(url.searchParams.get('cursor') || 0)
@@ -127,6 +134,35 @@ test('a record shows its picture, or a drawn one, and its sheet holds every exce
   await playing(page, 'bbbbbbbbbbb')
 })
 
+test('a country, a format and the stock narrow a year, and only where there are enough records', async ({ page }) => {
+  const asked = []
+  page.on('request', (request) => { if (request.url().includes('/releases?')) asked.push(new URL(request.url()).searchParams) })
+  const country = page.getByRole('combobox', { name: 'Country' })
+  await expect(country.locator('option')).toHaveText(['Every country', 'US (40)', 'UK (20)']) // nine from Peru: not there
+  await expect(page.getByRole('combobox', { name: 'Format' })).toHaveCount(0) // one format is no choice
+  await country.selectOption('UK')
+  await expect(page.locator('.tile')).toHaveCount(20)
+  expect(Object.fromEntries(asked.at(-1))).toMatchObject({ genre: 'house', year_min: '1988', year_max: '1988', country: 'UK', sort: 'wanted' })
+  await expect(page).toHaveURL(/c=UK/)
+  await start(page, page.getByRole('button', { name: 'Play 1988' }))
+  await playing(page, 'video000000')
+  await page.getByRole('button', { name: 'Close the player' }).click()
+
+  await page.getByRole('button', { name: 'One year back' }).click() // no British record there: the whole year
+  await expect(heading(page, 'House · 1987')).toBeVisible()
+  await expect.poll(() => names(page)).toEqual(['First'])
+  await expect(country).toHaveCount(0)
+  await page.getByRole('button', { name: 'One year on' }).click()
+  await expect(country).toHaveValue('UK')
+  await expect(page.locator('.tile')).toHaveCount(20)
+
+  await country.selectOption('')
+  await expect(page.locator('.tile')).toHaveCount(3)
+  await page.getByRole('checkbox', { name: 'In stock' }).check()
+  await expect(page.locator('.tile')).toHaveCount(1)
+  expect(asked.at(-1).get('mode')).toBe('available')
+})
+
 test('another family of music opens on its largest genre', async ({ page }) => {
   await page.getByRole('button', { name: /^Rock & Metal/ }).click()
   await expect(heading(page, 'All Rock & Metal · 1988')).toBeVisible()
@@ -164,7 +200,7 @@ test('a name searches all the years, and a year leads back to them', async ({ pa
 test('one tap plays, nothing of YouTube comes before it, and nobody is asked anything', async ({ page }) => {
   const asked = []
   page.on('request', (request) => { if (videoHost(new URL(request.url()))) asked.push(request.url()) })
-  await page.mouse.wheel(0, 400)
+  await page.evaluate(() => window.scrollBy(0, 400))
   expect(asked).toEqual([])
   await start(page, page.getByRole('button', { name: 'Play Second' }))
   await playing(page, 'aaaaaaaaaaa')
@@ -271,4 +307,72 @@ test('in French, and nothing wider than the screen', async ({ page }) => {
   await expect(heading(page, 'House · 1988')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Écouter 1988' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test('the crate: the same records, flipped through with the arrows, a wheel and a thumb', async ({ page, isMobile }) => {
+  await page.getByRole('button', { name: 'Crate', exact: true }).click()
+  await expect(page).toHaveURL(/view=crate/)
+  const crate = page.locator('.crate')
+  const title = crate.getByRole('heading', { level: 3 })
+  const box = page.locator('.crate-box')
+  await expect(page.locator('.tile')).toHaveCount(0)
+  await expect(title).toHaveText('Second')
+  await expect(crate.getByText('1 / 3')).toBeVisible()
+  await box.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(title).toHaveText('Third')
+  await page.keyboard.press('End')
+  await expect(title).toHaveText('Seventh')
+  await expect(crate.getByRole('button', { name: 'Next record' })).toBeDisabled()
+  await page.keyboard.press('Home')
+  await expect(title).toHaveText('Second')
+  await expect(heading(page, 'House · 1988')).toBeVisible() // the arrows up and down leave the year alone
+
+  await box.scrollIntoViewIfNeeded()
+  const { x, y, width, height } = await box.boundingBox()
+  await page.mouse.move(x + width / 2, y + height / 2)
+  await page.mouse.down()
+  await page.mouse.move(x + width / 2, y + height / 2 - 130, { steps: 6 })
+  await page.mouse.up()
+  await expect(title).toHaveText('Seventh')
+  await expect(page.locator('.dock')).toHaveCount(0) // a flip is not a tap
+  if (!isMobile) { // no wheel on a phone
+    await page.mouse.wheel(0, -90)
+    await expect(title).toHaveText('Third')
+  }
+
+  await page.reload()
+  await expect(title).toHaveText('Second') // the address keeps the view
+  await page.getByRole('button', { name: 'Wall', exact: true }).click()
+  await expect(page.locator('.tile')).toHaveCount(3)
+})
+
+test('the crate plays the record in front, follows what plays, and plays while digging when asked', async ({ page }) => {
+  await page.getByRole('button', { name: 'Crate', exact: true }).click()
+  const crate = page.locator('.crate')
+  const title = crate.getByRole('heading', { level: 3 })
+  await start(page, page.locator('.crate-records').getByRole('button', { name: 'Play Second' }))
+  await playing(page, 'aaaaaaaaaaa')
+  await page.locator('.crate-box').focus()
+  await page.keyboard.press('Enter') // the record in front: pause, then on
+  await expect(page.locator('.dock')).toHaveAttribute('data-status', 'paused')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
+  await page.locator('.dock').getByRole('button', { name: 'Next' }).click() // over the third, which has no video
+  await playing(page, 'ccccccccccc')
+  await expect(title).toHaveText('Seventh')
+  await crate.getByRole('checkbox', { name: 'Play while digging' }).check()
+  await page.locator('.crate-box').focus()
+  await page.keyboard.press('Home')
+  await playing(page, 'aaaaaaaaaaa')
+})
+
+test('the crate asks for the next page before its end', async ({ page }) => {
+  await page.getByRole('button', { name: /^Every pressing/ }).click()
+  await page.getByRole('button', { name: 'Crate', exact: true }).click()
+  await expect(page.locator('.crate').getByText('1 / 48+')).toBeVisible()
+  await page.locator('.crate-box').focus()
+  await page.keyboard.press('End')
+  await expect(page.locator('.crate').getByText('48 / 60')).toBeVisible()
+  expect(await page.locator('.crate-records li').count()).toBeLessThan(20) // never the whole crate at once
 })

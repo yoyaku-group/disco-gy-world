@@ -9,7 +9,7 @@ from typing import Literal
 from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
-from .. import edition_viewer, map_data, settings
+from .. import edition_viewer, facets, map_data, settings
 from ..inputs import ReleaseId, Text, Year
 from ..limits import limited, turn
 from ..shop.config import _base_url
@@ -104,20 +104,54 @@ def edition(row, sale):
     return item
 
 
+def ids(sale, answer) -> list[int]:
+    return [k for k, item in sale.items() if answer(item)]
+
+
+def on_sale(item) -> bool:
+    return item["state"] == "buy"
+
+
+@router.get("/facets")
+def narrow(request: Request, response: Response, genre: str = Query(max_length=300), year: int = Query(ge=0, le=9999),
+           shop: Shop = Depends(get_shop)):
+    """What the pressings of a genre in a year can be narrowed to."""
+    response.headers["Cache-Control"] = "private, no-store"
+    sold = ids(offers(shop), on_sale)
+    with archive(request) as db:
+        return facets.count(db, genre, year, sold)
+
+
 @router.get("/search")
 @router.get("/releases")
 def releases(request: Request, response: Response, genre: Text = None, q: Text = None,
              year_min: Year = 0, year_max: Year = 2100, mode: Literal["all", "listen", "available"] = "all",
              master: int | None = Query(None, ge=1, le=2**31 - 1),
              cursor: str | None = Query(None, pattern=r"^\d{1,4}-\d{1,10}$"),
+             country: Text = None, format: facets.Format | None = None, sort: facets.Sort = "newest",
              limit: int = Query(30, ge=1, le=100), shop: Shop = Depends(get_shop)):
-    """Newest year first when browsing, descending edition ID for text searches. Pass next as cursor with exactly the same filters."""
+    """Newest year first when browsing, descending edition ID for text searches. Pass next as cursor with exactly the same filters.
+
+    sort=wanted, country and format need a genre and one single year."""
     response.headers["Cache-Control"] = "private, no-store"
     if year_min > year_max:
         raise HTTPException(422, "Reversed years")
     tokens = re.findall(r"[^\W_]+", q or "")[:8]
     if q and not tokens:
         return {"items": [], "next": None}
+    if country or format or sort == "wanted":
+        if not genre or year_min != year_max or tokens or master:
+            raise HTTPException(422, "sort=wanted, country and format need a genre and one single year")
+        sale = offers(shop) if mode != "all" else None
+        with archive(request) as db:
+            if not facets.known(db):
+                raise HTTPException(503, "No countries and formats in this catalogue yet")
+            rows, more = facets.page(
+                db, genre, year_min, country=country, form=format, sort=sort, cursor=cursor, limit=limit,
+                playable_or=ids(sale, lambda item: item["has_audio"]) if mode == "listen" else None,
+                among=ids(sale, on_sale) if mode == "available" else None)
+        sale = offers(shop, rows) if sale is None else sale
+        return {"items": [edition(r, sale) for r in rows], "next": more}
     # Scan the covering index in order for ordinary browsing. Start with the FTS hits
     # for text queries so that rare names never scan an entire genre.
     filed = genre and not (tokens or master or mode == "available")
@@ -148,11 +182,11 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
         sale = offers(shop)
     if mode == "available":
         clauses.append("e.legacy=0 AND e.id IN (SELECT value FROM json_each(?))")
-        params.append(json.dumps([k for k, item in sale.items() if item["state"] == "buy"]))
+        params.append(json.dumps(ids(sale, on_sale)))
     if mode == "listen":
         clauses.append("(" + ("f.playable=1" if filed else "e.videos<>''")
                        + " OR (e.legacy=0 AND e.id IN (SELECT value FROM json_each(?))))")
-        params.append(json.dumps([k for k, item in sale.items() if item["has_audio"]]))
+        params.append(json.dumps(ids(sale, lambda item: item["has_audio"])))
     order = "words.rowid DESC" if tokens else f"{year} DESC,{identifier} DESC"
     sql = f"SELECT e.* FROM {src} WHERE {' AND '.join(clauses)} ORDER BY {order} LIMIT ?"
     with archive(request) as db:

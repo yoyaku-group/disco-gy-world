@@ -88,8 +88,11 @@ test('videos can be switched off from the privacy page', async ({ page }) => {
   await expect(choice).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(choice).toBeHidden()
+  await page.goBack()
   await link.click()
-  await expect(choice).toBeVisible()
+  await choice.getByRole('button', { name: 'No thanks' }).click()
+  await expect(choice).toBeHidden()
+  expect(await page.evaluate(() => JSON.parse(window.localStorage.getItem('world-youtube-choice')).choice)).toBe('no')
 })
 
 test('the licences can be read', async ({ request }) => {
