@@ -80,8 +80,8 @@ export function sidesOf(tracks = [], clips = [], assets, artists = [], discs = 4
     playable.filter((other) => canonical(other.position) === canonical(clip.position)).length === 1 &&
     !tracks.some((row) => canonical(row.position) === canonical(clip.position) || sharedKey(row, clip)))
   const combined = [...tracks, ...missing]
-  const rows = combined.map((row) => ({
-    ...row, solo: combined.filter((item) => item.position?.[0] === row.position?.[0]).length === 1,
+  const rows = combined.map((row, i) => ({
+    ...row, printed: i < tracks.length, solo: combined.filter((item) => item.position?.[0] === row.position?.[0]).length === 1,
   }))
   const sides = {}
   for (const row of rows) {
@@ -91,7 +91,12 @@ export function sidesOf(tracks = [], clips = [], assets, artists = [], discs = 4
     const clip = candidate && best(candidate, rows) === row ? candidate : null
     sides[side] ??= []
     const title = clip?.position ? clip.title : row.title
-    sides[side].push({ position: row.position, title: title || row.title || clip?.title, k: clip?.k })
+    // Weight the cut using pressing metadata only. Excerpt lengths would
+    // assign misleading grooves to tracks without a preview.
+    const duration = row.duration_sec ?? row.duration ?? row.dur
+    const band = { position: row.position, title: title || row.title || clip?.title, k: clip?.k }
+    if (row.printed && duration != null) band.duration = duration
+    sides[side].push(band)
   }
   for (const list of Object.values(sides)) {
     list.sort((a, b) => Number(a.position.slice(1)) - Number(b.position.slice(1)))

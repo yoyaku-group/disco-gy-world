@@ -1,5 +1,8 @@
 import { labelKey } from './pressing'
 
+// No privately approved finish is available in a standalone checkout.
+export function compactFinish() { return null }
+
 // Open builds run without a private package checkout. Keep the same silent
 // viewer interface and render the physical disc from Three primitives.
 export async function applyViewerPayload(viewer, payload) {

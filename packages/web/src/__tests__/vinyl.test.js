@@ -3,6 +3,14 @@ import { faceOf, isVinyl, labelOf, sidesOf, unplaced } from '../vinyl/pressing'
 import { applyViewerPayload } from '#vinyl-payload'
 
 describe('physical vinyl track selection', () => {
+  it('only weights cuts by the physical track duration, including silent bands', () => {
+    const printed = [{ position: 'A1', title: 'Start', duration_sec: 295 },
+      { position: 'A2', title: 'Silent', duration: '5:10' }]
+    const clips = [{ title: 'A1 Start', duration_sec: 30 }, { title: 'A3 Excerpt', duration_sec: 30 }]
+    expect(sidesOf(printed, clips).A.map(row => [row.position, row.duration, row.k])).toEqual([
+      ['A1', 295, 0], ['A2', '5:10', undefined], ['A3', undefined, 1],
+    ])
+  })
   const clips = ['A1 Bring The Bassline', 'B1 Much Bigger', 'B2 Lost In The Abyss'].map((title) => ({ title }))
   it('finds B1 on the two-groove side of SBBAGG001 even without artwork', () => {
     const sides = sidesOf(undefined, clips)

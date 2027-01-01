@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { compactFinish } from '#vinyl-compact'
 import { shopApi } from '../lib/shopApi'
 import { clock, share } from '../player/clock'
 import { t, useLanguage } from '../lib/words'
@@ -26,8 +27,9 @@ function useEdition(sku, enabled, attempt) {
         await applyViewerPayload({
           loadAssets(assets) { next.assets = assets },
           loadGrooves(tracks) { next.tracks = tracks },
-        }, answer.data)
+        }, answer.data, { presentation: 'deck' })
         next.discs = answer.data.disc_count
+        next.format = answer.data.disc_format
         next.verified = true
       } catch { /* The edition is optional. Playback and the track list stand alone. */ }
       if (!signal.aborted) setEdition(next)
@@ -37,7 +39,7 @@ function useEdition(sku, enabled, attempt) {
   return edition?.sku === sku ? edition : null
 }
 
-function Surface() {
+function Surface({ finish }) {
   const ref = useRef(null)
   useEffect(() => {
     const canvas = ref.current
@@ -47,7 +49,7 @@ function Surface() {
     canvas.addEventListener('webglcontextlost', lost)
     import('./render').then(({ drawRecord }) => {
       if (disposed) return
-      release = drawRecord(canvas)
+      release = drawRecord(canvas, finish)
       if (release) canvas.dataset.drawn = 'true'
     }).catch(lost)
     return () => {
@@ -55,7 +57,7 @@ function Surface() {
       canvas.removeEventListener('webglcontextlost', lost)
       release?.()
     }
-  }, [])
+  }, [finish])
   return <canvas aria-hidden="true" ref={ref} />
 }
 
@@ -71,9 +73,14 @@ function Paper({ side, url, sku }) {
 
 // Positions on the outer edge play first. An equivalent row is always
 // available to keyboards and touch screens in the enlarged view.
-function Disc({ face, rows, label, sku, current, running, select, enlarge }) {
+function Disc({ face, rows, label, sku, format, current, running, select, enlarge }) {
   const [hover, setHover] = useState(null)
   const width = 54 / Math.max(1, rows.length)
+  // The GPU frame depends only on the physical bands. Updating the current
+  // track, playing state or title does not recreate a renderer.
+  const durations = JSON.stringify(rows.map(({ duration }) => ({ duration })))
+  const finish = useMemo(() => compactFinish(JSON.parse(durations), format), [durations, format])
+  const flipMs = finish?.flip ?? 420
   const disc = useRef(null)
   const previous = useRef(face)
   useLayoutEffect(() => {
@@ -86,19 +93,21 @@ function Disc({ face, rows, label, sku, current, running, select, enlarge }) {
       { transform: 'rotateY(' + 90 * direction + 'deg)', offset: .49 },
       { transform: 'rotateY(' + -90 * direction + 'deg)', offset: .51 },
       { transform: 'rotateY(0)' },
-    ], { duration: 420, easing: 'ease-in-out' })
+    ], { duration: flipMs, easing: 'ease-in-out' })
     return () => flip?.cancel()
-  }, [face])
+  }, [face, flipMs])
   return (
-    <div className="vinyl-disc" ref={disc} data-running={running} onPointerLeave={() => setHover(null)}>
-      <Surface />
+    <div className="vinyl-disc" ref={disc} data-running={running} style={finish?.css}
+      data-finish={finish ? 'published' : undefined} onPointerLeave={() => setHover(null)}>
+      <Surface key={finish ? format + ':' + durations : 'legacy'} finish={finish} />
       <div className="vinyl-plane">
         <svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
           {rows.slice(1).map((_, i) => (
-            <circle key={i} className="vinyl-cut" r={94 - (i + 1) * width} strokeWidth="1.5" />
+            <circle key={i} className="vinyl-cut" r={finish?.gaps[i].radius ?? 94 - (i + 1) * width}
+              strokeWidth={finish?.gaps[i].width ?? 1.5} />
           ))}
           {rows.map((row, i) => (
-            <circle key={i} r={94 - (i + .5) * width} strokeWidth={width}
+            <circle key={i} r={finish?.bands[i].radius ?? 94 - (i + .5) * width} strokeWidth={finish?.bands[i].width ?? width}
               data-position={row.position} data-playable={row.k != null}
               data-current={row.k === current} onPointerEnter={() => setHover(row)}
               onPointerLeave={() => setHover(null)}
@@ -222,7 +231,7 @@ export default function Vinyl({ record, desktop }) {
   const platter = (
     <>
       <div className="vinyl-turn" data-face={face}>
-        <Disc face={face} rows={sides[face] ?? []} label={labelOf(edition?.assets, face)} sku={sku}
+        <Disc face={face} rows={sides[face] ?? []} label={labelOf(edition?.assets, face)} sku={sku} format={edition?.format}
           running={running} current={current} select={select} enlarge={expanded ? null : open} />
       </div>
       {names.length > 0 && <div className="vinyl-sides" role="group" aria-label={t('Sides')}>

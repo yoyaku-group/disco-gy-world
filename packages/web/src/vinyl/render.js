@@ -17,12 +17,13 @@ const fragmentShader = `
     gl_FragColor = vec4(vec3(.94, .98, 1.04) * pvc, 1.);
   }`
 
-export function drawRecord(canvas) {
+export function drawRecord(canvas, finish) {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true })
   if (!context) return null
   let renderer, geometry, face, rim
   const release = () => {
     geometry?.dispose()
+    face?.map?.dispose()
     face?.dispose()
     rim?.dispose()
     renderer?.dispose()
@@ -31,7 +32,10 @@ export function drawRecord(canvas) {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true })
     geometry = createVinylRecordGeometry(THREE, { thickness: .025 })
-    face = new THREE.ShaderMaterial({
+    const scene = new THREE.Scene()
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 10)
+    camera.position.z = 4
+    face = finish ? finish.material(THREE, scene, camera) : new THREE.ShaderMaterial({
       vertexShader: `varying vec2 disc;
         void main() {
           disc = position.xy;
@@ -40,9 +44,6 @@ export function drawRecord(canvas) {
       fragmentShader,
     })
     rim = new THREE.MeshBasicMaterial({ color: 0x08090b })
-    const scene = new THREE.Scene()
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 10)
-    camera.position.z = 4
     const disc = new THREE.Group()
     disc.add(new THREE.Mesh(geometry.faceA, face), new THREE.Mesh(geometry.rim, rim))
     // Match the projected plane used by the interactive concentric rings.

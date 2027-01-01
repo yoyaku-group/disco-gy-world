@@ -85,6 +85,7 @@ export default defineConfig({
     '#edition-scene': vinylSource ? vinylModule('vinyl-viewer.js') : resolve(import.meta.dirname, 'src/vision/static.js'),
     '#edition-object': vinylSource ? vinylModule('discogs-edition.js') : resolve(import.meta.dirname, 'src/vision/static.js'),
     '#vinyl-payload': vinylModule('apply-viewer-payload.js'),
+    '#vinyl-compact': vinylModule('compact-finish.js'),
     '#vinyl-geometry': vinylModule('vinyl-appearance-three.js'),
   } },
   define: { __BUILD__: JSON.stringify(BUILD) },
