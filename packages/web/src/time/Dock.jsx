@@ -8,6 +8,7 @@ import usePlayer, { toggle } from './player'
 
 const STATES = { 1: 'playing', 2: 'paused', 3: 'loading' }
 const ENDED = 0
+const BUFFERING = 3
 const BLOCKED_AFTER = 4000 // ms without a start: a phone wants the tap on the video itself
 
 function Screen({ video }) {
@@ -56,12 +57,15 @@ function Screen({ video }) {
     }
   }, [YT])
 
-  // The wait starts again with every video, once the player is there.
+  // The wait starts again with every video, once the player is there. One that loads, on a slow
+  // line, has started: only a video that stands still wants a tap.
   const status = usePlayer((s) => s.status)
   useEffect(() => {
     if (!YT || status !== 'loading') return
-    const timer = setTimeout(() => usePlayer.getState().say('blocked'), BLOCKED_AFTER)
-    return () => clearTimeout(timer)
+    const timer = setInterval(() => {
+      if (player.current?.getPlayerState?.() !== BUFFERING) usePlayer.getState().say('blocked')
+    }, BLOCKED_AFTER)
+    return () => clearInterval(timer)
   }, [YT, status, video])
 
   useEffect(() => {
