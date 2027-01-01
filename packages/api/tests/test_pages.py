@@ -435,9 +435,10 @@ class TestBothLanguages:
                    ("To reserve or coming soon (1)", "À réserver ou bientôt disponibles (1)"),
                    ("Pre-order on yoyaku.io", "Précommande sur yoyaku.io"),
                    ("See it on yoyaku.io", "Voir sur yoyaku.io"))
-        read = re.search(r"Stock relevé à (\d\d:\d\d) UTC le (\d{1,2}) décembre (\d{4})\. Vous payez sur yoyaku\.io\.",
-                         page.text)
-        assert f"Stock read at {read[1]} UTC on {read[3]}-12-" in page.text
+        read = re.search(r"Stock read at (\d\d:\d\d) UTC on (\d{4})-(\d\d)-(\d\d)\.", page.text)
+        months = ("janvier février mars avril mai juin juillet août septembre octobre novembre décembre").split()
+        day = f"{read[4].lstrip('0')}(er)? {months[int(read[3]) - 1]} {read[2]}"
+        assert re.search(rf"Stock relevé à {read[1]} UTC le {day}\. Vous payez sur yoyaku\.io\.", page.text)
         assert {"https://yoyaku.io/shipping-rates/", "https://yoyaku.io/fr/shipping-rates/"} <= set(page.hrefs)
         assert page.tongues["https://yoyaku.io/fr/shipping-rates/"] == ("fr", None)
 
