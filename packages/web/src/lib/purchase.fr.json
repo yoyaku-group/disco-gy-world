@@ -3254,6 +3254,22 @@
    ],
    "en": "Pause {title}",
    "fr": "Mettre {title} en pause"
+  },
+  {
+   "id": "time.tap_the_video",
+   "source": [
+    "design"
+   ],
+   "en": "Tap the video to start it.",
+   "fr": "Touchez la vidéo pour la lancer."
+  },
+  {
+   "id": "time.open_on_youtube",
+   "source": [
+    "design"
+   ],
+   "en": "Open on YouTube",
+   "fr": "Ouvrir sur YouTube"
   }
  ]
 }

@@ -1,0 +1,71 @@
+name: Monthly catalogue
+
+# Discogs publishes its catalogue (CC0) in the first days of a month. This looks every morning
+# until the month is there, builds it once, and leaves it as a release of this repository.
+# The server takes it from there by itself.
+
+on:
+  schedule:
+    - cron: '23 3 1-20 * *'
+  workflow_dispatch:
+    inputs:
+      month:
+        description: 'YYYYMM; empty: the newest one'
+        required: false
+
+permissions:
+  contents: write # the release
+
+concurrency:
+  group: catalogue
+  cancel-in-progress: false
+
+jobs:
+  catalogue:
+    name: Build the catalogue of the month
+    if: github.repository == 'yoyaku-group/disco-gy-world'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ASKED: ${{ inputs.month }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Which month
+        id: month
+        run: |
+          month=${ASKED:-$(packages/pipeline/monthly.sh newest)}
+          [[ $month =~ ^20[0-9]{4}$ ]]
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+          if gh release view "catalogue-$month" --json isDraft --jq '.isDraft' | grep -qx false; then
+            echo "The catalogue of $month is already there."
+          else
+            echo "build=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build
+        if: steps.month.outputs.build == 'yes'
+        env:
+          MONTH: ${{ steps.month.outputs.month }}
+        run: |
+          df -h "$RUNNER_TEMP"
+          /usr/bin/time -v packages/pipeline/monthly.sh build "$MONTH" "$RUNNER_TEMP/catalogue"
+          df -h "$RUNNER_TEMP"
+      # A draft until every file is up: the server never sees half a month.
+      - name: Publish
+        if: steps.month.outputs.build == 'yes'
+        env:
+          MONTH: ${{ steps.month.outputs.month }}
+        run: |
+          gh release delete "catalogue-$MONTH" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "catalogue-$MONTH" --draft --latest=false --target "$GITHUB_SHA" \
+            --title "Catalogue $MONTH" \
+            --notes "Built from the monthly release file of Discogs (CC0). Not affiliated with Discogs." \
+            "$RUNNER_TEMP"/catalogue/out/*
+          gh release edit "catalogue-$MONTH" --draft=false --latest=false
+      # Two months stay: the one in use and the one before it.
+      - name: Remove the older months
+        if: steps.month.outputs.build == 'yes'
+        run: |
+          gh release list --limit 50 --json tagName --jq '.[].tagName' | grep -E '^catalogue-20[0-9]{4}$' | sort -r | tail -n +3 |
+            while read -r old; do gh release delete "$old" --yes --cleanup-tag; done

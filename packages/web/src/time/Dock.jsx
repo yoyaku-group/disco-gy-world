@@ -2,12 +2,13 @@
 // when the page is hidden, as YouTube asks. Nothing of YouTube is loaded before a yes.
 import { useEffect, useRef, useState } from 'react'
 import useYouTube, { HOST, setVideoPlayer } from '../player/youtube'
-import { CloseIcon, NextIcon, PauseIcon, PlayIcon } from '../player/icons'
+import { CloseIcon, NextIcon, OutIcon, PauseIcon, PlayIcon } from '../player/icons'
 import { t, useLanguage } from '../lib/words'
-import usePlayer, { toggle } from './player'
+import usePlayer, { onYouTube, toggle } from './player'
 
 const STATES = { 1: 'playing', 2: 'paused', 3: 'loading' }
 const ENDED = 0
+const BLOCKED_AFTER = 4000 // ms without a start: a phone wants the tap on the video itself
 
 function Screen({ video }) {
   const YT = useYouTube((s) => s.YT)
@@ -39,7 +40,7 @@ function Screen({ video }) {
           if (data === ENDED) usePlayer.getState().step(1)
           else if (STATES[data]) usePlayer.getState().say(STATES[data])
         },
-        onError: () => usePlayer.getState().lost(),
+        onError: ({ data }) => usePlayer.getState().lost(data),
       },
     })
     const hide = () => { if (document.hidden) player.current?.pauseVideo?.() }
@@ -52,6 +53,14 @@ function Screen({ video }) {
       holder.replaceChildren()
     }
   }, [YT])
+
+  // The wait starts again with every video, once the player is there.
+  const status = usePlayer((s) => s.status)
+  useEffect(() => {
+    if (!YT || status !== 'loading') return
+    const timer = setTimeout(() => usePlayer.getState().say('blocked'), BLOCKED_AFTER)
+    return () => clearTimeout(timer)
+  }, [YT, status, video])
 
   useEffect(() => {
     if (wanted.current === video) return
@@ -80,7 +89,10 @@ export default function Dock({ onYear }) {
         <button type="button" className="dock-year" onClick={() => onYear(record.year)}>{record.year}</button>
         <b>{record.title}</b>
         <span>{record.artist}</span>
-        {refused ? <small role="alert">{t('YouTube refuses to play here for now.')}</small> : <small>{track.name}</small>}
+        {refused && <small role="alert">{t('YouTube refuses to play here for now.')}</small>}
+        {status === 'blocked' && <small role="status">{t('Tap the video to start it.')}</small>}
+        {!refused && status !== 'blocked' && <small>{track.name}</small>}
+        <a href={onYouTube(track.video)} target="_blank" rel="noreferrer">{t('Open on YouTube')}<OutIcon /></a>
       </div>
       <div className="dock-keys">
         <button type="button" className="back" aria-label={t('Previous')} onClick={() => step(-1)}><NextIcon /></button>

@@ -20,10 +20,11 @@ import re
 import unicodedata
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
+from datetime import date
 from pathlib import Path
 
 TABLES = Path(__file__).parent / "world_map" / "tables"
-FIRST, LAST = 1950, 2026
+FIRST, LAST = 1950, date.today().year
 SHOWN = 48  # records per genre and year
 TRACKS = 4
 SLICES = 12
@@ -169,12 +170,13 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--rows", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--processes", type=int, default=6)
     given = parser.parse_args()
     given.output.mkdir(parents=True, exist_ok=True)
     counts: dict = defaultdict(int)
     best: dict = defaultdict(list)
     total = 0
-    with ProcessPoolExecutor(6) as pool:
+    with ProcessPoolExecutor(given.processes) as pool:
         for some, rows, works in pool.map(read, [(given.rows, i) for i in range(SLICES)]):
             total += works
             for key, n in some.items():

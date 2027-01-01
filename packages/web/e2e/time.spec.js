@@ -46,7 +46,7 @@ const YOUTUBE = `
     getIframe() { return this.frame }
     getVideoData() { return { video_id: this.id } }
     say(data) { this.on.onStateChange({ data }) }
-    playVideo() { if (this.played.at(-1) !== this.id) this.played.push(this.id); this.say(1) }
+    playVideo() { if (window.blockedPlayer) return this.say(-1); if (this.played.at(-1) !== this.id) this.played.push(this.id); this.say(1) }
     pauseVideo() { this.say(2) }
     loadVideoById(id) { this.id = id; if (this.refuses) setTimeout(() => this.on.onError({ data: 150 })); else this.playVideo() }
     destroy() { this.frame.remove() }
@@ -145,9 +145,11 @@ test('one record after another, over what is gone, into the next year', async ({
   await playing(page, 'aaaaaaaaaaa')
   await page.evaluate(() => window.fakePlayer.on.onError({ data: 150 }))
   await playing(page, 'bbbbbbbbbbb')
-  await expect(page.getByRole('button', { name: /Club Mix/ })).toBeDisabled()
-  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  // Refused here: it opens on YouTube. Gone for good: crossed out.
+  await expect(page.getByRole('link', { name: /Club Mix/ })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=aaaaaaaaaaa')
+  await page.evaluate(() => window.fakePlayer.on.onError({ data: 100 }))
   await playing(page, 'ccccccccccc')
+  await expect(page.getByRole('button', { name: /Dub Mix/ })).toBeDisabled()
   await end(page)
   await playing(page, 'ddddddddddd')
   await expect(heading(page, 'House · 1990')).toBeVisible()
@@ -163,6 +165,17 @@ test('when YouTube refuses everything, the page says so and crosses nothing out'
   await page.evaluate(() => { window.fakePlayer.refuses = true; window.fakePlayer.on.onError({ data: 150 }) })
   await expect(page.getByText('YouTube refuses to play here for now.')).toBeVisible()
   await expect(page.locator('.card ol button:disabled')).toHaveCount(0)
+  await expect(page.locator('.dock').getByRole('link', { name: 'Open on YouTube' })).toBeVisible()
+})
+
+test('a phone that wants a tap on the video says so', async ({ page }) => {
+  await page.evaluate(() => { window.blockedPlayer = true })
+  await page.getByRole('button', { name: /Club Mix/ }).click()
+  await page.getByRole('button', { name: 'Allow and play' }).click()
+  await expect(page.getByText('Tap the video to start it.')).toBeVisible()
+  await page.evaluate(() => window.fakePlayer.say(1)) // the tap inside the video
+  await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
+  await expect(page.getByText('Tap the video to start it.')).toHaveCount(0)
 })
 
 test('the music goes on through the pages of the archive', async ({ page }) => {

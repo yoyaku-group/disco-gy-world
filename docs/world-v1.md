@@ -18,3 +18,7 @@ Use a fresh destination. Verify the count and sample API responses before replac
 To retain historical records export the previous releases as JSON lines, including discogs_id, artist, title, label, catno, country, year, format, styles (JSON array string) and youtube_url. Run
 `python -m packages.pipeline.world_reconcile monthly.db merged.db legacy.jsonl`.
 Only missing IDs are added and flagged legacy. Their metadata remains available without a shop link.
+
+The workflow "Monthly catalogue" does this once a month: `packages/pipeline/monthly.sh build YYYYMM DIR` reads the
+release file of Discogs as it arrives, compares its fingerprint with the published one, and leaves the archive and the
+files of the page of the years as the release `catalogue-YYYYMM` of this repository. The server takes the newest one.

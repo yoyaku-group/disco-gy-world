@@ -7,12 +7,17 @@ import useYouTube, { videoPlayer } from '../player/youtube'
 // video that is gone). Stop, say so, and leave the excerpts as they were.
 const FAILURES = 6
 
+// What YouTube answers for a video that its owner keeps on YouTube, and for a visitor it takes
+// for a robot: it can still be watched there.
+const ONLY_THERE = [101, 150, 153]
+export const onYouTube = (video) => `https://www.youtube.com/watch?v=${video}`
+
 const usePlayer = create((set, get) => ({
   list: [], // records, in the order of the page
   record: null,
   track: null,
-  status: 'idle', // idle, loading, playing, paused
-  gone: {}, // videos that YouTube does not play here
+  status: 'idle', // idle, loading, playing, paused, blocked (the browser wants a tap on the video)
+  gone: {}, // videos that do not play here: 'there' (on YouTube only) or 'nowhere'
   failures: [], // the videos lost since the last one that played
   refused: false,
   ended: 0, // counts the ends of a list
@@ -44,7 +49,7 @@ const usePlayer = create((set, get) => ({
   say: (status) => set(status === 'playing' ? { status, failures: [], refused: false } : { status }),
 
   /** Another excerpt of the same record first, then the next record. */
-  lost: () => {
+  lost: (code) => {
     const { record, track, gone, failures, play, step } = get()
     if (!track) return
     const lost = [...failures, track.video]
@@ -52,7 +57,7 @@ const usePlayer = create((set, get) => ({
       const kept = Object.fromEntries(Object.entries(gone).filter(([video]) => !lost.includes(video)))
       return set({ gone: kept, failures: [], status: 'paused', refused: true })
     }
-    const now = { ...gone, [track.video]: true }
+    const now = { ...gone, [track.video]: ONLY_THERE.includes(code) ? 'there' : 'nowhere' }
     set({ gone: now, failures: lost, status: 'paused' })
     const other = record.tracks.find(({ video }) => !now[video])
     if (other) play(record, other)
