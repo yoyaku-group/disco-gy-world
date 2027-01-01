@@ -90,7 +90,8 @@ app = FastAPI(
     openapi_url="/api/openapi.json" if DEV else None,
 )
 
-# Online, the site and the API share one origin: no other one is let in.
+# No app-wide cross-origin middleware in production. Only the two public,
+# reviewed artwork GETs opt into the record studio in routes/world.py.
 if DEV:
     app.add_middleware(
         CORSMiddleware,
