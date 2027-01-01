@@ -1,8 +1,9 @@
-"""The picture of a record: the still of its own video, as a square.
+"""The picture of a record: the still of one of its own videos, as a square.
 
 The people who put these records on YouTube mostly film or scan the label or the sleeve. A
-round label comes back in the middle of a black record, anything else fills the square. The
-visitor only talks to this site: Google hears nothing before a video is asked for.
+round label comes back in the middle of a black record, anything else fills the square. Some
+videos are a film of the singer instead: `or` names the other videos of the record, and the
+first one with the shape of a label or of a sleeve is taken. The visitor only talks to this site: Google hears nothing before a video is asked for.
 A picture is kept for thirty days at most, then asked for again.
 """
 
@@ -17,7 +18,7 @@ from pathlib import Path
 from typing import Annotated
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi import Path as InPath
 from PIL import Image, ImageChops, ImageDraw
 
@@ -28,6 +29,7 @@ LOG = logging.getLogger(__name__)
 HOST = "https://i.ytimg.com"  # the only one: an address never comes from the visitor
 NAMES = ("hq720", "hqdefault")  # the first is missing for old videos
 SIZE = 400
+SQUARE = 1.16  # longer than that for its height, a still is a film, not a label or a sleeve
 LABEL = 0.66  # of the record: larger than life, so that it can be read
 DAY = 24 * 60 * 60
 KEPT, MISSING = 30 * DAY, DAY
@@ -37,6 +39,8 @@ TOLERANCE = 42  # how far a colour may be from the ground around a label and sti
 
 router = APIRouter(prefix="/api/v1", tags=["World"], dependencies=[Depends(limited("pictures"))])
 Video = Annotated[str, InPath(pattern=r"^[A-Za-z0-9_-]{11}$")]
+# The other videos of the same record, at most three.
+Others = Annotated[str | None, Query(alias="or", pattern=r"^[A-Za-z0-9_-]{11}(,[A-Za-z0-9_-]{11}){0,2}$")]
 _client: httpx.Client | None = None
 _lock = threading.Lock()
 _written = 0
@@ -125,8 +129,8 @@ def _record(label: Image.Image) -> Image.Image:
     return record.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
 
 
-def draw(still: bytes) -> bytes:
-    """WebP of the square. Raises OSError for what is not a picture."""
+def draw(still: bytes) -> tuple[bytes, bool]:
+    """WebP of the square, and whether it has the shape of a label or of a sleeve. Raises OSError for what is not a picture."""
     with Image.open(io.BytesIO(still), formats=("JPEG", "WEBP")) as opened:
         if opened.width > 2000 or opened.height > 2000 or min(opened.size) < 90:
             raise OSError("unexpected size")
@@ -139,7 +143,7 @@ def draw(still: bytes) -> bytes:
     picture = _record(square) if label else square.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
     out = io.BytesIO()
     picture.save(out, "WEBP", quality=80, method=4)
-    return out.getvalue()
+    return out.getvalue(), max(w, h) / side < SQUARE
 
 
 def folder() -> Path:
@@ -188,6 +192,46 @@ def _kept(path: Path) -> bytes | None:
     return data if age < (KEPT if data else MISSING) else None
 
 
+def _looked_up(video: str) -> tuple[bytes, bool] | None:
+    """What is kept of a video: its picture, and whether that one shows the record."""
+    for shows, path in _paths(video).items():
+        data = _kept(path)
+        if data is not None:
+            return data, shows
+    return None
+
+
+def _paths(video: str) -> dict[bool, Path]:
+    base = folder() / video[:2].lower()
+    return {True: base / f"{video}.record.webp", False: base / f"{video}.film.webp"}
+
+
+def _made(video: str) -> tuple[bytes, bool]:
+    try:
+        still = download(video)
+        data, shows = draw(still) if still else (b"", False)
+    except (OSError, ValueError):
+        data, shows = b"", False
+    _keep(_paths(video)[shows], data)
+    return data, shows
+
+
+def _choose(videos: list[str], ask: bool) -> bytes | None:
+    """The first picture that shows the record, else the first picture. None: one has to be asked for."""
+    other = b""
+    for video in videos:
+        found = _looked_up(video)
+        if found is None:
+            if not ask:
+                return None
+            found = _made(video)
+        data, shows = found
+        if shows:
+            return data
+        other = other or data
+    return other
+
+
 def _answer(data: bytes) -> Response:
     if not data:
         raise HTTPException(404, "No picture", headers={"Cache-Control": "public, max-age=3600"})
@@ -196,19 +240,13 @@ def _answer(data: bytes) -> Response:
 
 
 @router.get("/pictures/{video}.webp", response_class=Response)
-def picture(video: Video, request: Request):
-    path = folder() / video[:2].lower() / f"{video}.webp"
-    data = _kept(path)
+def picture(video: Video, request: Request, others: Others = None):
+    videos = list(dict.fromkeys([video, *(others.split(",") if others else ())]))
+    data = _choose(videos, ask=False)
     if data is None:
         with turn("pictures", request):
-            data = _kept(path)  # it may have come while this one waited
-            if data is None:
-                try:
-                    still = download(video)
-                    data = draw(still) if still else b""
-                except httpx.HTTPError as error:
-                    raise HTTPException(503, "Picture not available now", headers={"Retry-After": "30", "Cache-Control": "no-store"}) from error
-                except (OSError, ValueError):
-                    data = b""
-                _keep(path, data)
+            try:
+                data = _choose(videos, ask=True)  # some may have come while this one waited
+            except httpx.HTTPError as error:
+                raise HTTPException(503, "Picture not available now", headers={"Retry-After": "30", "Cache-Control": "no-store"}) from error
     return _answer(data)

@@ -120,7 +120,7 @@ test('a genre and a family with fewer than ten records are not there, and come b
 
 test('a record shows its picture, or a drawn one, and its sheet holds every excerpt', async ({ page }) => {
   await expect(page.locator('.tile')).toHaveCount(3)
-  await expect(page.locator('.tile').first().locator('img')).toHaveAttribute('src', '/api/v1/pictures/aaaaaaaaaaa.webp')
+  await expect(page.locator('.tile').first().locator('img')).toHaveAttribute('src', '/api/v1/pictures/aaaaaaaaaaa.webp?or=bbbbbbbbbbb') // of its two videos, the one that shows it
   await expect(page.locator('.tile img')).toHaveCount(1) // the third has no picture, the second no video
   await page.getByRole('button', { name: 'Third', exact: true }).first().click() // nothing to hear: its sheet
   const sheet = page.getByRole('dialog')

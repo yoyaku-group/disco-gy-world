@@ -17,18 +17,20 @@ export async function read(address, signal) {
 
 const line = (...parts) => parts.filter(Boolean).join(' · ')
 
-/** The square made by our own server from the still of a video (packages/api/pictures.py). */
-const pictureOf = (video) => (video ? `/api/v1/pictures/${video}.webp` : null)
+/** The square made by our own server from the still of a video: of these, the first that shows the record (packages/api/pictures.py). */
+const pictureOf = ([video, ...others]) => (video
+  ? `/api/v1/pictures/${video}.webp${others.length ? `?or=${others.slice(0, 3)}` : ''}`
+  : null)
 
 export const fromChoice = (year) => ([id, artist, title, label, country, pressings, tracks]) => ({
-  id, artist, title, label, year, picture: pictureOf(tracks[0]?.[0]),
+  id, artist, title, label, year, picture: pictureOf(tracks.map(([video]) => video)),
   note: line(country, pressings > 1 && t('{n} pressings', { n: pressings })),
   tracks: tracks.map(([video, name]) => ({ video, name })),
 })
 
 export const fromArchive = (item) => ({
   id: item.id, artist: item.artist, title: item.title, label: item.label, year: item.year,
-  picture: item.shop?.image?.large || item.shop?.image?.thumb || pictureOf(item.videos[0]?.id),
+  picture: item.shop?.image?.large || item.shop?.image?.thumb || pictureOf(item.videos.map(({ id }) => id)),
   note: line(item.catno !== 'none' && item.catno, item.country, item.format),
   tracks: item.videos.slice(0, 4).map(({ id, title }) => ({ video: id, name: title })),
   forSale: item.shop?.state === 'buy',
