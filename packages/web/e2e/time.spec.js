@@ -118,6 +118,19 @@ test('a genre and a family with fewer than ten records are not there, and come b
   await expect(page).toHaveURL(/y=1988&g=acidhouse/)
 })
 
+test('a picture refused by a busy server is asked for again', async ({ page }) => {
+  let asked = 0
+  await page.route('**/api/v1/pictures/ccccccccccc.webp', (route) => {
+    asked += 1
+    return asked < 3 ? route.fulfill({ status: 503 })
+      : route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"/>' })
+  })
+  await page.reload()
+  const picture = page.locator('.tile').nth(2).locator('img')
+  await expect.poll(() => picture.evaluateAll(([img]) => img?.naturalWidth ?? 0), { timeout: 15_000 }).toBe(400)
+  expect(asked).toBe(3)
+})
+
 test('a record shows its picture, or a drawn one, and its sheet holds every excerpt', async ({ page }) => {
   await expect(page.locator('.tile')).toHaveCount(3)
   await expect(page.locator('.tile').first().locator('img')).toHaveAttribute('src', '/api/v1/pictures/aaaaaaaaaaa.webp?or=bbbbbbbbbbb') // of its two videos, the one that shows it

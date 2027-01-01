@@ -191,8 +191,9 @@ TURNS = {
     # Match the local scan adapter and leave the other thread budgets intact.
     "edition_scans": Turns(working=8, waiting=16, each=12, patience=5),
     "whole_table": Turns(working=2, waiting=4, each=2),
-    # Only the pictures that are not kept yet: they come from elsewhere.
-    "pictures": Turns(working=10, waiting=50, each=30, patience=12),
+    # Only the pictures that are not kept yet: they come from elsewhere, half a second each.
+    # A wall asks for 48 at once: the page asks again for the ones sent away.
+    "pictures": Turns(working=20, waiting=40, each=30, patience=12),
 }
 # Threads of the server, set when it starts. The routes that need no place keep sixteen.
 THREADS = 16 + sum(turns._places for turns in TURNS.values())
