@@ -40,6 +40,8 @@ function Screen({ video }) {
           if (data === ENDED) usePlayer.getState().step(1)
           else if (STATES[data]) usePlayer.getState().say(STATES[data])
         },
+        // Safari on a phone: known at once, no need to wait for BLOCKED_AFTER.
+        onAutoplayBlocked: () => { if (usePlayer.getState().status !== 'playing') usePlayer.getState().say('blocked') },
         onError: ({ data }) => usePlayer.getState().lost(data),
       },
     })

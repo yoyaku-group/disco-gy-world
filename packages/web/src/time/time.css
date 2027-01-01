@@ -143,6 +143,7 @@ body > #root > .time-note { padding: 40px; }
   .card ol :is(button, a) { min-height: 44px; }
   .card-words > :is(a, button) { min-height: 26px; }
   .dock { inset: auto 0 0; width: auto; border-width: 1px 0 0; grid-template-columns: 200px minmax(0, 1fr); padding-bottom: env(safe-area-inset-bottom); }
+  .dock-close { right: 0; border-right: 0; }
   .dock-screen { grid-column: 1; grid-row: 1 / 3; width: 200px; height: 200px; aspect-ratio: auto; }
   .dock-words { padding: 12px 10px 0 12px; }
   .dock-words b, .dock-words small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
