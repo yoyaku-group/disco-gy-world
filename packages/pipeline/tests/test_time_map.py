@@ -66,3 +66,11 @@ def test_a_release_of_the_monthly_file_becomes_one_line():
         "6", "713737", "1", "1998", "Sweden", "Electronic", "Techno|Tech House", "Vinyl", '12"', "A & B",
         "Two Words", "Svek", "SK025", "Blgk9KCLkKk~311~A - B / C",
     ]
+
+
+def test_the_line_of_the_years_ends_this_year():
+    from datetime import date
+
+    from packages.pipeline import time_map
+
+    assert time_map.LAST == date.today().year

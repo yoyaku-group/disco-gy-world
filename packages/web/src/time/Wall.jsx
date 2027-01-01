@@ -1,7 +1,7 @@
 // The records: a drawn disc (no picture comes from Discogs), who made it, and what can be heard.
 import { useEffect, useRef } from 'react'
 import { t, useLanguage } from '../lib/words'
-import usePlayer from './player'
+import usePlayer, { onYouTube } from './player'
 
 const SEARCHED = 480 // records without sound in a row, then the music stops
 const AHEAD = 5 // pages that come by themselves, then a button: the foot of the page stays in reach
@@ -31,9 +31,15 @@ export function Card({ record, hue, list, dig, onYear }) {
         <ol>
           {record.tracks.map((track, i) => (
             <li key={track.video + i}>
-              <button type="button" disabled={gone[track.video]} aria-current={video === track.video || undefined} onClick={() => play(track)}>
-                <em>{i + 1}</em><span>{track.name || record.title}</span>
-              </button>
+              {gone[track.video] === 'there' ? (
+                <a href={onYouTube(track.video)} target="_blank" rel="noreferrer">
+                  <em>{i + 1}</em><span>{track.name || record.title}</span><small>YouTube ↗</small>
+                </a>
+              ) : (
+                <button type="button" disabled={!!gone[track.video]} aria-current={video === track.video || undefined} onClick={() => play(track)}>
+                  <em>{i + 1}</em><span>{track.name || record.title}</span>
+                </button>
+              )}
             </li>
           ))}
         </ol>

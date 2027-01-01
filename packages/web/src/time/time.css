@@ -75,11 +75,13 @@
 @keyframes turn { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .card[data-on='playing'] .disc i { animation: none; } }
 .card ol { grid-column: 1 / -1; margin-top: 8px; }
-.card ol button { display: flex; gap: 10px; width: 100%; min-height: 36px; align-items: center; border-top: 1px solid #1a2228; font-size: .875rem; white-space: nowrap; text-align: left; }
-.card ol button span { overflow: hidden; text-overflow: ellipsis; }
+.card ol :is(button, a) { display: flex; gap: 10px; width: 100%; min-height: 36px; align-items: center; border-top: 1px solid #1a2228; font-size: .875rem; white-space: nowrap; text-align: left; }
+.card ol :is(button, a) span { overflow: hidden; text-overflow: ellipsis; }
 .card ol button:disabled { opacity: .4; text-decoration: line-through; }
 .card ol em { flex: none; font-style: normal; color: #8fa0a8; }
-.card ol button:not(:disabled):hover, .card ol [aria-current] { color: hsl(var(--hue) 80% 74%); }
+.card ol a { text-decoration: none; }
+.card ol a small { margin-left: auto; flex: none; }
+.card ol :is(button:not(:disabled), a):hover, .card ol [aria-current] { color: hsl(var(--hue) 80% 74%); }
 .wall-end { min-height: 60px; padding-top: 24px; color: #8fa0a8; }
 .time-note { color: #8fa0a8; }
 .time-note button, .wall-end p button { min-height: 44px; padding: 0 8px; color: #ecf3f6; text-decoration: underline; }
@@ -103,6 +105,9 @@ body > #root > .time-note { padding: 40px; }
 .dock-words { padding: 10px 0 12px 14px; font-size: .875rem; min-width: 0; line-height: 1.35; }
 .dock-words :is(b, span, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dock-words b { padding-right: 4px; }
+.dock-words a { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; font-size: .8125rem; color: #b9c6cc; text-underline-offset: 3px; }
+.dock-words a svg { width: 14px; height: 14px; }
+.dock-words small[role] { white-space: normal; }
 .dock-year { float: right; margin-left: 8px; font-variant-numeric: tabular-nums; color: #8fa0a8; }
 .dock-keys { display: flex; align-items: center; padding-right: 6px; }
 .dock-keys button { display: grid; place-items: center; width: 44px; height: 44px; }
@@ -135,7 +140,7 @@ body > #root > .time-note { padding: 40px; }
   .wall h2 { flex: 1 0 100%; font-size: 1.375rem; }
   .kinds { margin-left: 0; flex: 1 0 100%; gap: 0 14px; font-size: .9375rem; }
   .cards { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .card ol button { min-height: 44px; }
+  .card ol :is(button, a) { min-height: 44px; }
   .card-words > :is(a, button) { min-height: 26px; }
   .dock { inset: auto 0 0; width: auto; border-width: 1px 0 0; grid-template-columns: 200px minmax(0, 1fr); padding-bottom: env(safe-area-inset-bottom); }
   .dock-screen { grid-column: 1; grid-row: 1 / 3; width: 200px; height: 200px; aspect-ratio: auto; }

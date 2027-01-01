@@ -2,6 +2,8 @@
 
     python -m packages.pipeline.time_extract discogs_YYYYMMDD_releases.xml.gz DIR
 
+"-" reads the file from the standard input, so that its 11 GB need no place on the disk.
+
 The file comes from https://data.discogs.com; compare its sha256 with the one published
 there first. It writes DIR/r00.tsv, DIR/r01.tsv ... with fourteen columns: release, master,
 main release (1 or 0), year (0: unknown), country, genres, styles, formats, descriptions,
@@ -107,7 +109,7 @@ def main() -> None:
         worker.start()
     rest = b""
     # gzip as a program of its own: reading and parsing then go on side by side.
-    with subprocess.Popen(["gzip", "-dc", source], stdout=subprocess.PIPE, bufsize=1 << 22) as unpacked:
+    with subprocess.Popen(["gzip", "-dc", *([] if source == "-" else [source])], stdout=subprocess.PIPE, bufsize=1 << 22) as unpacked:
         while data := unpacked.stdout.read(8 << 20):
             data = rest + data
             cut = data.rfind(END) + len(END)
