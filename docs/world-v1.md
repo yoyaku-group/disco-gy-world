@@ -19,6 +19,7 @@ To retain historical records export the previous releases as JSON lines, includi
 `python -m packages.pipeline.world_reconcile monthly.db merged.db legacy.jsonl`.
 Only missing IDs are added and flagged legacy. Their metadata remains available without a shop link.
 
-The workflow "Monthly catalogue" does this once a month: `packages/pipeline/monthly.sh build YYYYMM DIR` reads the
+A machine of ours does this once a month (`packages/pipeline/monthly.sh all DIR`; Discogs refuses its files to GitHub
+Actions): `build` reads the
 release file of Discogs as it arrives, compares its fingerprint with the published one, and leaves the archive and the
 files of the page of the years as the release `catalogue-YYYYMM` of this repository. The server takes the newest one.
