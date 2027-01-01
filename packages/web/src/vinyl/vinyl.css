@@ -38,20 +38,22 @@
   fill: none; stroke: transparent; pointer-events: stroke;
   transition: stroke .16s ease;
 }
-.vinyl-plane circle.vinyl-cut { stroke: #08090bd9; pointer-events: none; }
+.vinyl-plane circle.vinyl-cut { stroke: var(--vinyl-gap, #08090bd9); pointer-events: none; }
+/* The shared material already paints its separations. Keep SVG for fallback. */
+.vinyl-disc[data-finish] canvas[data-drawn] + .vinyl-plane .vinyl-cut { stroke: none; }
 .vinyl-plane circle[data-playable="true"] { cursor: pointer; }
-.vinyl-plane circle[data-current="true"] { stroke: #1e90ff66; }
+.vinyl-plane circle[data-current="true"] { stroke: var(--vinyl-active, #1e90ff66); }
 @media (hover: none) { .vinyl-tip { display: none; } }
 @media (hover: hover) {
-  .vinyl-plane circle[data-playable="true"]:hover { stroke: #56b5ff88; }
+  .vinyl-plane circle[data-playable="true"]:hover { stroke: var(--vinyl-hover, #56b5ff88); }
 }
 .vinyl-paper, .vinyl-hub {
-  position: absolute; inset: 32%; border-radius: 50%; overflow: hidden;
+  position: absolute; inset: var(--vinyl-inset, 32%); border-radius: 50%; overflow: hidden;
 }
 .vinyl-paper {
   font: 600 10px/1 monospace; color: #222629; background: #e0d9c4;
   border: 1px solid #0008; text-align: center;
-  animation: vinyl-spin 2.4s linear infinite paused;
+  animation: vinyl-spin var(--vinyl-spin, 2.4s) linear infinite paused;
 }
 .vinyl-paper b, .vinyl-paper small { position: absolute; left: 0; width: 100%; top: 14%; }
 .vinyl-paper small { top: 68%; font-size: .65em; white-space: nowrap; overflow: hidden; }
