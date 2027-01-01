@@ -11,6 +11,7 @@ const usePlayer = create((set, get) => ({
   list: [], // records, in the order of the page
   record: null,
   track: null,
+  turn: 0, // counts what was asked to play: two records may share one video
   status: 'idle', // idle, loading, playing, paused, blocked (the browser wants a tap on the video), off (videos switched off)
   gone: {}, // { video: true } videos that do not play here
   failures: [], // the videos lost since the last one that played
@@ -20,7 +21,7 @@ const usePlayer = create((set, get) => ({
 
   play: (record, track, list = get().list) => {
     const status = useYouTube.getState().start() ? 'loading' : 'off'
-    set({ list, record, track, status, waiting: false, refused: false })
+    set({ list, record, track, status, waiting: false, refused: false, turn: get().turn + 1 })
   },
 
   step: (by) => {

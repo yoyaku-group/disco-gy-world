@@ -58,7 +58,8 @@ const YOUTUBE = `
     seekTo(at) { this.at = at }
     getIframe() { return this.frame }
     getVideoData() { return { video_id: this.id } }
-    say(data) { this.on.onStateChange({ data }) }
+    getPlayerState() { return this.state }
+    say(data) { this.state = data; this.on.onStateChange({ data }) }
     playVideo() { if (window.blockedPlayer) { this.say(-1); if (window.blockedPlayer === 'told') this.on.onAutoplayBlocked(); return } if (this.played.at(-1) !== this.id) this.played.push(this.id); this.say(1) }
     pauseVideo() { this.say(2) }
     loadVideoById(id) { this.id = id; if (this.refuses) setTimeout(() => this.on.onError({ data: 150 })); else this.playVideo() }
@@ -282,6 +283,25 @@ test('a phone that refuses to start by itself says so at once', async ({ page })
   await expect(page.getByText('Tap the video to start it.')).toBeVisible({ timeout: 2000 })
   await page.evaluate(() => { window.blockedPlayer = false })
   await page.locator('.dock').getByRole('button', { name: 'Play', exact: true }).click()
+  await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
+})
+
+test('a video that loads slowly does not ask for a tap', async ({ page }) => {
+  await start(page, page.getByRole('button', { name: 'Play Second' }))
+  await page.evaluate(() => window.fakePlayer.say(3))
+  await expect(page.locator('.dock')).toHaveAttribute('data-status', 'loading')
+  await page.waitForTimeout(5000) // longer than the wait for a start
+  await expect(page.getByText('Tap the video to start it.')).toHaveCount(0)
+  await page.evaluate(() => window.fakePlayer.say(1))
+  await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
+})
+
+test('the video that just played starts again when another record, or a tap, asks for it', async ({ page }) => {
+  await start(page, page.getByRole('button', { name: 'Play Second' }))
+  await page.locator('.dock').getByRole('button', { name: 'Second' }).click()
+  await page.evaluate(() => { window.loads = []; const player = window.fakePlayer; const load = player.loadVideoById.bind(player); player.loadVideoById = (id) => { window.loads.push(id); load(id) } })
+  await page.getByRole('dialog').getByRole('button', { name: 'Club Mix' }).click()
+  await expect.poll(() => page.evaluate(() => window.loads)).toEqual(['aaaaaaaaaaa'])
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
 })
 
