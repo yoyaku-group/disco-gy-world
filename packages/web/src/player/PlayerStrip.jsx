@@ -70,7 +70,7 @@ export default function PlayerStrip() {
       <button
         type="button"
         className="strip-button strip-next"
-        aria-label="Next record"
+        aria-label={t('Next record')}
         aria-disabled={!hasNext}
         onClick={() => usePlayerStore.getState().next()}
       >
