@@ -65,6 +65,8 @@ const YOUTUBE_PLAYER = `
 // result whatever YouTube, Discogs or a CDN does today. The globe only shows
 // its cities once its textures are loaded, hence the real (1x1) picture.
 async function stubOutsideWorld(context) {
+  // Our own server would make these pictures from a still of the video host.
+  await context.route('**/api/v1/pictures/**', (route) => route.fulfill({ body: PIXEL, contentType: 'image/png', headers: CORS }))
   // WebKit also asks about the page's own blob: addresses, which have no host
   // name. The 3D map loads its workers from there and stays empty without them.
   await context.route(url => url.protocol !== 'blob:' && !url.hostname.endsWith('localhost'), (route) => {

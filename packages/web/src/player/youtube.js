@@ -12,6 +12,10 @@ const TEXT = 1
 const MONTHS = 6
 const SCRIPT = 'https://www.youtube.com/iframe_api'
 export const HOST = 'https://www.youtube-nocookie.com'
+/** ms after which a video shows nothing but itself: until then our own picture stands over it. */
+export const COVERED = 3600
+/** The page has its own keys: the video comes without a second set. */
+export const videoKeys = () => ({ playsinline: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, origin: window.location.origin })
 export const SCRIPT_LIMIT = 10000
 
 function remembered() {

@@ -72,9 +72,23 @@
 .sel-disc { display: block; border-radius: 50%; background: radial-gradient(circle closest-side, var(--ink) 0 5%, var(--family) 6% 54%, var(--ink) 55% 72%, #33423F 73% 75%, var(--ink) 76% 90%, #33423F 91% 92%, var(--ink) 93% 99%, transparent 100%); }
 .sel-note { min-height: var(--tap); display: flex; align-items: center; text-align: center; }
 .sel-off { display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
-/* YouTube's own player, whole: never under 200px in either direction. */
+/* A video, never under 200px in either direction. Our picture stands over its first seconds and
+   its pauses; the video takes a tap itself only when the browser wants one. */
 .youtube-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; min-width: 200px; min-height: 206px; background: #101614; }
-.youtube-frame > * { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.youtube-frame { overflow: hidden; }
+.youtube-frame > *, .youtube-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.youtube-frame iframe { pointer-events: none; }
+.frame-key { padding: 0; background: #101614; color: #fff; cursor: pointer; }
+.frame-key img { width: 100%; height: 100%; object-fit: contain; }
+.frame-key span { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: rgba(16, 22, 20, .78); }
+.frame-key, .frame-key > * { transition: opacity .4s, background-color .4s; }
+.youtube-frame[data-state='playing'] .frame-key span { opacity: 0; }
+.youtube-frame[data-clear] .frame-key { background: transparent; }
+.youtube-frame[data-clear] .frame-key img { opacity: 0; }
+.youtube-frame[data-state='playing'] .frame-key:focus-visible span { opacity: 1; }
+@media (hover: hover) { .youtube-frame[data-state='playing'] .frame-key:hover span { opacity: 1; } }
+.youtube-frame[data-state='blocked'] .frame-key { pointer-events: none; }
+.youtube-frame[data-state='blocked'] iframe { pointer-events: auto; }
 
 .selection-sheet { padding-top: var(--s3); }
 .selection-sheet .selection-artist { margin-top: 3px; font-size: 1.0625rem; }

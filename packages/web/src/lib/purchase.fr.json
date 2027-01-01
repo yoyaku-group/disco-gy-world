@@ -1968,16 +1968,6 @@
    "fr": "Lancer cette liste sur YouTube"
   },
   {
-   "id": "youtube.player",
-   "where": "youtube",
-   "why": "wise",
-   "source": [
-    "design"
-   ],
-   "en": "YouTube player",
-   "fr": "Lecteur YouTube"
-  },
-  {
    "id": "youtube.selection",
    "where": "youtube",
    "why": "wise",
@@ -3142,8 +3132,8 @@
    "source": [
     "design"
    ],
-   "en": "Tap the video to start it.",
-   "fr": "Touchez la vidéo pour la lancer."
+   "en": "Tap the picture to start.",
+   "fr": "Touchez l’image pour lancer la musique."
   },
   {
    "id": "youtube.ask.change",
@@ -3177,8 +3167,8 @@
   },
   {
    "id": "time.video_did_not_load",
-   "en": "The video did not load.",
-   "fr": "La vidéo ne s’est pas chargée.",
+   "en": "It did not load.",
+   "fr": "Le chargement a échoué.",
    "where": "time",
    "why": "wise",
    "source": [
@@ -3380,6 +3370,26 @@
    "en": "Play while digging",
    "fr": "Écouter en fouillant",
    "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "time.video.title",
+   "en": "Video of the record",
+   "fr": "Vidéo du disque",
+   "where": "time",
+   "why": "wise",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "player.video.pause",
+   "en": "Pause the video",
+   "fr": "Mettre la vidéo en pause",
+   "where": "player",
    "why": "wise",
    "source": [
     "design"
