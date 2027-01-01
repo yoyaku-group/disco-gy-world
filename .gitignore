@@ -1,6 +1,7 @@
 # Data dumps (too large for git)
 data/discogs-dump/
 data/processed/
+data/pictures/
 data/discoworld.db
 data/discoworld_users.db
 *.xml.gz

@@ -1,20 +1,20 @@
 // The player at the bottom of the page of the years. Its video is always in sight and pauses
 // when the page is hidden, as YouTube asks. Nothing of YouTube is loaded before the first Play.
 import { useEffect, useRef, useState } from 'react'
-import useYouTube, { HOST, setVideoPlayer, videoPlayer } from '../player/youtube'
+import useYouTube, { COVERED, HOST, setVideoPlayer, videoKeys, videoPlayer } from '../player/youtube'
 import { CloseIcon, NextIcon, PauseIcon, PlayIcon } from '../player/icons'
 import { t, useLanguage } from '../lib/words'
 import usePlayer, { toggle } from './player'
+import { Picture } from './Wall'
 
 const STATES = { 1: 'playing', 2: 'paused', 3: 'loading' }
 const ENDED = 0
 const BUFFERING = 3
 const BLOCKED_AFTER = 4000 // ms without a start: a phone wants the tap on the video itself
 
-function Screen({ video }) {
+/** The picture of the record, and its video under it once that one shows nothing but itself. */
+function Screen({ record, video }) {
   const YT = useYouTube((s) => s.YT)
-  const failed = useYouTube((s) => s.failed)
-  const [seen, setSeen] = useState(failed) // the failures before the visitor asked again
   const box = useRef(null)
   const player = useRef(null)
   const wanted = useRef(video)
@@ -29,13 +29,13 @@ function Screen({ video }) {
     holder.appendChild(slot)
     const made = new YT.Player(slot, {
       host: HOST, videoId: wanted.current, width: '100%', height: '100%',
-      playerVars: { playsinline: 1, rel: 0, origin: window.location.origin },
+      playerVars: videoKeys(),
       events: {
         onReady: ({ target }) => {
           player.current = target
           setVideoPlayer(target)
           const frame = target.getIframe?.()
-          if (frame) frame.title = 'YouTube player'
+          if (frame) { frame.title = t('Video of the record'); frame.tabIndex = -1 }
           if (target.getVideoData?.().video_id !== wanted.current) target.loadVideoById(wanted.current)
           else target.playVideo()
         },
@@ -77,11 +77,18 @@ function Screen({ video }) {
     player.current?.loadVideoById?.(video) // also the one that just played: from its start
   }, [turn, video])
 
-  const again = () => { setSeen(failed); useYouTube.getState().load() }
+  const [clear, setClear] = useState(false)
+  if (clear && status !== 'playing') setClear(false)
+  useEffect(() => {
+    if (status !== 'playing') return
+    const timer = setTimeout(() => setClear(true), COVERED)
+    return () => clearTimeout(timer)
+  }, [status, turn])
+
   return (
-    <div className="dock-screen" data-video={video}>
+    <div className="dock-screen" data-video={video} data-clear={clear ? '' : undefined}>
       <div ref={box} />
-      {!YT && failed > seen && <p role="alert">{t('The video did not load.')} <button type="button" onClick={again}>{t('Retry')}</button></p>}
+      <div className="dock-cover"><Picture record={record} eager />{status === 'blocked' && <span className="tile-sign"><PlayIcon /></span>}</div>
     </div>
   )
 }
@@ -114,12 +121,16 @@ function Progress({ video }) {
 export default function Dock({ open }) {
   useLanguage()
   const { record, track, list, gone, status, refused, play, step, close } = usePlayer()
+  const YT = useYouTube((s) => s.YT)
+  const failed = useYouTube((s) => s.failed)
+  const [seen, setSeen] = useState(failed) // the failures before the visitor asked again
+  const again = () => { setSeen(failed); useYouTube.getState().load() }
   if (!track) return null
   const off = status === 'off'
   const switchOn = () => { useYouTube.getState().choose('yes'); play(record, track) }
   return (
     <aside className="dock" aria-label={t('Player')} data-status={status}>
-      {!off && <Screen video={track.video} />}
+      {!off && <Screen record={record} video={track.video} />}
       <div className="dock-keys">
         <button type="button" className="back" aria-label={t('Previous')} onClick={() => step(-1)}><NextIcon /></button>
         <button type="button" className="main" aria-label={t(status === 'playing' ? 'Pause' : 'Play')} disabled={off} onClick={toggle}>
@@ -130,8 +141,9 @@ export default function Dock({ open }) {
       <div className="dock-words">
         <button type="button" onClick={() => open(record, list)}>{record.title}</button>
         <span>{[record.artist, record.label, record.year].filter(Boolean).join(' · ')}</span>
+        {!off && !YT && failed > seen && <small role="alert">{t('It did not load.')} <button type="button" onClick={again}>{t('Retry')}</button></small>}
         {refused && <small role="alert">{t('This does not play here for now.')}</small>}
-        {status === 'blocked' && <small role="status">{t('Tap the video to start it.')}</small>}
+        {status === 'blocked' && <small role="status">{t('Tap the picture to start.')}</small>}
         {off && <small role="status">{t('Videos are switched off.')} <button type="button" onClick={switchOn}>{t('Switch them on')}</button></small>}
       </div>
       <Progress video={track.video} />

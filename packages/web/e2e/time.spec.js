@@ -50,7 +50,7 @@ const YOUTUBE = `
     constructor(slot, options) {
       this.on = options.events; this.played = []; window.fakePlayer = this
       this.frame = document.createElement('iframe'); slot.replaceWith(this.frame)
-      this.id = options.videoId
+      this.id = options.videoId; this.vars = options.playerVars
       setTimeout(() => this.on.onReady({ target: this }))
     }
     getDuration() { return 200 }
@@ -208,10 +208,18 @@ test('one tap plays, nothing of YouTube comes before it, and nobody is asked any
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(asked.length).toBeGreaterThan(0)
   expect(await page.evaluate(() => window.localStorage.getItem('world-youtube-choice'))).toBeNull()
+  // One small square and one set of keys: the picture of the record first, then its video alone.
   const box = await page.locator('.dock-screen').boundingBox()
-  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(200)
+  expect(box.width).toBe(box.height)
+  expect(box.width).toBeLessThanOrEqual(64)
+  expect((await page.locator('.dock').boundingBox()).height).toBeLessThan(100)
+  await expect(page.locator('.dock-cover')).toHaveCSS('opacity', '1')
+  await expect(page.locator('.dock-cover')).toHaveCSS('opacity', '0', { timeout: 8000 })
+  expect(await page.evaluate(() => window.fakePlayer.vars)).toMatchObject({ controls: 0, playsinline: 1 })
+  await expect(page.locator('.dock').getByText(/youtube/i)).toHaveCount(0)
   await page.locator('.tile-picture').first().click() // the same picture pauses it
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'paused')
+  await expect(page.locator('.dock-cover')).toHaveCSS('opacity', '1')
 })
 
 test('a visitor who switched the videos off gets none, until they are on again', async ({ page }) => {
@@ -236,12 +244,13 @@ test('the player says where the track is, and goes elsewhere in it', async ({ pa
   expect(await page.evaluate(() => window.fakePlayer.at)).toBe(90)
 })
 
-test('one record after another, over what is gone, into the next year', async ({ page }) => {
+test('one record after another, over what is gone, into the next year', async ({ page, isMobile }) => {
   await start(page, page.getByRole('button', { name: 'Play 1988' }))
   await playing(page, 'aaaaaaaaaaa')
   await end(page)
   await playing(page, 'ccccccccccc') // the third record has no sound
-  await page.getByRole('button', { name: 'Previous' }).click()
+  // A phone has play and next in its thin bar; the record before is one tap away on the wall.
+  await page.getByRole('button', { name: isMobile ? 'Play Second' : 'Previous' }).click()
   await playing(page, 'aaaaaaaaaaa')
   await page.evaluate(() => window.fakePlayer.on.onError({ data: 150 }))
   await playing(page, 'bbbbbbbbbbb')
@@ -271,16 +280,16 @@ test('when nothing plays, the page says so and crosses nothing out', async ({ pa
 test('a phone that wants a tap on the video says so', async ({ page }) => {
   await page.evaluate(() => { window.blockedPlayer = true })
   await page.getByRole('button', { name: 'Play Second' }).click()
-  await expect(page.getByText('Tap the video to start it.')).toBeVisible()
+  await expect(page.getByText('Tap the picture to start.')).toBeVisible()
   await page.evaluate(() => window.fakePlayer.say(1)) // the tap inside the video
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
-  await expect(page.getByText('Tap the video to start it.')).toHaveCount(0)
+  await expect(page.getByText('Tap the picture to start.')).toHaveCount(0)
 })
 
 test('a phone that refuses to start by itself says so at once', async ({ page }) => {
   await page.evaluate(() => { window.blockedPlayer = 'told' })
   await page.getByRole('button', { name: 'Play Second' }).click()
-  await expect(page.getByText('Tap the video to start it.')).toBeVisible({ timeout: 2000 })
+  await expect(page.getByText('Tap the picture to start.')).toBeVisible({ timeout: 2000 })
   await page.evaluate(() => { window.blockedPlayer = false })
   await page.locator('.dock').getByRole('button', { name: 'Play', exact: true }).click()
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
@@ -291,7 +300,7 @@ test('a video that loads slowly does not ask for a tap', async ({ page }) => {
   await page.evaluate(() => window.fakePlayer.say(3))
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'loading')
   await page.waitForTimeout(5000) // longer than the wait for a start
-  await expect(page.getByText('Tap the video to start it.')).toHaveCount(0)
+  await expect(page.getByText('Tap the picture to start.')).toHaveCount(0)
   await page.evaluate(() => window.fakePlayer.say(1))
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
 })
