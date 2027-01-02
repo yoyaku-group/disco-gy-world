@@ -87,3 +87,17 @@ test('a station says when it does not answer, and when it has no more records', 
   await page.getByRole('button', { name: 'From the start' }).click()
   await expect(page.getByText('Test record')).toBeVisible()
 })
+
+test('Explore keeps its years when their numbers do not come, and a search asks for the best answer first', async ({ page }) => {
+  await page.route('**/api/v1/timeline?*', (route) => route.fulfill({ status: 500, json: {} }))
+  await page.route('**/api/v1/releases?*', (route) => route.fulfill({ json: { items: [], next: null } }))
+  await page.goto('/?tab=browse&from=1990&to=1999')
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+  await expect(page.getByText('editions in this period')).toBeVisible()
+  const asked = page.waitForRequest((request) => new URL(request.url()).searchParams.get('sort') === 'best')
+  await page.getByRole('searchbox').fill('blue monday')
+  expect(new URL((await asked).url()).searchParams.get('q')).toMatch(/^b/)
+  await expect(page.getByText('editions in this period')).toHaveCount(0) // that number does not know the search
+  await page.getByRole('button', { name: 'All years', exact: true }).click()
+  await expect(page).not.toHaveURL(/from=/)
+})

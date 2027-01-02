@@ -59,6 +59,7 @@ const params = (fields) => new URLSearchParams(Object.entries(fields).filter(([,
 function Timeline({ page, update }) {
   const genres = useStore((s) => s.map?.genres)
   const { genre, from, to } = page
+  const narrowed = page.q || page.mode || page.master // the numbers of the years do not know these
   const { data, status, waiting } = useResult('timeline?' + params({ genre, year_min: from, year_max: to }))
   const years = Object.keys(data?.years ?? {}).map(Number).filter(Boolean)
   const names = new Map([...(genres ?? []), ...(data?.extra ?? [])].map((g) => [g.slug, g.name]))
@@ -79,31 +80,29 @@ function Timeline({ page, update }) {
       <VisionButton />
     </div>
     {!waiting && status}
-    {/* Drawn before its numbers arrive: what is under it does not move. */}
-    {(data || waiting) && <>
-      <div className="years" aria-hidden="true">
-        {years.map((year) => <i key={year} data-in={year >= (from || 0) && year <= (to || 2100)}
-          style={{ height: Math.max(2, 100 * Math.sqrt(data.years[year] / max)) + '%' }} />)}
-      </div>
-      <div className="bounds">
-        {['from','to'].map((key) => <label key={key}>{t(key === 'from' ? 'From' : 'To')}
-          <select value={page[key] || ''} onChange={(e) => bounds(key, e.target.value)}>
-            <option value="">—</option>
-            {[...new Set([...years, page[key]].filter(Boolean))].sort((a,b) => b-a).map((y) =>
-              <option key={y}>{y}</option>)}
-          </select>
-        </label>)}
-        <button className="link" onClick={() => update({ from: null, to: null })}>{t('All years')}</button>
-      </div>
-      <div className="decades">
-        {[1960,1970,1980,1990,2000,2010,2020].map((year) =>
-          <button key={year} aria-pressed={year === from && to === year+9}
-            onClick={() => update({ from: year, to: year+9 })}>{t('{year}s', { year })}</button>)}
-      </div>
-      <p className="soft">{data ? count(Object.entries(data.years).reduce((sum, [y,n]) =>
-        sum + (+y >= (from || 0) && +y <= (to || 2100) ? n : 0), 0)) : '…'} {t('editions in this period')}{' · '}
-        <a href={'/time.html?' + params({ g: genre, y: from })}>{t('All years, full screen')}</a></p>
-    </>}
+    {/* Drawn before its numbers arrive, and without them: what is under it does not move, and the years can always be changed. */}
+    <div className="years" aria-hidden="true">
+      {years.map((year) => <i key={year} data-in={year >= (from || 0) && year <= (to || 2100)}
+        style={{ height: Math.max(2, 100 * Math.sqrt(data.years[year] / max)) + '%' }} />)}
+    </div>
+    <div className="bounds">
+      {['from','to'].map((key) => <label key={key}>{t(key === 'from' ? 'From' : 'To')}
+        <select value={page[key] || ''} onChange={(e) => bounds(key, e.target.value)}>
+          <option value="">—</option>
+          {[...new Set([...years, page[key]].filter(Boolean))].sort((a,b) => b-a).map((y) =>
+            <option key={y}>{y}</option>)}
+        </select>
+      </label>)}
+      <button className="link" onClick={() => update({ from: null, to: null })}>{t('All years')}</button>
+    </div>
+    <div className="decades">
+      {[1960,1970,1980,1990,2000,2010,2020].map((year) =>
+        <button key={year} aria-pressed={year === from && to === year+9}
+          onClick={() => update({ from: year, to: year+9 })}>{t('{year}s', { year })}</button>)}
+    </div>
+    <p className="soft">{!narrowed && <>{data ? count(Object.entries(data.years).reduce((sum, [y,n]) =>
+      sum + (+y >= (from || 0) && +y <= (to || 2100) ? n : 0), 0)) : '…'} {t('editions in this period')}{' · '}</>}
+      <a href={'/time.html?' + params({ g: genre, y: from })}>{t('All years, full screen')}</a></p>
   </>
 }
 
