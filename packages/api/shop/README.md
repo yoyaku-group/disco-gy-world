@@ -12,7 +12,7 @@ buying happens on yoyaku.io, at the `handoff` address that `/api/shop/live` retu
 | `GET /api/shop/in-stock` | records by genre and text, sorted, a page at a time |
 | `GET /api/shop/record/{sku}` | one record |
 | `GET /api/shop/live?ids=1,2` | state and price right now, asked to the shop |
-| `GET /api/shop/vinyl/{sku}` | silent pressing metadata, side labels and physical positions for an in-stock record |
+| `GET /api/shop/vinyl/{sku}` | silent pressing metadata, side labels and physical positions for an in-stock record, and what the shop says it looks like: a flat photo, a cut picture or the paper sleeve of a bare record. Asked again after 30 minutes; the old answer stands in when the shop fails or is busy |
 | `GET /api/shop/tracks/{sku}` | audio excerpts |
 | `GET /api/shop/clip/{index}/{sku}` | leads (302) to an excerpt that a supplier keeps, see below |
 | `GET /api/search?q=` | genres, and `records` in stock |

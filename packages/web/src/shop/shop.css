@@ -8,6 +8,16 @@
   box-shadow: 0 1px 3px rgba(21, 32, 30, .28);
 }
 .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* A bare record in the plain paper of the shop: the label keeps its place on the disc, the
+   hole only shows it. */
+.cover[data-paper] { background: #101113; }
+.cover[data-paper] img { inset: calc(50% - var(--label) / 2); width: var(--label); height: var(--label); border-radius: 50%; }
+.cover[data-paper]::after {
+  content: ''; position: absolute; inset: 0; background: linear-gradient(132deg, #ffffff15, transparent 50%, #0000001f) #1d1e20;
+  mask: radial-gradient(50% 50% at var(--x) var(--y), transparent var(--d), #000 calc(var(--d) + 1%));
+}
+.cover[data-paper='kraft']::after { background-color: #c7a375; }
+.cover[data-paper='white']::after { background-color: #f1eee8; }
 
 /* Its size comes from the place it stands in (shell.css, .stop). */
 .sleeve { width: var(--sleeve); max-width: 100%; }

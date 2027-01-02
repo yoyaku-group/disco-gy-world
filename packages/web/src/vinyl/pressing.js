@@ -2,6 +2,27 @@
 // list of authorized clips are never physical positions.
 export const isVinyl = (format) => /(?:^|[^0-9])(?:7|10|12)\s*(?:"|″|”|''|inch)|\bvinyl\b|(?:^|\d|x|\s)lp\b/i.test(format ?? '')
 
+/** The shop shows this record as a flat photo, a supplier's mock-up for example: never a disc beside it. */
+export const isFlat = ({ viewer_state, render_mode }) => [viewer_state, render_mode].includes('still_image')
+
+// How much of the side of its sleeve a label of 100 mm takes: the shares of the shop's own drawing.
+const LABEL = { 7: .5564, 10: .3907, 12: .3444 }
+const percent = (part) => `${part * 100}%`
+
+/** What the shop shows as the sleeve instead of the picture of the lists: a photo, or a label in plain paper. */
+export function sleeveOf({ assets, display_sleeve: paper, disc_format }) {
+  const photo = assets?.still ?? assets?.cover_front
+  if (photo || !paper) return { src: photo }
+  const label = LABEL[disc_format] ?? LABEL[12]
+  const { cx, cy, d } = paper.holes_spec ?? { cx: .5, cy: .5, d: label }
+  // A front without a hole: one that is smaller than nothing.
+  const hole = ['one', 'two'].includes(paper.holes_mode) ? d : -1
+  return {
+    src: assets.label_a, paper: paper.sleeve_colour,
+    style: { '--label': percent(label), '--x': percent(cx), '--y': percent(cy), '--d': percent(hole) },
+  }
+}
+
 // Only infer a position from a numbered prefix. A title can start with "A".
 const position = /^([A-H]\d{1,2})(?:\s+|$)/i
 

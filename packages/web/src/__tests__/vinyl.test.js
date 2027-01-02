@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { faceOf, isVinyl, labelOf, sidesOf, unplaced } from '../vinyl/pressing'
+import { faceOf, isFlat, isVinyl, labelOf, sidesOf, sleeveOf, unplaced } from '../vinyl/pressing'
 import { applyViewerPayload } from '#vinyl-payload'
 
 describe('physical vinyl track selection', () => {
@@ -95,5 +95,32 @@ describe('physical vinyl track selection', () => {
   it('only offers the platter on physical vinyl', () => {
     for (const format of ['2x12" + 10"', '7″', 'LP', '2LP', 'Vinyl']) expect(isVinyl(format)).toBe(true)
     for (const format of ['CD', 'MP3', '', null]) expect(isVinyl(format)).toBe(false)
+  })
+})
+
+describe('what the shop says of a record', () => {
+  const before = { sku: 'OLD', assets: { label_a: 'a.png' }, tracklist: [] } // an answer without the new fields
+  it('is flat as soon as one of the two words says so', () => {
+    expect(isFlat({ ...before, viewer_state: 'still_image' })).toBe(true)
+    expect(isFlat({ ...before, render_mode: 'still_image' })).toBe(true)
+    expect(isFlat({ ...before, viewer_state: 'ready_3d', render_mode: 'disc_only' })).toBe(false)
+    expect(isFlat(before)).toBe(false)
+  })
+  it('replaces the picture of the list only when it sends one', () => {
+    expect(sleeveOf({ ...before, assets: { still: 'mockup.png' } })).toEqual({ src: 'mockup.png' })
+    expect(sleeveOf({ ...before, assets: { cover_front: 'cut.jpg', label_a: 'a.png' } })).toEqual({ src: 'cut.jpg' })
+    expect(sleeveOf(before).src).toBeUndefined()
+    expect(sleeveOf({ sku: 'OLDER' }).src).toBeUndefined()
+  })
+  it('puts the label of each size in the middle of the paper, seen through the hole', () => {
+    const paper = (more, disc_format) => sleeveOf({ ...before, disc_format, display_sleeve: { sleeve_colour: 'black', holes_mode: 'two', ...more } })
+    expect(paper()).toEqual({
+      src: 'a.png', paper: 'black', style: { '--label': '34.44%', '--x': '50%', '--y': '50%', '--d': '34.44%' },
+    })
+    expect(paper({}, '7').style['--label']).toBe('55.64%')
+    expect(paper({}, '10').style['--d']).toBe('39.07%')
+    const spec = { shape: 'circle', cx: .25, cy: .75, d: .5 }
+    expect(paper({ holes_mode: 'one', holes_spec: spec }).style).toEqual({ '--label': '34.44%', '--x': '25%', '--y': '75%', '--d': '50%' })
+    for (const holes_mode of ['none', 'back']) expect(paper({ holes_mode }).style['--d']).toBe('-100%')
   })
 })
