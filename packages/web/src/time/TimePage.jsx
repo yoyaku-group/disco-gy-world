@@ -15,8 +15,15 @@ import { Pages, Tiles } from './Wall'
 import usePlayer, { firstOf, toggle } from './player'
 import { ENOUGH, fromChoice, releases, useAnswer, usePages } from './records'
 
-const asked = new URLSearchParams(window.location.search)
 const FIRST = { year: 1988, slug: 'house' }
+const readAddress = () => {
+  const asked = new URLSearchParams(window.location.search)
+  return {
+    year: Number(asked.get('y')) || FIRST.year, wanted: asked.get('g') || FIRST.slug,
+    all: asked.get('all') === '1', crate: asked.get('view') === 'crate', q: (asked.get('q') ?? '').trim(),
+    filters: { country: asked.get('c') ?? '', format: asked.get('f') ?? '', sound: asked.get('sound') === '1', stock: asked.get('stock') === '1' },
+  }
+}
 const TYPING = 350
 // The families that the map of World does not show: their genres have no place to go to.
 const NOT_ON_MAP = /^(all|rock|pop|folk|classical|blues|latin|screen|spoken)-/
@@ -57,15 +64,14 @@ function Results({ q, dig, open }) {
 
 export default function TimePage() {
   const [lang, setLang] = useLanguage()
-  const [year, setYear] = useState(Number(asked.get('y')) || FIRST.year)
-  const [wanted, setWanted] = useState(asked.get('g') || FIRST.slug) // what was chosen; `slug` is what this year has
-  const [all, setAll] = useState(asked.get('all') === '1')
-  const [filters, setFilters] = useState({
-    country: asked.get('c') ?? '', format: asked.get('f') ?? '', sound: asked.get('sound') === '1', stock: asked.get('stock') === '1',
-  })
+  const [asked] = useState(readAddress)
+  const [year, setYear] = useState(asked.year)
+  const [wanted, setWanted] = useState(asked.wanted) // what was chosen; `slug` is what this year has
+  const [all, setAll] = useState(asked.all)
+  const [filters, setFilters] = useState(asked.filters)
   const { sound } = filters
-  const [crate, setCrate] = useState(asked.get('view') === 'crate')
-  const [q, setQ] = useState((asked.get('q') ?? '').trim())
+  const [crate, setCrate] = useState(asked.crate)
+  const [q, setQ] = useState(asked.q)
   const { data, failed } = useAnswer('/data/time/years.json')
   const playing = usePlayer((s) => s.record)
   const gone = usePlayer((s) => s.gone)
@@ -119,7 +125,8 @@ export default function TimePage() {
     if (data) setYear(Math.min(data.last, Math.max(data.first, y)))
   }, [data])
   const dig = useCallback((text) => {
-    setQ(text.trim())
+    if (!text.trim() && window.history.state?.search) window.history.back()
+    else setQ(text.trim())
     window.scrollTo({ top: 0 })
   }, [])
   const toYear = useCallback((y) => { setQ(''); go(y); window.scrollTo({ top: 0 }) }, [go])
@@ -147,10 +154,20 @@ export default function TimePage() {
   useEffect(() => {
     const timer = setTimeout(() => {
       const address = new URLSearchParams({ y: year, g: wanted, ...(all && { all: 1 }), ...(filters.country && { c: filters.country }), ...(filters.format && { f: filters.format }), ...(sound && { sound: 1 }), ...(filters.stock && { stock: 1 }), ...(crate && { view: 'crate' }), ...(q && { q }) })
-      window.history.replaceState(null, '', `?${address}`)
+      // A search is a step of its own: Back leads to the years again. Years and filters are not.
+      const search = !!q && !readAddress().q
+      window.history[search ? 'pushState' : 'replaceState'](q && (search || window.history.state?.search) ? { search: true } : null, '', `?${address}`)
     }, 250)
     return () => clearTimeout(timer)
   }, [year, wanted, all, filters, sound, crate, q])
+  useEffect(() => {
+    const back = () => {
+      const now = readAddress()
+      setYear(now.year); setWanted(now.wanted); setAll(now.all); setFilters(now.filters); setCrate(now.crate); setQ(now.q)
+    }
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [])
   useEffect(() => { document.title = `${q || (genre ? `${genre.name} ${year}` : t('Browse through time'))} · Disco World` }, [q, genre, year, lang])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
 

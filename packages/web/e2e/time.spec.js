@@ -211,6 +211,23 @@ test('a name searches all the years, and a year leads back to them', async ({ pa
   await expect(heading(page, 'presser')).toBeVisible()
 })
 
+test('Back leaves a search for the years as they were, not the page', async ({ page }) => {
+  await page.getByRole('checkbox', { name: 'With sound only' }).check()
+  await page.getByRole('searchbox').fill('press')
+  await expect(page).toHaveURL(/q=press/)
+  await page.getByRole('searchbox').fill('presser') // still the same search
+  await expect(page).toHaveURL(/q=presser/)
+  await page.goBack()
+  await expect(heading(page, 'House · 1988')).toBeVisible()
+  await expect(page.getByRole('searchbox')).toHaveValue('')
+  await expect(page.getByRole('checkbox', { name: 'With sound only' })).toBeChecked()
+  await page.goForward()
+  await expect(heading(page, 'presser')).toBeVisible()
+  await page.getByRole('button', { name: 'Back to the years' }).click()
+  await expect(heading(page, 'House · 1988')).toBeVisible()
+  await expect(page).not.toHaveURL(/q=/)
+})
+
 test('with the keyboard, the reading goes on from the title when the list has changed', async ({ page }) => {
   const at = () => page.evaluate(() => document.activeElement.textContent)
   await page.locator('.tile-words > button').first().focus()
@@ -428,7 +445,7 @@ test('the crate is never empty: fewer records in it, or a wheel turned under a t
   const box = page.locator('.crate-box')
   await box.focus()
   await page.keyboard.press('End')
-  await page.getByRole('checkbox', { name: 'With sound' }).check() // the same first record, two instead of three
+  await page.getByRole('checkbox', { name: 'With sound only' }).check() // the same first record, two instead of three
   await expect(page.locator('.crate').getByText('2 / 2')).toBeVisible()
   await expect(page.locator('.crate-records [data-front]')).toHaveCount(1)
   if (isMobile) return
