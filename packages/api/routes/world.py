@@ -104,6 +104,30 @@ def edition(row, sale):
     return item
 
 
+def no_longer_playable(db, index, shop_audio):
+    """Check only the small set of reviewed exclusions, before applying a page limit."""
+    candidates = [rid for rid, row in index.items() if row.unavailable_videos and rid not in shop_audio]
+    if not candidates:
+        return []
+    rows = db.execute("SELECT * FROM edition WHERE id IN (SELECT value FROM json_each(?))",
+                      [json.dumps(candidates)])
+    silent = []
+    for row in rows:
+        item = edition(row, {})
+        reviewed = edition_viewer.matched(item, index)
+        if reviewed and not item["legacy"] and not edition_viewer.available_videos(item["videos"], reviewed):
+            silent.append(item["id"])
+    return silent
+
+
+def listed_editions(rows, sale, index):
+    items = [edition(r, sale) for r in rows]
+    for item in items:
+        if not item["legacy"] and item["videos"] and item["id"] in index:
+            item["videos"] = edition_viewer.available_videos(item["videos"], edition_viewer.matched(item, index))
+    return items
+
+
 def ids(sale, answer) -> list[int]:
     return [k for k, item in sale.items() if answer(item)]
 
@@ -142,21 +166,26 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
         return {"items": [], "next": None}
     if sort == "best" and not tokens:
         raise HTTPException(422, "sort=best needs words to look for")
+    index = edition_viewer.pilot()
+    sale = offers(shop) if mode != "all" else None
+    shop_audio = ids(sale, lambda item: item["has_audio"]) if mode == "listen" else None
+    silent = []
+    if shop_audio is not None:
+        with archive(request) as db:
+            silent = no_longer_playable(db, index, set(shop_audio))
     if country or format or sort == "wanted":
         if not genre or year_min != year_max or tokens or master:
             raise HTTPException(422, "sort=wanted, country and format need a genre and one single year")
-        sale = offers(shop) if mode != "all" else None
         with archive(request) as db:
             if not facets.known(db):
                 raise HTTPException(503, "No countries and formats in this catalogue yet")
             rows, more = facets.page(
                 db, genre, year_min, country=country, form=format, sort=sort, cursor=cursor, limit=limit,
-                playable_or=ids(sale, lambda item: item["has_audio"]) if mode == "listen" else None,
+                playable_or=shop_audio, silent=silent,
                 among=ids(sale, on_sale) if mode == "available" else None)
         sale = offers(shop, rows) if sale is None else sale
-        return {"items": [edition(r, sale) for r in rows], "next": more}
-    sale = offers(shop) if mode != "all" else None
-    audible = json.dumps(ids(sale, lambda item: item["has_audio"])) if mode == "listen" else None
+        return {"items": listed_editions(rows, sale, index), "next": more}
+    audible = json.dumps(shop_audio) if shop_audio is not None else None
     asked = " ".join(tokens)
     if tokens and mode != "available":
         filters = []
@@ -169,11 +198,14 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
         where, params = "1", []
         if audible:
             where, params = "(e.videos<>'' OR (e.legacy=0 AND e.id IN (SELECT value FROM json_each(?))))", [audible]
+        if silent:
+            where += " AND e.id NOT IN (SELECT value FROM json_each(?))"
+            params.append(json.dumps(silent))
         words = " AND ".join('"' + t + '"' for t in tokens)
         with archive(request) as db:
             rows, more = best.search(db, words, filters, where, params, asked, sort, cursor, limit)
         sale = offers(shop, rows) if sale is None else sale
-        return {"items": [edition(r, sale) for r in rows], "next": more}
+        return {"items": listed_editions(rows, sale, index), "next": more}
     # Scan the covering index in order for ordinary browsing.
     filed = genre and not (master or mode == "available")
     src = "filing f CROSS JOIN edition e ON e.id=f.release" if filed else "edition e"
@@ -198,6 +230,9 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
         clauses.append("(" + ("f.playable=1" if filed else "e.videos<>''")
                        + " OR (e.legacy=0 AND e.id IN (SELECT value FROM json_each(?))))")
         params.append(audible)
+        if silent:
+            clauses.append("e.id NOT IN (SELECT value FROM json_each(?))")
+            params.append(json.dumps(silent))
     sql = f"SELECT e.* FROM {src} WHERE {' AND '.join(clauses)}"
     with archive(request) as db:
         if tokens:  # What is on sale is a short list: it is read whole, then its words are looked at.
@@ -209,7 +244,7 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
         rows = [facets.heard(db, row) for row in rows]
     if mode == "all":
         sale = offers(shop, rows)
-    return {"items": [edition(r, sale) for r in rows], "next": more}
+    return {"items": listed_editions(rows, sale, index), "next": more}
 
 
 def lookup(db, release_id):
@@ -293,4 +328,5 @@ def recommendations(request: Request, response: Response, release_id: int = Quer
             (query, release_id, base["master"], base["master"], base["styles"].split("|")[0],
              base["label"], base["year"])).fetchall()
         sale = offers(shop, rows)
-        return {"items": [edition(r, sale) for r in rows]}
+        items = listed_editions(rows, sale, edition_viewer.pilot())
+        return {"items": [item for item in items if item["videos"] or (item["shop"] or {}).get("has_audio")]}

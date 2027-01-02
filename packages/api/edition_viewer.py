@@ -8,6 +8,7 @@ import asyncio
 from collections import Counter
 from functools import lru_cache
 import json
+import re
 import logging
 from pathlib import Path
 import ssl
@@ -113,9 +114,18 @@ class Reviewed(Public):
     large_spindle: bool = False
     tracklist: list[Track] = Field(max_length=200)
     track_videos: dict[Position, TrackVideo] = Field(default_factory=dict, max_length=200, exclude=True)
+    unavailable_videos: list[Annotated[str, Field(pattern=r"^[a-zA-Z0-9_-]{11}$")]] = Field(
+        default_factory=list, max_length=200, exclude=True)
     images: list[Scan] = Field(max_length=40)
     miniature: Miniature | None = None
     package: Package | None = None
+
+    @field_validator("unavailable_videos", mode="before")
+    @classmethod
+    def valid_unavailable(cls, value):
+        if not isinstance(value, list):
+            return []
+        return [v for v in value[:200] if isinstance(v, str) and re.fullmatch(r"[a-zA-Z0-9_-]{11}", v)]
 
     @field_validator("track_videos", mode="wrap")
     @classmethod
@@ -208,12 +218,17 @@ def _load(path, inode, size, modified, changed):
     return editions
 
 
+@lru_cache(maxsize=256)
+def report_mismatch(release: int):
+    LOG.warning("DiscoVision title or format mismatch on release %s", release)
+
+
 def matched(item, index):
     viewed = index.get(item["id"])
     if viewed and item["format"] == viewed.format and viewed.title == item["title"]:
         return viewed
     if viewed:
-        LOG.warning("DiscoVision title or format mismatch on release %s", item["id"])
+        report_mismatch(item["id"])
     return None
 
 
@@ -221,6 +236,14 @@ def matched(item, index):
 def report_unlinked(release: int, positions: tuple[str, ...]):
     # Avoid logging once per visitor. Only validated slot names enter the log.
     LOG.warning("Review DiscoVision video links for release %s at %s", release, ", ".join(positions))
+
+
+def available_videos(videos, reviewed):
+    """Apply only the matched pressing's explicit exclusions. Preserve archive order."""
+    if not reviewed or not reviewed.unavailable_videos:
+        return videos
+    skipped = set(reviewed.unavailable_videos)
+    return [video for video in videos if video["id"] not in skipped]
 
 
 def bind_videos(result, reviewed):
@@ -241,7 +264,8 @@ def bind_videos(result, reviewed):
     for row in result["tracklist"]:
         pos = row["position"]
         video = links.get(pos)
-        if (not video or video.track_title != row["title"] or uses[video.id] != 1
+        if (not video or video.id in reviewed.unavailable_videos
+                or video.track_title != row["title"] or uses[video.id] != 1
                 or positions[slot(pos)] != 1 or claims[slot(pos)] != 1
                 or ord(pos[0]) - ord("A") >= 2 * reviewed.disc_count or not video.title.strip()):
             continue
@@ -272,7 +296,10 @@ def viewer(item, index):
     if reviewed:
         exclude = {"large_spindle"} if reviewed.format == "CD" else set()
         result.update(reviewed.model_dump(exclude_none=True, exclude=exclude))
+        # Check links against the original archive. Removing the last broken
+        # clip must not turn a conflicting list into an empty-archive fallback.
         bind_videos(result, reviewed)
+        result["videos"] = available_videos(result["videos"], reviewed)
         if reviewed.package:
             def titles(tracks):
                 return {t.position: " ".join(t.title.casefold().replace("’", "'").split()) for t in tracks}
@@ -288,10 +315,12 @@ def viewer(item, index):
 
 
 def detail_videos(item):
-    """Keep the catalogue list intact. Fill a gap only from this pressing's confirmed tracks."""
-    if item["videos"] or item["legacy"]:
+    """Only an originally empty archive can gain a new clip here."""
+    if item["legacy"]:
         return item["videos"]
     index = pilot()
+    if item["videos"]:
+        return available_videos(item["videos"], matched(item, index))
     if item["id"] not in index:
         return []
     # Detail clients can play the first clip. Leave manual suggestions in the viewer.

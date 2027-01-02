@@ -152,8 +152,44 @@ def test_detail_videos_fill_empty_archive_with_confirmed_clips_only(client, sigh
         assert client.get(path).json() == original
 
 
-@pytest.mark.parametrize("legacy, videos", [(True, []), (False, [{"id": "abcdefghijk", "title": "Title"}])])
-def test_detail_videos_preserve_archive_without_accessing_the_pilot(legacy, videos, monkeypatch):
+def test_unavailable_clips_stay_out_of_actions_on_the_reviewed_pressing(client, sighted):
+    row = json.loads(sighted.read_text())["1"]
+    def read():
+        listing = client.get("/api/v1/releases").json()["items"]
+        detail = client.get("/api/v1/releases/1").json()
+        viewer = client.get("/api/v1/releases/1/viewer").json()
+        assert viewer == client.get("/api/v1/vision").json()["items"][0]
+        assert viewer["videos"] == detail["videos"] == next(r["videos"] for r in listing if r["id"] == 1)
+        assert "unavailable_videos" not in viewer
+        return viewer
+
+    before = read()
+    assert before["videos"] == [{"id": "abcdefghijk", "title": "Title"}]
+    clip = {"id": "abcdefghijk", "title": "Title", "track_title": "Intro"}
+    for link in (clip, dict(clip, id="12345678901")):
+        sighted.write_text(json.dumps({"1": {**row, "unavailable_videos": [clip["id"]], "track_videos": {"A": link}}}))
+        assert read() == {**before, "videos": []}
+    sighted.write_text(json.dumps({"1": {**row, "unavailable_videos": ["bad", clip["id"], 22]}}))
+    assert read() == {**before, "videos": []}
+    for filters in ("", "&q=night", "&genre=disco", "&genre=disco&year_min=1991&year_max=1991&country=UK"):
+        response = client.get("/api/v1/releases?mode=listen" + filters)
+        assert response.status_code == 200 and response.json()["items"] == []
+    for skipped in (["12345678901"], ["invalid"], None, []):
+        sighted.write_text(json.dumps({"1": {**row, "unavailable_videos": skipped}}))
+        assert read() == before
+
+
+def test_unavailable_clips_leave_other_recordings_in_order():
+    from packages.api import edition_viewer
+    from types import SimpleNamespace
+    videos = [{"id": key} for key in ("first", "gone", "last")]
+    assert edition_viewer.available_videos(videos, SimpleNamespace(unavailable_videos=["gone"])) == [
+        {"id": "first"}, {"id": "last"}]
+    assert len(videos) == 3
+
+
+@pytest.mark.parametrize("legacy, videos", [(True, []), (True, [{"id": "abcdefghijk", "title": "Title"}])])
+def test_legacy_videos_preserve_archive_without_accessing_the_pilot(legacy, videos, monkeypatch):
     from packages.api import edition_viewer
     monkeypatch.setattr(edition_viewer, "pilot", lambda: pytest.fail("No index read expected"))
     assert edition_viewer.detail_videos({"legacy": legacy, "videos": videos}) == videos
