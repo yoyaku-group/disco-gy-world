@@ -43,7 +43,8 @@ def heard(db, row: dict) -> dict:
 
 
 def page(db, genre: str, year: int, *, country: str | None, form: str | None, sort: Sort,
-         playable_or: list[int] | None, among: list[int] | None, cursor: str | None, limit: int):
+         playable_or: list[int] | None, among: list[int] | None, cursor: str | None, limit: int,
+         silent: list[int] | None = None):
     """The editions of a page, and the cursor of the next one.
 
     wanted: the most wanted record first, one pressing of each. All pressings of a record share one
@@ -58,6 +59,9 @@ def page(db, genre: str, year: int, *, country: str | None, form: str | None, so
     if playable_or is not None:
         clauses.append("(playable=1 OR release IN (SELECT value FROM json_each(?)))")
         params.append(json.dumps(playable_or))
+    if silent:
+        clauses.append("release NOT IN (SELECT value FROM json_each(?))")
+        params.append(json.dumps(silent))
     if among is not None:
         clauses.append("release IN (SELECT value FROM json_each(?))")
         params.append(json.dumps(among))
