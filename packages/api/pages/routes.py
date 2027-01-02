@@ -544,8 +544,10 @@ def _walks(slug: str, lang: str) -> list:
 
 def _reason(text: str, lang: str) -> str:
     """Why two genres are neighbours. The map says "Led to {genre}: " before a reason of its own."""
-    led = lang == "fr" and re.fullmatch(r"Led to (.+?): (.+)", text)
-    return _say(lang, "Led to {name}: {reason}", name=led[1], reason=_say(lang, led[2])) if led else _say(lang, text)
+    name, _, reason = text.removeprefix("Led to ").partition(": ")
+    if lang == "fr" and text.startswith("Led to ") and reason:
+        return _say(lang, "Led to {name}: {reason}", name=name, reason=_say(lang, reason))
+    return _say(lang, text)
 
 
 def _summary(genre, lang: str) -> str:

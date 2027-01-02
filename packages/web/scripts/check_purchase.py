@@ -214,6 +214,9 @@ def main() -> int:
         wanted = BUILT.get(s["id"]) or [whole]
         known |= set().union(*(forms(w) for w in wanted))
         gone += [(s["id"], s["en"]) for w in wanted if w.strip(EDGE) not in in_code]
+    # Those of the French pages have their French in frame.fr.json.
+    said = json.loads((PAGES / "frame.fr.json").read_text(encoding="utf-8"))["said"]
+    known |= set().union(*(forms(re.sub(r"\{\w+\}", VALUE, text)) for text in said))
     english = {t.strip() for group in ENGLISH.values() for t in group.replace("\n", " ").split("|")}
     missing = []
     for piece in sorted({p.strip() for p in pieces if visible(p)}):
