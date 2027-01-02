@@ -70,6 +70,9 @@
 .sel-kind { align-self: flex-start; font-size: var(--t-second); font-weight: 600; }
 .sel-drawn > .sel-disc { flex: 1 1 90px; max-height: 180px; min-height: 80px; aspect-ratio: 1; }
 .sel-disc { display: block; border-radius: 50%; background: radial-gradient(circle closest-side, var(--ink) 0 5%, var(--family) 6% 54%, var(--ink) 55% 72%, #33423F 73% 75%, var(--ink) 76% 90%, #33423F 91% 92%, var(--ink) 93% 99%, transparent 100%); }
+/* The picture of its video over the drawn record, which stays when none comes. */
+.sel-disc .picture { height: 100%; background: none; border-radius: 3px; }
+.sel-disc .picture i { display: none; }
 .sel-note { min-height: var(--tap); display: flex; align-items: center; text-align: center; }
 .sel-off { display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
 /* A video, never under 200px in either direction. Our picture stands over its first seconds and
@@ -100,9 +103,6 @@
 
 .selection-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: var(--s3); width: 100%; padding: 10px 0; border-bottom: 1px solid var(--hair); line-height: 1.28; }
 .selection-row > .sel-disc { width: 72px; height: 72px; }
-/* The picture of its video over the drawn record, which stays when none comes. */
-.selection-row .picture { background: none; border-radius: 3px; }
-.selection-row .picture i { display: none; }
 .selection-row b, .selection-row span span, .selection-row small { display: block; overflow-wrap: anywhere; }
 .selection-row b { font-weight: 600; }
 .selection-row small { font-size: var(--t-small); }

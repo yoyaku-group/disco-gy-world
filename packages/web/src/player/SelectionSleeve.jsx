@@ -1,5 +1,5 @@
-// A sleeve of our selection: a drawn record in the family's
-// colour, never a cover; the video stands here while it plays.
+// A sleeve of our selection: the picture of its video, or a drawn record in the
+// family's colour; the video stands here while it plays.
 // Props: track (shape of genres.json records), front (boolean).
 // States: drawn record, video, no video, video gone, "Videos are switched off".
 import usePlayerStore from '../stores/usePlayerStore'
@@ -7,6 +7,7 @@ import { langOf, t, useLanguage } from '../lib/words'
 import useFamilyColour from './useFamilyColour'
 import { sameTrack } from './tracks'
 import { PlayIcon } from './icons'
+import SelectionDisc from './SelectionDisc'
 import YouTubeFrame from './YouTubeFrame'
 
 export default function SelectionSleeve({ track, front = false }) {
@@ -62,7 +63,7 @@ export default function SelectionSleeve({ track, front = false }) {
       {showing ? <YouTubeFrame track={track} /> : (
         <div className="sel-drawn">
           <p className="sel-kind">{say('The selection, listening only')}</p>
-          <span className="sel-disc" aria-hidden="true" />
+          <SelectionDisc track={track} />
           {act}
         </div>
       )}

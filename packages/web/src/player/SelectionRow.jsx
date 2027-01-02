@@ -2,10 +2,9 @@
 // Props: track, stop (the place it belongs to). States: with or without video.
 import useStore from '../stores/useStore'
 import { city, place } from '../lib/mapData'
-import Picture from '../time/Picture'
-import { pictureOf } from '../time/records'
 import { langOf, t, useLanguage } from '../lib/words'
 import useFamilyColour from './useFamilyColour'
+import SelectionDisc from './SelectionDisc'
 import { sameTrack } from './tracks'
 
 /** The tracks of our selection for a place. */
@@ -39,9 +38,7 @@ export default function SelectionRow({ track, stop }) {
       style={{ '--family': colour }}
       onClick={() => open(track, stop)}
     >
-      <span className="sel-disc" aria-hidden="true">
-        {track.video && <Picture record={{ id: 0, picture: pictureOf([track.video]) }} />}
-      </span>
+      <SelectionDisc track={track} />
       <span>
         <b>{track.title}</b>
         <span>{track.artist}</span>
