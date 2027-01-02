@@ -62,7 +62,7 @@ function Tracks({ item, state, showSide, select, listen, chosen, playback }) {
             <span className="dv-mono">{track.printed || '—'}</span>
             <span>{track.artist && <small>{track.artist} · </small>}{track.title || '—'}</span>
             <span className="dv-cut-action"><time>{duration(track.duration)}</time>
-              {clip && (status === 'loading' ? '…' : status === 'failed' ? '↻' :
+              {clip && (status === 'loading' || status === 'buffering' ? '…' : status === 'failed' ? '↻' :
                 <Icon name={status === 'playing' ? 'pause' : 'video'} />)}
             </span>
           </button>

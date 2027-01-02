@@ -3,7 +3,7 @@ import useYouTube, { HOST, SCRIPT_LIMIT } from '../player/youtube'
 import { Icon } from './Objects'
 import { useCopy } from './words'
 
-const playerState = code => ({ 0: 'ended', 1: 'playing', 2: 'paused', 3: 'loading' })[code] || 'loading'
+const playerState = code => ({ 0: 'ended', 1: 'playing', 2: 'paused', 3: 'buffering' })[code] || 'loading'
 
 // Keep the visible inline frame on mobile. Attach the API to this same
 // frame so the tap starts loading immediately, even on a cold WebView.
@@ -67,9 +67,13 @@ function InlinePlayer({ clip, controlRef, report }) {
   }, [YT, clip, controlRef, failed, t])
   useEffect(() => {
     if (nativeOnly || failed || status !== 'loading') return
-    const timer = setTimeout(() => set('failed'), SCRIPT_LIMIT + 5000)
+    // Only the handshake has a deadline. An initialized player can buffer
+    // indefinitely and resume at its own position when the network returns.
+    const timer = setTimeout(() => {
+      if (!controlRef.current) set('failed')
+    }, SCRIPT_LIMIT + 5000)
     return () => clearTimeout(timer)
-  }, [nativeOnly, failed, status])
+  }, [nativeOnly, failed, status, controlRef])
   if (failed) return <div role="status">
     <p>{t('This video does not play here.')}</p>
     <button onClick={() => { retry(failures); set('loading') }}>{t('Try again')}</button>

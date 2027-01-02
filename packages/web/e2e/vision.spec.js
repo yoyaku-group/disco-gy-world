@@ -143,6 +143,38 @@ test('the visible player stays usable when only the optional controls script fai
   expect(visits).toEqual(['/embed/00000000001'])
 })
 
+test('a slow buffer keeps the initialized frame and its position past the startup deadline', async ({ page }) => {
+  await page.clock.install()
+  const visits = await listening(page)
+  await page.route('https://www.youtube.com/iframe_api', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `
+      window.YT = { Player: class {
+        constructor(frame, { events }) {
+          this.events = events
+          window.bufferState = data => events.onStateChange({ data })
+          events.onReady({ target: this })
+        }
+        playVideo() { window.bufferState(1) }
+      } }
+      window.onYouTubeIframeAPIReady()
+    `,
+  }))
+  await page.goto('/vision.html?release_id=8&view=object')
+  const row = page.locator('.dv-cut [data-face][aria-label]').first()
+  await row.click()
+  await expect(row).toHaveAttribute('data-playback', 'playing')
+  const frame = page.locator('.dv-now iframe')
+  await frame.evaluate(el => { el.dataset.position = '84' })
+  await page.evaluate(() => window.bufferState(3))
+  await expect(row).toHaveAttribute('data-playback', 'buffering')
+  await page.clock.fastForward(20_000)
+  await expect(frame).toHaveAttribute('data-position', '84')
+  await page.evaluate(() => window.bufferState(1))
+  await expect(row).toHaveAttribute('data-playback', 'playing')
+  expect(visits).toEqual(['/embed/00000000001'])
+})
+
 test('a direct tap on the spindle requests the first exact video and leaves the suggestion alone', async ({ page }) => {
   const visits = await listening(page)
   await page.route('**/api/v1/releases/8/viewer', r => r.fulfill({ json: { ...listen, images: one.images } }))
