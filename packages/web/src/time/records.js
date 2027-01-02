@@ -25,7 +25,7 @@ export const pictureOf = ([video, ...others]) => (video
   : null)
 
 /** Discogs writes "Not On Label (… Self-released)" where there is no label: nothing to say to a visitor. */
-export const labelOf = (label) => (label?.startsWith('Not On Label') ? '' : label)
+export const labelOf = (label) => (/^Not On Label/.test(label) ? '' : label)
 
 export const fromChoice = (year) => ([id, artist, title, label, country, pressings, tracks]) => ({
   id, artist, title, label: labelOf(label), year, picture: pictureOf(tracks.map(([video]) => video)),
