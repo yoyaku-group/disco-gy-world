@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { compactFinish } from '#vinyl-compact'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { compactFinish, followPublishedStyle, publishedStyle } from '#vinyl-compact'
 import { clock, share } from '../player/clock'
 import { t, useLanguage } from '../lib/words'
 import usePlayerStore from '../stores/usePlayerStore'
@@ -43,10 +43,11 @@ function Paper({ side, url, sku }) {
 function Disc({ face, rows, label, sku, format, current, running, select, enlarge }) {
   const [hover, setHover] = useState(null)
   const width = 54 / Math.max(1, rows.length)
-  // The GPU frame depends only on the physical bands. Updating the current
+  // The GPU frame depends on the physical bands and the finish. Updating the current
   // track, playing state or title does not recreate a renderer.
   const durations = JSON.stringify(rows.map(({ duration }) => ({ duration })))
-  const finish = useMemo(() => compactFinish(JSON.parse(durations), format), [durations, format])
+  const { revision, style } = useSyncExternalStore(followPublishedStyle, publishedStyle)
+  const finish = useMemo(() => compactFinish(JSON.parse(durations), format, style), [durations, format, style])
   const flipMs = finish?.flip ?? 420
   const disc = useRef(null)
   const previous = useRef(face)
@@ -66,7 +67,7 @@ function Disc({ face, rows, label, sku, format, current, running, select, enlarg
   return (
     <div className="vinyl-disc" ref={disc} data-running={running} style={finish?.css}
       data-finish={finish ? 'published' : undefined} onPointerLeave={() => setHover(null)}>
-      <Surface key={finish ? format + ':' + durations : 'legacy'} finish={finish} />
+      <Surface key={finish ? revision + ':' + format + ':' + durations : 'legacy'} finish={finish} />
       <div className="vinyl-plane">
         <svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
           {rows.slice(1).map((_, i) => (

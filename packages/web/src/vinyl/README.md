@@ -16,6 +16,8 @@ projected at the same angle as the WebGL mesh. They remain usable without WebGL.
 The standalone build uses Three primitives. An integrated build sets
 `WORLD_VINYL_VIEWER` to an absolute, trusted source directory of
 `@yoyaku/vinyl-viewer` before building. Vite resolves the canonical
-`apply-viewer-payload.js` and `vinyl-appearance-three.js` at build time.
+`apply-viewer-payload.js`, `compact-finish.js` and `vinyl-appearance-three.js` at build time.
+The compact record follows the viewer's published finish. A new revision redraws
+the canvas while the selected side, player and keyboard focus stay in place.
 No remote script is loaded. Run `npm test -- vinyl`, `npm run build` and
 `npm run test:vinyl` with that same environment to exercise either build.

@@ -1,6 +1,9 @@
 import { labelKey } from './pressing'
 
 // No privately approved finish is available in a standalone checkout.
+const original = { revision: 0, style: null }
+export function publishedStyle() { return original }
+export function followPublishedStyle() { return () => {} }
 export function compactFinish() { return null }
 
 // Open builds run without a private package checkout. Keep the same silent
