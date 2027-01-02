@@ -405,7 +405,7 @@ label.row { min-height: 50px; cursor: pointer; }
 }
 
 /* The touch targets stay on a single row even when the shop is enabled. */
-.app .bar button { flex: 1 1 auto; min-width: 0; padding-inline: 1px; font-size: clamp(11px, 3vw, 14px); }
+.app .bar button { flex: 1 1 auto; min-width: 44px; padding-inline: 1px; font-size: clamp(11px, 3vw, 14px); }
 .app[data-layout='computer'] .bar button { flex-direction: column; padding-inline: 2px; gap: 1px; font-size: 13px; }
 .app .bar .count { position: absolute; top: 0; right: 2px; }
 .app .bar button > span:not(.count) { white-space: nowrap; line-height: 1.05; }
