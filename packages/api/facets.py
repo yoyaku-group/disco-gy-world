@@ -7,7 +7,7 @@ import json
 from typing import Literal
 
 Format = Literal["vinyl", "shellac", "cd", "cassette", "file", "other"]
-Sort = Literal["newest", "wanted"]
+Sort = Literal["newest", "wanted", "best"]
 
 
 def known(db) -> bool:
@@ -33,7 +33,8 @@ def count(db, genre: str, year: int, sold: list[int]) -> dict:
             "available": available}
 
 
-def _heard(db, row: dict) -> dict:
+def heard(db, row: dict) -> dict:
+    """A pressing without a video gets those of another pressing of the same record."""
     if row["master"] and not row["videos"]:
         other = db.execute("SELECT videos FROM edition WHERE master=? AND videos<>'' ORDER BY LENGTH(videos) DESC LIMIT 1",
                            (row["master"],)).fetchone()
@@ -68,6 +69,6 @@ def page(db, genre: str, year: int, *, country: str | None, form: str | None, so
            if sort == "wanted" else
            f"SELECT release,release AS key FROM facet WHERE {where} ORDER BY release DESC LIMIT ?")
     found = db.execute(sql, [*params, limit + 1]).fetchall()
-    rows = [_heard(db, dict(db.execute("SELECT * FROM edition WHERE id=?", (row["release"],)).fetchone()))
+    rows = [heard(db, dict(db.execute("SELECT * FROM edition WHERE id=?", (row["release"],)).fetchone()))
             for row in found[:limit]]
     return rows, f"{year}-{found[limit - 1]['key']}" if len(found) > limit else None

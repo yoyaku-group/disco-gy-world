@@ -46,7 +46,7 @@ function Search({ value, onChange }) {
 }
 
 function Results({ q, dig, open }) {
-  const pages = usePages(releases({ q }))
+  const pages = usePages(releases({ q, sort: 'best' }))
   const title = useRef(null)
   // Asked from a card or a sheet that is no longer there: the reading goes on from here, not from the top.
   useEffect(() => {

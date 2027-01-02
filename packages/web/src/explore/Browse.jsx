@@ -177,7 +177,7 @@ export default function Browse({ page }) {
   useLanguage()
   const update = (patch) => useStore.getState().openPage({ ...page, ...patch })
   const { genre, from, to, q, mode, master, release } = page
-  const path = 'releases?' + params({ genre, year_min: from, year_max: to, q, mode, master })
+  const path = 'releases?' + params({ genre, year_min: from, year_max: to, q, mode, master, sort: q && 'best' })
   return <div className="explore">
     <Video section="browse" />
     {release ? <Details id={release} update={update} /> : <>

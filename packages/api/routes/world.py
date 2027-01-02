@@ -9,7 +9,7 @@ from typing import Literal
 from anyio import from_thread
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
-from .. import edition_viewer, facets, map_data, settings
+from .. import best, edition_viewer, facets, map_data, settings
 from ..inputs import ReleaseId, Text, Year
 from ..limits import limited, turn
 from ..shop.config import _base_url
@@ -132,13 +132,16 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
              limit: int = Query(30, ge=1, le=100), shop: Shop = Depends(get_shop)):
     """Newest year first when browsing, descending edition ID for text searches. Pass next as cursor with exactly the same filters.
 
-    sort=wanted, country and format need a genre and one single year."""
+    sort=best puts the record that a text search asks for first, and each record once before its
+    other pressings. sort=wanted, country and format need a genre and one single year."""
     response.headers["Cache-Control"] = "private, no-store"
     if year_min > year_max:
         raise HTTPException(422, "Reversed years")
     tokens = re.findall(r"[^\W_]+", q or "")[:8]
     if q and not tokens:
         return {"items": [], "next": None}
+    if sort == "best" and not tokens:
+        raise HTTPException(422, "sort=best needs words to look for")
     if country or format or sort == "wanted":
         if not genre or year_min != year_max or tokens or master:
             raise HTTPException(422, "sort=wanted, country and format need a genre and one single year")
@@ -166,7 +169,9 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
         clauses.append("f.genre=?" if filed else
                        "EXISTS (SELECT 1 FROM filing WHERE genre=? AND year=e.year AND release=e.id)")
         params.append(genre)
-    if cursor and tokens:
+    if cursor and sort == "best":
+        pass  # best.py reads it
+    elif cursor and tokens:
         clauses.append("words.rowid < ?")
         params.append(int(cursor.split("-")[1]))
     elif cursor:
@@ -190,10 +195,13 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
     order = "words.rowid DESC" if tokens else f"{year} DESC,{identifier} DESC"
     sql = f"SELECT e.* FROM {src} WHERE {' AND '.join(clauses)} ORDER BY {order} LIMIT ?"
     with archive(request) as db:
-        rows = db.execute(sql, [*params, limit + 1]).fetchall()
+        if sort == "best":
+            rows, more = best.page(db, clauses, params, " ".join(tokens), cursor, limit)
+        else:
+            rows = db.execute(sql, [*params, limit + 1]).fetchall()
+            more = None if len(rows) <= limit else f"{rows[limit-1]['year']}-{rows[limit-1]['id']}"
     if mode == "all":
         sale = offers(shop, rows)
-    more = None if len(rows) <= limit else f"{rows[limit-1]['year']}-{rows[limit-1]['id']}"
     return {"items": [edition(r, sale) for r in rows[:limit]], "next": more}
 
 
