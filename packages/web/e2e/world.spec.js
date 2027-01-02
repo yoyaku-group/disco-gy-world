@@ -77,7 +77,8 @@ test('a station says when it does not answer, and when it has no more records', 
     if (url.pathname.endsWith('session')) return route.fulfill({ json: { token: 'test', expires: Date.now() / 1000 + 500 }, headers })
     if (down) return route.fulfill({ status: 500, json: {}, headers })
     const [one, two] = ['Test record', 'Another record'].map((title, i) => ({ product_id: i + 1, title, artist: 'Example' }))
-    const queue = { '': [one], 1: [one, two], '1,2': [] }[url.searchParams.get('exclude')]
+    const goods = [{ product_id: 3, title: 'A bag', styles: [], discogs_id: 0 }, { product_id: 4, title: 'A slipmat', styles: ['Merchandising'], discogs_id: 0 }]
+    const queue = { '': [one, ...goods], '1,3,4': [one, two], '1,3,4,2': [] }[url.searchParams.get('exclude')]
     return route.fulfill({ json: { queue }, headers })
   })
   await page.goto('/?tab=radio')
