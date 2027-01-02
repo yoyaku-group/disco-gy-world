@@ -189,10 +189,10 @@ const useStore = create((set, get) => {
       usePlayerStore.getState().playVideo(tracks[i])
     },
 
-    openPage: (page) => {
+    openPage: (page, { push = false } = {}) => {
       const state = get()
       const same = state.page?.name === page.name && state.page?.id === page.id
-      const swap = same || (BAR_PAGES.includes(state.page?.name) && BAR_PAGES.includes(page.name))
+      const swap = same || (!push && BAR_PAGES.includes(state.page?.name) && BAR_PAGES.includes(page.name))
       enter(swap ? 'replace' : 'push', {
         page,
         sound: false,

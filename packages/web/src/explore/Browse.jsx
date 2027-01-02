@@ -143,7 +143,7 @@ function Edition({ item, update, detail = false, eager = false }) {
   </article>
 }
 
-function Results({ path, update, hidden }) {
+function Results({ path, update, hidden, widen }) {
   const [cursor, setCursor] = useState('')
   const [previous, setPrevious] = useState([])
   const { data, status, waiting } = useResult(hidden ? null : path + (cursor ? '&cursor=' + cursor : ''))
@@ -157,7 +157,10 @@ function Results({ path, update, hidden }) {
       setPrevious([...previous, ...data.items])
       setCursor(data.next)
     }}>{t('Show more')}</button>}
-    {data && !previous.length && !data.items.length && <p>{t('No results')}</p>}
+    {data && !previous.length && !data.items.length && <>
+      <p role="status">{t('No results')}</p>
+      {widen && <button className="link" onClick={widen}>{t('Search everywhere')}</button>}
+    </>}
   </>
 }
 
@@ -181,6 +184,9 @@ export default function Browse({ page }) {
   // Until the visitor chooses: what can be heard, each with its picture. A search or the pressings of a record look everywhere.
   const mode = page.mode || (q || master ? 'all' : 'listen')
   const path = 'releases?' + params({ genre, year_min: from, year_max: to, q, mode: mode !== 'all' && mode, master, sort: q && 'best' })
+  // Words that find nothing in a genre, in some years or in what is on sale may be elsewhere.
+  const widen = q && (genre || from || to || master || mode !== 'all')
+    ? () => update({ genre: '', from: null, to: null, master: null, mode: 'all' }) : null
   return <div className="explore">
     <Video section="browse" />
     {release ? <Details id={release} update={update} /> : <>
@@ -193,6 +199,6 @@ export default function Browse({ page }) {
           <button key={value} aria-pressed={mode === value} onClick={() => update({ mode: value })}>{t(label)}</button>)}
       </div>
     </>}
-    <Results key={path} path={path} update={update} hidden={!!release} />
+    <Results key={path} path={path} update={update} hidden={!!release} widen={widen} />
   </div>
 }

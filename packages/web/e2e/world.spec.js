@@ -124,3 +124,21 @@ test('Explore keeps its years when their numbers do not come, and a search asks 
   await expect(page).toHaveURL(/mode=all/)
   await expect(page.getByText('editions in this period')).toBeVisible()
 })
+
+test('a search that finds nothing in a genre can look everywhere', async ({ page }) => {
+  const item = { id: 8, year: 1959, title: 'Kind Of Blue', artist: 'Miles Davis', videos: [], styles: ['Modal'] }
+  await page.route('**/api/v1/timeline?*', (route) => route.fulfill({ json: { years: { 1995: 1 }, genres: { meadow: 1 } } }))
+  await page.route('**/api/v1/releases?*', (route) => {
+    const asked = new URL(route.request().url()).searchParams
+    const narrowed = ['genre', 'year_min', 'mode'].some((key) => asked.has(key))
+    return route.fulfill({ json: { items: narrowed || asked.get('q') !== 'miles davis' ? [] : [item], next: null } })
+  })
+  await page.goto('/?tab=browse&genre=meadow&from=1990&to=1999&mode=available&q=miles%20davis')
+  await expect(page.getByText('No results')).toBeVisible()
+  await page.getByRole('button', { name: 'Search everywhere' }).click()
+  await expect(page.locator('.ed-title')).toContainText('Kind Of Blue')
+  await expect(page).not.toHaveURL(/genre=|from=|available/)
+  await page.getByRole('searchbox').fill('nobody at all')
+  await expect(page.getByText('No results')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Search everywhere' })).toHaveCount(0) // it already did
+})

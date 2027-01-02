@@ -2440,6 +2440,14 @@
    "fr": "Aucun résultat"
   },
   {
+   "id": "world.search_everywhere",
+   "source": [
+    "design"
+   ],
+   "en": "Search everywhere",
+   "fr": "Chercher partout"
+  },
+  {
    "id": "world.for_you",
    "source": [
     "design"
@@ -4511,6 +4519,14 @@
    "fr": "Rien ne s’écrit « {words} ». Les plus proches :",
    "where": "SearchPage.jsx",
    "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.all_editions",
+   "en": "Look for “{words}” in all editions",
+   "fr": "Chercher « {words} » dans toutes les éditions",
    "source": [
     "design"
    ]
