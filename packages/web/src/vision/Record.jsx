@@ -271,7 +271,12 @@ export default function Record({ item, Player, objectOnly, picked }) {
   function listen(clip, selectedCut, gesture) {
     // A repeat tap on a pending recording is still one request. Replacing the
     // frame loses the gesture and the archive toggle would pause a loading cut.
-    if (clip.id === chosen?.id && (playback === 'loading' || playback === 'buffering' || playback === 'off')) return
+    if (clip.id === chosen?.id && (playback === 'loading' || playback === 'buffering' || playback === 'off')) {
+      // A row still selects its groove after a side change. A gesture on
+      // the physical disc already selected it and owns the camera.
+      if (selectedCut && !gesture && selectedCut.edition_track_id !== state.track) select(selectedCut)
+      return
+    }
     if (clip.id === chosen?.id && controlRef.current) {
       controlRef.current(playback === 'playing')
       // Pausing preserves the current inspection. Resuming from the row

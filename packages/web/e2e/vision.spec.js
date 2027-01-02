@@ -164,7 +164,13 @@ test('a second tap while controls load keeps one frame and one request', async (
     const frame = page.locator('.dv-now iframe')
     await expect(frame).toBeVisible()
     await frame.evaluate(el => { el.dataset.position = '84' })
+    const otherSide = page.getByRole('button', { name: 'Side B', exact: true })
+    if (await otherSide.count()) {
+      await otherSide.click()
+      await expect(row).toHaveAttribute('aria-pressed', 'false')
+    }
     await row.click()
+    await expect(row).toHaveAttribute('aria-pressed', 'true')
     await expect(frame).toHaveAttribute('data-position', '84')
   } finally { resume() }
   await expect(row).toHaveAttribute('data-playback', 'native')
@@ -181,6 +187,14 @@ test('changing a disabled recording never leaves a loading indicator or loads a 
     await row.click()
     await expect(row).toHaveAttribute('data-playback', 'off')
   }
+  const otherSide = page.getByRole('button', { name: 'Side A', exact: true })
+  if (await otherSide.count()) {
+    await otherSide.click()
+    await expect(rows.last()).toHaveAttribute('aria-pressed', 'false')
+  }
+  await rows.last().click()
+  await expect(rows.last()).toHaveAttribute('aria-pressed', 'true')
+  await expect(rows.last()).toHaveAttribute('data-playback', 'off')
   await expect(page.locator('.dv-now iframe')).toHaveCount(0)
   expect(visits).toEqual([])
 })
