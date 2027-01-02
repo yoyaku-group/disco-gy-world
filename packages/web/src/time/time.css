@@ -34,13 +34,13 @@
 .steps input { flex: 1; min-width: 0; min-height: 44px; accent-color: #ecf3f6; }
 .steps button { width: 44px; height: 44px; font-size: 1.6rem; text-align: center; }
 
-.time nav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.time nav { display: flex; flex-wrap: wrap; gap: 6px; min-height: 44px; margin-top: 10px; }
 .time nav button { min-height: 40px; padding: 0 12px; border: 1px solid #27323a; font-size: .9375rem; }
 .time nav button:hover { border-color: #8fa0a8; }
 .time nav button[aria-pressed='true'] { background: hsl(var(--hue) 70% 70%); border-color: transparent; color: #06080b; }
 .time nav button[aria-pressed='true'] small { color: inherit; }
 
-.wall { scroll-margin-top: 8px; }
+.wall { scroll-margin-top: 8px; min-height: 100vh; } /* the foot of the page does not jump while the records come */
 .wall-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 20px 0 16px; }
 .wall h2 { font-size: 1.5rem; overflow-wrap: anywhere; }
 .play-year { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 14px; background: hsl(var(--hue) 70% 70%); color: #06080b; font-weight: 600; }

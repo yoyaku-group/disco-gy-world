@@ -1,4 +1,4 @@
-.explore { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); padding-bottom: 20px; }
+.explore { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); align-content: start; min-height: 80vh; padding-bottom: 20px; }
 .explore :is(input, select) { width: 100%; min-width: 0; border: 1px solid var(--line); background: var(--paper); padding: 9px; font: inherit; color: inherit; font-size: 16px; border-radius: 6px; min-height: 44px; }
 .explore button { min-height: 44px; }
 .explore .link { text-align: left; margin-right: 14px; }
