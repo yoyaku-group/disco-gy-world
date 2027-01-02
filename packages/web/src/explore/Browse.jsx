@@ -151,7 +151,9 @@ function Results({ path, update, hidden }) {
   return <>
     {[...previous, ...(data?.items || [])].map((item, i) => <Edition key={item.id} item={item} update={update} eager={i < 6} />)}
     {waiting && !previous.length ? <div className="ed-wait">{status}</div> : status}
-    {data?.next && <button className="link" onClick={() => {
+    {/* It stays while more records come: a keyboard keeps its place. */}
+    {(data?.next || (waiting && !!previous.length)) && <button className="link" aria-disabled={waiting || undefined} onClick={() => {
+      if (waiting) return
       setPrevious([...previous, ...data.items])
       setCursor(data.next)
     }}>{t('Show more')}</button>}

@@ -60,7 +60,7 @@ h1:focus, h2:focus, h3:focus, main:focus, [role='region']:focus:not(:focus-visib
 .btn-way { min-height: var(--buy); background: var(--way); color: #fff; font-size: var(--t-buy); font-weight: 700; }
 .btn-way:active { background: var(--way-press); }
 @media (hover: hover) { .btn-way:hover { background: var(--way-press); } }
-.btn[aria-disabled='true'] { opacity: .5; cursor: default; }
+:is(.btn, .link)[aria-disabled='true'] { opacity: .5; cursor: default; }
 .link {
   min-width: var(--tap); min-height: var(--tap); display: inline-flex; align-items: center;
   text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
