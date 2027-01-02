@@ -99,7 +99,7 @@
 .vinyl-mini .vinyl-expand > i { height: calc(var(--chip) - 2px); width: calc(var(--chip) - 2px); margin-left: calc(1px - var(--chip) / 2); clip-path: inset(0 0 0 50%); }
 /* Above and below the words, the paper beside the record still steps to the next one. */
 .vinyl-mini, .vinyl-mini .vinyl-expand { pointer-events: none; }
-.vinyl-mini .vinyl-expand > * { pointer-events: auto; }
+.vinyl-mini .vinyl-expand > *, .vinyl-mini .vinyl-dialog { pointer-events: auto; }
 .vinyl-mini .vinyl-expand > :not(i) { min-height: 48px; display: flex; align-items: center; }
 .app[data-layout='sideways'] .vinyl-mini .vinyl-expand > span { display: none; }
 /* Native top layer keeps the map and its keyboard shortcuts out of the dialog. */
