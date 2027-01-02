@@ -818,7 +818,7 @@ def sitemap():
             if slug in changed and record["added_at"] and record["added_at"] <= today:
                 changed[slug] = max(changed[slug], record["added_at"])
     newest = max([_world.date, *changed.values()])
-    pages = [("/", _world.date), ("/genres", newest), ("/fr/genres", newest)]
+    pages = [("/", _world.date), ("/time.html", newest), ("/genres", newest), ("/fr/genres", newest)]
     pages += [(_path("genre", slug, lang), max(day, GENRE_PAGES_DATE)) for slug, day in changed.items() for lang in _ROOT]
     pages += [(path, _last_updated(english)) for english in _TWINS for path in (english, f"/fr{english}")]
     urls = [

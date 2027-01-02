@@ -183,7 +183,7 @@ class TestGenre:
         assert [h for h in page.hrefs if h.startswith("/genre/")] == [
             "/genre/harbourhouse", "/genre/tintechno", "/genre/kettle%252f%26dub"]
         sitemap = client.get("/sitemap.xml").text
-        assert sitemap.count("<loc>") == 13 and "<lastmod>2026-03-15</lastmod>" in sitemap
+        assert sitemap.count("<loc>") == 14 and "<lastmod>2026-03-15</lastmod>" in sitemap
 
     def test_what_version_2_adds(self, client, use_map):
         use_map(small_map.version_2())
@@ -1039,8 +1039,8 @@ class TestSitemap:
     def test_each_address_answers_and_is_its_own_canonical(self, client):
         urls = self.read(client)
         texts = {f"{SITE}{path}" for path in ("/legal", "/fr/legal", "/privacy", "/fr/privacy")}
-        assert len(urls) == 7 + 2 * len(GENRES) and {SITE + "/"} | texts <= urls.keys()
-        for url in urls.keys() - {SITE + "/"}:
+        assert len(urls) == 8 + 2 * len(GENRES) and {SITE + "/", SITE + "/time.html"} | texts <= urls.keys()
+        for url in urls.keys() - {SITE + "/", SITE + "/time.html"}:  # these two are files
             assert get(client, url.removeprefix(SITE)).links["canonical"] == url
         genres = {SITE + root + address(slug) for slug in GENRES for root in ("", "/fr")}
         assert {urls[url] for url in genres} == {max(WORLD.date, pages.GENRE_PAGES_DATE)}
@@ -1122,6 +1122,15 @@ class TestNumberOfGenres:
 
 
 class TestHome:
+    def test_head_of_the_page_of_the_years(self):
+        """It can be found and shared: it has its own title, picture and place in the sitemap."""
+        text = (WEB / "time.html").read_text(encoding="utf-8")
+        meta = dict(re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)"', text))
+        assert "robots" not in meta and f'<link rel="canonical" href="{SITE}/time.html"' in text
+        assert meta["og:title"] in text.split("</title>")[0] and len(meta["description"]) <= 155
+        assert meta["og:image"] == SITE + "/time-preview.png"
+        assert png_size(WEB / "public" / "time-preview.png") == (1200, 630)
+
     def test_head(self):
         text = (WEB / "index.html").read_text(encoding="utf-8")
         head = text[: text.index("</head>")]
