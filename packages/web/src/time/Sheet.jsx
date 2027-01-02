@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react'
 import { t, useLanguage } from '../lib/words'
 import { CloseIcon } from '../player/icons'
 import Details from './Details'
-import { Picture } from './Wall'
+import Picture from './Picture'
 
 export default function Sheet({ record, list, dig, onYear, onClose }) {
   useLanguage()

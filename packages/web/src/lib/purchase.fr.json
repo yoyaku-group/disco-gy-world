@@ -4610,21 +4610,120 @@
    "en": "This station did not answer.",
    "fr": "Cette station n’a pas répondu.",
    "where": "explore",
-   "why": "the radio says what happened"
+   "why": "the radio says what happened",
+   "source": [
+    "design"
+   ]
   },
   {
    "id": "radio.end",
    "en": "Nothing more on this station.",
    "fr": "Plus rien sur cette station.",
    "where": "explore",
-   "why": "the radio says what happened"
+   "why": "the radio says what happened",
+   "source": [
+    "design"
+   ]
   },
   {
    "id": "radio.again",
    "en": "From the start",
    "fr": "Depuis le début",
    "where": "explore",
-   "why": "the radio says what happened"
+   "why": "the radio says what happened",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "browse.decade",
+   "en": "{year}s",
+   "fr": "Années {year}",
+   "where": "explore",
+   "why": "the archive in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.file",
+   "en": "File",
+   "fr": "Fichier",
+   "where": "explore",
+   "why": "the archive in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.shellac",
+   "en": "Shellac",
+   "fr": "78 tours",
+   "where": "explore",
+   "why": "the archive in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.lathe",
+   "en": "Lathe Cut",
+   "fr": "Gravure à l’unité",
+   "where": "explore",
+   "why": "the archive in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.flexi",
+   "en": "Flexi-disc",
+   "fr": "Flexi",
+   "where": "explore",
+   "why": "the archive in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.acetate",
+   "en": "Acetate",
+   "fr": "Acétate",
+   "where": "explore",
+   "why": "the archive in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.box",
+   "en": "Box Set",
+   "fr": "Coffret",
+   "where": "explore",
+   "why": "the archive in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.stick",
+   "en": "Memory Stick",
+   "fr": "Clé USB",
+   "where": "explore",
+   "why": "the archive in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "format.all",
+   "en": "All Media",
+   "fr": "Plusieurs supports",
+   "where": "explore",
+   "why": "the archive in French",
+   "source": [
+    "design"
+   ]
   }
  ]
 }

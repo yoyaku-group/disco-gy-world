@@ -26,6 +26,16 @@
 .ed-title time { flex: none; white-space: nowrap; }
 .ed-title > span { min-width: 0; }
 .decades button { font-size: 13px; letter-spacing: -.025em; }
+.pictured { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
+.pictured[data-detail] { grid-template-columns: minmax(0, 1fr); }
+.ed-words { min-width: 0; }
+.ed-picture { position: relative; display: block; align-self: start; width: 100%; overflow: hidden; border-radius: 4px; }
+[data-detail] .ed-picture { width: min(100%, 300px); }
+.ed-play { position: absolute; left: 6px; bottom: 6px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(6, 8, 11, .72); color: #fff; }
+.ed-play svg { width: 14px; height: 14px; }
+[data-detail] .ed-play { left: 12px; bottom: 12px; width: 48px; height: 48px; }
+[data-detail] .ed-play svg { width: 22px; height: 22px; }
+h2.ed-title { margin: 0; font-size: inherit; font-weight: inherit; }
 @media (max-width: 355px) {
   .decades button { flex-basis: 24%; }
   .bounds .link { margin-right: 0; }

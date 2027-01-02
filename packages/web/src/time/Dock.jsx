@@ -5,7 +5,7 @@ import useYouTube, { COVERED, HOST, setVideoPlayer, videoKeys, videoPlayer } fro
 import { CloseIcon, NextIcon, PauseIcon, PlayIcon } from '../player/icons'
 import { t, useLanguage } from '../lib/words'
 import usePlayer, { toggle } from './player'
-import { Picture } from './Wall'
+import Picture from './Picture'
 
 const STATES = { 1: 'playing', 2: 'paused', 3: 'loading' }
 const ENDED = 0

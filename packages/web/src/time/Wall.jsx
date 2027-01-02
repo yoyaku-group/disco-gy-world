@@ -1,32 +1,12 @@
 // The records as a wall of pictures: a tap on one plays it, a tap on its title opens its sheet.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { t, useLanguage } from '../lib/words'
 import { PauseIcon, PlayIcon } from '../player/icons'
+import Picture from './Picture'
 import usePlayer, { answers, firstOf, toggle } from './player'
 
 const SEARCHED = 480 // records without sound in a row, then the music stops
 const AHEAD = 5 // pages that come by themselves, then a button: the foot of the page stays in reach
-const AGAIN = 3 // times a refused picture is asked for once more
-
-/** The picture over a drawn record, which stays in sight while it comes, or when there is none. */
-export function Picture({ record, eager = false }) {
-  // A picture that the server never made may be refused while it makes the others: ask again.
-  const [missed, setMissed] = useState({})
-  const { times = 0, waiting = false } = missed.picture === record.picture ? missed : {}
-  useEffect(() => {
-    if (!waiting) return
-    const timer = setTimeout(() => setMissed((m) => ({ ...m, waiting: false })), 2000 * times + Math.random() * 1000)
-    return () => clearTimeout(timer)
-  }, [waiting, times])
-  return (
-    <span className="picture" style={{ '--turn': `${(record.id * 47) % 360}deg` }} aria-hidden="true">
-      <i />
-      {record.picture && !waiting && times <= AGAIN && (
-        <img key={times} src={record.picture} alt="" width="400" height="400" decoding="async" loading={eager ? 'eager' : 'lazy'} onError={() => setMissed({ picture: record.picture, times: times + 1, waiting: times < AGAIN })} />
-      )}
-    </span>
-  )
-}
 
 export function Tile({ record, list, open, eager }) {
   const status = usePlayer((s) => (s.record?.id === record.id ? s.status : null))
