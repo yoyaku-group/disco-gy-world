@@ -233,6 +233,10 @@ test.describe('the player', () => {
     const press = pressing(hasTouch)
     await page.addInitScript(() => { window.refusesVideos = true })
     await selection(page, 'meadow')
+    const sleeve = inFront(page, 'SelectionSleeve')
+    await expect(sleeve.locator('.sel-disc img')).toBeVisible()
+    const [disc, picture] = await Promise.all(['.sel-disc', '.sel-disc img'].map((part) => sleeve.locator(part).boundingBox()))
+    expect(Math.abs(picture.height - disc.height)).toBeLessThan(1) // it covers the drawn record, and nothing under it
     await press(page.getByRole('button', { name: /^Play the video/ }))
     await expect(inFront(page, 'SelectionSleeve').getByText('This video does not play here.')).toBeVisible()
     await expect(page.locator('.youtube-frame')).toHaveCount(0)
