@@ -31,6 +31,23 @@ async function example(page) {
   return unexpected
 }
 
+test('the mobile label fills the artwork area without sharing a column with 3D', async ({ page }) => {
+  const unexpected = await example(page)
+  await page.setViewportSize({ width: 393, height: 852 })
+  await page.goto('/vision.html?release_id=7')
+  const label = page.locator('.dv-placeholder .dv-label')
+  await expect(label).toBeVisible()
+  const art = await label.boundingBox()
+  const stage = await page.locator('.dv-stage').boundingBox()
+  const button = await page.locator('.dv-tools button').boundingBox()
+  expect(art.width).toBeGreaterThan(.89 * Math.min(stage.width, stage.height))
+  const centerX = art.x + art.width / 2
+  expect(Math.abs(centerX - stage.x - stage.width / 2)).toBeLessThan(1)
+  expect(Math.hypot(button.x - centerX, button.y - art.y - art.height / 2)).toBeGreaterThan(art.width / 2)
+  await expect(page.locator('.dv-scene canvas')).toHaveCount(0)
+  expect(unexpected).toEqual([])
+})
+
 test('a window sleeve in the crate becomes a full label in the grid, and inspection stays silent', async ({ page }) => {
   const unexpected = await example(page)
   await page.goto('/vision.html?release_id=7')

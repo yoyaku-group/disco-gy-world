@@ -12,6 +12,7 @@ export function Icon({ name }) {
     full: 'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6',
     small: 'M9 3v6H3 M15 3v6h6 M21 15h-6v6 M3 15h6v6',
     close: 'M5 5l14 14M19 5L5 19', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7',
+    cube: 'M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10',
     spin: 'M20 6v5h-5 M20 11a8 8 0 1 0-1.6 6M12 10a2 2 0 1 0 .01 0',
     flip: 'M12 2v3M12 9v6M12 19v3 M7 5C0 7 0 17 7 19M17 5c7 2 7 12 0 14M4 20l3-1-1-3M20 4l-3 1 1 3',
     eject: 'M4 17h16 M4 13l8-9 8 9z', stop: 'M6 6h12v12H6z',

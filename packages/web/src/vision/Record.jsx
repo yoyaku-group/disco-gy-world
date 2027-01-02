@@ -221,7 +221,7 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, a
       <div className="dv-stage-foot">
         <div className="dv-tools">
           {actionable && <button onClick={() => activate(flat)} disabled={waiting}>
-            <Icon name={state.spinning ? 'stop' : action === 'Slide out' ? 'eject' : action === 'Listen' ? 'video' : action === 'Pause' ? 'pause' : 'spin'} />
+            <Icon name={action === '3D' ? 'cube' : state.spinning ? 'stop' : action === 'Slide out' ? 'eject' : action === 'Listen' ? 'video' : action === 'Pause' ? 'pause' : 'spin'} />
             {waiting ? t('Loading') : action === '3D' ? action : t(action)}
           </button>}
           {inspect && item.sides.length > 1 && <button disabled={loading} onClick={flip}><Icon name="flip" />{t('Flip')}</button>}
