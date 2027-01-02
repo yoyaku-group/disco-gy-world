@@ -7,7 +7,7 @@ const DAY = 24 * 60 * 60 * 1000
 const daysAgo = days => new Date(Date.now() - days * DAY).toISOString()
 const keep = answer => localStorage.setItem(KEY, typeof answer === 'string' ? answer : JSON.stringify(answer))
 // All that the page has loaded, or would load, from somewhere else.
-const elsewhere = () => [...document.querySelectorAll('[src]')].map(e => e.src).filter(src => src.startsWith('http'))
+const elsewhere = () => [...document.querySelectorAll('[src]')].map(e => e.src).filter(src => src.startsWith('http') && !src.startsWith(location.origin))
 
 beforeEach(() => {
   localStorage.clear()
