@@ -173,10 +173,9 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 .dv-label svg { display: none; }
 .dv-disc {
   border-radius: 50%; width: var(--disc); height: var(--disc); position: relative; display: grid; place-items: center;
-  background: repeating-radial-gradient(circle, transparent 0 .45%, #0506074d .5% .72%),
-    conic-gradient(from 25deg, #0d0e0f, #383a3f 12%, #0c0c0e 23%, #242628 35%, #0a0a0c 46%, #434548 64%, #121214 74%, #2d2e31 93%, #0d0e0f);
+  background: var(--record-light, conic-gradient(#101113, #27282a, #101113, #27282a, #101113));
   mask-image: radial-gradient(circle closest-side,transparent calc(var(--hole) - .1%),#000 calc(var(--hole) + .25%));
-  box-shadow: inset 0 0 0 1px #505459;
+  box-shadow: inset 0 0 0 1px var(--record-edge, #505459);
 }
 .dv-label { width: var(--label); height: var(--label); border-radius: 50%; overflow: hidden; background: #38393a; }
 .dv-label img, .dv-jacket img { top: 0; left: 0; }
@@ -189,7 +188,8 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 .dv-placeholder .dv-mini.dv-pair { width: min(91cqw, 145cqh); aspect-ratio: 1.75; }
 .dv-pair .dv-jacket { width: calc(100% / 1.75); left: 0; }
 .dv-pair .dv-disc { width: calc(var(--disc) / 1.75); justify-self: end; }
-.dv-disc.turning { animation: dv-spin 3.333s infinite linear; }
+.dv-label img { filter: brightness(var(--record-paper, 1)); }
+.dv-disc.turning .dv-label { animation: dv-spin var(--vinyl-spin, 3.333s) infinite linear; }
 @keyframes dv-spin { to { transform: rotate(360deg); } }
 .dv-unavailable { grid-row: 1 / -1; align-self: center; text-align: center; color: var(--dv-sub); padding: 20px; }
 .dv > .dv-unavailable { grid-row: 2; }
@@ -281,7 +281,7 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
   .dv-info header p:last-child { display: inline; margin-left: 8px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dv-disc.turning { animation: none; }
+  .dv-disc.turning .dv-label { animation: none; }
   .dv .dv-scene { transition: none; }
 }
 /* The player always owns space. Neither a scrolling list nor the rotating

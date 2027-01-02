@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { followPublishedStyle, publishedStyle } from '#vinyl-compact'
+import { flatFinish } from '../vinyl/flatFinish'
 import { loadPreview } from './previews'
 import { casePhotos } from './edition'
 
@@ -35,6 +37,7 @@ export function Scan({ src, frame, alt = '' }) {
 // Every size of the lightweight object, including the fallback when the
 // GPU is unavailable. Only a verified sleeve occupies a square.
 export function Miniature({ item, side = 'A', open = false, spinning = false, scan }) {
+  const { style } = useSyncExternalStore(followPublishedStyle, publishedStyle)
   if (!item.payload) {
     const cover = casePhotos(item).find(s => s.role === 'sleeve_front')
     return cover ? <span className="dv-mini"><span className="dv-jacket"><Scan src={cover.src} /></span></span>
@@ -50,6 +53,7 @@ export function Miniature({ item, side = 'A', open = false, spinning = false, sc
     {jacket && <span className="dv-jacket"><Scan src={jacket} /></span>}
     {(!jacket || open) &&
       <span className={'dv-disc' + (spinning ? ' turning' : '')} style={{
+        ...flatFinish(style),
         '--disc': 100 * disc + '%', '--label': 100 * label + '%', '--hole': 100 * spindle + '%',
       }}>
         <span className="dv-label">{art ? <Scan src={art.src} frame={art.frame} /> :

@@ -4,6 +4,7 @@ import { clock, share } from '../player/clock'
 import { t, useLanguage } from '../lib/words'
 import usePlayerStore from '../stores/usePlayerStore'
 import { faceOf, labelOf, sidesOf, unplaced } from './pressing'
+import { flatFinish } from './flatFinish'
 import './vinyl.css'
 
 function Surface({ finish }) {
@@ -40,13 +41,13 @@ function Paper({ side, url, sku }) {
 
 // Positions on the outer edge play first. An equivalent row is always
 // available to keyboards and touch screens in the enlarged view.
-function Disc({ face, rows, label, sku, format, current, running, select, enlarge }) {
+function Disc({ face, rows, label, sku, format, current, running, select, enlarge, publication }) {
   const [hover, setHover] = useState(null)
   const width = 54 / Math.max(1, rows.length)
   // The GPU frame depends on the physical bands and the finish. Updating the current
   // track, playing state or title does not recreate a renderer.
   const durations = JSON.stringify(rows.map(({ duration }) => ({ duration })))
-  const { revision, style } = useSyncExternalStore(followPublishedStyle, publishedStyle)
+  const { revision, style } = publication
   const finish = useMemo(() => compactFinish(JSON.parse(durations), format, style), [durations, format, style])
   const flipMs = finish?.flip ?? 420
   const disc = useRef(null)
@@ -160,6 +161,7 @@ function Expanded({ record, close, children, rows, current, running, select }) {
 /** `edition` and `again` come from useEdition. Not mounted for a record that the shop shows flat. */
 export default function Vinyl({ record, desktop, edition, again }) {
   useLanguage()
+  const publication = useSyncExternalStore(followPublishedStyle, publishedStyle)
   const { sku } = record
   const [expanded, setExpanded] = useState(false)
   const [inspection, setInspection] = useState(null)
@@ -198,7 +200,7 @@ export default function Vinyl({ record, desktop, edition, again }) {
   const platter = (
     <>
       <div className="vinyl-turn" data-face={face}>
-        <Disc face={face} rows={sides[face] ?? []} label={labelOf(edition?.assets, face)} sku={sku} format={edition?.format}
+        <Disc publication={publication} face={face} rows={sides[face] ?? []} label={labelOf(edition?.assets, face)} sku={sku} format={edition?.format}
           running={running} current={current} select={select} enlarge={expanded ? null : open} />
       </div>
       {names.length > 0 && <div className="vinyl-sides" role="group" aria-label={t('Sides')}>
@@ -211,7 +213,8 @@ export default function Vinyl({ record, desktop, edition, again }) {
   // On a computer the button stays, so that the keyboard keeps its place from record to record.
   const known = Boolean(edition) || expanded
   return (
-    <div data-part="Vinyl" data-sku={sku} aria-busy={!edition} className={desktop ? 'vinyl-inline' : 'vinyl-mini'}>
+    <div data-part="Vinyl" data-sku={sku} aria-busy={!edition} style={flatFinish(publication.style)}
+      className={desktop ? 'vinyl-inline' : 'vinyl-mini'}>
       {known && desktop && !expanded && platter}
       {desktop && expanded && <span className="vinyl-standby" aria-hidden="true" />}
       {(desktop || known) && <button type="button" className="vinyl-expand" ref={trigger} aria-haspopup="dialog"
