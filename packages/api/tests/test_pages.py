@@ -13,6 +13,7 @@ from urllib.parse import quote, unquote, urlsplit
 import pytest
 from fastapi.testclient import TestClient
 
+from packages.api import map_data
 from packages.api.main import app
 from packages.api.map_data import read_map
 from packages.api.pages import routes as pages
@@ -182,7 +183,7 @@ class TestGenre:
         assert [h for h in page.hrefs if h.startswith("/genre/")] == [
             "/genre/harbourhouse", "/genre/tintechno", "/genre/kettle%252f%26dub"]
         sitemap = client.get("/sitemap.xml").text
-        assert sitemap.count("<loc>") == 9 and "<lastmod>2026-03-15</lastmod>" in sitemap
+        assert sitemap.count("<loc>") == 13 and "<lastmod>2026-03-15</lastmod>" in sitemap
 
     def test_what_version_2_adds(self, client, use_map):
         use_map(small_map.version_2())
@@ -517,6 +518,71 @@ class TestBothLanguages:
         assert ".w span.fr{display:block;font:inherit;color:inherit}" in style
 
 
+class TestFrenchGenres:
+    """The genres in French: the same facts at /fr, and no sentence left in English."""
+
+    def test_the_two_pages_of_a_genre_know_each_other(self, client):
+        for path in ("/genres", HOUSE):
+            english, french = get(client, path), get(client, f"/fr{path}")
+            assert (english.lang, french.lang) == ("en", "fr")
+            assert english.alternates == french.alternates == {"en": SITE + path, "fr": f"{SITE}/fr{path}"}
+            assert english.tongues[f"/fr{path}"] == ("fr", "fr") and french.tongues[path] == ("en", "en")
+            assert french.links["canonical"] == f"{SITE}/fr{path}"
+            check_sharing(french, f"/fr{path}")
+            # From there on everything is in French, but the record, which has one page for both languages.
+            assert not [h for h in french.main_links if h.startswith("/genre")]
+
+    def test_no_text_of_the_map_stays_in_english(self, client):
+        french = map_data.french()
+        for slug, genre in GENRES.items():
+            page = get(client, f"/fr{address(slug)}")
+            shown = " ".join(page.main.split())
+            whys = [r["why"] for r in WORLD.records[slug]] + [stop.note for stop in WORLD.stops.get(slug, [])]
+            for text in (genre.text, *whys):
+                assert " ".join(french[text].split()) in shown, text
+                assert french[text] == text or " ".join(text.split()) not in shown
+            assert not re.search("Led to|Records to know|Neighbours|on the walk|Born in|Related names", page.text)
+
+    def test_the_sentences_of_the_pages_all_exist(self):
+        """Each English sentence given to `_say` has its French, and each French one is used."""
+        code = Path(pages.__file__).read_text(encoding="utf-8")
+        said = json.loads((Path(pages.__file__).parent / "frame.fr.json").read_text(encoding="utf-8"))["said"]
+        assert [s for s in re.findall(r'_say\(lang, "([^"]+)"', code) if s not in said] == []
+        assert [s for s in said if f'"{s}"' not in code] == []
+        for english, french in said.items():
+            assert re.findall(r"{\w+}", english) == re.findall(r"{\w+}", french), english
+
+    def test_buying_is_said_once_in_french(self, start, fake):
+        fake.records[1019].update(state="preorder")
+        client = start()
+        page = get(client, f"/fr{HOUSE}")
+        for words in ("Disques en stock (", "Stock relevé à", "Livraison à partir de 4,50 € en France",
+                      "À réserver ou bientôt disponibles (1)", "Précommande sur yoyaku.io", "10,00 €"):
+            assert words in page.text
+        assert not re.search("Records in stock|Stock read|Delivery|Pre-order|See it|€10", page.text)
+        assert re.search(r"\d+ en stock", get(client, "/fr/genres").text)
+
+    def test_long_list(self, start, fake):
+        base = fake.records[1001]
+        for n in range(PER_PAGE):
+            fake.records[2000 + n] = {**base, "id": 2000 + n, "sku": f"MANY{n}", "title": f"Many {n}"}
+        client = start(records=40 + PER_PAGE)
+        assert f"/fr{HOUSE}?page=2" in get(client, f"/fr{HOUSE}").hrefs
+        second = get(client, f"/fr{HOUSE}?page=2")
+        assert f"/fr{HOUSE}" in second.main_links and f"{HOUSE}?page=2" in second.hrefs
+        assert "la suite des disques, page 2" in second.title
+        assert second.alternates["en"] == f"{SITE}{HOUSE}?page=2"
+
+    def test_other_ways_to_write_the_address(self, client):
+        for asked, exact in (("/fr/genres/", "/fr/genres"), ("/FR/Genres", "/fr/genres"),
+                             ("/fr/genre/dub-techno", "/fr/genre/dubtechno")):
+            answer = client.get(asked, follow_redirects=False)
+            assert (answer.status_code, answer.headers["location"]) == (301, exact)
+        lost = get(client, "/fr/genre/nope", status=404)
+        assert lost.lang == "fr" and "Ce genre n’est pas sur la carte" in lost.title
+        assert "/fr/genres" in lost.main_links and "map" not in lost.main
+
+
 class TestAllGenres:
     def test_list(self, client):
         page = get(client, "/genres")
@@ -840,7 +906,7 @@ class TestTexts:
             assert words in response.text
         page = get(client, f"/fr/{name}")
         assert page.hrefs[-8:] == [
-            "/", "/genres", "https://yoyaku.io/fr/", "/fr/legal", "/fr/privacy", "/credits",
+            "/", "/fr/genres", "https://yoyaku.io/fr/", "/fr/legal", "/fr/privacy", "/credits",
             "/third-party-licenses.html", pages.SOURCE]
         for words in ("Disco World est réalisé par YOYAKU", "La carte", "Tous les genres", "Mentions légales",
                       "Confidentialité", "Crédits", "Licences", "Code source (AGPL-3.0)"):
@@ -892,7 +958,7 @@ class TestTexts:
 
 class TestEveryPage:
     PATHS = ["/genres", HOUSE, "/record/ZZT001", "/legal", "/privacy", "/credits", "/genre/nope"]
-    FRENCH = ["/fr/legal", "/fr/privacy"]
+    FRENCH = ["/fr/legal", "/fr/privacy", "/fr/genres", f"/fr{HOUSE}"]
 
     def test_links_that_every_page_owes(self, start):
         client = start()
@@ -973,10 +1039,10 @@ class TestSitemap:
     def test_each_address_answers_and_is_its_own_canonical(self, client):
         urls = self.read(client)
         texts = {f"{SITE}{path}" for path in ("/legal", "/fr/legal", "/privacy", "/fr/privacy")}
-        assert len(urls) == 6 + len(GENRES) and {SITE + "/"} | texts <= urls.keys()
+        assert len(urls) == 7 + 2 * len(GENRES) and {SITE + "/"} | texts <= urls.keys()
         for url in urls.keys() - {SITE + "/"}:
             assert get(client, url.removeprefix(SITE)).links["canonical"] == url
-        genres = {SITE + address(slug) for slug in GENRES}
+        genres = {SITE + root + address(slug) for slug in GENRES for root in ("", "/fr")}
         assert {urls[url] for url in genres} == {max(WORLD.date, pages.GENRE_PAGES_DATE)}
         assert {day for url, day in urls.items() if url not in texts | genres} == {WORLD.date}
         for url in texts:
@@ -993,6 +1059,7 @@ class TestSitemap:
 
 class TestHead:
     @pytest.mark.parametrize("path", ["/genres", HOUSE, "/record/NOPE", "/legal", "/privacy",
+                                      "/fr/genres", f"/fr{HOUSE}",
                                       "/fr/legal", "/fr/privacy", "/credits", "/sitemap.xml",
                                       f"{HOUSE}/preview.png"])
     def test_same_answer_without_body(self, client, path):

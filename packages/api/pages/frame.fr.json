@@ -16,5 +16,36 @@
  "descriptions": {
   "/fr/legal": "Qui publie et héberge Disco World, comment on y achète un disque, et les conditions d’utilisation.",
   "/fr/privacy": "Ce que Disco World sait d’une visite, ce qui reste sur votre appareil, et vos droits."
+ },
+ "said": {
+  "All genres": "Tous les genres",
+  "Genres": "Genres",
+  "Families": "Familles",
+  "All genres of electronic music on the map": "Tous les genres de musique électronique sur la carte",
+  "Every genre on our map of electronic music, family by family, with its period.": "Tous les genres de notre carte de la musique électronique, famille par famille, avec leur période.",
+  "Everything here can be read without the 3D map.": "Tout se lit ici sans la carte en 3D.",
+  "Open the map": "Ouvrir la carte",
+  "Open the map here": "Ouvrir la carte ici",
+  "{name} on the map of electronic music": "{name} sur la carte de la musique électronique",
+  "{name}: what it is and records to know": "{name} : ce que c’est et les disques à connaître",
+  "{name}: more records, page {page}": "{name} : la suite des disques, page {page}",
+  "{name}: To reserve or coming soon, page {page}": "{name} : à réserver ou bientôt disponibles, page {page}",
+  "{name} on the map of electronic music.": "{name} sur la carte de la musique électronique.",
+  " Period: {period}.": " Période : {period}.",
+  " Neighbours: {near}.": " Voisins : {near}.",
+  "Family": "Famille",
+  "Period": "Période",
+  "Born in": "Origine",
+  "Related names": "Autres noms",
+  "Records to know": "Disques à connaître",
+  "To hear them, open the map: it plays a YouTube video of each, when there is one.": "Pour les écouter, ouvrez la carte : elle joue une vidéo YouTube de chacun, quand il y en a une.",
+  "Stop {i} of {n} on the walk “{walk}”": "Étape {i} sur {n} de la balade « {walk} »",
+  "Previous": "Avant",
+  "Next": "Ensuite",
+  "Neighbours on the map": "Voisins sur la carte",
+  "Led to {name}: {reason}": "A mené à {name} : {reason}",
+  "More records": "Suite des disques",
+  "This genre is not on the map": "Ce genre n’est pas sur la carte",
+  "The address may be old or incomplete.": "L’adresse est peut-être ancienne ou incomplète."
  }
 }

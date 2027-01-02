@@ -40,7 +40,7 @@ function say(text) {
 }
 
 export default function ShareButton({ target }) {
-  useLanguage()
+  const [lang] = useLanguage()
   const busy = useRef(false)
   const sku = useStore((s) => s.sku)
   const isWalk = target.kind === 'walk'
@@ -49,7 +49,7 @@ export default function ShareButton({ target }) {
   const cities = useStore((s) => (isWalk ? s.cities : null))
   const trail = useStore((s) => (isWalk ? s.trail : null))
   const walk = isWalk ? resolveWalk({ id: target.id }, { details, map, cities, trail }) : null
-  const url = addressFor(target, { sku, walk })
+  const url = addressFor(target, { sku, walk, lang })
   if (!url) return null
 
   const share = async () => {

@@ -8,9 +8,11 @@ padding:0 max(var(--m),env(safe-area-inset-right)) env(safe-area-inset-bottom) m
 .w{max-width:1080px;margin:0 auto}
 a{color:inherit;text-underline-offset:3px}
 a:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.top{display:flex;flex-wrap:wrap;gap:0 8px;padding-top:env(safe-area-inset-top);font-size:.9375rem;color:var(--soft);border-bottom:1px solid var(--hair)}
+.top{display:flex;flex-wrap:wrap;gap:0 8px;padding-top:env(safe-area-inset-top);font-size:.9375rem;color:var(--soft)}
 .top a,.top span{display:flex;align-items:center;min-height:52px;text-decoration:none}
 .top a:hover{text-decoration:underline}
+header{display:flex;justify-content:space-between;gap:0 16px;border-bottom:1px solid var(--hair)}
+header>a{display:flex;align-items:center;min-height:52px;font-size:.9375rem}
 .top a:first-child{color:var(--ink);font-weight:700}
 .top a+a::before,.top a+span::before{content:"/";margin-right:8px;color:var(--edge)}
 h1,p,dd,li,.top span{overflow-wrap:anywhere}
