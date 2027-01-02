@@ -28,7 +28,7 @@ test('Explore shows each record, and a tap on its picture plays it', async ({ pa
   await page.route('**/api/v1/pictures/**', (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="teal"/></svg>' }))
   const heard = { id: 8, year: 1974, title: 'In the meadow', artist: 'Example', label: 'Green', country: 'France', format: 'Vinyl', styles: ['Meadow'],
     videos: [{ id: 'aaaaaaaaaaa', title: 'Side A' }, { id: 'bbbbbbbbbbb', title: 'Side B' }] }
-  const silent = { ...heard, id: 9, title: 'Without a video', videos: [] }
+  const silent = { ...heard, id: 9, title: 'Without a video', label: 'Not On Label (Example Self-released)', videos: [] }
   await page.route('**/api/v1/releases**', (route) => route.fulfill({ json: new URL(route.request().url()).pathname.endsWith('/8') ? heard : { items: [heard, silent] } }))
   await page.route('**/api/v1/timeline**', (route) => route.fulfill({ json: { years: { 1974: 2 }, genres: { meadow: 2 } } }))
   await page.route('**/api/v1/recommendations**', (route) => route.fulfill({ json: { items: [] } }))
@@ -38,6 +38,8 @@ test('Explore shows each record, and a tap on its picture plays it', async ({ pa
   await expect(rows.first().locator('.ed-picture img')).toHaveAttribute('src', '/api/v1/pictures/aaaaaaaaaaa.webp?or=bbbbbbbbbbb')
   await expect(rows.last().locator('.ed-picture i')).toBeVisible() // drawn: nothing to play
   await expect(rows.last().getByRole('button', { name: /^Play/ })).toHaveCount(0)
+  await expect(rows.last()).toContainText('France · Vinyl')
+  await expect(rows.last()).not.toContainText('Not On Label')
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
   await rows.first().getByRole('button', { name: 'Play In the meadow' }).click()
   await expect(page.locator('.youtube-frame')).toBeVisible()
@@ -91,13 +93,23 @@ test('a station says when it does not answer, and when it has no more records', 
 test('Explore keeps its years when their numbers do not come, and a search asks for the best answer first', async ({ page }) => {
   await page.route('**/api/v1/timeline?*', (route) => route.fulfill({ status: 500, json: {} }))
   await page.route('**/api/v1/releases?*', (route) => route.fulfill({ json: { items: [], next: null } }))
+  const first = page.waitForRequest('**/api/v1/releases?*')
   await page.goto('/?tab=browse&from=1990&to=1999')
+  const wanted = (request) => new URL(request.url()).searchParams.get('mode')
+  expect(wanted(await first)).toBe('listen') // what can be heard comes first
+  await expect(page.getByRole('button', { name: 'Listen', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
   await expect(page.getByText('editions in this period')).toBeVisible()
   const asked = page.waitForRequest((request) => new URL(request.url()).searchParams.get('sort') === 'best')
   await page.getByRole('searchbox').fill('blue monday')
   expect(new URL((await asked).url()).searchParams.get('q')).toMatch(/^b/)
+  expect(wanted(await asked)).toBeNull() // a search looks everywhere
+  await expect(page.getByRole('button', { name: 'All editions' })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByText('editions in this period')).toHaveCount(0) // that number does not know the search
   await page.getByRole('button', { name: 'All years', exact: true }).click()
   await expect(page).not.toHaveURL(/from=/)
+  await page.getByRole('searchbox').fill('')
+  await page.getByRole('button', { name: 'All editions' }).click()
+  await expect(page).toHaveURL(/mode=all/)
+  await expect(page.getByText('editions in this period')).toBeVisible()
 })

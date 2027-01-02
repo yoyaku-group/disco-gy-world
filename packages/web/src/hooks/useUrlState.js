@@ -187,7 +187,7 @@ export function startHistory(win = window) {
     if (tab === 'browse') {
       if (asked.genre) page.genre = asked.genre.slice(0, 100)
       if (params.get('q')) page.q = params.get('q').slice(0, 300)
-      if (['available', 'listen'].includes(params.get('mode'))) page.mode = params.get('mode')
+      if (['all', 'available', 'listen'].includes(params.get('mode'))) page.mode = params.get('mode')
       for (const key of ['from', 'to', 'master', 'release']) {
         const value = Number(params.get(key))
         if (Number.isInteger(value) && value > 0 && value <= (['to', 'from'].includes(key) ? 2100 : 2147483647)) page[key] = value
