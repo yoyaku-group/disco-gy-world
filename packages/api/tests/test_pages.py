@@ -188,7 +188,7 @@ class TestGenre:
     def test_what_version_2_adds(self, client, use_map):
         use_map(small_map.version_2())
         page = get(client, "/genre/harbourhouse")
-        assert ("Period mid 1980s Born in Port Lune Related names Dock House, D/H Open the map here "
+        assert ("Period mid 1980s Born in Port Lune Related names Dock House, D/H Open the map here Through the years "
                 "Slow drums by the water. Later a little faster.") in page.text
         assert page.meta["description"] == "Slow drums by the water. Later a little faster."
         assert "Neighbours on the map Tin Techno Harder, without the voice Kettle/Dub" in page.text
@@ -407,7 +407,7 @@ class TestGenre:
         use_map(small_map.version_2(also=["TIN Techno", " "]))
         assert "Related names" not in get(client, "/genre/tintechno").text
         use_map(small_map.version_2(also=["Shed Music", "Tin Techno"]))
-        assert "Related names Shed Music Open the map here" in get(client, "/genre/tintechno").text
+        assert "Related names Shed Music Open the map here Through the years" in get(client, "/genre/tintechno").text
 
     def test_genre_without_its_image(self, client, use_map):
         """A new map, before make_images.py was run."""
@@ -529,6 +529,7 @@ class TestFrenchGenres:
             assert english.tongues[f"/fr{path}"] == ("fr", "fr") and french.tongues[path] == ("en", "en")
             assert french.links["canonical"] == f"{SITE}/fr{path}"
             check_sharing(french, f"/fr{path}")
+            assert "/time.html" + (f"?g={DEEP}" if path == HOUSE else "") in french.main_links
             # From there on everything is in French, but the record, which has one page for both languages.
             assert not [h for h in french.main_links if h.startswith("/genre")]
 
@@ -980,8 +981,8 @@ class TestEveryPage:
         assert {"/", "/fonts/OFL-SpaceGrotesk.txt"} < tried
         assert "fileName: 'third-party-licenses.txt'" in (WEB / "vite.config.js").read_text(encoding="utf-8")
         for address in tried - {"/", "/third-party-licenses.html"}:
-            file = WEB / "public" / address.lstrip("/")
-            assert file.is_file() or client.get(address).status_code == 200, address
+            files = [folder / address.lstrip("/") for folder in (WEB / "public", WEB)]  # /time.html is a page of the build
+            assert any(f.is_file() for f in files) or client.get(address).status_code == 200, address
 
     def test_nothing_comes_from_elsewhere(self, start, server):
         client = start()
