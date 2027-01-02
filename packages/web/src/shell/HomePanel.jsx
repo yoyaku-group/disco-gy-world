@@ -110,7 +110,7 @@ function YourWalk() {
 }
 
 export default function HomePanel({ flat = false, small = false }) {
-  useLanguage()
+  const [lang] = useLanguage()
   const { layout } = useDevice()
   const beside = layout === 'computer' || layout === 'sideways'
   const view = useStore((s) => s.view)
@@ -153,7 +153,7 @@ export default function HomePanel({ flat = false, small = false }) {
         <p className="home-acts"><StartButton view="genres" /></p>
         <h2>{t('All places')}</h2>
         <PlaceRows sound />
-        <p><a className="link" href="/genres">{t('See all genres without the map')}</a></p>
+        <p><a className="link" href={lang === 'fr' ? '/fr/genres' : '/genres'}>{t('See all genres without the map')}</a></p>
       </>
     )
   } else if (walked) {

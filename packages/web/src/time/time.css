@@ -113,6 +113,7 @@
 .time-note { color: #8fa0a8; }
 .time-note button, .wall-end p button { min-height: 44px; padding: 0 8px; color: #ecf3f6; text-decoration: underline; }
 body > #root > .time-note { padding: 40px; }
+.more[aria-disabled='true'] { opacity: .5; }
 .more { display: block; min-height: 48px; margin: 34px auto 0; padding: 0 26px; border: 1px solid #ecf3f6; color: #ecf3f6; font-weight: 600; }
 
 .time footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 30px; margin-top: 60px; font-size: .875rem; }
@@ -163,6 +164,19 @@ body > #root > .time-note { padding: 40px; }
   .year { left: var(--side); font-size: 4.6rem; top: 0; }
   .ridges { top: 14px; }
 }
+@media (max-width: 700px), (max-height: 500px) {
+  /* Twenty names over the hills are too small for a thumb: they stand in one line under them. */
+  .ridges { top: 34px; bottom: 84px; }
+  .ridge-names { inset: 100% 0 auto !important; flex-direction: row; gap: 4px; padding-inline: 18px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
+  .ridge-names li { flex: none; }
+  .ridge-names li[data-away] { display: none; }
+  .ridge-names button { min-height: 44px; padding: 0 10px; font-size: .875rem; background: none; }
+}
+/* A phone on its side: the hills leave room for the first records. */
+@media (min-width: 701px) and (max-height: 500px) {
+  .stage { height: 220px; }
+  .year { font-size: 3.6rem; }
+}
 @media (max-width: 700px) {
   .time { padding-top: 8px; }
   .time[data-playing] { padding-bottom: 130px; }
@@ -172,12 +186,6 @@ body > #root > .time-note { padding: 40px; }
   .stage { height: clamp(300px, 38dvh, 400px); margin-top: 12px; }
   .stage .total { top: 4px; right: 18px; max-width: 45%; text-align: right; font-size: .8125rem; }
   .year { font-size: 3.6rem; }
-  /* Twenty names over the hills are too small for a thumb: they stand in one line under them. */
-  .ridges { top: 34px; bottom: 84px; }
-  .ridge-names { inset: 100% 0 auto !important; flex-direction: row; gap: 4px; padding-inline: 18px; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
-  .ridge-names li { flex: none; }
-  .ridge-names li[data-away] { display: none; }
-  .ridge-names button { min-height: 44px; padding: 0 10px; font-size: .875rem; background: none; }
   .time nav { flex-wrap: nowrap; overflow-x: auto; margin-inline: -18px; padding-inline: 18px; scrollbar-width: none; }
   .time nav button { flex: none; min-height: 44px; }
   .wall-head { gap: 4px 14px; }

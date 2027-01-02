@@ -120,7 +120,7 @@ function Progress({ video }) {
 
 export default function Dock({ open }) {
   useLanguage()
-  const { record, track, list, gone, status, refused, play, step, close } = usePlayer()
+  const { record, track, list, gone, status, refused, turn, play, step, close } = usePlayer()
   const YT = useYouTube((s) => s.YT)
   const failed = useYouTube((s) => s.failed)
   const [seen, setSeen] = useState(failed) // the failures before the visitor asked again
@@ -149,7 +149,7 @@ export default function Dock({ open }) {
           {off && <>{t('Videos are switched off.')} <button type="button" onClick={switchOn}>{t('Switch them on')}</button></>}
         </small>
       </div>
-      <Progress video={track.video} />
+      <Progress key={turn} video={track.video} />
       {record.tracks.length > 1 && (
         <ol className="dock-tracks" aria-label={t('Tracks')}>
           {record.tracks.map((other, i) => (

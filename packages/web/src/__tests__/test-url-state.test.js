@@ -133,6 +133,15 @@ describe('the history', () => {
     expect(address()).toBe('/')
   })
 
+  it('says where the Earth stands after Back, not where it stood before', async () => {
+    start('/?view=earth&lat=10.00&lng=10.00&zoom=1.00')
+    state().open({ kind: 'genre', id: 'meadow' })
+    useSceneStore.setState({ earth: { lat: 20, lng: 20, zoom: 1 } })
+    await back()
+    expect(state().stop).toBeNull()
+    expect(address()).toBe('/?view=earth&lat=20.00&lng=20.00&zoom=1.00')
+  })
+
   it('restores a reload from history.state', () => {
     const saved = { view: 'genres', depth: 2, index: 1, sku: 'b', page: { name: 'search', q: 'dub' }, stop: null, from: 'Map', y: 40 }
     start('/', saved)

@@ -191,10 +191,11 @@ const usePlayerStore = create((set, get) => {
     set({ status: 'failed' })
     lock.told('paused')
     if (navigator.onLine === false) return note(t(OFFLINE))
-    if (failures >= FAILURES) return
+    const alone = () => brief(t(FAILED_ALONE), 4000)
+    if (failures >= FAILURES) return alone()
     const nextTrack = (tracks[current.sku]?.list.length ?? 0) > current.k + 1
     const nextRecord = neighbour(1)
-    if (!nextTrack && (!nextRecord || buying())) return
+    if (!nextTrack && (!nextRecord || buying())) return alone()
     brief(t(FAILED), 4000)
     if (nextTrack) get().play(record, current.k + 1)
     else playEntry(nextRecord, 1)

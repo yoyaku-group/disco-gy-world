@@ -101,6 +101,8 @@ describe('addresses given out', () => {
 
   it('uses the plain page of a genre and of a record', () => {
     expect(at({ kind: 'genre', id: 'rise&drift' })).toBe(`${origin}/genre/rise%26drift`)
+    expect(at({ kind: 'genre', id: 'house' }, { lang: 'fr' })).toBe(`${origin}/fr/genre/house`) // the friend gets the same language
+    expect(at({ kind: 'record', id: 'AB1' }, { lang: 'fr' })).toBe(`${origin}/record/AB1`) // one page for both
     expect(at({ kind: 'record', id: '9/Z' })).toBe(`${origin}/record/9%2FZ`)
     expect(at({ kind: 'city', id: 'portamber' })).toBe(`${origin}/?city=portamber`)
   })

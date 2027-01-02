@@ -8,10 +8,11 @@ link previews and people without 3D. No script runs on them.
 | `/genres` | all genres by family |
 | `/genre/{slug}` | one genre: names, period, text, records to know, records in stock and to come, the walks that stop there, neighbours. `?page=2` and `?later=2` go on in the two lists |
 | `/genre/{slug}/preview.png` | the image shown when that page is shared |
+| `/fr/genres`, `/fr/genre/{slug}` | the same two in French, each linked with the English one (at the top, and `hreflang` for search engines) |
 | `/record/{sku}` | one record, made for sharing. Not indexed; its canonical address is its page on yoyaku.io |
 | `/legal`, `/privacy`, `/credits` | the texts of `texts/*.md`, word for word, without JavaScript |
 | `/fr/legal`, `/fr/privacy` | the same two in French (`texts/*.fr.md`), in a French frame, each linked with the English one |
-| `/sitemap.xml` | home, genres, each genre, the legal and privacy texts |
+| `/sitemap.xml` | home, genres, each genre, the legal and privacy texts, each in both languages |
 
 - Genres come from `packages/api/map_data.py`, which reads `map.json` and `genres.json`. A new map
   changes nothing here: replace its files, then run the image script below. The slugs it gave up are in its `moved`: their
@@ -21,8 +22,12 @@ link previews and people without 3D. No script runs on them.
   the purchase mode, without price, stock or cover: they are not the shop's list. The title of the page names them.
 - A walk of `genres.json` goes on from page to page: each genre it stops at has its note, the stop before and the next one.
 - The number of genres is not written anywhere: it changes with the map.
-- Sentences about buying stand in English, then in French in the same size. The French is in `purchase.fr.json`, the
-  delivery price in `words.py`, the French around the two French texts in `frame.fr.json`.
+- The texts of the map in French come from `fr-map.json` and `fr-genres.json`, beside `map.json`: the same as on the map. The
+  other sentences of the French pages are in `frame.fr.json` (`said`, by their English form). Names of genres, families and
+  records stay as they are.
+- On an English page the sentences about buying stand in English, then in French in the same size: the page of a record has
+  one address for both languages. A French page says them once. The French is in `purchase.fr.json`, the delivery price in
+  `words.py`.
 - The shop comes from `packages/api/shop`: records, stock and prices appear only when the purchase mode is `on`. When the
   shop was `on` and then went silent, its records stay listed, with no price and no word about stock.
 - A record links to `/record/{sku}`, which offers both yoyaku.io and the map: these pages also serve people without 3D.

@@ -24,14 +24,17 @@ export const pictureOf = ([video, ...others]) => (video
   ? `/api/v1/pictures/${video}.webp${others.length ? `?or=${others.slice(0, 3)}` : ''}`
   : null)
 
+/** Discogs writes "Not On Label (… Self-released)" where there is no label: nothing to say to a visitor. */
+export const labelOf = (label) => (/^Not On Label/.test(label) ? '' : label)
+
 export const fromChoice = (year) => ([id, artist, title, label, country, pressings, tracks]) => ({
-  id, artist, title, label, year, picture: pictureOf(tracks.map(([video]) => video)),
+  id, artist, title, label: labelOf(label), year, picture: pictureOf(tracks.map(([video]) => video)),
   note: line(countryName(country, firstLanguage()), pressings > 1 && t('{n} pressings', { n: pressings })),
   tracks: tracks.map(([video, name]) => ({ video, name })),
 })
 
 export const fromArchive = (item) => ({
-  id: item.id, artist: item.artist, title: item.title, label: item.label, year: item.year,
+  id: item.id, artist: item.artist, title: item.title, label: labelOf(item.label), year: item.year,
   picture: item.shop?.image?.large || item.shop?.image?.thumb || pictureOf(item.videos.map(({ id }) => id)),
   note: line(item.catno !== 'none' && item.catno, countryName(item.country, firstLanguage()), formatName(item.format)),
   tracks: item.videos.slice(0, 4).map(({ id, title }) => ({ video: id, name: title })),

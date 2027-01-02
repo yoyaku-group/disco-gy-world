@@ -7,7 +7,7 @@ import Video from './Video'
 import Picture from '../time/Picture'
 import { countryName } from '../time/countries'
 import { formatName } from '../time/formats'
-import { pictureOf } from '../time/records'
+import { labelOf, pictureOf } from '../time/records'
 import { PlayIcon } from '../player/icons'
 
 function playClip(clip) {
@@ -59,6 +59,7 @@ const params = (fields) => new URLSearchParams(Object.entries(fields).filter(([,
 function Timeline({ page, update }) {
   const genres = useStore((s) => s.map?.genres)
   const { genre, from, to } = page
+  const narrowed = page.q || page.master || (page.mode && page.mode !== 'all') // the numbers of the years do not know these
   const { data, status, waiting } = useResult('timeline?' + params({ genre, year_min: from, year_max: to }))
   const years = Object.keys(data?.years ?? {}).map(Number).filter(Boolean)
   const names = new Map([...(genres ?? []), ...(data?.extra ?? [])].map((g) => [g.slug, g.name]))
@@ -79,31 +80,29 @@ function Timeline({ page, update }) {
       <VisionButton />
     </div>
     {!waiting && status}
-    {/* Drawn before its numbers arrive: what is under it does not move. */}
-    {(data || waiting) && <>
-      <div className="years" aria-hidden="true">
-        {years.map((year) => <i key={year} data-in={year >= (from || 0) && year <= (to || 2100)}
-          style={{ height: Math.max(2, 100 * Math.sqrt(data.years[year] / max)) + '%' }} />)}
-      </div>
-      <div className="bounds">
-        {['from','to'].map((key) => <label key={key}>{t(key === 'from' ? 'From' : 'To')}
-          <select value={page[key] || ''} onChange={(e) => bounds(key, e.target.value)}>
-            <option value="">—</option>
-            {[...new Set([...years, page[key]].filter(Boolean))].sort((a,b) => b-a).map((y) =>
-              <option key={y}>{y}</option>)}
-          </select>
-        </label>)}
-        <button className="link" onClick={() => update({ from: null, to: null })}>{t('All years')}</button>
-      </div>
-      <div className="decades">
-        {[1960,1970,1980,1990,2000,2010,2020].map((year) =>
-          <button key={year} aria-pressed={year === from && to === year+9}
-            onClick={() => update({ from: year, to: year+9 })}>{t('{year}s', { year })}</button>)}
-      </div>
-      <p className="soft">{data ? count(Object.entries(data.years).reduce((sum, [y,n]) =>
-        sum + (+y >= (from || 0) && +y <= (to || 2100) ? n : 0), 0)) : '…'} {t('editions in this period')}{' · '}
-        <a href={'/time.html?' + params({ g: genre, y: from })}>{t('All years, full screen')}</a></p>
-    </>}
+    {/* Drawn before its numbers arrive, and without them: what is under it does not move, and the years can always be changed. */}
+    <div className="years" aria-hidden="true">
+      {years.map((year) => <i key={year} data-in={year >= (from || 0) && year <= (to || 2100)}
+        style={{ height: Math.max(2, 100 * Math.sqrt(data.years[year] / max)) + '%' }} />)}
+    </div>
+    <div className="bounds">
+      {['from','to'].map((key) => <label key={key}>{t(key === 'from' ? 'From' : 'To')}
+        <select value={page[key] || ''} onChange={(e) => bounds(key, e.target.value)}>
+          <option value="">—</option>
+          {[...new Set([...years, page[key]].filter(Boolean))].sort((a,b) => b-a).map((y) =>
+            <option key={y}>{y}</option>)}
+        </select>
+      </label>)}
+      <button className="link" onClick={() => update({ from: null, to: null })}>{t('All years')}</button>
+    </div>
+    <div className="decades">
+      {[1960,1970,1980,1990,2000,2010,2020].map((year) =>
+        <button key={year} aria-pressed={year === from && to === year+9}
+          onClick={() => update({ from: year, to: year+9 })}>{t('{year}s', { year })}</button>)}
+    </div>
+    <p className="soft">{!narrowed && <>{data ? count(Object.entries(data.years).reduce((sum, [y,n]) =>
+      sum + (+y >= (from || 0) && +y <= (to || 2100) ? n : 0), 0)) : '…'} {t('editions in this period')}{' · '}</>}
+      <a href={'/time.html?' + params({ g: genre, y: from })}>{t('All years, full screen')}</a></p>
   </>
 }
 
@@ -127,7 +126,7 @@ function Edition({ item, update, detail = false, eager = false }) {
     {pictured && <EditionPicture item={item} eager={eager || detail} />}
     <div className="ed-words">
     {detail ? <h2 className="ed-title">{name}</h2> : <button className="ed-title" onClick={() => update({ release: item.id })}>{name}</button>}
-    <p className="soft">{[item.label, item.catno !== 'none' && item.catno, countryName(item.country, firstLanguage()), formatName(item.format)].filter(Boolean).join(' · ')}</p>
+    <p className="soft">{[labelOf(item.label), item.catno !== 'none' && item.catno, countryName(item.country, firstLanguage()), formatName(item.format)].filter(Boolean).join(' · ')}</p>
     {detail && item.format === 'Vinyl' && <VisionButton releaseId={item.id} />}
     {item.shop && <RecordRow record={item.shop} />}
     {item.videos.slice(0, detail ? undefined : 1).map((clip,i) =>
@@ -176,8 +175,10 @@ function Details({ id, update }) {
 export default function Browse({ page }) {
   useLanguage()
   const update = (patch) => useStore.getState().openPage({ ...page, ...patch })
-  const { genre, from, to, q, mode, master, release } = page
-  const path = 'releases?' + params({ genre, year_min: from, year_max: to, q, mode, master })
+  const { genre, from, to, q, master, release } = page
+  // Until the visitor chooses: what can be heard, each with its picture. A search or the pressings of a record look everywhere.
+  const mode = page.mode || (q || master ? 'all' : 'listen')
+  const path = 'releases?' + params({ genre, year_min: from, year_max: to, q, mode: mode !== 'all' && mode, master, sort: q && 'best' })
   return <div className="explore">
     <Video section="browse" />
     {release ? <Details id={release} update={update} /> : <>
@@ -186,8 +187,8 @@ export default function Browse({ page }) {
       <input type="search" aria-label={t('Search')} placeholder={t('Artist, title, label or reference')}
         maxLength={300} value={q || ''} onChange={(e) => update({ q: e.target.value })} />
       <div className="modes">
-        {[['','All editions'],['listen','Listen'],['available','In stock']].map(([value,label]) =>
-          <button key={value} aria-pressed={(mode || '') === value} onClick={() => update({ mode: value })}>{t(label)}</button>)}
+        {[['listen','Listen'],['available','In stock'],['all','All editions']].map(([value,label]) =>
+          <button key={value} aria-pressed={mode === value} onClick={() => update({ mode: value })}>{t(label)}</button>)}
       </div>
     </>}
     <Results key={path} path={path} update={update} hidden={!!release} />

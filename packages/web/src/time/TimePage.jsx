@@ -46,7 +46,7 @@ function Search({ value, onChange }) {
 }
 
 function Results({ q, dig, open }) {
-  const pages = usePages(releases({ q }))
+  const pages = usePages(releases({ q, sort: 'best' }))
   const title = useRef(null)
   // Asked from a card or a sheet that is no longer there: the reading goes on from here, not from the top.
   useEffect(() => {
@@ -180,7 +180,7 @@ export default function TimePage() {
         if (e.target.closest?.('.tiles')) wall.current.querySelector('h2').focus({ preventScroll: true })
         go(year + way)
       }
-      if (e.key === ' ' && e.target.tagName !== 'BUTTON' && usePlayer.getState().track) { e.preventDefault(); toggle() }
+      if (e.key === ' ' && e.target.tagName !== 'BUTTON' && usePlayer.getState().track) { e.preventDefault(); if (!e.repeat) toggle() }
     }
     window.addEventListener('keydown', press)
     return () => window.removeEventListener('keydown', press)
@@ -244,7 +244,7 @@ export default function TimePage() {
                 {choice.failed && <p className="time-note" role="alert">{t('These records did not load.')} <button type="button" onClick={choice.retry}>{t('Retry')}</button></p>}
                 {choice.data && !shown.length && <p className="time-note">{nothing}</p>}
                 <Tiles items={shown} open={(record) => open(record, shown)} />
-                {pressings > chosen.length && chosen.length > 0 && (
+                {pressings > shown.length && chosen.length > 0 && (
                   <button type="button" className="more" onClick={() => { setAll(true); wall.current.scrollIntoView() }}>{t('See every pressing ({n})', { n: count(pressings) })}</button>
                 )}
               </>

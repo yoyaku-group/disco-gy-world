@@ -10,8 +10,8 @@ import completeLicenses from './third-party-licenses.js'
 const API = `http://localhost:${process.env.E2E_API_PORT || 8787}`
 const PAGES = {
   '/api': API,
-  '^/(genre|record)/': API,
-  '^/(genres|(fr/)?(legal|privacy)|credits)/?(\\?|$)': API,
+  '^/((fr/)?genre|record)/': API,
+  '^/((fr/)?(genres|legal|privacy)|credits)/?(\\?|$)': API,
   '^/sitemap\\.xml(\\?|$)': API,
   '^/fr/(legal|privacy)/?(\\?|$)': API,
 }

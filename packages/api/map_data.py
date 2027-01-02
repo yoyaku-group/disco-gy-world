@@ -76,6 +76,13 @@ def data_folder() -> Path:
 
 
 @lru_cache(maxsize=1)
+def french() -> dict:
+    """{English text of the map: the same in French}. Empty beside a map that has none."""
+    files = (data_folder() / f"fr-{name}.json" for name in ("map", "genres"))
+    return {k: v for file in files if file.exists() for k, v in json.loads(file.read_text(encoding="utf-8")).items()}
+
+
+@lru_cache(maxsize=1)
 def current() -> GenreMap:
     """The map of this process, read once."""
     return read_map(data_folder())

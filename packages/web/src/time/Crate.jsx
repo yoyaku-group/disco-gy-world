@@ -32,6 +32,7 @@ export default function Crate({ items, more, dig, onYear }) {
   const record = items[front]
   const first = firstOf(record, gone)
   const go = (to) => setAt(inside(Math.round(to)))
+  const settle = () => { setHeld(false); setAt((was) => inside(Math.round(was))) } // where the thumb left it
 
   // A crate with other records starts at its front.
   const [start, setStart] = useState(items[0]?.id)
@@ -109,8 +110,8 @@ export default function Crate({ items, more, dig, onYear }) {
           if (!held_.moved) { held_.moved = true; e.currentTarget.setPointerCapture(e.pointerId); setHeld(true) }
           setAt(inside(held_.at + by / THUMB))
         }}
-        onPointerUp={() => { if (drag.current?.moved) { setHeld(false); go(at) } else drag.current = null }}
-        onPointerCancel={() => { drag.current = null; setHeld(false); go(at) }}
+        onPointerUp={() => { if (drag.current?.moved) settle(); else drag.current = null }}
+        onPointerCancel={() => { drag.current = null; settle() }}
         onClickCapture={(e) => { if (drag.current?.moved) { e.stopPropagation(); e.preventDefault() } drag.current = null }}
       >
         <ol className="crate-records">
@@ -126,10 +127,11 @@ export default function Crate({ items, more, dig, onYear }) {
         <div className="crate-front" aria-hidden="true" />
       </div>
       <div className="crate-side details">
+        {/* Not `disabled` at the ends: the key held by a keyboard would lose its place on the page. */}
         <div className="crate-keys">
-          <button type="button" className="back" aria-label={t('Previous record')} disabled={front === 0} onClick={() => go(front - 1)}><NextIcon /></button>
+          <button type="button" className="back" aria-label={t('Previous record')} aria-disabled={front === 0} onClick={() => go(front - 1)}><NextIcon /></button>
           <span>{count(front + 1)} / {count(items.length)}{more ? '+' : ''}</span>
-          <button type="button" aria-label={t('Next record')} disabled={front === last} onClick={() => go(front + 1)}><NextIcon /></button>
+          <button type="button" aria-label={t('Next record')} aria-disabled={front === last} onClick={() => go(front + 1)}><NextIcon /></button>
           <label><input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />{t('Play while digging')}</label>
         </div>
         {record && (

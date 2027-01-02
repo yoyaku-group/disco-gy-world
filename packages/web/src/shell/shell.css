@@ -405,10 +405,11 @@ label.row { min-height: 50px; cursor: pointer; }
 }
 
 /* The touch targets stay on a single row even when the shop is enabled. */
-.app .bar button { min-width: 0; padding-inline: 1px; font-size: clamp(11px, 3vw, 14px); }
+.app .bar button { flex: 1 1 auto; min-width: 44px; padding-inline: 1px; font-size: clamp(11px, 3vw, 14px); }
 .app[data-layout='computer'] .bar button { flex-direction: column; padding-inline: 2px; gap: 1px; font-size: 13px; }
 .app .bar .count { position: absolute; top: 0; right: 2px; }
-.app .bar button > span:not(.count) { white-space: normal; line-height: 1.05; }
+.app .bar button > span:not(.count) { white-space: nowrap; line-height: 1.05; }
+.app[data-layout='sideways'][data-layer='map'] .bar button { font-size: 12px; }
 .app:is([data-layout='small'],[data-layout='portrait']) .stop:has(.slot-record[data-front]) {
   --sleeve: min(calc((100vw - 2 * var(--m) - 14px) / 2), 23dvh, 214px);
 }
@@ -419,7 +420,7 @@ label.row { min-height: 50px; cursor: pointer; }
   bottom: 10px; left: 0; width: 44px; height: 44px; padding: 0;
   color: var(--paper); background: rgba(15,30,27,.88); border-radius: 50%;
 }
-.stop-line .link + .link { margin-inline-start: 14px; }
+.stop-line .link:has(+ .link) { margin-inline-end: 14px; }
 .app:is([data-layout='small'],[data-layout='portrait']) .stop-head > div:has(.stop-line .link + .link) {
   max-width: 100%;
 }

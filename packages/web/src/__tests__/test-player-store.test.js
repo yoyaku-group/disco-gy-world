@@ -185,6 +185,7 @@ describe('an excerpt that fails moves on', () => {
     for (let i = 0; i < 5; i += 1) { emit('error'); await settle() }
     expect(played).toHaveLength(3)
     expect(state().status).not.toBe('playing')
+    expect(notes.getState().note.text).toBe('That excerpt did not play.') // nothing follows: the visitor is told
   })
 
   it('does not skip while the device is offline', async () => {
