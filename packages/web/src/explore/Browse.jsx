@@ -59,7 +59,7 @@ const params = (fields) => new URLSearchParams(Object.entries(fields).filter(([,
 function Timeline({ page, update }) {
   const genres = useStore((s) => s.map?.genres)
   const { genre, from, to } = page
-  const narrowed = page.q || page.master || (page.mode && page.mode !== 'all') // the numbers of the years do not know these
+  const narrowed = page.q || page.master || page.mode === 'available' // the line of the years is then not about this list
   const { data, status, waiting } = useResult('timeline?' + params({ genre, year_min: from, year_max: to }))
   const years = Object.keys(data?.years ?? {}).map(Number).filter(Boolean)
   const names = new Map([...(genres ?? []), ...(data?.extra ?? [])].map((g) => [g.slug, g.name]))
