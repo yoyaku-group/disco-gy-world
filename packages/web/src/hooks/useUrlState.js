@@ -271,6 +271,8 @@ export function startHistory(win = window) {
       drop()
       // no `nav`: already in the history
       useStore.setState({ ...event.state, sound: false, restored: useStore.getState().restored + 1 })
+      // Where the Earth stands does not go back with the entry: the address says what is on the screen.
+      if (address() !== location.pathname + location.search + location.hash) write('replaceState')
     }
   }
   win.addEventListener('popstate', popped)
