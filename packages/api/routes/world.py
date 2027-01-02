@@ -160,7 +160,9 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
     filed = genre and not (tokens or master or mode == "available")
     src = "filing f CROSS JOIN edition e ON e.id=f.release" if filed else "edition e"
     key = "f.year,f.release" if filed else "e.year,e.id"
-    if tokens:
+    # What is on sale is a short list: it is read whole, then its words are looked at (best.py).
+    stocked = tokens and mode == "available"
+    if tokens and not stocked:
         src = "words CROSS JOIN edition e ON e.id=words.rowid"
     year, identifier = key.split(",")
     clauses = [year + " BETWEEN ? AND ?"]
@@ -169,7 +171,7 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
         clauses.append("f.genre=?" if filed else
                        "EXISTS (SELECT 1 FROM filing WHERE genre=? AND year=e.year AND release=e.id)")
         params.append(genre)
-    if cursor and sort == "best":
+    if cursor and (sort == "best" or stocked):
         pass  # best.py reads it
     elif cursor and tokens:
         clauses.append("words.rowid < ?")
@@ -180,9 +182,10 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
     if master:
         clauses.append("e.master=?")
         params.append(master)
-    if tokens:
+    match = " AND ".join('"' + t + '"' for t in tokens)
+    if tokens and not stocked and sort != "best":
         clauses.append("words MATCH ?")
-        params.append(" AND ".join('"' + t + '"' for t in tokens))
+        params.append(match)
     if mode != "all":
         sale = offers(shop)
     if mode == "available":
@@ -195,8 +198,12 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
     order = "words.rowid DESC" if tokens else f"{year} DESC,{identifier} DESC"
     sql = f"SELECT e.* FROM {src} WHERE {' AND '.join(clauses)} ORDER BY {order} LIMIT ?"
     with archive(request) as db:
-        if sort == "best":
-            rows, more = best.page(db, clauses, params, " ".join(tokens), cursor, limit)
+        if stocked:
+            rows = db.execute(f"SELECT e.* FROM {src} WHERE {' AND '.join(clauses)}", params)
+            rows, more = best.stocked(rows, " ".join(tokens), sort, cursor, limit)
+            rows = [facets.heard(db, row) for row in rows]
+        elif sort == "best":
+            rows, more = best.page(db, match, clauses, params, " ".join(tokens), cursor, limit)
         else:
             found = db.execute(sql, [*params, limit + 1]).fetchall()
             more = None if len(found) <= limit else f"{found[limit-1]['year']}-{found[limit-1]['id']}"
