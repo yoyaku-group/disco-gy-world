@@ -43,10 +43,10 @@ export function CDTracks({ item }) {
   const printed = compare ? imprint.tracklist : []
   const count = Math.max(item.tracks.length, printed.length)
   return <table className="dv-comparison">
-    {compare && <caption>{t('The CD case and Discogs disagree. Highlighted positions are unconfirmed.')}</caption>}
+    {compare && <caption>{t('The CD case and the catalogue disagree. Highlighted positions are unconfirmed.')}</caption>}
     <thead><tr>
       <th scope="col">#</th>
-      <th scope="col">{t('Discogs')} · {item.tracks.length}</th>
+      <th scope="col">{t('Catalogue')} · {item.tracks.length}</th>
       {compare && <th scope="col">{t('CD case')} · {printed.length}</th>}
     </tr></thead>
     <tbody>{Array.from({ length: count }, (_, i) => {

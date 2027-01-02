@@ -76,7 +76,7 @@ function Shelf({ rows, item, pick, grid }) {
       ref={entry === item ? selected : undefined} onClick={() => pick(entry)}
       aria-label={[entry.title, entry.artist, editionName(entry, t)].join(' · ')}
       title={[entry.title, entry.artist, editionName(entry, t)].join(' · ')}>
-      <Miniature item={entry} />
+      <Miniature item={entry} crate={!grid} />
       {grid && <><b>{entry.title}</b><span>{entry.artist}</span>
         <span className="dv-mono">{[entry.raw.year, entry.catalogue].filter(Boolean).join(' · ')}</span>
         <span className="dv-mono">{editionName(entry, t)}</span></>}

@@ -59,7 +59,7 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 .dv-scene canvas { display: block; touch-action: none; filter: drop-shadow(0 16px 16px #0006); }
 .dv-scene .groove-tooltip { max-width: 75%; overflow-wrap: anywhere; }
 .dv-placeholder { container-type: size; }
-.dv-placeholder .dv-mini { width: 80%; width: 80cqmin; max-height: 100%; }
+.dv-placeholder .dv-mini { width: 94%; width: 94cqmin; max-height: 100%; }
 .dv-stage-foot {
   display: grid; place-items: center; gap: 10px; position: relative; padding: 6px 12px 20px;
   container: controls / inline-size;
@@ -67,6 +67,7 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 .dv-stage-foot p, .dv-list p { min-height: 18px; color: var(--dv-sub); font-size: 13px; }
 .dv-tools { display: flex; justify-content: center; background: #23272bc7; border: 1px solid #525960; border-radius: 5px; }
 .dv-tools button { padding: 0 18px; font-size: 14px; }
+.dv-tools:empty { display: none; }
 .dv-tools button + button { border-left: 1px solid #525960; }
 .dv-info {
   border-left: 1px solid var(--dv-line); display: flex; flex-direction: column;
@@ -135,17 +136,19 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 }
 .dv-now { background: #191d21; border-block: 1px solid var(--dv-line); min-width: 0; }
 .dv-video { display: grid; grid-template-columns: minmax(200px, 1fr) 44px; align-items: start; padding: 6px; }
-.dv-video > :is(iframe, .youtube-frame) {
+.dv-video > :is(.dv-frame, .youtube-frame) {
   display: block; width: 100%; height: auto; min-height: 200px; max-height: clamp(200px, 28vh, 300px);
   aspect-ratio: 16/9; border: 0; background: black;
 }
+.dv-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.dv-video [role=status] { padding: 12px; }
+.dv-video [role=status] button { color: var(--dv-blue); }
 .dv-video > div:last-child { display: grid; color: var(--dv-sub); }
 .dv-consent { padding: 12px var(--dv-gutter) 0; font-size: 14px; max-height: 175px; overflow: auto; }
 .dv-consent strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dv-consent p { margin-top: 6px; color: var(--dv-sub); }
 .dv-consent button:first-of-type { color: var(--dv-blue); }
 .dv-consent button { margin-right: 20px; text-decoration: underline; font-size: 14px; }
-.dv-credit { display: inline-flex; align-items: center; min-height: 54px; margin-top: auto; padding-block: 18px; gap: 6px; color: var(--dv-sub); width: fit-content; font-size: 12px; text-underline-offset: 3px; }
 .dv-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .dv-gallery > img { width: 100%; height: auto; object-fit: contain; }
 .dv-gallery > img:only-child { grid-column: 1 / -1; }
@@ -168,29 +171,18 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 .dv-grid button[aria-current=true] b { color: var(--dv-blue); }
 .dv-grid button > span:not(.dv-mini) { font-size: 14px; color: var(--dv-sub); }
 .dv-mini, .dv-empty { position: relative; display: grid; width: 100%; aspect-ratio: 1; place-items: center; }
-.dv-jacket, .dv-disc, .dv-label, .dv-mini img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
+.dv-jacket, .dv-label, .dv-mini img { position: absolute; width: 100%; height: 100%; object-fit: contain; }
 .dv-jacket { box-shadow: 0 5px 12px #0005; display: grid; place-items: center; }
-.dv-label svg { display: none; }
-.dv-disc {
-  border-radius: 50%; width: var(--disc); height: var(--disc); position: relative; display: grid; place-items: center;
-  background: var(--record-light, conic-gradient(#101113, #27282a, #101113, #27282a, #101113));
-  mask-image: radial-gradient(circle closest-side,transparent calc(var(--hole) - .1%),#000 calc(var(--hole) + .25%));
-  box-shadow: inset 0 0 0 1px var(--record-edge, #505459);
-}
-.dv-label { width: var(--label); height: var(--label); border-radius: 50%; overflow: hidden; background: #38393a; }
+.dv-label { border-radius: 50%; overflow: hidden; background: #38393a; display: grid; place-items: center; }
+.dv-sleeve { background: #dedacb; }
+.dv-sleeve .dv-label { width: 35%; height: 35%; }
 .dv-label img, .dv-jacket img { top: 0; left: 0; }
 .dv-type {
-  display: block; height: 100%; background: #e5e1d4; color: #182127;
+  display: block; width: 100%; height: 100%; background: #e5e1d4; color: #182127;
   padding: 22% 12% 0; text-align: center; font: 600 10cqmin/1.1 monospace;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dv-label:has(.dv-type) { container-type: size; }
-.dv-placeholder .dv-mini.dv-pair { width: min(91cqw, 145cqh); aspect-ratio: 1.75; }
-.dv-pair .dv-jacket { width: calc(100% / 1.75); left: 0; }
-.dv-pair .dv-disc { width: calc(var(--disc) / 1.75); justify-self: end; }
-.dv-label img { filter: brightness(var(--record-paper, 1)); }
-.dv-disc.turning .dv-label { animation: dv-spin var(--vinyl-spin, 3.333s) infinite linear; }
-@keyframes dv-spin { to { transform: rotate(360deg); } }
 .dv-unavailable { grid-row: 1 / -1; align-self: center; text-align: center; color: var(--dv-sub); padding: 20px; }
 .dv > .dv-unavailable { grid-row: 2; }
 .dv[data-object-only=true] { grid-template-rows: 0 minmax(0, 1fr) 0; }
@@ -198,7 +190,7 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
 .dv-unavailable button { color: var(--dv-blue); }
 @media (hover: hover) {
   .dv :is(.dv-tools, .dv-tracks, .dv-clips, .dv-strip) button:not(:disabled):hover { background-color: #ffffff10; }
-  .dv :is(.dv-head,.dv-tabs,.dv-grid) button:hover, .dv-credit:hover { color: var(--dv-blue); }
+  .dv :is(.dv-head,.dv-tabs,.dv-grid) button:hover { color: var(--dv-blue); }
   .dv-nav button:hover { filter: brightness(1.13); }
 }
 @media (max-height: 800px) {
@@ -281,7 +273,6 @@ body:has(> #root > .dv) { margin: 0; background: #202428; }
   .dv-info header p:last-child { display: inline; margin-left: 8px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dv-disc.turning .dv-label { animation: none; }
   .dv .dv-scene { transition: none; }
 }
 /* The player always owns space. Neither a scrolling list nor the rotating

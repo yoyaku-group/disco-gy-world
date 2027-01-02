@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { followPublishedStyle, publishedStyle } from '#vinyl-compact'
-import { flatFinish } from '../vinyl/flatFinish'
+import { useEffect, useRef, useState } from 'react'
 import { loadPreview } from './previews'
 import { casePhotos } from './edition'
 
 export function Icon({ name }) {
   const paths = {
+    pause: 'M6 4h4v16H6zM14 4h4v16h-4z',
     playing: 'M4 10v4M8 5v14M12 8v8M16 3v18M20 9v6',
     privacy: 'M12 2l8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5z M9 11l2 2 4-4',
     crate: 'M3 9h18v12H3z M5 6h14M7 3h10M9 13h6',
@@ -34,31 +33,23 @@ export function Scan({ src, frame, alt = '' }) {
   return <img alt={alt} ref={ref} style={style || undefined} draggable="false" />
 }
 
-// Every size of the lightweight object, including the fallback when the
-// GPU is unavailable. Only a verified sleeve occupies a square.
-export function Miniature({ item, side = 'A', open = false, spinning = false, scan }) {
-  const { style } = useSyncExternalStore(followPublishedStyle, publishedStyle)
-  if (!item.payload) {
-    const cover = casePhotos(item).find(s => s.role === 'sleeve_front')
-    return cover ? <span className="dv-mini"><span className="dv-jacket"><Scan src={cover.src} /></span></span>
-      : <span className="dv-empty"><Icon name="record" /></span>
-  }
+// A crate shows the outside of the sleeve. A bare pressing gets a plain
+// window sleeve only in the crate. Everywhere else the label fills its slot.
+export function Miniature({ item, side = 'A', open = false, crate = false, scan }) {
   const i = Math.max(0, item.sides.indexOf(side))
   const art = scan || item.display[i]?.scan
   const paper = !art && item.display[i]?.paper
-  const { disc, label, spindle } = item.miniature
-  const { cover_front, cover_back } = item.payload.assets
-  const jacket = !scan && cover_front && (i % 2 ? cover_back : cover_front)
-  return <span className={'dv-mini' + (jacket && open ? ' dv-pair' : '')}>
-    {jacket && <span className="dv-jacket"><Scan src={jacket} /></span>}
-    {(!jacket || open) &&
-      <span className={'dv-disc' + (spinning ? ' turning' : '')} style={{
-        ...flatFinish(style),
-        '--disc': 100 * disc + '%', '--label': 100 * label + '%', '--hole': 100 * spindle + '%',
-      }}>
-        <span className="dv-label">{art ? <Scan src={art.src} frame={art.frame} /> :
-          paper ? <img src={paper} alt="" draggable="false" /> :
-          <span className="dv-type" aria-hidden="true">{item.catalogue || '#' + item.id}</span>}</span>
-      </span>}
+  const assets = item.payload?.assets
+  const jacket = !scan && (assets?.cover_front
+    ? (i % 2 && assets.cover_back) || assets.cover_front
+    : casePhotos(item).find(s => s.role === 'sleeve_front')?.src)
+  if (jacket && (!open || (!art && !paper))) {
+    return <span className="dv-mini"><span className="dv-jacket"><Scan src={jacket} /></span></span>
+  }
+  if (!item.payload && !scan) return <span className="dv-empty"><Icon name="record" /></span>
+  return <span className={crate ? 'dv-mini dv-sleeve' : 'dv-mini'}>
+    <span className="dv-label">{art ? <Scan src={art.src} frame={art.frame} /> :
+      paper ? <img src={paper} alt="" draggable="false" /> :
+      <span className="dv-type" aria-hidden="true">{item.catalogue || '#' + item.id}</span>}</span>
   </span>
 }

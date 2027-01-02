@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { flatLinks, listeningCut } from '../vision/playback'
+import { extrasOf, flatLinks, listeningCut } from '../vision/playback'
 
 const intro = { id: 'abcdefghijk', title: 'Intro 1' }
 const single = { id: 'abcdefghij2', title: 'Single' }
@@ -26,4 +26,11 @@ test('a flat viewer refuses missing, repeated and conflicting clip references', 
   expect(flatLinks([...tracks, { position: 'B2', suggested_video_id: single.id }], raw).trackVideos).toEqual({})
   expect(flatLinks([...tracks, { position: 'A2' }], raw).trackVideos).toEqual({})
   expect(flatLinks([{ ...tracks[0], video_id: single.id }], raw).trackVideos).toEqual({})
+})
+
+test('listed tracks and suggestions never appear a second time in extras', () => {
+  const extra = { id: '00000000000', title: 'Unconfirmed session' }
+  const videos = [intro, extra, single]
+  expect(extrasOf({ videos, ...flatLinks(tracks, { videos }) })).toEqual([extra])
+  expect(extrasOf({ videos })).toEqual(videos)
 })

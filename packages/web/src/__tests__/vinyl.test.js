@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { faceOf, isFlat, isVinyl, labelOf, sidesOf, sleeveOf, unplaced } from '../vinyl/pressing'
+import { faceOf, isFlat, isVinyl, labelOf, sceneOf, sidesOf, sleeveOf, unplaced } from '../vinyl/pressing'
 import { applyViewerPayload } from '#vinyl-payload'
 
 describe('physical vinyl track selection', () => {
@@ -122,5 +122,25 @@ describe('what the shop says of a record', () => {
     const spec = { shape: 'circle', cx: .25, cy: .75, d: .5 }
     expect(paper({ holes_mode: 'one', holes_spec: spec }).style).toEqual({ '--label': '34.44%', '--x': '25%', '--y': '75%', '--d': '50%' })
     for (const holes_mode of ['none', 'back']) expect(paper({ holes_mode }).style['--d']).toBe('-100%')
+  })
+})
+
+describe('shop inspection scene', () => {
+  const edition = {
+    sku: 'demo', verified: true, payload: { assets: { label_a: 'a.png' } }, discs: 2,
+    tracks: [{ position: 'A', title: 'Opening' }, { position: 'C1', edition_track_id: 17 }],
+  }
+  it('uses the physical faces, original artwork and pressing identities', () => {
+    const scene = sceneOf(edition)
+    expect(scene.sides).toEqual(['A', 'B', 'C', 'D'])
+    expect(scene.payload.assets).toEqual(edition.payload.assets)
+    expect(scene.payload.tracklist.map(track => track.edition_track_id)).toEqual(['slot-0', '17'])
+    expect(edition.tracks[0].edition_track_id).toBeUndefined()
+  })
+  it('never draws an unverified, flat or contradictory pressing', () => {
+    expect(sceneOf({ ...edition, flat: true })).toBeNull()
+    expect(sceneOf({ ...edition, verified: false })).toBeNull()
+    expect(sceneOf({ ...edition, discs: 1 })).toBeNull()
+    expect(sceneOf({ ...edition, tracks: [...edition.tracks, { position: 'A1' }] })).toBeNull()
   })
 })

@@ -833,16 +833,6 @@
    "fr": "Face {side}"
   },
   {
-   "id": "vinyl.open",
-   "where": "state",
-   "why": "wise",
-   "source": [
-    "design"
-   ],
-   "en": "3D vinyl",
-   "fr": "Vinyle 3D"
-  },
-  {
    "id": "vinyl.silent",
    "where": "state",
    "why": "wise",
@@ -2632,12 +2622,12 @@
    "fr": "Pistes"
   },
   {
-   "id": "vision.edition_videos",
+   "id": "vision.extras",
    "source": [
     "design"
    ],
-   "en": "Edition videos",
-   "fr": "Vidéos de la fiche"
+   "en": "Extras",
+   "fr": "Compléments"
   },
   {
    "id": "vision.gallery",
@@ -2752,12 +2742,12 @@
    "fr": "Édition limitée"
   },
   {
-   "id": "vision.discogs_source",
+   "id": "vision.catalogue_source",
    "source": [
     "design"
    ],
-   "en": "Discogs",
-   "fr": "Discogs"
+   "en": "Catalogue",
+   "fr": "Catalogue"
   },
   {
    "id": "vision.case",
@@ -2804,8 +2794,8 @@
    "source": [
     "design"
    ],
-   "en": "The CD case and Discogs disagree. Highlighted positions are unconfirmed.",
-   "fr": "Le boîtier du CD et Discogs diffèrent. Les positions marquées d’un astérisque restent à confirmer."
+   "en": "The CD case and the catalogue disagree. Highlighted positions are unconfirmed.",
+   "fr": "Le boîtier du CD et le catalogue diffèrent. Les positions marquées d’un astérisque restent à confirmer."
   },
   {
    "id": "vision.typeset_label",
@@ -2872,28 +2862,12 @@
    "fr": "Ce bac est vide."
   },
   {
-   "id": "vision.videos_belong_to_the_release",
-   "source": [
-    "design"
-   ],
-   "en": "Videos belong to the release.",
-   "fr": "Vidéos associées à cette édition."
-  },
-  {
    "id": "vision.cancel",
    "source": [
     "design"
    ],
    "en": "Cancel",
    "fr": "Annuler"
-  },
-  {
-   "id": "vision.no_videos_for_this_edition",
-   "source": [
-    "design"
-   ],
-   "en": "No videos for this edition.",
-   "fr": "Aucune vidéo pour cette édition."
   },
   {
    "id": "vision.play_video",

@@ -17,6 +17,13 @@ the first verified one on that face. With no link the tap controls motion.
 The spin control is independent of audio. A tap during loading belongs only
 to the current object. A later side or track choice wins.
 
+## Artwork
+
+A bare label fills the grid cell or flat inspection area. A real jacket keeps
+its shape. The crate shows the outside of a sleeve, with a neutral paper
+window when only a label is available. The flat fallback has no grooves or
+spin control. The shared viewer owns all physical rendering and gestures.
+
 ## Listening contract for native and web hosts
 
 Read the following optional fields in the exact edition already in memory.
@@ -32,14 +39,16 @@ There is no second lookup, web-to-native script bridge or autoplay parameter.
 Never infer a track from array order, thumbnail, title similarity or the
 master release. Missing, conflicting or duplicated links confer no play action.
 The shared projection exposes `trackVideos` and `suggestedTrackVideos` keyed by
-`edition_track_id`. Choosing a release video can highlight a groove only
-when the reverse lookup resolves to a reviewed exact link.
+`edition_track_id`. Each exact or suggested clip is listed once by its track.
+Only clips with no track association remain in Extras. Selecting one does not
+mark a groove as playing.
 The scene option `startOpen` controls the first pose.
 `onActivate({side, track, open, spinning})` is synchronous and gesture-only.
 Return true for a handled object tap. Programmatic selection never emits it.
 
-The standalone web page mounts one visible YouTube privacy-enhanced embed
-after a listening gesture and consent. The frame remains outside scrolling
+The standalone web page mounts one visible inline player on an explicit
+listening gesture. A stored refusal prevents loading. Player events drive
+pause, retry and playback status. The frame remains outside scrolling
 lists. Another choice replaces it. Closing, leaving the object or revoking
 consent removes it. Device settings may require a tap in the official player.
 Inside the archive the same deck renders its one frame in the dialog.

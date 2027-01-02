@@ -1,33 +1,9 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { compactFinish, followPublishedStyle, publishedStyle } from '#vinyl-compact'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { clock, share } from '../player/clock'
 import { t, useLanguage } from '../lib/words'
 import usePlayerStore from '../stores/usePlayerStore'
-import { faceOf, labelOf, sidesOf, unplaced } from './pressing'
-import { flatFinish } from './flatFinish'
+import { faceOf, labelOf, sceneOf, sidesOf, unplaced } from './pressing'
 import './vinyl.css'
-
-function Surface({ finish }) {
-  const ref = useRef(null)
-  useEffect(() => {
-    const canvas = ref.current
-    let disposed = false
-    let release
-    const lost = () => { delete canvas.dataset.drawn }
-    canvas.addEventListener('webglcontextlost', lost)
-    import('./render').then(({ drawRecord }) => {
-      if (disposed) return
-      release = drawRecord(canvas, finish)
-      if (release) canvas.dataset.drawn = 'true'
-    }).catch(lost)
-    return () => {
-      disposed = true
-      canvas.removeEventListener('webglcontextlost', lost)
-      release?.()
-    }
-  }, [finish])
-  return <canvas aria-hidden="true" ref={ref} />
-}
 
 function Paper({ side, url, sku }) {
   const [failed, setFailed] = useState(null)
@@ -39,59 +15,84 @@ function Paper({ side, url, sku }) {
   )
 }
 
-// Positions on the outer edge play first. An equivalent row is always
-// available to keyboards and touch screens in the enlarged view.
-function Disc({ face, rows, label, sku, format, current, running, select, enlarge, publication }) {
-  const [hover, setHover] = useState(null)
-  const width = 54 / Math.max(1, rows.length)
-  // The GPU frame depends on the physical bands and the finish. Updating the current
-  // track, playing state or title does not recreate a renderer.
-  const durations = JSON.stringify(rows.map(({ duration }) => ({ duration })))
-  const { revision, style } = publication
-  const finish = useMemo(() => compactFinish(JSON.parse(durations), format, style), [durations, format, style])
-  const flipMs = finish?.flip ?? 420
-  const disc = useRef(null)
-  const previous = useRef(face)
+// Only the expanded object owns a WebGL context. The same full-size label
+// remains useful while loading, on a missing edition or after context loss.
+function Inspection({ edition, face, sides, current, running, select, turn, children }) {
+  const item = useMemo(() => sceneOf(edition), [edition])
+  const host = useRef(null)
+  const scene = useRef(null)
+  const selection = useRef(null)
+  const last = useRef(null)
+  const [ready, setReady] = useState(false)
   useLayoutEffect(() => {
-    const before = previous.current
-    previous.current = face
-    if (!before || !face || before === face || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    const direction = before < face ? 1 : -1
-    const flip = disc.current.animate?.([
-      { transform: 'rotateY(0)' },
-      { transform: 'rotateY(' + 90 * direction + 'deg)', offset: .49 },
-      { transform: 'rotateY(' + -90 * direction + 'deg)', offset: .51 },
-      { transform: 'rotateY(0)' },
-    ], { duration: flipMs, easing: 'ease-in-out' })
-    return () => flip?.cancel()
-  }, [face, flipMs])
-  return (
-    <div className="vinyl-disc" ref={disc} data-running={running} style={finish?.css}
-      data-finish={finish ? 'published' : undefined} onPointerLeave={() => setHover(null)}>
-      <Surface key={finish ? revision + ':' + format + ':' + durations : 'legacy'} finish={finish} />
-      <div className="vinyl-plane">
-        <svg viewBox="-100 -100 200 200" aria-hidden="true" focusable="false">
-          {rows.slice(1).map((_, i) => (
-            <circle key={i} className="vinyl-cut" r={finish?.gaps[i].radius ?? 94 - (i + 1) * width}
-              strokeWidth={finish?.gaps[i].width ?? 1.5} />
-          ))}
-          {rows.map((row, i) => (
-            <circle key={i} r={finish?.bands[i].radius ?? 94 - (i + .5) * width} strokeWidth={finish?.bands[i].width ?? width}
-              data-position={row.position} data-playable={row.k != null}
-              data-current={row.k === current} onPointerEnter={() => setHover(row)}
-              onPointerLeave={() => setHover(null)}
-              onClick={() => { if (row.k != null) select(row.k) }} />
-          ))}
-        </svg>
-        <Paper key={sku + face} sku={sku} side={face} url={label} />
-        {enlarge && <button className="vinyl-hub" type="button" aria-hidden="true"
-          tabIndex={-1} onClick={enlarge} />}
-      </div>
-      {rows.includes(hover) && <span className="vinyl-tip" role="tooltip">
-        {hover.position} · {hover.title}{hover.k == null && ' · ' + t('No excerpt')}
-      </span>}
-    </div>
-  )
+    selection.current = { sides, select, turn }
+  }, [sides, select, turn])
+  useEffect(() => {
+    if (!item) return
+    const slot = host.current
+    let disposed = false
+    let viewer
+    const visibility = () => scene.current?.setActive(!document.hidden)
+    function unavailable() {
+      if (disposed) return
+      scene.current = null
+      viewer?.dispose()
+      setReady(false)
+      slot.replaceChildren()
+    }
+    async function mount() {
+      const [{ mountDiscogsViewer }, controls] = await Promise.all([
+        import('#edition-scene'), import('camera-controls'),
+      ])
+      if (!mountDiscogsViewer || disposed) return
+      viewer = mountDiscogsViewer(slot, item, {
+        cameraControlsModule: controls, startOpen: true, onUnavailable: unavailable,
+        onChange(next) {
+          if (disposed || !scene.current) return
+          const changed = last.current?.side !== next.side
+          last.current = next
+          if (changed) selection.current.turn(next.side)
+        },
+        onActivate(next) {
+          if (disposed || !scene.current || !next.open || !next.track) return false
+          const track = item.tracks.find(t => t.edition_track_id === next.track)
+          const row = selection.current.sides[next.side]?.find(r => r.position === track?.position)
+          if (row?.k == null) return false
+          selection.current.select(row.k)
+          return true
+        },
+      })
+      if (!await viewer.ready || disposed) { viewer.dispose(); return }
+      scene.current = viewer
+      last.current = { side: 'A', track: null }
+      visibility()
+      setReady(true)
+    }
+    mount().catch(unavailable)
+    document.addEventListener('visibilitychange', visibility)
+    return () => {
+      disposed = true
+      document.removeEventListener('visibilitychange', visibility)
+      scene.current = null
+      viewer?.dispose()
+      slot.replaceChildren()
+    }
+  }, [item])
+  useEffect(() => {
+    if (!ready || !scene.current) return
+    const row = sides[face]?.find(r => r.k === current)
+    const track = row && item.tracks.find(t => t.position === row.position)
+    if (track && track.edition_track_id !== last.current.track) scene.current.select(track.edition_track_id)
+    else if (face && face !== last.current.side) scene.current.showSide(face)
+  }, [item, ready, face, sides, current])
+  useEffect(() => {
+    if (!ready || !scene.current || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    if (running !== !!last.current.spinning) scene.current.tap()
+  }, [ready, running])
+  return <>
+    {!ready && children}
+    <div className="vinyl-scene" ref={host} data-live={ready} aria-hidden="true" />
+  </>
 }
 
 function ExpandIcon() {
@@ -114,7 +115,6 @@ function Transport({ sku, running }) {
 
 function Expanded({ record, close, children, rows, current, running, select }) {
   const ref = useRef(null)
-  const start = useRef(null)
   useLayoutEffect(() => {
     const dialog = ref.current
     dialog.showModal()
@@ -125,14 +125,7 @@ function Expanded({ record, close, children, rows, current, running, select }) {
       onCancel={(event) => { event.preventDefault(); close() }}
       onClick={(event) => { if (event.target === ref.current) close() }}>
       <div className="vinyl-body">
-        <div className="vinyl-stage"
-          onTouchStart={(e) => { start.current = e.touches.length === 1 ? e.touches[0] : null }}
-          onTouchMove={(e) => { if (e.touches.length > 1) start.current = null }}
-          onTouchEnd={(e) => {
-            const from = start.current
-            const to = e.changedTouches[0]
-            if (from && to.clientY - from.clientY > Math.max(70, Math.abs(to.clientX - from.clientX))) close()
-          }}>
+        <div className="vinyl-stage">
           <button type="button" className="vinyl-close" aria-label={t('Close')} onClick={close}>×</button>
           {children}
         </div>
@@ -143,7 +136,7 @@ function Expanded({ record, close, children, rows, current, running, select }) {
           <ol>
             {rows.map((row, i) => (
               <li key={row.k == null ? [row.position, i].join(':') : record.sku + '/' + row.k}>
-                <button type="button" disabled={row.k == null} aria-current={row.k === current || undefined}
+                <button type="button" data-position={row.position} disabled={row.k == null} aria-current={row.k === current || undefined}
                   onClick={() => select(row.k)}>
                   <b>{row.position || '–'}</b><span>{row.title}</span>
                   <span>{row.k == null ? t('No excerpt') : running && row.k === current ? 'Ⅱ' : '▶'}</span>
@@ -161,7 +154,6 @@ function Expanded({ record, close, children, rows, current, running, select }) {
 /** `edition` and `again` come from useEdition. Not mounted for a record that the shop shows flat. */
 export default function Vinyl({ record, desktop, edition, again }) {
   useLanguage()
-  const publication = useSyncExternalStore(followPublishedStyle, publishedStyle)
   const { sku } = record
   const [expanded, setExpanded] = useState(false)
   const [inspection, setInspection] = useState(null)
@@ -197,15 +189,17 @@ export default function Vinyl({ record, desktop, edition, again }) {
     if (k === current && player.status !== 'failed') player.toggle()
     else player.play(record, k)
   }
+  const turn = face => setInspection({ key, face })
+  const artwork = <Paper key={sku + face} sku={sku} side={face} url={labelOf(edition?.assets, face)} />
   const platter = (
     <>
-      <div className="vinyl-turn" data-face={face}>
-        <Disc publication={publication} face={face} rows={sides[face] ?? []} label={labelOf(edition?.assets, face)} sku={sku} format={edition?.format}
-          running={running} current={current} select={select} enlarge={expanded ? null : open} />
+      <div className="vinyl-turn" data-face={face} data-running={running}>
+        {expanded ? <Inspection key={edition?.verified ? sku : 'waiting'}
+          {...{ edition, face, sides, current, running, select, turn }}>{artwork}</Inspection> : artwork}
       </div>
       {names.length > 0 && <div className="vinyl-sides" role="group" aria-label={t('Sides')}>
         {names.map((name) => <button key={name} type="button" aria-label={t('Side {side}', { side: name })}
-          aria-pressed={name === face} onClick={() => setInspection({ key, face: name })}>{name}</button>)}
+          aria-pressed={name === face} onClick={() => turn(name)}>{name}</button>)}
       </div>}
     </>
   )
@@ -213,13 +207,12 @@ export default function Vinyl({ record, desktop, edition, again }) {
   // On a computer the button stays, so that the keyboard keeps its place from record to record.
   const known = Boolean(edition) || expanded
   return (
-    <div data-part="Vinyl" data-sku={sku} aria-busy={!edition} style={flatFinish(publication.style)}
+    <div data-part="Vinyl" data-sku={sku} aria-busy={!edition}
       className={desktop ? 'vinyl-inline' : 'vinyl-mini'}>
       {known && desktop && !expanded && platter}
-      {desktop && expanded && <span className="vinyl-standby" aria-hidden="true" />}
       {(desktop || known) && <button type="button" className="vinyl-expand" ref={trigger} aria-haspopup="dialog"
         aria-label={t('Enlarge vinyl')} title={t('Enlarge vinyl')} onClick={open}>
-        {!desktop && <><i aria-hidden="true" /><span>{t('3D vinyl')}</span></>}
+        {!desktop && <span>{t('Enlarge vinyl')}</span>}
         <ExpandIcon />
       </button>}
       {expanded && <Expanded record={record} close={close} rows={rows} current={current}
