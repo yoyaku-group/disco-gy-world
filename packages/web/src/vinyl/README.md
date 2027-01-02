@@ -2,7 +2,11 @@
 
 `Vinyl` is mounted for the selected vinyl SKU only. On small screens the 48 px
 entry mounts the renderer on demand. The silent shop endpoint maps images and
-grooves. Only the existing player can supply playable clips. A missing, ambiguous
+grooves, and says what the record looks like. `useEdition` asks it once for each
+record in front, on every screen. A record that the shop shows flat has no disc
+at all. A cut picture or the paper of a bare record takes the place of the
+picture of the list (`sleeveOf`). While the answer is on its way no disc shows;
+without one the record looks as it does in the list. Only the existing player can supply playable clips. A missing, ambiguous
 or conflicting match never grants playback.
 
 The browser draws the record geometry once. The compositor rotates the paper

@@ -15,6 +15,7 @@ import { amount, langOf, t, useLanguage } from '../lib/words'
 import { viewOf, wordOf } from '../shop/offer'
 import Vinyl from '../vinyl/Vinyl'
 import { isVinyl } from '../vinyl/pressing'
+import useEdition from '../vinyl/useEdition'
 import RecordSleeve from '../shop/RecordSleeve'
 import RecordSheet from '../shop/RecordSheet'
 import RecordDock, { Say } from '../shop/RecordDock'
@@ -232,7 +233,9 @@ export default function Stop() {
   const inCard = empty && status === 'ok' && layout === 'sideways'
   const bare = empty && !inCard
   const sharing = layout === 'computer'
-  const vinyl = record && isVinyl(record.format)
+  const pressed = record && isVinyl(record.format)
+  const [edition, again] = useEdition(pressed ? record.sku : undefined)
+  const vinyl = pressed && !edition?.flat
   const many = records.length > 1 && (stop.kind === 'genre' || stop.kind === 'city')
   const dock = (
     <div className="dock">
@@ -286,7 +289,7 @@ export default function Stop() {
         )}
       </header>
 
-      <div className={vinyl ? 'stop-row pressing-row' : 'stop-row'} data-covers={layout === 'portrait' ? 'bottom' : undefined} {...gestures}>
+      <div className={pressed ? 'stop-row pressing-row' : 'stop-row'} data-covers={layout === 'portrait' ? 'bottom' : undefined} {...gestures}>
         <div className="stop-track" ref={row}>
           {slots.map((slot, i) => (
             <div
@@ -296,7 +299,7 @@ export default function Stop() {
               inert={i !== index}
               aria-hidden={i !== index || undefined}
             >
-              {slot.record && near(i) && <RecordSleeve record={slot.record} front={i === index} />}
+              {slot.record && near(i) && <RecordSleeve record={slot.record} front={i === index} sleeve={i === index ? edition?.sleeve : undefined} />}
               {slot.track && near(i) && <SelectionSleeve track={slot.track} front={i === index} />}
               {slot.end && near(i) && status === 'ok' && <WhereNext stop={stop} none={records.length === 0} />}
               {slot.end && inCard && <PlaceText stop={stop} genre={stop.id} brief />}
@@ -310,7 +313,7 @@ export default function Stop() {
             </div>
           ))}
         </div>
-        {vinyl && <Vinyl record={record} desktop={layout === 'computer'} />}
+        {vinyl && <Vinyl record={record} desktop={layout === 'computer'} edition={edition} again={again} />}
       </div>
       {(loading || waiting) && <p className="stop-wait" role="status" aria-label={t('Loading')} lang={langOf('Loading')}><span /><span /></p>}
       {record && <RecordSheet record={record} stop={stop} dock={dock} />}

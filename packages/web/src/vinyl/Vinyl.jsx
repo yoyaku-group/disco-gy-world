@@ -1,43 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { compactFinish } from '#vinyl-compact'
-import { shopApi } from '../lib/shopApi'
 import { clock, share } from '../player/clock'
 import { t, useLanguage } from '../lib/words'
 import usePlayerStore from '../stores/usePlayerStore'
 import { faceOf, labelOf, sidesOf, unplaced } from './pressing'
 import './vinyl.css'
-
-// No extra work on a phone until the visitor opens the viewer. The player's
-// existing track cache supplies an immediate layout when the shop is slow.
-function useEdition(sku, enabled, attempt) {
-  const [edition, setEdition] = useState(null)
-  const verified = edition?.sku === sku && edition.verified === true
-  useEffect(() => {
-    if (!enabled || verified) return
-    const controller = new AbortController()
-    const { signal } = controller
-    const timer = setTimeout(async () => {
-      const next = { sku }
-      try {
-        const [answer, { applyViewerPayload }] = await Promise.all([
-          shopApi.vinyl(sku, { signal }), import('#vinyl-payload'),
-        ])
-        if (signal.aborted) return
-        if (answer.data?.sku !== sku) return setEdition(next)
-        await applyViewerPayload({
-          loadAssets(assets) { next.assets = assets },
-          loadGrooves(tracks) { next.tracks = tracks },
-        }, answer.data, { presentation: 'deck' })
-        next.discs = answer.data.disc_count
-        next.format = answer.data.disc_format
-        next.verified = true
-      } catch { /* The edition is optional. Playback and the track list stand alone. */ }
-      if (!signal.aborted) setEdition(next)
-    }, 140)
-    return () => { clearTimeout(timer); controller.abort() }
-  }, [sku, enabled, verified, attempt])
-  return edition?.sku === sku ? edition : null
-}
 
 function Surface({ finish }) {
   const ref = useRef(null)
@@ -189,7 +156,8 @@ function Expanded({ record, close, children, rows, current, running, select }) {
   )
 }
 
-export default function Vinyl({ record, desktop }) {
+/** `edition` and `again` come from useEdition. Not mounted for a record that the shop shows flat. */
+export default function Vinyl({ record, desktop, edition, again }) {
   useLanguage()
   const { sku } = record
   const [expanded, setExpanded] = useState(false)
@@ -198,8 +166,6 @@ export default function Vinyl({ record, desktop }) {
   const clips = usePlayerStore((s) => s.tracks[sku]?.list)
   const current = usePlayerStore((s) => s.current?.sku === sku ? s.current.k : -1)
   const running = usePlayerStore((s) => s.current?.sku === sku && s.status === 'playing')
-  const [attempt, setAttempt] = useState(0)
-  const edition = useEdition(sku, desktop || expanded, attempt)
   // Never offer a speculative groove while the pressing is being verified.
   // The main track list and transport stay usable throughout.
   const sides = useMemo(() => sidesOf(
@@ -214,7 +180,7 @@ export default function Vinyl({ record, desktop }) {
   const face = (sides[inspection?.face] && inspection.face) || selected || names[0] || ''
   const rows = [...(sides[face] ?? []), ...unplaced(sides, clips)]
   const open = () => {
-    if (desktop && edition && !edition.verified) setAttempt((n) => n + 1)
+    if (edition && !edition.verified) again()
     setExpanded(true)
   }
   const close = () => {
@@ -240,15 +206,18 @@ export default function Vinyl({ record, desktop }) {
       </div>}
     </>
   )
+  // This may still turn out to be a flat photo: no disc shows before the shop has answered.
+  // On a computer the button stays, so that the keyboard keeps its place from record to record.
+  const known = Boolean(edition) || expanded
   return (
-    <div data-part="Vinyl" data-sku={sku} aria-busy={(desktop || expanded) && !edition} className={desktop ? 'vinyl-inline' : 'vinyl-mini'}>
-      {desktop && !expanded && platter}
+    <div data-part="Vinyl" data-sku={sku} aria-busy={!edition} className={desktop ? 'vinyl-inline' : 'vinyl-mini'}>
+      {known && desktop && !expanded && platter}
       {desktop && expanded && <span className="vinyl-standby" aria-hidden="true" />}
-      <button type="button" className="vinyl-expand" ref={trigger} aria-haspopup="dialog"
+      {(desktop || known) && <button type="button" className="vinyl-expand" ref={trigger} aria-haspopup="dialog"
         aria-label={t('Enlarge vinyl')} title={t('Enlarge vinyl')} onClick={open}>
         {!desktop && <><i aria-hidden="true" /><span>{t('3D vinyl')}</span></>}
         <ExpandIcon />
-      </button>
+      </button>}
       {expanded && <Expanded record={record} close={close} rows={rows} current={current}
         running={running} select={select}>{platter}</Expanded>}
     </div>

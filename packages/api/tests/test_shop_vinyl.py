@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from packages.api.shop import vinyl
 from packages.api.shop.upstream import ShopUnreachable
 from packages.api.shop.vinyl import Vinyl, project
 from packages.api.tests.test_shop_api import server, start  # noqa: F401
@@ -46,6 +47,58 @@ def test_repeated_label_scans_do_not_invent_additional_discs():
     assert project("SAH010", data)["assets"] == assets
 
 
+UPLOADS = "https://yoyaku.io/wp-content/uploads/"
+PAPER = {"sleeve_colour": "black", "holes_mode": "two", "holes_spec": None, "source": "default"}
+
+
+@pytest.mark.parametrize("key", ["viewer_state", "render_mode"])
+def test_a_flat_record_is_its_photo_and_nothing_else(key):
+    """A supplier's mock-up. An older drawing of the shop can still hold faces beside the photo."""
+    photo, sleeve, label = (UPLOADS + name for name in ("mockup.png", "sleeve.jpg", "label.png"))
+    data = {"sku": "DESET05", key: "still_image", "cover_type": "still_image", "disc_count": 1,
+            "assets": {"still": photo, "cover_front": sleeve, "label_a": label, "label_b": label},
+            "display_sleeve": PAPER, "cropped": True}
+    flat = {"sku": "DESET05", key: "still_image", "cover_type": "still_image", "disc_count": 1,
+            "assets": {"still": photo}, "tracklist": []}
+    assert project("DESET05", data) == flat
+    data["assets"]["still"] = "https://example.org/mockup.png"
+    assert project("DESET05", data) == {**flat, "assets": {}}
+
+
+def test_the_front_goes_along_only_to_replace_the_picture_of_the_catalogue():
+    cut = UPLOADS + "artwork-crops/776271/172203_10286BE9-0a1b2c3d4e5f-1280.jpg"
+    data = {"sku": "NG153", "assets": {"cover_front": cut, "cover_back": cut, "label_a": cut}}
+    assert project("NG153", data)["assets"] == {}
+    for correction in ({"cropped": True}, {"viewer_reason": "reviewed_artwork"}):
+        assert project("NG153", {**data, **correction})["assets"] == {"cover_front": cut}
+    data["assets"] = {"cover_front": "https://example.org/cut.jpg"}
+    assert project("NG153", {**data, "cropped": True})["assets"] == {}
+
+
+def test_a_bare_record_keeps_the_paper_sleeve_of_the_shop():
+    data = {"sku": "RHM025", "cover_type": "label_only", "render_mode": "disc_only", "disc_format": "12",
+            "assets": {"label_a": UPLOADS + "label.png"}, "display_sleeve": PAPER}
+    answer = project("RHM025", data)
+    assert answer["display_sleeve"] == {"sleeve_colour": "black", "holes_mode": "two"}
+    assert (answer["cover_type"], answer["disc_format"]) == ("label_only", "12")
+    hole = {"shape": "circle", "cx": 0.5, "cy": 0.45, "d": 0.3}
+    data["display_sleeve"] = {**PAPER, "holes_spec": hole}
+    assert project("RHM025", data)["display_sleeve"]["holes_spec"] == hole
+    for unknown in ("black", {**PAPER, "sleeve_colour": "pink"}, {**PAPER, "holes_mode": "three"},
+                    {**PAPER, "holes_spec": {**hole, "d": 30}}):
+        assert "display_sleeve" not in project("RHM025", {**data, "display_sleeve": unknown})
+    assert "display_sleeve" not in project("RHM025", {**data, "assets": {}})
+
+
+def test_the_words_of_the_shop_reach_the_page(start, monkeypatch):
+    answer = project("ZZT001", {
+        "sku": "ZZT001", "viewer_state": "ready_3d", "render_mode": "disc_only", "cover_type": "label_only",
+        "disc_format": "7", "assets": {"label_a": UPLOADS + "label.png"}, "display_sleeve": PAPER})
+    client = start()
+    monkeypatch.setattr(Vinyl, "of", AsyncMock(return_value=answer))
+    assert client.get("/api/shop/vinyl/ZZT001").json() == answer
+
+
 def test_one_low_priority_question_per_pressing():
     async def run():
         http = AsyncMock()
@@ -79,4 +132,25 @@ def test_upstream_errors_are_not_cached_as_empty_editions(failure):
             await service.of("ZZT001")
         assert (await service.of("ZZT001"))["tracklist"][0]["position"] == "A1"
         assert http.get_json.await_count == 2
+    asyncio.run(run())
+
+
+def test_an_answer_that_has_had_its_day_stands_in_when_the_shop_fails_or_is_busy(monkeypatch):
+    async def run():
+        flat, later = {"sku": "ZZT001", "render_mode": "still_image"}, vinyl.time.monotonic() + 1801
+        http = AsyncMock()
+        http.get_json.return_value = flat
+        service = Vinyl(http)
+        known = await service.of("ZZT001")
+        monkeypatch.setattr(vinyl.time, "monotonic", lambda: later)
+        http.get_json.side_effect = ShopUnreachable("HTTP 502")
+        assert await asyncio.gather(service.of("ZZT001"), service.of("ZZT001")) == [known, known]
+        service.pending = dict.fromkeys("abc")
+        assert await service.of("ZZT001") == known
+        with pytest.raises(ShopUnreachable):
+            await service.of("ZZT002")
+        service.pending = {}
+        http.get_json.side_effect = [{"sku": "ZZT001", "render_mode": "sleeve_and_disc"}]
+        assert (await service.of("ZZT001"))["render_mode"] == "sleeve_and_disc"
+        assert http.get_json.await_count == 3
     asyncio.run(run())

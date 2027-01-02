@@ -1,7 +1,8 @@
 /* One selected pressing, within the original height of the sleeve rail. */
 .app .stop-row.pressing-row { position: relative; }
-.app .pressing-row .stop-track .slot:not([data-front]) { visibility: hidden; }
-.app .pressing-row .slot[data-front] .cover img { object-fit: contain; background: var(--paper); }
+/* The disc takes the place of the next sleeve. A flat record has none, and its row does not move. */
+.app .pressing-row:has([data-part='Vinyl']) .stop-track .slot:not([data-front]) { visibility: hidden; }
+.app .pressing-row .slot[data-front] .cover:not([data-paper]) img { object-fit: contain; background: var(--paper); }
 .app .pressing-row .slot:not([data-front]) { height: var(--sleeve); min-height: 0; overflow: hidden; }
 .app .pressing-row .slot-record[data-front] { height: var(--sleeve); }
 .vinyl-inline, .vinyl-mini {

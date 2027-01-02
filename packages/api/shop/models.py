@@ -117,10 +117,36 @@ class Groove(BaseModel):
     track_id: str | None = None
 
 
+class Hole(BaseModel):
+    """Shares of the side of the sleeve: the centre, and the diameter."""
+
+    shape: Literal["circle"]
+    cx: float = Field(ge=0, le=1)
+    cy: float = Field(ge=0, le=1)
+    d: float = Field(gt=0, le=1)
+
+
+class PaperSleeve(BaseModel):
+    sleeve_colour: Literal["black", "kraft", "white"]
+    holes_mode: Literal["one", "two", "back", "none"]
+    holes_spec: Hole | None = Field(None, description="none: a round hole as large as the label")
+
+
 class Vinyl(BaseModel):
     sku: str
+    viewer_state: str | None = Field(
+        None, description="still_image, here or in render_mode: show assets.still alone, no disc"
+    )
+    render_mode: str | None = None
+    cover_type: str | None = None
+    disc_format: str | None = None
     disc_count: int | None = None
-    assets: dict[str, str]
+    display_sleeve: PaperSleeve | None = Field(
+        None, description="A bare record is shown in this plain sleeve, label_a through its hole"
+    )
+    assets: dict[str, str] = Field(
+        description="Labels by side. still or cover_front only when it replaces the record's own picture"
+    )
     tracklist: list[Groove]
 
 

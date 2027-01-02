@@ -25,7 +25,7 @@ test('one pressing, single player and a compact mobile entry', async ({ page, is
     const sleeve = await cover.boundingBox()
     const label = await page.locator('.vinyl-mini span').boundingBox()
     expect(sleeve.x + sleeve.width).toBeLessThan(label.x)
-    expect(calls).toEqual([])
+    expect(calls).toHaveLength(1)
     await expect(page.locator(widget + ' canvas')).toHaveCount(0)
   } else {
     await expect(page.locator('.vinyl-inline')).toBeVisible()
@@ -67,6 +67,41 @@ test('one pressing, single player and a compact mobile entry', async ({ page, is
     await dialog.getByRole('button', { name: 'Close' }).click()
   }
   await expect(page.locator('[data-part="PlayButton"]')).toHaveAttribute('data-state', 'paused')
+})
+
+test('the word of the shop decides the sleeve: a flat photo alone, or the label in its paper', async ({ page }) => {
+  const picture = (colour) => `data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 9"><rect width="12" height="9" fill="${colour}"/></svg>`
+  const says = [
+    { viewer_state: 'still_image', assets: { still: picture('red') } },
+    { cover_type: 'label_only', assets: { label_a: picture('red') }, display_sleeve: { sleeve_colour: 'kraft', holes_mode: 'two' } },
+  ]
+  const asked = []
+  let tell
+  const told = new Promise((done) => { tell = done })
+  await page.route('**/api/shop/vinyl/*', async (route) => {
+    const sku = route.request().url().split('/').pop()
+    await told
+    if (!asked.includes(sku)) asked.push(sku)
+    return route.fulfill({ json: { sku, tracklist: [], assets: {}, ...says[asked.indexOf(sku)] } })
+  })
+  await page.goto('/?genre=meadow')
+  const cover = page.locator('.slot[data-front] .cover')
+  const share = () => cover.evaluate((paper) => paper.firstElementChild.getBoundingClientRect().width / paper.getBoundingClientRect().width)
+  // The height of the row: what stands below it does not move under a finger.
+  const row = () => page.locator('.pressing-row').evaluate((one) => one.offsetHeight)
+  await expect(page.locator(widget)).toBeAttached()
+  const before = await row()
+  tell()
+  await expect(cover.locator('img')).toHaveAttribute('src', says[0].assets.still)
+  await expect(page.locator(widget)).toHaveCount(0)
+  await expect.poll(share).toBeCloseTo(1, 1)
+  await expect(cover.locator('img')).toHaveCSS('object-fit', 'contain')
+  expect(await row()).toBe(before)
+  await expect(page.locator('.slot[data-front] + .slot')).toHaveCSS('visibility', 'visible')
+  await page.locator('[data-key="next"]').click()
+  await expect(cover).toHaveAttribute('data-paper', 'kraft')
+  await expect(page.locator(trigger)).toBeVisible()
+  await expect.poll(share).toBeCloseTo(.3444, 2)
 })
 
 test('no WebGL, a missing edition and changing SKU leave a usable disc', async ({ page, isMobile }) => {
