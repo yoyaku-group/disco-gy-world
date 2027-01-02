@@ -4,7 +4,7 @@
     python3 scripts/check_purchase.py        (in packages/web, after npm ci)
 
 1. Every English sentence of the file is in the code.
-2. Every visible sentence of the code is in the file, or is listed below as staying in English.
+2. Every visible sentence of the code is in the file, or is listed below as the same in both.
 3. No sentence of the file that has French is written straight into the page: it goes through t().
 4. Every sentence of the file has its French.
 5. The copy of the sentences that the API keeps for its plain pages says the same.
@@ -67,44 +67,18 @@ BUILT = {
     "map.no_hill": ["No hill for this record yet. The shop files it under"],
 }
 
-# Visible, and staying in English on purpose: only what concerns buying or the YouTube choice exists in French.
-# A new sentence of the code belongs either here or in purchase.fr.json: that is the decision this check asks for.
+# Visible, and the same in both languages: names, and what the plain pages of the API say in English.
+# A new sentence of the code belongs in purchase.fr.json; here only when it has no French.
 ENGLISH = {
     "DiscoVision branding, credit and frame permissions": """DiscoVision 3D|YouTube ↗|Data provided by Discogs|· DiscoVision|autoplay; encrypted-media; fullscreen""",
-    "world": """Disco World|· Disco World|Disco World: a map of electronic music|Put Disco World on your home screen
-        |Explore genres, editions and the years that connect them|Discogs ↗|Bearer|Radio|Open in YOYAKU ↗""",
-    "names": """Disco World: a map of electronic music|by YOYAKU|Various artists|© OpenStreetMap contributors
+    "names": """Disco World|· Disco World|Various artists|© OpenStreetMap contributors|by YOYAKU|Funk|Radio|Zoom|Labels|Discogs ↗|Bearer
         |14 boulevard de la Chapelle|Paris|is made by YOYAKU, record shop, 14 boulevard de la Chapelle, 75018 Paris""",
-    "links to the pages about the site": """About this site|Legal|Privacy|Credits|Mentions légales|Confidentialité|Français|English|Français / English
-        |Source code|Source code (AGPL-3.0)|Third-party licences|The map|All genres|Breadcrumb|Sections
+    "the switch between the languages": """Français|English|Français / English|Mentions légales|Confidentialité""",
+    "countries, as Discogs writes them": """Czech Republic|Hong Kong""",
+    "the plain pages about the site": """Third-party licences|The map|All genres|Breadcrumb|Related names|Stop|on the walk|Sections|Credits|Source code
         |Who publishes and hosts Disco World, how buying a record works, and the terms of use
         |What Disco World knows about a visit, what stays on your device, and your rights
         |Where the genres, records, shops, pictures, sounds, fonts and code of Disco World come from""",
-    "countries, as Discogs writes them": """Czech Republic|Hong Kong""",
-    "moving on the map and walks": """Skip the map|Nearby on the map|A sound of|a sound of|Where this record lives|The fullest hill today|Stop
-        |Grew out of|Led to|Back|List|Walk|Kept|Close|Views|Genres|Cities|Planet|City|List of places|All places|All in|Start with Funk
-        |Places|Places to start|Your walk|Where next?|See it as a list|Tap a place. Hear it|Tap a city. Hear it
-        |Tap a land. Hear it|Pick a place. Hear it|The scenes behind the records, from Detroit to Tbilisi
-        |The same genres, as lands on one planet|Start with|Start in|Record shops|Record shops near
-        |Addresses, from OpenStreetMap|Website|on OpenStreetMap, closest first. Check the hours before you go
-        |OpenStreetMap shows no record shop within|km of|The closest|are listed|This city is not on the map|The sounds of
-        |Or stay here|End of this visit|See the whole walk|Start this walk|Share this walk|Walks|A shared walk
-        |Tap a place on the map. Your walk keeps it here|This walk could not be read|Take me anywhere
-        |Go there|Go there and listen|On the map|Back to|Next|Previous
-        |Electronic music as a place. Made by YOYAKU, the record shop in Paris|The bright ones have the most to hear
-        |Drawing the world…|The 3D world is coming back…|The 3D world stopped on this device|Start it again
-        |See all genres without the map|The map in|The map today|Show all years|Zoom in|Zoom out|This text did not load|Birthplace
-        |Related names""",
-    "sound, sharing, kept records, search, keyboard": """Play|Tap to play|Pause|No excerpt to play|No video to play|Next record|Player|Close the player|Clear
-        |open this record|Listening|Go on to the next record automatically|Share|Link copied|The link was not copied
-        |Sleeve of|Keep this record on this device|Kept on this device. Tap to remove|Removed
-        |Artist, record, label or genre|Searching…|Nothing is spelled “ ”. Closest matches
-        |Nothing found for “ ”. Try an artist, a label or a genre
-        |These are the first|records. One more word finds the others|Results for|Results|Artists|Labels|Keyboard
-        |Use these keys|Genres, Cities, Planet|Arrows|On the map: move. On a record: previous, next|Zoom|Enter
-        |Open the place in the middle of the map|Arrows move the map. Plus and minus zoom. Enter opens the place in the middle|Space|Play or pause|Esc|This list|This site|Loading…
-        |That excerpt did not play. Next one|That excerpt did not play|This screen stopped working|A new version is ready|Reload|Leave
-        |Shop preview is on for this device|Put Disco World on your home screen|About""",
     "genres on the plain pages and their pictures": """A map of electronic music|The map of electronic music|On the map of electronic music
         |on the map of electronic music|Period|Neighbours|Neighbours on the map|Family|Families|Born in|Also called
         |what it is and records to know|Records to know
@@ -114,9 +88,6 @@ ENGLISH = {
         |Every genre on our map of electronic music, family by family, with its period
         |Everything here can be read without the 3D map|more records, page|Cover of|Genre not found""",
 }
-
-# Written straight into the page on purpose: the word of a control that stays in English there.
-AS_IS = {"shell/Page.jsx": {"Close"}, "shell/Stop.jsx": {"Close"}, "panels/WalkPage.jsx": {"Map"}}
 
 EXTRACT_JS = r"""
 const { parse } = require(process.argv[1]), N = '\u0001', out = new Set(), straight = [];
@@ -222,7 +193,7 @@ def main() -> int:
         pieces += found
         app |= {text.strip() for text in found}
         short = f"{path.parent.name}/{path.name}"
-        straight += [(short, line, text) for text, line in written if text not in AS_IS.get(short, ())]
+        straight += [(short, line, text) for text, line in written]
     pieces = [re.sub(r"\{\w+\}", VALUE, p) for p in pieces]  # t("... {time}.", { time }) counts like `... ${time}.`
     in_code = set().union(*(forms(p) for p in pieces))
     every = json.loads(args.json.read_text(encoding="utf-8"))["sentences"]

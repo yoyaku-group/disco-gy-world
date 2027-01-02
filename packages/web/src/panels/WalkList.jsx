@@ -1,7 +1,7 @@
 // The walks in the Menu: "{n} stops, {n} with records in stock", and the visitor's own.
 // Props: none. States: loading, failed, list, own walk.
 import useStore from '../stores/useStore'
-import { count, useLanguage } from '../lib/words'
+import { count, t, useLanguage } from '../lib/words'
 import { useCounts, useData } from './data'
 import { Failed, Loading, T } from './parts'
 import { MINE } from './walks'
@@ -19,17 +19,16 @@ export default function WalkList() {
   if (details.data && !walks.length && !places) return <div data-part="WalkList" />
   return (
     <div className="walk-list" data-part="WalkList">
-      <h2>Walks</h2>
+      <h2>{t('Walks')}</h2>
       {details.status === 'loading' && <Loading rows={3} />}
       {details.status === 'failed' && <Failed onRetry={details.retry} />}
       <ul>
         {places > 0 && (
           <li>
             <button type="button" onClick={() => openPage(MINE)}>
-              <b>Your walk</b>
+              <b>{t('Your walk')}</b>
               <small>
-                {count(places)} {places === 1 ? 'place' : 'places'}, {count(heard.length)}{' '}
-                {heard.length === 1 ? 'record' : 'records'} heard.
+                {t(places === 1 ? '1 place' : '{n} places', { n: count(places) })}, {t(heard.length === 1 ? '1 record heard.' : '{n} records heard.', { n: count(heard.length) })}
               </small>
             </button>
           </li>

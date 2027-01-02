@@ -5,14 +5,14 @@
 import { langOf, t, useLanguage } from '../lib/words'
 
 const SOURCE = 'https://github.com/yoyaku-group/disco-gy-world'
-// In two parts: the narrowest screens show the first word only.
-const [SOURCE_WORD, CODE_WORD] = 'Source code'.split(' ')
 
 export default function SiteLinks({ rows = false }) {
   const [lang, setLang] = useLanguage()
   const prefix = lang === 'fr' ? '/fr' : ''
   const other = lang === 'fr' ? 'en' : 'fr'
   const said = (english) => ({ lang: langOf(english), children: t(english) })
+  // In two parts: the narrowest screens show the first word only.
+  const [source, code] = t('Source code').split(' ')
   const switchTo = !rows && (
     <button type="button" lang={other} onClick={() => setLang(other)}>
       {other === 'fr' ? 'Français' : 'English'}
@@ -24,8 +24,8 @@ export default function SiteLinks({ rows = false }) {
     <nav className={rows ? 'site-rows' : 'site-links'} aria-label={t('About this site')} data-part="SiteLinks">
       <a href={`${prefix}/legal`} {...said('Legal')} />
       <a href={`${prefix}/privacy`} {...said('Privacy')} />
-      <a href="/credits">Credits</a>
-      <a href={SOURCE}>{rows ? 'Source code (AGPL-3.0)' : <span>{SOURCE_WORD}<span className="site-code"> {CODE_WORD}</span></span>}</a>
+      <a href="/credits" {...said('Credits')} />
+      <a href={SOURCE}>{rows ? t('Source code (AGPL-3.0)') : <span>{source}<span className="site-code"> {code}</span></span>}</a>
       {switchTo}
       {licences}
     </nav>

@@ -20,7 +20,7 @@ export default function PlaceText({ stop, genre, brief = false }) {
   const family = map?.families.find((f) => f.id === found?.family)?.name
   const facts = [
     !brief && [family, found?.period].filter(Boolean).join(', '),
-    born && `Birthplace: ${born}`,
+    born && t('Birthplace: {place}', { place: born }),
   ].filter(Boolean)
   const city = inCity && cities.data ? findCity(stop.id) : null
   const asked = [...(slug ? [details] : []), ...(inCity ? [cities] : [])]

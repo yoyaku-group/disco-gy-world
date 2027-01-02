@@ -86,7 +86,7 @@ export function findPlaces(query, { genres = [], details = null, cities = [], co
       known: g.releases ?? 0,
     })),
     ...cities.map((c) => ({
-      kind: 'city', id: c.id, name: c.name, score: scoreName(words, c.name, typo), stock: 0, known: 0,
+      kind: 'city', id: c.id, name: c.name, score: best(words, c.name, c.english ? [c.english] : [], typo), stock: 0, known: 0,
     })),
   ]
   return found

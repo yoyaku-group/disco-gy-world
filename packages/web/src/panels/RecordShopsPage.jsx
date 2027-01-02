@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import useStickyRoom from '../hooks/useStickyRoom'
 import { city as findCity } from '../lib/mapData'
-import { count, useLanguage } from '../lib/words'
+import { count, t, useLanguage } from '../lib/words'
 import patientFetch from '../lib/patientFetch'
 import { LIMIT, useData, useRetryOnline } from './data'
 import { Failed, Loading } from './parts'
@@ -50,7 +50,7 @@ function Shop({ shop }) {
   return (
     <li>
       {url
-        ? <a href={url} target="_blank" rel="noopener noreferrer">{lines}<em>Website</em></a>
+        ? <a href={url} target="_blank" rel="noopener noreferrer">{lines}<em>{t('Website')}</em></a>
         : <p>{lines}</p>}
     </li>
   )
@@ -70,23 +70,23 @@ export default function RecordShopsPage({ page }) {
   return (
     <div className="record-shops" data-part="RecordShopsPage" data-city={page.id}>
       {status === 'ok' && shops.total > 0 && (
-        <p className="soft">{count(shops.total)} on OpenStreetMap, closest first. Check the hours before you go.</p>
+        <p className="soft">{t('{n} on OpenStreetMap, closest first. Check the hours before you go.', { n: count(shops.total) })}</p>
       )}
       <p className="osm" ref={credit}>
         <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
       </p>
       {status === 'loading' && <Loading rows={6} />}
-      {offline && <p>You are offline.</p>}
+      {offline && <p>{t('You are offline.')}</p>}
       {status === 'failed' && <Failed onRetry={retry} />}
-      {status === 'unknown' && <p role="status">This city is not on the map.</p>}
+      {status === 'unknown' && <p role="status">{t('This city is not on the map.')}</p>}
       {status === 'ok' && shops.total === 0 && (
-        <p role="status">OpenStreetMap shows no record shop within {RADIUS} km of {city.name}.</p>
+        <p role="status">{t('OpenStreetMap shows no record shop within {n} km of {city}.', { n: RADIUS, city: city.name })}</p>
       )}
       {status === 'ok' && (
         <>
           <ul>{shops.shops.map((shop) => <Shop key={shop.id} shop={shop} />)}</ul>
           {shops.total > shops.shops.length && (
-            <p className="soft">The closest {count(shops.shops.length)} are listed.</p>
+            <p className="soft">{t('The closest {n} are listed.', { n: count(shops.shops.length) })}</p>
           )}
         </>
       )}

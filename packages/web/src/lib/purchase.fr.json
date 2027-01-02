@@ -3394,6 +3394,1237 @@
    "source": [
     "design"
    ]
+  },
+  {
+   "id": "site.name_long",
+   "en": "Disco World: a map of electronic music",
+   "fr": "Disco World : une carte de la musique électronique",
+   "where": "App.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "app.skip",
+   "en": "Skip the map",
+   "fr": "Passer la carte",
+   "where": "App.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "app.broken",
+   "en": "This screen stopped working.",
+   "fr": "Cet écran ne fonctionne plus.",
+   "where": "ErrorBoundary.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "app.reload",
+   "en": "Reload",
+   "fr": "Recharger",
+   "where": "main.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "app.new_version",
+   "en": "A new version is ready.",
+   "fr": "Une nouvelle version est prête.",
+   "where": "main.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.year.all",
+   "en": "Show all years",
+   "fr": "Voir toutes les années",
+   "where": "Timeline.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.year.today",
+   "en": "The map today",
+   "fr": "La carte aujourd’hui",
+   "where": "Timeline.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.year",
+   "en": "The map in {year}",
+   "fr": "La carte en {year}",
+   "where": "Timeline.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.views",
+   "en": "Views",
+   "fr": "Vues",
+   "where": "ViewSwitch.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.view.cities",
+   "en": "Cities",
+   "fr": "Villes",
+   "where": "ViewSwitch.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.view.planet",
+   "en": "Planet",
+   "fr": "Planète",
+   "where": "ViewSwitch.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.keys",
+   "en": "Arrows move the map. Plus and minus zoom. Enter opens the place in the middle.",
+   "fr": "Les flèches déplacent la carte. Plus et moins zooment. Entrée ouvre le lieu au centre.",
+   "where": "WorldCanvas.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.birthplace",
+   "en": "Birthplace: {place}",
+   "fr": "Né à : {place}",
+   "where": "PlaceText.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.text_failed",
+   "en": "This text did not load.",
+   "fr": "Ce texte n’a pas pu être chargé.",
+   "where": "PlaceText.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.nearby",
+   "en": "Nearby on the map",
+   "fr": "Juste à côté sur la carte",
+   "where": "mapData.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.grew",
+   "en": "Grew out of {genre}, {year}",
+   "fr": "Issu du style {genre}, {year}",
+   "where": "mapData.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.led.year",
+   "en": "Led to {genre}, {year}",
+   "fr": "A mené à {genre}, {year}",
+   "where": "mapData.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.led",
+   "en": "Led to {genre}: {reason}",
+   "fr": "A mené à {genre} : {reason}",
+   "where": "mapData.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.sound_of",
+   "en": "A sound of {city}",
+   "fr": "Un son de {city}",
+   "where": "mapData.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.lives",
+   "en": "Where this record lives",
+   "fr": "Là où vit ce disque",
+   "where": "mapData.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.fullest",
+   "en": "The fullest hill today",
+   "fr": "La colline la plus fournie aujourd’hui",
+   "where": "mapData.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.end",
+   "en": "End of this visit",
+   "fr": "Fin de cette visite",
+   "where": "stopLine.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.drawing",
+   "en": "Drawing the world…",
+   "fr": "La carte se dessine…",
+   "where": "SceneNote.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.back_soon",
+   "en": "The 3D world is coming back…",
+   "fr": "La carte 3D revient…",
+   "where": "SceneNote.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.stopped",
+   "en": "The 3D world stopped on this device.",
+   "fr": "La carte 3D s’est arrêtée sur cet appareil.",
+   "where": "SceneNote.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.restart",
+   "en": "Start it again",
+   "fr": "La relancer",
+   "where": "SceneNote.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.zoom.out",
+   "en": "Zoom out",
+   "fr": "Réduire",
+   "where": "MapButtons.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "map.zoom.in",
+   "en": "Zoom in",
+   "fr": "Agrandir",
+   "where": "MapButtons.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "shops.website",
+   "en": "Website",
+   "fr": "Site web",
+   "where": "RecordShopsPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "shops.count",
+   "en": "{n} on OpenStreetMap, closest first. Check the hours before you go.",
+   "fr": "{n} sur OpenStreetMap, les plus proches d’abord. Vérifiez les horaires avant d’y aller.",
+   "where": "RecordShopsPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "shops.offline",
+   "en": "You are offline.",
+   "fr": "Vous êtes hors ligne.",
+   "where": "RecordShopsPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "shops.unknown",
+   "en": "This city is not on the map.",
+   "fr": "Cette ville n’est pas sur la carte.",
+   "where": "RecordShopsPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "shops.none",
+   "en": "OpenStreetMap shows no record shop within {n} km of {city}.",
+   "fr": "OpenStreetMap n’indique aucun disquaire à moins de {n} km de {city}.",
+   "where": "RecordShopsPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "shops.closest",
+   "en": "The closest {n} are listed.",
+   "fr": "La liste montre les {n} plus proches.",
+   "where": "RecordShopsPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "shops.near",
+   "en": "Record shops near {city}",
+   "fr": "Disquaires près de {city}",
+   "where": "WhereNext.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "shops.from",
+   "en": "Addresses, from OpenStreetMap",
+   "fr": "Les adresses, d’après OpenStreetMap",
+   "where": "WhereNext.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "shops.title",
+   "en": "Record shops",
+   "fr": "Disquaires",
+   "where": "useStore.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "share.copied",
+   "en": "Link copied",
+   "fr": "Lien copié",
+   "where": "ShareButton.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "share.not_copied",
+   "en": "The link was not copied.",
+   "fr": "Le lien n’a pas été copié.",
+   "where": "ShareButton.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.title",
+   "en": "Walk",
+   "fr": "Parcours",
+   "where": "useStore.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.list",
+   "en": "Walks",
+   "fr": "Parcours",
+   "where": "WalkList.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.yours",
+   "en": "Your walk",
+   "fr": "Votre parcours",
+   "where": "WalkPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.shared",
+   "en": "A shared walk",
+   "fr": "Un parcours partagé",
+   "where": "WalkPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.places.one",
+   "en": "1 place",
+   "fr": "1 lieu",
+   "where": "WalkPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.places.many",
+   "en": "{n} places",
+   "fr": "{n} lieux",
+   "where": "WalkPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.heard.one",
+   "en": "1 record heard.",
+   "fr": "1 disque écouté.",
+   "where": "WalkPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.heard.many",
+   "en": "{n} records heard.",
+   "fr": "{n} disques écoutés.",
+   "where": "WalkPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.stop",
+   "en": "Stop {i} of {n}, {walk}",
+   "fr": "Étape {i} sur {n}, {walk}",
+   "where": "WalkNote.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.whole",
+   "en": "See the whole walk",
+   "fr": "Voir tout le parcours",
+   "where": "WalkNote.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.unread",
+   "en": "This walk could not be read.",
+   "fr": "Ce parcours n’a pas pu être lu.",
+   "where": "WalkPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.empty",
+   "en": "Tap a place on the map. Your walk keeps it here.",
+   "fr": "Touchez un lieu sur la carte. Votre parcours le garde ici.",
+   "where": "WalkPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.start",
+   "en": "Start this walk",
+   "fr": "Commencer ce parcours",
+   "where": "WalkPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "walk.as_list",
+   "en": "See it as a list",
+   "fr": "Voir la liste",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "place.city",
+   "en": "City",
+   "fr": "Ville",
+   "where": "PlaceRow.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "next.title",
+   "en": "Where next?",
+   "fr": "Où aller ensuite ?",
+   "where": "WhereNext.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "next.back",
+   "en": "Back to {name}",
+   "fr": "Retour à {name}",
+   "where": "WhereNext.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "next.sounds",
+   "en": "The sounds of {city}",
+   "fr": "Les sons de {city}",
+   "where": "WhereNext.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "next.stay",
+   "en": "Or stay here",
+   "fr": "Ou restez ici",
+   "where": "WhereNext.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "records.one",
+   "en": "1 record",
+   "fr": "1 disque",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "records.many",
+   "en": "{n} records",
+   "fr": "{n} disques",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keep.remove",
+   "en": "Kept on this device. Tap to remove",
+   "fr": "Gardé sur cet appareil. Touchez pour le retirer",
+   "where": "KeepButton.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keep.add",
+   "en": "Keep this record on this device",
+   "fr": "Garder ce disque sur cet appareil",
+   "where": "KeepButton.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "player.no_excerpt",
+   "en": "No excerpt to play",
+   "fr": "Aucun extrait à écouter",
+   "where": "PlayButton.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "player.no_video",
+   "en": "No video to play",
+   "fr": "Aucune vidéo à lire",
+   "where": "PlayButton.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "player.tap",
+   "en": "Tap to play",
+   "fr": "Touchez pour écouter",
+   "where": "PlayButton.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "player.open",
+   "en": "open this record",
+   "fr": "ouvrir ce disque",
+   "where": "PlayerStrip.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "player.failed_next",
+   "en": "That excerpt did not play. Next one.",
+   "fr": "Cet extrait n’a pas pu être lu. On passe au suivant.",
+   "where": "usePlayerStore.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "player.failed",
+   "en": "That excerpt did not play.",
+   "fr": "Cet extrait n’a pas pu être lu.",
+   "where": "usePlayerStore.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "bar.sections",
+   "en": "Sections",
+   "fr": "Rubriques",
+   "where": "BottomBar.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "home.start",
+   "en": "Start with {genre}",
+   "fr": "Commencer par {genre}",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "home.start.city",
+   "en": "Start in {city}",
+   "fr": "Commencer à {city}",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "home.places",
+   "en": "List of places",
+   "fr": "Liste des lieux",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "home.pick",
+   "en": "Pick a place. Hear it.",
+   "fr": "Choisissez un lieu. Écoutez-le.",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "home.tap",
+   "en": "Tap a place. Hear it.",
+   "fr": "Touchez un lieu. Écoutez-le.",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "home.tap.city",
+   "en": "Tap a city. Hear it.",
+   "fr": "Touchez une ville. Écoutez-la.",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "home.tap.land",
+   "en": "Tap a land. Hear it.",
+   "fr": "Touchez une terre. Écoutez-la.",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "home.all_places",
+   "en": "All places",
+   "fr": "Tous les lieux",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "home.no_map",
+   "en": "See all genres without the map",
+   "fr": "Voir tous les styles sans la carte",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "home.scenes",
+   "en": "The scenes behind the records, from Detroit to Tbilisi.",
+   "fr": "Les scènes derrière les disques, de Detroit à Tbilissi.",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "home.lands",
+   "en": "The same genres, as lands on one planet.",
+   "fr": "Les mêmes styles, en terres d’une seule planète.",
+   "where": "HomePanel.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.title",
+   "en": "Keyboard",
+   "fr": "Clavier",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.use",
+   "en": "Use these keys",
+   "fr": "Utiliser ces touches",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.views",
+   "en": "Genres, Cities, Planet",
+   "fr": "Styles, Villes, Planète",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.arrows",
+   "en": "Arrows",
+   "fr": "Flèches",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.arrows.does",
+   "en": "On the map: move. On a record: previous, next",
+   "fr": "Sur la carte : se déplacer. Sur un disque : précédent, suivant",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.enter",
+   "en": "Enter",
+   "fr": "Entrée",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.enter.does",
+   "en": "Open the place in the middle of the map",
+   "fr": "Ouvrir le lieu au centre de la carte",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.space",
+   "en": "Space",
+   "fr": "Espace",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.space.does",
+   "en": "Play or pause",
+   "fr": "Lecture ou pause",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.anywhere",
+   "en": "Take me anywhere",
+   "fr": "Emmenez-moi n’importe où",
+   "where": "MenuPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.esc",
+   "en": "Esc",
+   "fr": "Échap",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.esc.does",
+   "en": "Back",
+   "fr": "Retour",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "keys.this",
+   "en": "This list",
+   "fr": "Cette liste",
+   "where": "KeyboardPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "menu.intro",
+   "en": "Explore genres, editions and the years that connect them.",
+   "fr": "Explorez les styles, les pressages et les années qui les relient.",
+   "where": "MenuPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "menu.preview",
+   "en": "Shop preview is on for this device",
+   "fr": "L’aperçu de la boutique est activé sur cet appareil",
+   "where": "MenuPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "menu.leave",
+   "en": "Leave",
+   "fr": "Quitter",
+   "where": "MenuPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "menu.listening",
+   "en": "Listening",
+   "fr": "Écoute",
+   "where": "MenuPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "menu.auto",
+   "en": "Go on to the next record automatically",
+   "fr": "Passer au disque suivant automatiquement",
+   "where": "MenuPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "menu.site",
+   "en": "This site",
+   "fr": "Ce site",
+   "where": "MenuPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "menu.install",
+   "en": "Put Disco World on your home screen",
+   "fr": "Ajouter Disco World à l’écran d’accueil",
+   "where": "MenuPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "page.app",
+   "en": "Open in YOYAKU",
+   "fr": "Ouvrir dans YOYAKU",
+   "where": "Page.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.label",
+   "en": "Artist, record, label or genre",
+   "fr": "Artiste, disque, label ou style",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.start",
+   "en": "Places to start",
+   "fr": "Par où commencer",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.wait",
+   "en": "Searching…",
+   "fr": "Recherche…",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.go",
+   "en": "Go there",
+   "fr": "Y aller",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.go.listen",
+   "en": "Go there and listen",
+   "fr": "Y aller et écouter",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.places",
+   "en": "Places",
+   "fr": "Lieux",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.artists",
+   "en": "Artists",
+   "fr": "Artistes",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.clear",
+   "en": "Clear",
+   "fr": "Effacer",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.results",
+   "en": "Results",
+   "fr": "Résultats",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.results.for",
+   "en": "Results for “{words}”",
+   "fr": "Résultats pour « {words} »",
+   "where": "openRecord.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.typos",
+   "en": "Nothing is spelled “{words}”. Closest matches:",
+   "fr": "Rien ne s’écrit « {words} ». Les plus proches :",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.nothing",
+   "en": "Nothing found for “{words}”. Try an artist, a label or a genre.",
+   "fr": "Rien pour « {words} ». Essayez un artiste, un label ou un style.",
+   "where": "SearchPage.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "search.cut",
+   "en": "These are the first {n} records. One more word finds the others.",
+   "fr": "Voici les {n} premiers disques. Un mot de plus trouvera les autres.",
+   "where": "RecordResults.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "site.credits",
+   "en": "Credits",
+   "fr": "Crédits",
+   "where": "SiteLinks.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "site.source",
+   "en": "Source code",
+   "fr": "Code source",
+   "where": "SiteLinks.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "site.source.long",
+   "en": "Source code (AGPL-3.0)",
+   "fr": "Code source (AGPL-3.0)",
+   "where": "SiteLinks.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "record.sleeve",
+   "en": "Sleeve of {title}",
+   "fr": "Pochette de {title}",
+   "where": "RecordSleeve.jsx",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "list.title",
+   "en": "List",
+   "fr": "Liste",
+   "where": "useStore.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "list.all_in",
+   "en": "All in {place}",
+   "fr": "Tout dans {place}",
+   "where": "useStore.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "place.genre_sound",
+   "en": "{genre}, a sound of {city}",
+   "fr": "{genre}, un son de {city}",
+   "where": "stopLine.js",
+   "why": "the whole interface in French",
+   "source": [
+    "design"
+   ]
+  },
+  {
+   "id": "radio.silent",
+   "en": "This station did not answer.",
+   "fr": "Cette station n’a pas répondu.",
+   "where": "explore",
+   "why": "the radio says what happened"
+  },
+  {
+   "id": "radio.end",
+   "en": "Nothing more on this station.",
+   "fr": "Plus rien sur cette station.",
+   "where": "explore",
+   "why": "the radio says what happened"
+  },
+  {
+   "id": "radio.again",
+   "en": "From the start",
+   "fr": "Depuis le début",
+   "where": "explore",
+   "why": "the radio says what happened"
   }
  ]
 }

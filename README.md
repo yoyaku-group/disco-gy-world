@@ -37,7 +37,7 @@ DiscoWorld shows electronic music as a 3D map you can walk through. Genres are h
 - **Kept records** on your device, no account
 - **Works offline**: the map and the basket stay, and it installs on a home screen
 - **Without 3D** a flat map takes over; without JavaScript the plain pages (`/genres`, `/genre/...`, `/record/...`) still work
-- Every sentence about buying or the YouTube choice is also in **French**
+- The whole site is also in **French**, texts of the genres, records and cities included
 
 ## The map
 

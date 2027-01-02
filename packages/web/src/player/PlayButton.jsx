@@ -41,7 +41,7 @@ export default function PlayButton({ record, track }) {
       data-part="PlayButton"
       data-state={state}
       // A record of the shop has excerpts, a track of our selection a video.
-      aria-label={state === 'none' ? (record ? 'No excerpt to play' : 'No video to play') : t(NAMES[state] ?? 'Play')}
+      aria-label={t(state === 'none' ? (record ? 'No excerpt to play' : 'No video to play') : NAMES[state] ?? 'Play')}
       aria-disabled={!can}
       onClick={press}
     >

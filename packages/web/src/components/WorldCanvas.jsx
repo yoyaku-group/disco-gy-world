@@ -107,7 +107,7 @@ function Scene({ name, device, watch, credit, onMissing }) {
     <div className="world-scene" data-view={name} data-ready={ready || undefined}>
       <div className="world-3d" ref={host} />
       <canvas ref={canvas} className="world-overlay" tabIndex={0} role="application" aria-label={t('Map')} lang={langOf('Map')} aria-describedby="map-keys" />
-      <p id="map-keys" hidden>Arrows move the map. Plus and minus zoom. Enter opens the place in the middle.</p>
+      <p id="map-keys" hidden>{t('Arrows move the map. Plus and minus zoom. Enter opens the place in the middle.')}</p>
       {name === 'earth' && credit && <Credit />}
     </div>
   )

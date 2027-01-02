@@ -11,11 +11,11 @@ afterEach(() => {
 describe('words', () => {
   it('shows the English sentence, with its values, when there is no French', () => {
     setLang('fr')
-    expect(t('Start with {genre}', { genre: 'Meadow' })).toBe('Start with Meadow')
-    expect(langOf('Start with {genre}')).toBeUndefined()
+    expect(t('Listen to {genre} at dawn', { genre: 'Meadow' })).toBe('Listen to Meadow at dawn')
+    expect(langOf('Listen to {genre} at dawn')).toBeUndefined()
   })
 
-  it('shows the French of a sentence about buying, and marks it', () => {
+  it('shows the French of a sentence, and marks it', () => {
     setLang('fr')
     expect(t('French VAT included')).toBe('TVA française comprise')
     expect(langOf('French VAT included')).toBe('fr')

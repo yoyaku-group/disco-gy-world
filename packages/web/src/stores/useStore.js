@@ -4,8 +4,9 @@
 // full list). Actions only change the state and say in `nav` how the change enters
 // the history; hooks/useUrlState.js writes the address. Nothing else touches history.
 import { create } from 'zustand'
-import { city as findCity, fetchData, place as findPlace } from '../lib/mapData'
+import { city as findCity, fetchData, inLanguage, place as findPlace } from '../lib/mapData'
 import { pulse } from '../lib/pulse'
+import { firstLanguage, onLanguage, t } from '../lib/words'
 import usePlayerStore from './usePlayerStore'
 
 /** Names of the pages, and what the back button calls them. */
@@ -33,7 +34,7 @@ function keep(key, list) {
 }
 
 /** A name the site gives a view, not one from the data: it has its French. */
-export const isSiteName = (name) => name === 'Map' || name === 'Kept records' || Object.values(PAGES).includes(name)
+export const isSiteName = (name) => ['Map', 'Kept records', 'Your walk', 'A shared walk'].includes(name) || Object.values(PAGES).includes(name)
 
 /** The title of a full list, its h1. A place, a walk and a list of shops are named by their data. */
 export function titleOfPage({ page, details }) {
@@ -45,7 +46,7 @@ export function titleOfPage({ page, details }) {
   }
   if (page.name === 'shops') {
     const name = findCity(page.id)?.name
-    return name ? `Record shops near ${name}` : PAGES.shops
+    return name ? t('Record shops near {city}', { city: name }) : PAGES.shops
   }
   if (page.name === 'kept') return 'Kept records'
   if (page.name === 'menu') return 'Disco World'
@@ -55,7 +56,7 @@ export function titleOfPage({ page, details }) {
 /** The back button names where it leads. */
 export function nameOf(state) {
   const { page, stop } = state
-  if (page?.name === 'place') return `All in ${titleOfPage(state)}`
+  if (page?.name === 'place') return t('All in {place}', { place: titleOfPage(state) })
   if (page) return page.name === 'menu' ? PAGES.menu : titleOfPage(state)
   return stop ? stop.title || 'Record' : 'Map'
 }
@@ -94,7 +95,7 @@ const useStore = create((set, get) => {
   const load = (name, key) => async () => {
     if (get()[key]) return get()[key]
     try {
-      const data = await fetchData(name)
+      const data = await inLanguage(name, await fetchData(name))
       set({ [key]: data, ...(key === 'map' && { mapError: false }) })
       return data
     } catch {
@@ -238,6 +239,17 @@ const useStore = create((set, get) => {
       set({ heard: keep(HEARD_KEY, [...heard, { sku, title, artists, image }]) })
     },
   }
+})
+
+// The texts already shown change with the language; what is open and where stays.
+const FILES = { map: 'map', genres: 'details', cities: 'cities' }
+onLanguage(async (lang) => {
+  const files = Object.entries(FILES).filter(([, key]) => useStore.getState()[key])
+  const shown = await Promise.all(files.map(async ([name, key]) => [key, await inLanguage(name, await fetchData(name), lang)]))
+  if (firstLanguage() !== lang) return // changed again meanwhile
+  useStore.setState(Object.fromEntries(shown))
+  const { stop } = useStore.getState()
+  if (stop?.kind === 'city') useStore.setState({ stop: { ...stop, title: titleOf(stop) } })
 })
 
 export default useStore

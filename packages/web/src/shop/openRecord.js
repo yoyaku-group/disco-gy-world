@@ -7,7 +7,7 @@ import { seen } from './seen'
 /** What the list is called above the record that was opened from it. */
 function titleOfList({ page, stop }) {
   if (page?.name === 'basket') return t('Your basket')
-  if (page?.name === 'search') return `Results for “${page.q}”`
+  if (page?.name === 'search') return t('Results for “{words}”', { words: page.q })
   if (page?.name === 'kept') return t('Kept records')
   if (page?.name === 'walk') return 'Your walk'
   if (page?.name === 'stock') return page.q === 'price_asc' ? t('Lowest price') : t('Newest')

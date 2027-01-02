@@ -8,6 +8,7 @@ import './shop/shop.css'
 import './player/player.css'
 import './panels/panels.css'
 import App from './App.jsx'
+import { t } from './lib/words'
 import ErrorBoundary from './components/ErrorBoundary'
 import { followAddress, opened } from './hooks/useUrlState'
 import { note } from './lib/announce'
@@ -31,7 +32,7 @@ for (const key of ['discoworld-discogs-cache', 'discoworld-favorites', 'discowor
 }
 
 // A new version waits for the visitor's yes: nothing changes under their feet.
-const isReady = () => note('A new version is ready.', { label: 'Reload', run: takeNew })
+const isReady = () => note(t('A new version is ready.'), { label: t('Reload'), run: takeNew })
 registerSW({
   onRegisteredSW(_swUrl, registration) {
     if (!registration) return

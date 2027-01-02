@@ -39,7 +39,7 @@ function ShopLine({ shop }) {
 }
 
 /** The room of the button, before the map has said where to start. */
-const ToCome = () => <span className="btn btn-dark to-come" aria-hidden="true"><Icon name="play" />Start with Funk</span>
+const ToCome = () => <span className="btn btn-dark to-come" aria-hidden="true"><Icon name="play" />{t('Start with {genre}', { genre: 'Funk' })}</span>
 
 function StartButton({ view }) {
   const map = useStore((s) => s.map)
@@ -53,7 +53,7 @@ function StartButton({ view }) {
     if (!first) return <ToCome />
     return (
       <button type="button" className="btn btn-dark" data-key="start" onClick={() => open({ kind: 'city', id: first.id }, { sound: true })}>
-        <Icon name="play" />Start in {first.name}
+        <Icon name="play" />{t('Start in {city}', { city: first.name })}
       </button>
     )
   }
@@ -67,7 +67,7 @@ function StartButton({ view }) {
       data-key="start"
       onClick={() => open({ kind: 'genre', id: first.slug }, { sound: true, walk: first.walk })}
     >
-      <Icon name="play" />Start with {name}
+      <Icon name="play" />{t('Start with {genre}', { genre: name })}
     </button>
   )
 }
@@ -86,9 +86,9 @@ function YourWalk() {
 
   return (
     <>
-      <h1 tabIndex={-1}>Your walk</h1>
+      <h1 tabIndex={-1}>{t('Your walk')}</h1>
       <p>
-        {places} {places === 1 ? 'place' : 'places'}, {heard.length} {heard.length === 1 ? 'record' : 'records'} heard.
+        {t(places === 1 ? '1 place' : '{n} places', { n: count(places) })}, {t(heard.length === 1 ? '1 record heard.' : '{n} records heard.', { n: count(heard.length) })}
       </p>
       {last.length > 0 && (
         <ul className="walk-sleeves">
@@ -102,8 +102,8 @@ function YourWalk() {
         </ul>
       )}
       <p className="home-acts">
-        <button type="button" className="btn btn-dark" onClick={onward}>Where next?</button>
-        <button type="button" className="link" onClick={() => openPage({ name: 'walk', id: 'mine' })}>See it as a list</button>
+        <button type="button" className="btn btn-dark" onClick={onward}>{t('Where next?')}</button>
+        <button type="button" className="link" onClick={() => openPage({ name: 'walk', id: 'mine' })}>{t('See it as a list')}</button>
       </p>
     </>
   )
@@ -120,7 +120,7 @@ export default function HomePanel({ flat = false, small = false }) {
   const walked = useStore((s) => s.heard.length > 0 || s.trail.some((p) => p.id !== s.trail[0].id || p.kind !== s.trail[0].kind))
   const shop = useShopView()
   const { openPage, loadMap } = useStore.getState()
-  const list = <button type="button" className="link" onClick={() => openPage({ name: 'places' })}>List of places</button>
+  const list = <button type="button" className="link" onClick={() => openPage({ name: 'places' })}>{t('List of places')}</button>
   const page = flat || small
 
   let body
@@ -137,7 +137,7 @@ export default function HomePanel({ flat = false, small = false }) {
   } else if (small) {
     body = (
       <>
-        <h1 tabIndex={-1}>Pick a place. Hear it.</h1>
+        <h1 tabIndex={-1}>{t('Pick a place. Hear it.')}</h1>
         <p><Said english="The map needs a larger window. The list holds the same places." /></p>
         <p className="home-acts"><StartButton view="genres" />{list}</p>
       </>
@@ -145,15 +145,15 @@ export default function HomePanel({ flat = false, small = false }) {
   } else if (flat) {
     body = (
       <>
-        <h1 tabIndex={-1}>Pick a place. Hear it.</h1>
+        <h1 tabIndex={-1}>{t('Pick a place. Hear it.')}</h1>
         <p>
           <Said english={stopped ? 'Here is the flat map instead.' : 'This browser cannot draw the 3D world, so here is the flat map.'} />
           <Said english="Records and sound work the same." />
         </p>
         <p className="home-acts"><StartButton view="genres" /></p>
-        <h2>All places</h2>
+        <h2>{t('All places')}</h2>
         <PlaceRows sound />
-        <p><a className="link" href="/genres">See all genres without the map</a></p>
+        <p><a className="link" href="/genres">{t('See all genres without the map')}</a></p>
       </>
     )
   } else if (walked) {
@@ -161,10 +161,10 @@ export default function HomePanel({ flat = false, small = false }) {
   } else {
     body = (
       <>
-        <h1 tabIndex={-1}>{TITLES[view]}</h1>
+        <h1 tabIndex={-1}>{t(TITLES[view])}</h1>
         <p>
-          {view === 'earth' && 'The scenes behind the records, from Detroit to Tbilisi.'}
-          {view === 'planet' && 'The same genres, as lands on one planet.'}
+          {view === 'earth' && t('The scenes behind the records, from Detroit to Tbilisi.')}
+          {view === 'planet' && t('The same genres, as lands on one planet.')}
           {view === 'genres' && <><Said english="Each hill is a genre." /><ShopLine shop={shop} /></>}
         </p>
         <p className="home-acts"><StartButton view={view} />{list}</p>
