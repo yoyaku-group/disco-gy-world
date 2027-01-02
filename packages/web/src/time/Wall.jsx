@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { t, useLanguage } from '../lib/words'
 import { PauseIcon, PlayIcon } from '../player/icons'
-import usePlayer, { toggle } from './player'
+import usePlayer, { answers, firstOf, toggle } from './player'
 
 const SEARCHED = 480 // records without sound in a row, then the music stops
 const AHEAD = 5 // pages that come by themselves, then a button: the foot of the page stays in reach
@@ -31,10 +31,10 @@ export function Picture({ record, eager = false }) {
 export function Tile({ record, list, open, eager }) {
   const status = usePlayer((s) => (s.record?.id === record.id ? s.status : null))
   const gone = usePlayer((s) => s.gone)
-  const first = record.tracks.find(({ video }) => !gone[video])
+  const first = firstOf(record, gone)
   const press = () => {
     if (!first) open(record)
-    else if (status === 'playing' || status === 'paused') toggle()
+    else if (answers(status)) toggle()
     else usePlayer.getState().play(record, first, list)
   }
   const does = first ? t(status === 'playing' ? 'Pause {title}' : 'Play {title}', { title: record.title }) : record.title

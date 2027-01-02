@@ -6,7 +6,7 @@ import { count, t, useLanguage } from '../lib/words'
 import { NextIcon, PauseIcon, PlayIcon } from '../player/icons'
 import Details from './Details'
 import { Picture } from './Wall'
-import usePlayer, { toggle } from './player'
+import usePlayer, { answers, firstOf, toggle } from './player'
 import { BEHIND, place } from './stand'
 import './crate.css'
 
@@ -30,12 +30,13 @@ export default function Crate({ items, more, dig, onYear }) {
   const inside = (to) => Math.max(0, Math.min(last, to))
   const front = Math.round(inside(at))
   const record = items[front]
-  const first = record?.tracks.find(({ video }) => !gone[video])
+  const first = firstOf(record, gone)
   const go = (to) => setAt(inside(Math.round(to)))
 
   // A crate with other records starts at its front.
   const [start, setStart] = useState(items[0]?.id)
   if (items[0]?.id !== start) { setStart(items[0]?.id); setAt(0) }
+  else if (at > last && last >= 0) setAt(last) // the same crate with fewer records
 
   useEffect(() => { if (more && last - front < BEHIND + 6) more() }, [more, last, front])
   useEffect(() => { usePlayer.getState().extend(items) }, [items])
@@ -56,14 +57,15 @@ export default function Crate({ items, more, dig, onYear }) {
 
   // A wheel flips the records; at both ends of the crate the page scrolls again.
   const turn = useRef(null)
+  const rest = useRef(null)
   useEffect(() => {
     turn.current = (e) => {
       const by = (e.deltaMode ? e.deltaY * 30 : e.deltaY) / WHEEL
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || (by < 0 && at <= 0) || (by > 0 && at >= last)) return
+      if (held || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || (by < 0 && at <= 0) || (by > 0 && at >= last)) return
       e.preventDefault()
       setAt((was) => Math.max(0, Math.min(last, was + Math.max(-1, Math.min(1, by)))))
-      clearTimeout(drag.current?.rest)
-      drag.current = { rest: setTimeout(() => { drag.current = null; setAt((was) => Math.round(was)) }, 160) }
+      clearTimeout(rest.current)
+      rest.current = setTimeout(() => setAt((was) => Math.round(was)), 160)
     }
   })
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function Crate({ items, more, dig, onYear }) {
   const press = (i) => {
     if (i !== front) return go(i)
     if (!first) return
-    if (now === record.id && (status === 'playing' || status === 'paused')) toggle()
+    if (now === record.id && answers(status)) toggle()
     else usePlayer.getState().play(record, first, items)
   }
   const keys = { ArrowDown: 1, ArrowUp: -1, PageDown: 10, PageUp: -10, Home: -Infinity, End: Infinity }
@@ -98,7 +100,7 @@ export default function Crate({ items, more, dig, onYear }) {
           e.preventDefault()
           go(keys[e.key] === -Infinity ? 0 : keys[e.key] === Infinity ? last : front + keys[e.key])
         }}
-        onPointerDown={(e) => { if (e.button === 0) drag.current = { y: e.clientY, at, moved: false, id: e.pointerId } }}
+        onPointerDown={(e) => { clearTimeout(rest.current); if (e.button === 0) drag.current = { y: e.clientY, at, moved: false, id: e.pointerId } }}
         onPointerMove={(e) => {
           const held_ = drag.current
           if (!held_ || held_.id !== e.pointerId) return

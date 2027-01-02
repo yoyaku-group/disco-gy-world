@@ -12,7 +12,7 @@ import { narrow } from './narrow'
 import Ridges from './Ridges'
 import Sheet from './Sheet'
 import { Pages, Tiles } from './Wall'
-import usePlayer, { toggle } from './player'
+import usePlayer, { firstOf, toggle } from './player'
 import { ENOUGH, fromChoice, releases, useAnswer, usePages } from './records'
 
 const asked = new URLSearchParams(window.location.search)
@@ -40,9 +40,16 @@ function Search({ value, onChange }) {
 
 function Results({ q, dig, open }) {
   const pages = usePages(releases({ q }))
+  const title = useRef(null)
+  // Asked from a card or a sheet that is no longer there: the reading goes on from here, not from the top.
+  useEffect(() => {
+    // Once the sheet has closed: until then nothing outside it takes the focus.
+    const timer = setTimeout(() => { if (document.activeElement === document.body) title.current.focus({ preventScroll: true }) })
+    return () => clearTimeout(timer)
+  }, [])
   return (
     <section className="wall">
-      <div className="wall-head"><h2>{q}</h2><button type="button" className="quiet" onClick={() => dig('')}>{t('Back to the years')}</button></div>
+      <div className="wall-head"><h2 ref={title} tabIndex={-1}>{q}</h2><button type="button" className="quiet" onClick={() => dig('')}>{t('Back to the years')}</button></div>
       <Pages pages={pages} open={(record) => open(record, pages.items)} empty={t('No results')} />
     </section>
   )
@@ -61,6 +68,7 @@ export default function TimePage() {
   const [q, setQ] = useState((asked.get('q') ?? '').trim())
   const { data, failed } = useAnswer('/data/time/years.json')
   const playing = usePlayer((s) => s.record)
+  const gone = usePlayer((s) => s.gone)
   const wall = useRef(null)
   const genres = useRef(null)
 
@@ -131,9 +139,9 @@ export default function TimePage() {
       .find((y) => y > year && y <= data.last && genre?.counts[y - data.first] >= ENOUGH && files[y].some((record) => record[6].length))
     if (!next) return
     const list = files[next].map(fromChoice(next))
-    const record = list.find((r) => r.tracks.length)
+    const record = list.find((r) => firstOf(r, now.gone))
     setYear(next)
-    now.play(record, record.tracks[0], list)
+    if (record) now.play(record, firstOf(record, now.gone), list)
   }), [files, data, genre, year, q, all, narrowed])
 
   useEffect(() => {
@@ -149,8 +157,12 @@ export default function TimePage() {
   useEffect(() => {
     const press = (e) => {
       if (e.target.closest?.('dialog') || /INPUT|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key === 'ArrowRight' && !q) go(year + 1)
-      if (e.key === 'ArrowLeft' && !q) go(year - 1)
+      const way = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+      if (way && !q) {
+        // The record that holds the focus leaves with its year.
+        if (e.target.closest?.('.tiles')) wall.current.querySelector('h2').focus({ preventScroll: true })
+        go(year + way)
+      }
       if (e.key === ' ' && e.target.tagName !== 'BUTTON' && usePlayer.getState().track) { e.preventDefault(); toggle() }
     }
     window.addEventListener('keydown', press)
@@ -158,7 +170,7 @@ export default function TimePage() {
   }, [year, q, go])
 
   if (failed) return <p className="time-note" role="alert">{t('The years did not load. Reload the page to try again.')}</p>
-  const first = list.find((r) => r.tracks.length)
+  const first = list.find((r) => firstOf(r, gone))
   // On a phone it stands at the end of the filters, elsewhere beside the title (time.css).
   const onMap = genre && !NOT_ON_MAP.test(slug) && <a className="quiet on-map" href={`/?genre=${encodeURIComponent(slug)}`}>{t('On the map')}</a>
   const nothing = t('Nothing here in {year}. Move along the line, or take another genre.', { year })
@@ -190,9 +202,9 @@ export default function TimePage() {
           </nav>
           <section className="wall" ref={wall} style={{ '--hue': family?.hue }}>
             <div className="wall-head">
-              <h2>{genre ? `${genre.name} · ${year}` : ' '}</h2>
+              <h2 tabIndex={-1}>{genre ? `${genre.name} · ${year}` : ' '}</h2>
               {first && (
-                <button type="button" className="play-year" onClick={() => usePlayer.getState().play(first, first.tracks[0], list)}>
+                <button type="button" className="play-year" onClick={() => usePlayer.getState().play(first, firstOf(first, gone), list)}>
                   <PlayIcon />{t('Play {year}', { year })}
                 </button>
               )}

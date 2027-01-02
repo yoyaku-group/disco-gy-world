@@ -7,6 +7,12 @@ import useYouTube, { videoPlayer } from '../player/youtube'
 // video that is gone). Stop, say so, and leave the excerpts as they were.
 const FAILURES = 6
 
+/** The first excerpt of a record that plays here. */
+export const firstOf = (record, gone) => record?.tracks.find(({ video }) => !gone[video])
+
+/** Is it this record that a tap stops or starts again? Loading, or held back by the browser, it needs the tap itself. */
+export const answers = (status) => ['playing', 'paused', 'loading', 'blocked'].includes(status)
+
 const usePlayer = create((set, get) => ({
   list: [], // records, in the order of the page
   record: null,
@@ -26,12 +32,14 @@ const usePlayer = create((set, get) => ({
 
   step: (by) => {
     const { list, record, gone, play } = get()
-    const first = (r) => r.tracks.find(({ video }) => !gone[video])
     const at = list.findIndex((r) => r.id === record?.id)
     for (let i = at + by; i >= 0 && i < list.length; i += by) {
-      if (first(list[i])) return play(list[i], first(list[i]))
+      const track = firstOf(list[i], gone)
+      if (track) return play(list[i], track)
     }
-    if (by > 0) set({ status: 'paused', waiting: true, ended: get().ended + 1 })
+    if (by <= 0) return
+    videoPlayer()?.pauseVideo?.()
+    set({ status: 'paused', waiting: true, ended: get().ended + 1 })
   },
 
   /** More records arrived under the one that plays. */

@@ -143,8 +143,11 @@ export default function Dock({ open }) {
         <span>{[record.artist, record.label, record.year].filter(Boolean).join(' · ')}</span>
         {!off && !YT && failed > seen && <small role="alert">{t('It did not load.')} <button type="button" onClick={again}>{t('Retry')}</button></small>}
         {refused && <small role="alert">{t('This does not play here for now.')}</small>}
-        {status === 'blocked' && <small role="status">{t('Tap the picture to start.')}</small>}
-        {off && <small role="status">{t('Videos are switched off.')} <button type="button" onClick={switchOn}>{t('Switch them on')}</button></small>}
+        {/* Always there: a message that comes with its text already in it may not be read aloud. */}
+        <small role="status">
+          {status === 'blocked' && t('Tap the picture to start.')}
+          {off && <>{t('Videos are switched off.')} <button type="button" onClick={switchOn}>{t('Switch them on')}</button></>}
+        </small>
       </div>
       <Progress video={track.video} />
       {record.tracks.length > 1 && (

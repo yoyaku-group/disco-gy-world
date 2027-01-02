@@ -3,6 +3,7 @@
 .time { --side: clamp(18px, 3vw, 48px); min-height: 100dvh; padding: 18px var(--side) 40px; }
 .time[data-playing] { padding-bottom: 120px; }
 .time :focus-visible { outline-color: #ecf3f6; }
+.time h2:focus { outline: none; } /* it takes the focus for a reader, it is no control */
 .time small, .time footer, .time .total { color: #8fa0a8; }
 
 .time-top { position: relative; z-index: 3; display: flex; align-items: center; gap: 22px; }
@@ -85,7 +86,8 @@
 .tile[data-silent] .picture { filter: saturate(.5) brightness(.7); }
 .tile-words { padding: 8px 8px 16px; font-size: .875rem; line-height: 1.35; min-width: 0; }
 .tile-words > * { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.tile-words button { min-height: 24px; font-weight: 600; }
+/* A title is a target of 44px that takes the room of one line. */
+.tile-words button, .dock-words > button { position: relative; min-height: 44px; margin: -10px 0; font-weight: 600; }
 .tile-words small { font-size: .75rem; }
 .tile-sale { position: absolute; left: 8px; top: 8px; padding: 2px 8px; background: #b9f3c9; color: #06080b; font-size: .75rem; font-weight: 600; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) {
@@ -96,7 +98,7 @@
   .tile:is(:hover, :focus-within) .tile-sign { opacity: 1; transform: none; }
   .tile:hover img { transform: scale(1.05); }
 }
-@media (prefers-reduced-motion: reduce) { .picture img, .tile-sign, .tile-words { transition: none; } .tile:hover img { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .picture img, .tile-sign, .tile-words, .ridge-names li, .dock-cover { transition: none; } .tile:hover img { transform: none; } }
 
 .sheet { width: min(900px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 1px solid #27323a; background: #10161b; color: #ecf3f6; overflow: auto; }
 .sheet::backdrop { background: rgba(3, 5, 7, .78); }
@@ -104,7 +106,7 @@
 .sheet-words { padding: 30px 26px 22px; min-width: 0; }
 .sheet-words h2 { padding-right: 40px; font-size: 1.6rem; line-height: 1.15; overflow-wrap: anywhere; }
 .details p { margin-top: 6px; }
-.details p button { min-height: 32px; margin-right: 16px; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.details p button { min-height: 44px; margin-block: -6px; margin-right: 16px; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .details .soft { color: #8fa0a8; font-size: .9375rem; }
 .details ol { margin: 16px 0; }
 .details ol button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; border-top: 1px solid #27323a; text-align: left; }
@@ -138,12 +140,11 @@ body > #root > .time-note { padding: 40px; }
 .dock-screen[data-clear] .dock-cover { opacity: 0; }
 .dock-words { flex: 1 1 220px; min-width: 0; font-size: .9375rem; line-height: 1.35; }
 .dock-words > * { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.dock-words > button { min-height: 24px; font-weight: 600; }
 .dock-words > button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .dock-words > span { color: #b9c6cc; font-size: .875rem; }
 .dock-words small { white-space: normal; }
 .dock-words small[role] { color: #ecf3f6; }
-.dock-words small button { min-height: 32px; text-decoration: underline; }
+.dock-words small button { min-height: 44px; margin: -12px 0; padding: 0 6px; text-decoration: underline; }
 .dock-keys { display: flex; align-items: center; gap: 2px; }
 .dock-keys button { display: grid; place-items: center; width: 44px; height: 44px; }
 .dock-keys svg { width: 22px; height: 22px; }
@@ -213,8 +214,8 @@ body > #root > .time-note { padding: 40px; }
   .dock-keys { order: 2; gap: 0; }
   .dock-keys .main { width: 46px; height: 46px; }
   .dock-keys .back, .dock-progress small, .dock-sale, .dock-tracks { display: none; } /* the sheet of the record has them */
-  .dock-progress { position: absolute; inset: -11px 0 auto; }
-  .dock-progress input { height: 22px; }
+  .dock-progress { position: absolute; inset: -22px 0 auto; }
+  .dock-progress input { height: 44px; }
   .dock-progress input::-webkit-slider-runnable-track { height: 3px; }
   .dock-close { order: 3; position: static; width: 40px; }
 }
