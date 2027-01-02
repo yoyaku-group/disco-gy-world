@@ -365,8 +365,12 @@ test('a wide record fits again after rotating the inspection sheet', async ({ pa
   await page.goto('/vision.html?release_id=8&view=object')
   const stage = page.locator('.dv-stage')
   await expect(stage).toHaveAttribute('data-render', /^(ready|flat)$/)
-  await page.locator('.dv-tools button').first().click()
-  await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
+  // The standalone object opens extracted. In the flat build without
+  // a linked recording its first control is already the jacket action.
+  const jacket = page.getByRole('button', { name: 'Put away' })
+  await jacket.click()
+  await page.getByRole('button', { name: 'Slide out' }).click()
+  await expect(jacket).toBeVisible()
   // The shared renderer anchors its tooltip with a positioned slot. Its canvas
   // still has the previous width until the slot resizes. Model this in flat CI.
   if (await stage.getAttribute('data-render') === 'flat') {
@@ -489,10 +493,19 @@ for (const shelve of [false, true]) {
       if (shelve) await page.getByRole('button', { name: 'Put away' }).click()
     })
     const live = await page.locator('.dv-stage').getAttribute('data-render') === 'ready'
-    await expect(page.locator('.dv-tools button').first()).toHaveText(shelve ? 'Slide out' : live ? 'Stop spin' : 'Listen')
+    const primary = page.locator('.dv-tools button').first()
+    await expect(primary).toHaveText(shelve ? 'Slide out' : live ? 'Stop spin' : 'Pause')
     await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)
     await expect(page.getByRole('button', { name: 'Put away' })).toHaveCount(shelve ? 0 : 1)
     await expect.poll(() => visits.at(-1)).toBe('/embed/00000000002')
+    if (!live && !shelve) {
+      await primary.click()
+      await expect(primary).toHaveText('Listen')
+      await primary.click()
+      await expect(primary).toHaveText('Pause')
+      await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)
+      await expect(page.locator('.dv-now iframe')).toHaveAttribute('title', 'The other side')
+    }
   })
 }
 
