@@ -2,8 +2,7 @@
 
 The index of words only knows which editions hold the words. The first POOL of them, the oldest
 entries of the archive, where the records everybody files are, are weighed here; the others follow in
-the order of their number. With a filter (a genre, some years), they are looked for among the first
-SCANNED that hold the words: a common word is on hundreds of thousands. Each record comes once, with the pressing that answers best, then all the
+the order of their number. Each record comes once, with the pressing that answers best, then all the
 other pressings."""
 
 import re
@@ -13,7 +12,6 @@ from math import log2
 from .facets import heard
 
 POOL = 3000
-SCANNED = 20_000
 RANKED, AFTER = 0, 1  # what a cursor counts: places in the weighed ones, or the last number seen
 
 
@@ -78,36 +76,40 @@ def stocked(rows, asked: str, sort: str, cursor: str | None, limit: int):
     return found, f"{found[-1]['year']}-{found[-1]['id']}" if len(numbers) > limit else None
 
 
-def page(db, match: str, clauses: list[str], params: list, asked: str, cursor: str | None, limit: int):
-    """The editions of a page, and the cursor of the next one. `match` are the words, `clauses` the filters."""
+def holding(words: str, filters: list[tuple[str, list]], past: int | None, way: str):
+    """The editions `e` that hold the words and pass the filters, in the order of their number: SQL, parameters.
+
+    The words, a genre and some years each have an index. Crossing them opens no edition, and a common
+    word is on hundreds of thousands. LIMIT -1 keeps the order of the numbers for what is joined."""
+    sql, params = "SELECT rowid AS number FROM words WHERE words MATCH ?", [words]
+    if past is not None:
+        sql += " AND rowid" + (">?" if way == "ASC" else "<?")
+        params.append(past)
+    for query, values in filters:
+        sql += " INTERSECT " + query
+        params += values
+    return f"({sql} ORDER BY 1 {way} LIMIT -1) w CROSS JOIN edition e ON e.id=w.number", params
+
+
+def search(db, words: str, filters: list[tuple[str, list]], where: str, params: list, asked: str, sort: str,
+           cursor: str | None, limit: int):
+    """The editions of a page, and the cursor of the next one. `where` is a condition on the editions themselves."""
+    def read(columns, past, way, most):
+        source, known = holding(words, filters, past, way)
+        return db.execute(f"SELECT {columns} FROM {source} WHERE {where} LIMIT ?", [*known, *params, most]).fetchall()
+
     kind, at = map(int, cursor.split("-")) if cursor else (RANKED, 0)
-    where = " AND ".join(clauses)
-    if kind == RANKED:
-        pool = db.execute("SELECT e.id,e.master,e.year,e.artist,e.title,e.label,e.catno,e.videos<>'' AS played "
-                          "FROM (SELECT rowid AS number FROM words WHERE words MATCH ? ORDER BY rowid LIMIT ?) w "
-                          f"CROSS JOIN edition e ON e.id=w.number WHERE {where} LIMIT ?",
-                          [match, SCANNED, *params, POOL]).fetchall()
-        # Where the weighed ones end: at the last one of a full pool, or at the last number looked at.
-        last = pool[-1]["id"] if len(pool) == POOL else None
-        if last is None:
-            row = db.execute("SELECT rowid FROM words WHERE words MATCH ? ORDER BY rowid LIMIT 1 OFFSET ?",
-                             (match, SCANNED - 1)).fetchone()
-            last = row and row[0]
+    if sort == "best" and kind == RANKED:
+        pool = read("e.id,e.master,e.year,e.artist,e.title,e.label,e.catno,e.videos<>'' AS played", None, "ASC", POOL)
         numbers = order(pool, asked)[at:at + limit]
-        found = [dict(db.execute("SELECT * FROM edition WHERE id=?", (number,)).fetchone()) for number in numbers]
-        rows = [heard(db, row) for row in found]
+        rows = [db.execute("SELECT * FROM edition WHERE id=?", (number,)).fetchone() for number in numbers]
         if at + limit < len(pool):
-            return rows, f"{RANKED}-{at + limit}"
-        if last is None or len(rows) >= limit:
-            return rows, f"{AFTER}-{last}" if last is not None else None
-        others, more = after(db, match, where, params, last, limit - len(rows))
-        return rows + others, more
-    return after(db, match, where, params, at, limit)
-
-
-def after(db, match: str, where: str, params: list, at: int, limit: int):
-    """The editions that follow the weighed ones, by their number."""
-    rows = db.execute("SELECT e.* FROM words CROSS JOIN edition e ON e.id=words.rowid "
-                      f"WHERE words MATCH ? AND words.rowid>? AND {where} ORDER BY words.rowid LIMIT ?",
-                      [match, at, *params, limit + 1]).fetchall()
-    return [heard(db, dict(row)) for row in rows[:limit]], f"{AFTER}-{rows[limit - 1]['id']}" if len(rows) > limit else None
+            more = f"{RANKED}-{at + limit}"
+        else:
+            more = f"{AFTER}-{pool[-1]['id']}" if len(pool) == POOL else None
+    else:
+        best = sort == "best"
+        rows = read("e.*", at if cursor else None, "ASC" if best else "DESC", limit + 1)
+        last = rows[limit - 1] if len(rows) > limit else None
+        more = last and f"{AFTER if best else last['year']}-{last['id']}"
+    return [heard(db, dict(row)) for row in rows[:limit]], more

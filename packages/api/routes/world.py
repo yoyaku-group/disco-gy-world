@@ -155,15 +155,29 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
                 among=ids(sale, on_sale) if mode == "available" else None)
         sale = offers(shop, rows) if sale is None else sale
         return {"items": [edition(r, sale) for r in rows], "next": more}
-    # Scan the covering index in order for ordinary browsing. Start with the FTS hits
-    # for text queries so that rare names never scan an entire genre.
-    filed = genre and not (tokens or master or mode == "available")
+    sale = offers(shop) if mode != "all" else None
+    audible = json.dumps(ids(sale, lambda item: item["has_audio"])) if mode == "listen" else None
+    asked = " ".join(tokens)
+    if tokens and mode != "available":
+        filters = []
+        if genre:
+            filters.append(("SELECT release FROM filing WHERE genre=? AND year BETWEEN ? AND ?", [genre, year_min, year_max]))
+        elif year_min > 0 or year_max < 2100:
+            filters.append(("SELECT id FROM edition WHERE year BETWEEN ? AND ?", [year_min, year_max]))
+        if master:
+            filters.append(("SELECT id FROM edition WHERE master=?", [master]))
+        where, params = "1", []
+        if audible:
+            where, params = "(e.videos<>'' OR (e.legacy=0 AND e.id IN (SELECT value FROM json_each(?))))", [audible]
+        words = " AND ".join('"' + t + '"' for t in tokens)
+        with archive(request) as db:
+            rows, more = best.search(db, words, filters, where, params, asked, sort, cursor, limit)
+        sale = offers(shop, rows) if sale is None else sale
+        return {"items": [edition(r, sale) for r in rows], "next": more}
+    # Scan the covering index in order for ordinary browsing.
+    filed = genre and not (master or mode == "available")
     src = "filing f CROSS JOIN edition e ON e.id=f.release" if filed else "edition e"
     key = "f.year,f.release" if filed else "e.year,e.id"
-    # What is on sale is a short list: it is read whole, then its words are looked at (best.py).
-    stocked = tokens and mode == "available"
-    if tokens and not stocked:
-        src = "words CROSS JOIN edition e ON e.id=words.rowid"
     year, identifier = key.split(",")
     clauses = [year + " BETWEEN ? AND ?"]
     params = [year_min, year_max]
@@ -171,43 +185,28 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
         clauses.append("f.genre=?" if filed else
                        "EXISTS (SELECT 1 FROM filing WHERE genre=? AND year=e.year AND release=e.id)")
         params.append(genre)
-    if cursor and (sort == "best" or stocked):
-        pass  # best.py reads it
-    elif cursor and tokens:
-        clauses.append("words.rowid < ?")
-        params.append(int(cursor.split("-")[1]))
-    elif cursor:
+    if cursor and not tokens:
         clauses.append(f"({key}) < (?,?)")
         params.extend(map(int, cursor.split("-")))
     if master:
         clauses.append("e.master=?")
         params.append(master)
-    match = " AND ".join('"' + t + '"' for t in tokens)
-    if tokens and not stocked and sort != "best":
-        clauses.append("words MATCH ?")
-        params.append(match)
-    if mode != "all":
-        sale = offers(shop)
     if mode == "available":
         clauses.append("e.legacy=0 AND e.id IN (SELECT value FROM json_each(?))")
         params.append(json.dumps(ids(sale, on_sale)))
     if mode == "listen":
         clauses.append("(" + ("f.playable=1" if filed else "e.videos<>''")
                        + " OR (e.legacy=0 AND e.id IN (SELECT value FROM json_each(?))))")
-        params.append(json.dumps(ids(sale, lambda item: item["has_audio"])))
-    order = "words.rowid DESC" if tokens else f"{year} DESC,{identifier} DESC"
-    sql = f"SELECT e.* FROM {src} WHERE {' AND '.join(clauses)} ORDER BY {order} LIMIT ?"
+        params.append(audible)
+    sql = f"SELECT e.* FROM {src} WHERE {' AND '.join(clauses)}"
     with archive(request) as db:
-        if stocked:
-            rows = db.execute(f"SELECT e.* FROM {src} WHERE {' AND '.join(clauses)}", params)
-            rows, more = best.stocked(rows, " ".join(tokens), sort, cursor, limit)
-            rows = [facets.heard(db, row) for row in rows]
-        elif sort == "best":
-            rows, more = best.page(db, match, clauses, params, " ".join(tokens), cursor, limit)
+        if tokens:  # What is on sale is a short list: it is read whole, then its words are looked at.
+            rows, more = best.stocked(db.execute(sql, params), asked, sort, cursor, limit)
         else:
-            found = db.execute(sql, [*params, limit + 1]).fetchall()
+            found = db.execute(f"{sql} ORDER BY {year} DESC,{identifier} DESC LIMIT ?", [*params, limit + 1]).fetchall()
             more = None if len(found) <= limit else f"{found[limit-1]['year']}-{found[limit-1]['id']}"
-            rows = [facets.heard(db, dict(row)) for row in found[:limit]]
+            rows = [dict(row) for row in found[:limit]]
+        rows = [facets.heard(db, row) for row in rows]
     if mode == "all":
         sale = offers(shop, rows)
     return {"items": [edition(r, sale) for r in rows], "next": more}

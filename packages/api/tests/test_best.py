@@ -83,15 +83,26 @@ def all_pages(search, **query):
     raise AssertionError("it never ends")
 
 
-@pytest.mark.parametrize("pool,scanned", [(3000, 20_000), (3, 20_000), (3000, 2), (3000, 6), (2, 3)])
+@pytest.mark.parametrize("pool", [3000, 3, 1])
 @pytest.mark.parametrize("limit", [1, 2, 30])
-def test_every_pressing_comes_once_page_after_page(search, monkeypatch, pool, scanned, limit):
+def test_every_pressing_comes_once_page_after_page(search, monkeypatch, pool, limit):
     monkeypatch.setattr(best, "POOL", pool)
-    monkeypatch.setattr(best, "SCANNED", scanned)
     assert sorted(all_pages(search, q="blue monday", limit=limit)) == [1, 2, 3, 4, 5, 6]
-    # Nothing among the first ones looked at: the page is filled with those that follow.
     assert sorted(all_pages(search, q="blue monday", limit=limit, year_min=1995)) == [5, 6]
-    assert search(q="blue monday", limit=limit, year_min=1995)["items"]
+
+
+@pytest.mark.parametrize("sort", ["best", "newest"])
+@pytest.mark.parametrize("limit", [1, 30])
+@pytest.mark.parametrize("pool", [3000, 1])
+def test_each_filter_of_a_search(search, monkeypatch, sort, limit, pool):
+    monkeypatch.setattr(best, "POOL", pool)
+    for filters, numbers in (
+            ({"genre": "disco"}, [6, 5, 4, 3, 2, 1]), ({"genre": "house"}, []),
+            ({"genre": "disco", "year_min": 1983, "year_max": 1988}, [4, 3, 2]),
+            ({"year_max": 1983}, [4, 3, 1]), ({"master": 30}, [5, 4, 3]),
+            ({"master": 30, "genre": "disco", "year_min": 1990}, [5]), ({"genre": "disco", "mode": "listen"}, [4])):
+        seen = all_pages(search, q="blue monday", sort=sort, limit=limit, **filters)
+        assert (sorted(seen, reverse=True) if sort == "best" else seen) == numbers, filters
 
 
 @pytest.mark.parametrize("sort", ["best", "newest"])
