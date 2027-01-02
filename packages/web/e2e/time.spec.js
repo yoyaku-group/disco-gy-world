@@ -127,7 +127,7 @@ test('a picture refused by a busy server is asked for again', async ({ page }) =
   })
   await page.reload()
   const picture = page.locator('.tile').nth(2).locator('img')
-  await expect.poll(() => picture.evaluateAll(([img]) => img?.naturalWidth ?? 0), { timeout: 15_000 }).toBe(400)
+  await expect.poll(() => picture.evaluateAll(([img]) => img?.naturalWidth ?? 0), { timeout: 15_000 }).toBeGreaterThan(0) // Safari gives an SVG its size on the page
   expect(asked).toBe(3)
 })
 
