@@ -8,6 +8,7 @@ import asyncio
 from collections import Counter
 from functools import lru_cache
 import json
+import re
 import logging
 from pathlib import Path
 import ssl
@@ -119,13 +120,12 @@ class Reviewed(Public):
     miniature: Miniature | None = None
     package: Package | None = None
 
-    @field_validator("unavailable_videos", mode="wrap")
+    @field_validator("unavailable_videos", mode="before")
     @classmethod
-    def valid_unavailable(cls, value, handler):
-        try:
-            return handler(value)
-        except ValidationError:
+    def valid_unavailable(cls, value):
+        if not isinstance(value, list):
             return []
+        return [v for v in value[:200] if isinstance(v, str) and re.fullmatch(r"[a-zA-Z0-9_-]{11}", v)]
 
     @field_validator("track_videos", mode="wrap")
     @classmethod
@@ -218,12 +218,17 @@ def _load(path, inode, size, modified, changed):
     return editions
 
 
+@lru_cache(maxsize=256)
+def report_mismatch(release: int):
+    LOG.warning("DiscoVision title or format mismatch on release %s", release)
+
+
 def matched(item, index):
     viewed = index.get(item["id"])
     if viewed and item["format"] == viewed.format and viewed.title == item["title"]:
         return viewed
     if viewed:
-        LOG.warning("DiscoVision title or format mismatch on release %s", item["id"])
+        report_mismatch(item["id"])
     return None
 
 

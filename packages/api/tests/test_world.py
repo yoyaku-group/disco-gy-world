@@ -169,6 +169,11 @@ def test_unavailable_clips_stay_out_of_actions_on_the_reviewed_pressing(client, 
     for link in (clip, dict(clip, id="12345678901")):
         sighted.write_text(json.dumps({"1": {**row, "unavailable_videos": [clip["id"]], "track_videos": {"A": link}}}))
         assert read() == {**before, "videos": []}
+    sighted.write_text(json.dumps({"1": {**row, "unavailable_videos": ["bad", clip["id"], 22]}}))
+    assert read() == {**before, "videos": []}
+    for filters in ("", "&q=night", "&genre=disco", "&genre=disco&year_min=1991&year_max=1991&country=UK"):
+        response = client.get("/api/v1/releases?mode=listen" + filters)
+        assert response.status_code == 200 and response.json()["items"] == []
     for skipped in (["12345678901"], ["invalid"], None, []):
         sighted.write_text(json.dumps({"1": {**row, "unavailable_videos": skipped}}))
         assert read() == before
