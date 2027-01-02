@@ -96,23 +96,27 @@ function Screen({ record, video }) {
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 /** Where the track is, and a way to go elsewhere in it. */
-function Progress({ video }) {
-  const [at, setAt] = useState({ video, now: 0, whole: 0 })
+function Progress({ video, turn }) {
+  const [at, setAt] = useState({ turn, now: 0, whole: 0 })
   useEffect(() => {
     const look = () => {
       const player = videoPlayer()
       const whole = player?.getDuration?.() || 0
-      if (whole && player.getVideoData?.().video_id === video) setAt({ video, now: player.getCurrentTime?.() || 0, whole })
+      if (whole && player.getVideoData?.().video_id === video) setAt({ turn, now: player.getCurrentTime?.() || 0, whole })
     }
     const timer = setInterval(look, 500)
     return () => clearInterval(timer)
-  }, [video])
-  const { now, whole } = at.video === video ? at : { now: 0, whole: 0 }
-  const go = (to) => { videoPlayer()?.seekTo?.(to, true); setAt({ video, now: to, whole }) }
+  }, [video, turn])
+  const { now, whole } = at.turn === turn ? at : { now: 0, whole: 0 }
+  const go = (to) => {
+    if (!whole) return
+    videoPlayer()?.seekTo?.(to, true)
+    setAt({ turn, now: to, whole })
+  }
   return (
     <div className="dock-progress">
       <small>{clock(now)}</small>
-      <input type="range" min="0" max={Math.max(1, Math.round(whole))} value={Math.round(now)} disabled={!whole} aria-label={t('Position in the track')} aria-valuetext={clock(now)} style={{ '--at': `${whole ? (now / whole) * 100 : 0}%` }} onChange={(e) => go(Number(e.target.value))} />
+      <input type="range" min="0" max={Math.max(1, Math.round(whole))} value={Math.round(now)} aria-disabled={!whole || undefined} aria-label={t('Position in the track')} aria-valuetext={clock(now)} style={{ '--at': `${whole ? (now / whole) * 100 : 0}%` }} onChange={(e) => go(Number(e.target.value))} />
       <small>{whole ? clock(whole) : '–:––'}</small>
     </div>
   )
@@ -125,6 +129,8 @@ export default function Dock({ open }) {
   const failed = useYouTube((s) => s.failed)
   const [seen, setSeen] = useState(failed) // the failures before the visitor asked again
   const again = () => { setSeen(failed); useYouTube.getState().load() }
+  // The player leaves with its button: a keyboard goes on from the records.
+  const leave = () => { close(); document.querySelector('.wall h2')?.focus({ preventScroll: true }) }
   if (!track) return null
   const off = status === 'off'
   const switchOn = () => { useYouTube.getState().choose('yes'); play(record, track) }
@@ -149,7 +155,7 @@ export default function Dock({ open }) {
           {off && <>{t('Videos are switched off.')} <button type="button" onClick={switchOn}>{t('Switch them on')}</button></>}
         </small>
       </div>
-      <Progress key={turn} video={track.video} />
+      <Progress video={track.video} turn={turn} />
       {record.tracks.length > 1 && (
         <ol className="dock-tracks" aria-label={t('Tracks')}>
           {record.tracks.map((other, i) => (
@@ -160,7 +166,7 @@ export default function Dock({ open }) {
         </ol>
       )}
       {record.forSale && <a className="dock-sale" href={`/?tab=browse&release=${record.id}`}>{t('In stock')}</a>}
-      <button type="button" className="dock-close" aria-label={t('Close the player')} onClick={close}><CloseIcon /></button>
+      <button type="button" className="dock-close" aria-label={t('Close the player')} onClick={leave}><CloseIcon /></button>
     </aside>
   )
 }

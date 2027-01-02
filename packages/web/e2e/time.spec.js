@@ -209,6 +209,12 @@ test('a name searches all the years, and a year leads back to them', async ({ pa
   await expect(heading(page, 'House · 1988')).toBeVisible()
   await page.getByRole('searchbox').fill('presser')
   await expect(heading(page, 'presser')).toBeVisible()
+  // A rest after a word keeps its space: the next word does not stick to it.
+  await page.getByRole('searchbox').fill('an ')
+  await expect(heading(page, 'an')).toBeVisible()
+  await expect(page.getByRole('searchbox')).toHaveValue('an ')
+  await page.getByRole('button', { name: 'Back to the years' }).press('Enter')
+  await expect(heading(page, 'House · 1988')).toBeFocused()
 })
 
 test('Back leaves a search for the years as they were, not the page', async ({ page }) => {
@@ -296,6 +302,11 @@ test('one record after another, over what is gone, into the next year', async ({
   // A phone has play and next in its thin bar; the record before is one tap away on the wall.
   await page.getByRole('button', { name: isMobile ? 'Play Second' : 'Previous' }).click()
   await playing(page, 'aaaaaaaaaaa')
+  if (!isMobile) { // before the first record there is none: it starts again
+    await page.evaluate(() => { window.fakePlayer.id = '' })
+    await page.getByRole('button', { name: 'Previous' }).click()
+    await expect.poll(() => page.evaluate(() => window.fakePlayer.id)).toBe('aaaaaaaaaaa')
+  }
   await page.evaluate(() => window.fakePlayer.on.onError({ data: 150 }))
   await playing(page, 'bbbbbbbbbbb')
   await page.evaluate(() => window.fakePlayer.on.onError({ data: 100 }))
@@ -309,8 +320,9 @@ test('one record after another, over what is gone, into the next year', async ({
   await expect(heading(page, 'House · 1990')).toBeVisible()
   await end(page) // the last record of the last year
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'paused')
-  await page.getByRole('button', { name: 'Close the player' }).click()
+  await page.getByRole('button', { name: 'Close the player' }).press('Enter')
   await expect(page.locator('iframe')).toHaveCount(0)
+  await expect(page.locator('.wall h2')).toBeFocused()
 })
 
 test('when nothing plays, the page says so and crosses nothing out', async ({ page }) => {

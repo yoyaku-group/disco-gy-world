@@ -32,7 +32,8 @@ const fileOf = (slug) => `/data/time/${slug.replace(/[^a-z0-9-]/g, '-')}.json`
 function Search({ value, onChange }) {
   const [text, setText] = useState(value)
   const [known, setKnown] = useState(value)
-  if (known !== value) { setKnown(value); setText(value) } // asked from a card, or cleared
+  // Asked from a card, or cleared. Its own search comes back without the space after a word: that one stays.
+  if (known !== value) { setKnown(value); if (text.trim() !== value) setText(value) }
   useEffect(() => {
     if (text === value) return
     const timer = setTimeout(() => onChange(text), TYPING)
@@ -170,6 +171,16 @@ export default function TimePage() {
   }, [])
   useEffect(() => { document.title = `${q || (genre ? `${genre.name} ${year}` : t('Browse through time'))} · Disco World` }, [q, genre, year, lang])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
+
+  // "Back to the years" leaves with its search: a keyboard goes on from the year.
+  const searched = useRef(false)
+  useEffect(() => {
+    const left = searched.current && !q
+    searched.current = !!q
+    if (!left) return
+    const timer = setTimeout(() => { if (document.activeElement === document.body) wall.current?.querySelector('h2').focus({ preventScroll: true }) })
+    return () => clearTimeout(timer)
+  }, [q])
 
   useEffect(() => {
     const press = (e) => {
