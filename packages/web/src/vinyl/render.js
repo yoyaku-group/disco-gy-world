@@ -10,10 +10,9 @@ const fragmentShader = `
     float angle = atan(disc.y, disc.x);
     float beam = abs(cos(angle - .88));
     float light = .12 * pow(beam, 6.) + .21 * pow(beam, 58.);
-    float groove = .035 * cos(680. * r) + .014 * sin(313. * r);
     float cut = smoothstep(.405, .42, r) * (1. - smoothstep(.94, .96, r));
     float edge = smoothstep(.974, .986, r) * (1. - smoothstep(.986, 1., r));
-    float pvc = .052 + light + cut * (.05 + groove) + edge * .19;
+    float pvc = .052 + light + cut * .05 + edge * .19;
     gl_FragColor = vec4(vec3(.94, .98, 1.04) * pvc, 1.);
   }`
 
