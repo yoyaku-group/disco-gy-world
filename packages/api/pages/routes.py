@@ -374,7 +374,7 @@ def _way_out(title: str, sentence: str, status: int = 404, lang: str = "en") -> 
         t=_said(title, lang) if title in FRENCH else _say(lang, title),
         s=_said(sentence, lang) if sentence in FRENCH else _say(lang, sentence),
         genres=_ROOT[lang] + "/genres", all=_say(lang, "All genres"), open=_say(lang, "Open the map"),
-        go=_said("Go to yoyaku.io", lang), shop=DEFAULT_BASE_URL + "/",
+        go=_said("Go to yoyaku.io", lang), shop=DEFAULT_BASE_URL + _ROOT[lang] + "/",
     )
     title = FRENCH.get(title) or _say(lang, title) if lang == "fr" else title
     return _page(

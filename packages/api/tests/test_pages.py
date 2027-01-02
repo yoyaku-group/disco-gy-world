@@ -581,6 +581,7 @@ class TestFrenchGenres:
         lost = get(client, "/fr/genre/nope", status=404)
         assert lost.lang == "fr" and "Ce genre n’est pas sur la carte" in lost.title
         assert "/fr/genres" in lost.main_links and "map" not in lost.main
+        assert "https://yoyaku.io/fr/" in lost.main_links
 
 
 class TestAllGenres:
