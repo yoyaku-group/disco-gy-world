@@ -132,6 +132,42 @@ test('listening needs a gesture, honors suggestions and replaces the same visibl
   await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0)
 })
 
+test('a second tap while controls load keeps one frame and one request', async ({ page }) => {
+  const visits = await listening(page)
+  let resume
+  const wait = new Promise(resolve => { resume = resolve })
+  await page.route('https://www.youtube.com/iframe_api', async route => {
+    await wait
+    await route.abort()
+  })
+  await page.goto('/vision.html?release_id=8&view=object')
+  const row = page.locator('.dv-cut [data-face][aria-label]').first()
+  try {
+    await row.click()
+    const frame = page.locator('.dv-now iframe')
+    await expect(frame).toBeVisible()
+    await frame.evaluate(el => { el.dataset.position = '84' })
+    await row.click()
+    await expect(frame).toHaveAttribute('data-position', '84')
+  } finally { resume() }
+  await expect(row).toHaveAttribute('data-playback', 'native')
+  expect(visits).toEqual(['/embed/00000000001'])
+})
+
+test('changing a disabled recording never leaves a loading indicator or loads a player', async ({ page }) => {
+  const visits = await listening(page)
+  await page.addInitScript(() => window.localStorage.setItem('world-youtube-choice',
+    JSON.stringify({ choice: 'no', at: '2025-01-01T00:00:00Z', text: 1 })))
+  await page.goto('/vision.html?release_id=8&view=object')
+  const rows = page.locator('.dv-cut [data-face][aria-label]')
+  for (const row of [rows.first(), rows.last()]) {
+    await row.click()
+    await expect(row).toHaveAttribute('data-playback', 'off')
+  }
+  await expect(page.locator('.dv-now iframe')).toHaveCount(0)
+  expect(visits).toEqual([])
+})
+
 test('the visible player stays usable when only the optional controls script fails', async ({ page }) => {
   const visits = await listening(page)
   await page.route('https://www.youtube.com/iframe_api', r => r.abort())

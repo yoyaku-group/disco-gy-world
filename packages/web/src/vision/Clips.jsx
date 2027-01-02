@@ -94,7 +94,7 @@ export function ListeningPanel({ chosen, close, Player, controlRef, report }) {
   const Frame = Player || InlinePlayer
   const off = useYouTube(s => s.answer?.choice === 'no')
   const choose = useYouTube(s => s.choose)
-  useEffect(() => { if (off) report('off') }, [off, report])
+  useEffect(() => { if (off) report('off') }, [off, report, chosen.id])
   if (off) return <section className="dv-now dv-consent" aria-label={t('Player')}>
       <strong>{chosen.title}</strong>
       <p>{t('Videos are switched off.')}</p>
