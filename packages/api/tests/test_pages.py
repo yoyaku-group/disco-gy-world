@@ -183,12 +183,12 @@ class TestGenre:
         assert [h for h in page.hrefs if h.startswith("/genre/")] == [
             "/genre/harbourhouse", "/genre/tintechno", "/genre/kettle%252f%26dub"]
         sitemap = client.get("/sitemap.xml").text
-        assert sitemap.count("<loc>") == 13 and "<lastmod>2026-03-15</lastmod>" in sitemap
+        assert sitemap.count("<loc>") == 14 and "<lastmod>2026-03-15</lastmod>" in sitemap
 
     def test_what_version_2_adds(self, client, use_map):
         use_map(small_map.version_2())
         page = get(client, "/genre/harbourhouse")
-        assert ("Period mid 1980s Born in Port Lune Related names Dock House, D/H Open the map here "
+        assert ("Period mid 1980s Born in Port Lune Related names Dock House, D/H Open the map here Through the years "
                 "Slow drums by the water. Later a little faster.") in page.text
         assert page.meta["description"] == "Slow drums by the water. Later a little faster."
         assert "Neighbours on the map Tin Techno Harder, without the voice Kettle/Dub" in page.text
@@ -407,7 +407,7 @@ class TestGenre:
         use_map(small_map.version_2(also=["TIN Techno", " "]))
         assert "Related names" not in get(client, "/genre/tintechno").text
         use_map(small_map.version_2(also=["Shed Music", "Tin Techno"]))
-        assert "Related names Shed Music Open the map here" in get(client, "/genre/tintechno").text
+        assert "Related names Shed Music Open the map here Through the years" in get(client, "/genre/tintechno").text
 
     def test_genre_without_its_image(self, client, use_map):
         """A new map, before make_images.py was run."""
@@ -529,6 +529,7 @@ class TestFrenchGenres:
             assert english.tongues[f"/fr{path}"] == ("fr", "fr") and french.tongues[path] == ("en", "en")
             assert french.links["canonical"] == f"{SITE}/fr{path}"
             check_sharing(french, f"/fr{path}")
+            assert "/time.html" + (f"?g={DEEP}" if path == HOUSE else "") in french.main_links
             # From there on everything is in French, but the record, which has one page for both languages.
             assert not [h for h in french.main_links if h.startswith("/genre")]
 
@@ -581,6 +582,7 @@ class TestFrenchGenres:
         lost = get(client, "/fr/genre/nope", status=404)
         assert lost.lang == "fr" and "Ce genre n’est pas sur la carte" in lost.title
         assert "/fr/genres" in lost.main_links and "map" not in lost.main
+        assert "https://yoyaku.io/fr/" in lost.main_links
 
 
 class TestAllGenres:
@@ -979,8 +981,8 @@ class TestEveryPage:
         assert {"/", "/fonts/OFL-SpaceGrotesk.txt"} < tried
         assert "fileName: 'third-party-licenses.txt'" in (WEB / "vite.config.js").read_text(encoding="utf-8")
         for address in tried - {"/", "/third-party-licenses.html"}:
-            file = WEB / "public" / address.lstrip("/")
-            assert file.is_file() or client.get(address).status_code == 200, address
+            files = [folder / address.lstrip("/") for folder in (WEB / "public", WEB)]  # /time.html is a page of the build
+            assert any(f.is_file() for f in files) or client.get(address).status_code == 200, address
 
     def test_nothing_comes_from_elsewhere(self, start, server):
         client = start()
@@ -1039,8 +1041,8 @@ class TestSitemap:
     def test_each_address_answers_and_is_its_own_canonical(self, client):
         urls = self.read(client)
         texts = {f"{SITE}{path}" for path in ("/legal", "/fr/legal", "/privacy", "/fr/privacy")}
-        assert len(urls) == 7 + 2 * len(GENRES) and {SITE + "/"} | texts <= urls.keys()
-        for url in urls.keys() - {SITE + "/"}:
+        assert len(urls) == 8 + 2 * len(GENRES) and {SITE + "/", SITE + "/time.html"} | texts <= urls.keys()
+        for url in urls.keys() - {SITE + "/", SITE + "/time.html"}:  # these two are files
             assert get(client, url.removeprefix(SITE)).links["canonical"] == url
         genres = {SITE + root + address(slug) for slug in GENRES for root in ("", "/fr")}
         assert {urls[url] for url in genres} == {max(WORLD.date, pages.GENRE_PAGES_DATE)}
@@ -1122,6 +1124,15 @@ class TestNumberOfGenres:
 
 
 class TestHome:
+    def test_head_of_the_page_of_the_years(self):
+        """It can be found and shared: it has its own title, picture and place in the sitemap."""
+        text = (WEB / "time.html").read_text(encoding="utf-8")
+        meta = dict(re.findall(r'<meta (?:name|property)="([^"]+)" content="([^"]*)"', text))
+        assert "robots" not in meta and f'<link rel="canonical" href="{SITE}/time.html"' in text
+        assert meta["og:title"] in text.split("</title>")[0] and len(meta["description"]) <= 155
+        assert meta["og:image"] == SITE + "/time-preview.png"
+        assert png_size(WEB / "public" / "time-preview.png") == (1200, 630)
+
     def test_head(self):
         text = (WEB / "index.html").read_text(encoding="utf-8")
         head = text[: text.index("</head>")]

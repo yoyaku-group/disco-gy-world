@@ -151,7 +151,7 @@ body > #root > .time-note { padding: 40px; }
 .dock-progress input::-moz-range-track { height: 4px; background: linear-gradient(90deg, #ecf3f6 var(--at), #37444d var(--at)); }
 .dock-progress input::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #ecf3f6; }
 .dock-progress input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #ecf3f6; }
-.dock-progress input:disabled { cursor: default; opacity: .6; }
+.dock-progress input[aria-disabled] { cursor: default; opacity: .6; }
 .dock-tracks { display: flex; gap: 4px; }
 .dock-tracks button { width: 36px; height: 44px; text-align: center; color: #8fa0a8; font-variant-numeric: tabular-nums; }
 .dock-tracks button:is(:hover, [aria-current]) { color: #ecf3f6; box-shadow: inset 0 -2px #ecf3f6; }

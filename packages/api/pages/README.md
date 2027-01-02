@@ -12,7 +12,7 @@ link previews and people without 3D. No script runs on them.
 | `/record/{sku}` | one record, made for sharing. Not indexed; its canonical address is its page on yoyaku.io |
 | `/legal`, `/privacy`, `/credits` | the texts of `texts/*.md`, word for word, without JavaScript |
 | `/fr/legal`, `/fr/privacy` | the same two in French (`texts/*.fr.md`), in a French frame, each linked with the English one |
-| `/sitemap.xml` | home, genres, each genre, the legal and privacy texts, each in both languages |
+| `/sitemap.xml` | home, the page of the years, genres, each genre, the legal and privacy texts, each in both languages |
 
 - Genres come from `packages/api/map_data.py`, which reads `map.json` and `genres.json`. A new map
   changes nothing here: replace its files, then run the image script below. The slugs it gave up are in its `moved`: their

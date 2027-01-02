@@ -374,7 +374,7 @@ def _way_out(title: str, sentence: str, status: int = 404, lang: str = "en") -> 
         t=_said(title, lang) if title in FRENCH else _say(lang, title),
         s=_said(sentence, lang) if sentence in FRENCH else _say(lang, sentence),
         genres=_ROOT[lang] + "/genres", all=_say(lang, "All genres"), open=_say(lang, "Open the map"),
-        go=_said("Go to yoyaku.io", lang), shop=DEFAULT_BASE_URL + "/",
+        go=_said("Go to yoyaku.io", lang), shop=DEFAULT_BASE_URL + _ROOT[lang] + "/",
     )
     title = FRENCH.get(title) or _say(lang, title) if lang == "fr" else title
     return _page(
@@ -632,7 +632,9 @@ def genre_page(slug: str, page: str, later: str, lang: str) -> Response:
     body = [
         fill('<h1 class="mark" style="--c:$c">$n</h1>', n=name, c=genre.colour),
         fill("<dl>$f</dl>", f=[fill("<dt>$k</dt><dd>$v</dd>", k=_say(lang, k), v=v) for k, v in facts.items() if v]),
-        fill('<div class="do"><a class="btn main" href="$m">$o</a>$s</div>', m=_map(slug), o=_say(lang, "Open the map here"),
+        fill('<div class="do"><a class="btn main" href="$m">$o</a><a class="btn" href="$y">$t</a>$s</div>',
+             m=_map(slug), o=_say(lang, "Open the map here"),
+             y="/time.html?g=" + quote(slug, safe=""), t=_say(lang, "Through the years"),
              s=fill('<a class="btn" href="$u">$w</a>', u=shelf, w=_said("Records at YOYAKU", lang)) if shelf else ""),
         fill('<div class="text">$t</div>', t=[fill("<p>$t</p>", t=t) for t in texts])
         if texts and first else "",
@@ -694,10 +696,11 @@ def genres_page(request: Request):
     families = list(enumerate(_world.families, 1))
     body = fill(
         '<h1>$all</h1><p class="text">$d $read</p>'
-        '<div class="do"><a class="btn main" href="/">$open</a></div>'
+        '<div class="do"><a class="btn main" href="/">$open</a><a class="btn" href="/time.html">$years</a></div>'
         '<nav aria-label="$groups"><ul class="chips">$chips</ul></nav>'
         '<section class="families">$families</section>',
-        d=description, all=_say(lang, "All genres"), open=_say(lang, "Open the map"), groups=_say(lang, "Families"),
+        d=description, all=_say(lang, "All genres"), open=_say(lang, "Open the map"),
+        years=_say(lang, "Through the years"), groups=_say(lang, "Families"),
         read=_say(lang, "Everything here can be read without the 3D map."),
         chips=[fill('<li><a href="#family-$i">$n</a></li>', i=i, n=f.name) for i, f in families],
         families=[
@@ -818,7 +821,7 @@ def sitemap():
             if slug in changed and record["added_at"] and record["added_at"] <= today:
                 changed[slug] = max(changed[slug], record["added_at"])
     newest = max([_world.date, *changed.values()])
-    pages = [("/", _world.date), ("/genres", newest), ("/fr/genres", newest)]
+    pages = [("/", _world.date), ("/time.html", newest), ("/genres", newest), ("/fr/genres", newest)]
     pages += [(_path("genre", slug, lang), max(day, GENRE_PAGES_DATE)) for slug, day in changed.items() for lang in _ROOT]
     pages += [(path, _last_updated(english)) for english in _TWINS for path in (english, f"/fr{english}")]
     urls = [

@@ -37,7 +37,7 @@ const usePlayer = create((set, get) => ({
       const track = firstOf(list[i], gone)
       if (track) return play(list[i], track)
     }
-    if (by <= 0) return
+    if (by < 0) return record && play(record, get().track) // before the first one: its excerpt again
     videoPlayer()?.pauseVideo?.()
     set({ status: 'paused', waiting: true, ended: get().ended + 1 })
   },
