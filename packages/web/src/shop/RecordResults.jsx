@@ -1,7 +1,7 @@
 // "Records at YOYAKU" in the search results.
 // Props: search (what useRecordSearch gives). States: loading, records, nothing, failed, silent shop.
 import useShopStore from '../stores/useShopStore'
-import { useLanguage } from '../lib/words'
+import { t, useLanguage } from '../lib/words'
 import { Failed, Loading } from './ListState'
 import PriceLine from './PriceLine'
 import RecordRow from './RecordRow'
@@ -24,7 +24,7 @@ export default function RecordResults({ search: { status, records, cut, retry } 
               <li key={record.sku}><RecordRow record={record} list={records} /></li>
             ))}
           </ul>
-          {cut && <p className="soft">These are the first {records.length} records. One more word finds the others.</p>}
+          {cut && <p className="soft">{t('These are the first {n} records. One more word finds the others.', { n: records.length })}</p>}
         </>
       )}
     </div>

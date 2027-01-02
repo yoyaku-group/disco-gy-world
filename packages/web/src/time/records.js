@@ -3,7 +3,9 @@
 //   /data/time/<genre>.json   the 48 records to hear first of every year (packages/pipeline/time_map.py)
 //   /api/v1/releases          every pressing, page by page (docs/world-v1.md)
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { t } from '../lib/words'
+import { firstLanguage, t } from '../lib/words'
+import { countryName } from './countries'
+import { formatName } from './formats'
 
 export const PAGE = 48
 /** A genre or a family with fewer records than this in a year is not there at all. */
@@ -18,20 +20,20 @@ export async function read(address, signal) {
 const line = (...parts) => parts.filter(Boolean).join(' · ')
 
 /** The square made by our own server from the still of a video: of these, the first that shows the record (packages/api/pictures.py). */
-const pictureOf = ([video, ...others]) => (video
+export const pictureOf = ([video, ...others]) => (video
   ? `/api/v1/pictures/${video}.webp${others.length ? `?or=${others.slice(0, 3)}` : ''}`
   : null)
 
 export const fromChoice = (year) => ([id, artist, title, label, country, pressings, tracks]) => ({
   id, artist, title, label, year, picture: pictureOf(tracks.map(([video]) => video)),
-  note: line(country, pressings > 1 && t('{n} pressings', { n: pressings })),
+  note: line(countryName(country, firstLanguage()), pressings > 1 && t('{n} pressings', { n: pressings })),
   tracks: tracks.map(([video, name]) => ({ video, name })),
 })
 
 export const fromArchive = (item) => ({
   id: item.id, artist: item.artist, title: item.title, label: item.label, year: item.year,
   picture: item.shop?.image?.large || item.shop?.image?.thumb || pictureOf(item.videos.map(({ id }) => id)),
-  note: line(item.catno !== 'none' && item.catno, item.country, item.format),
+  note: line(item.catno !== 'none' && item.catno, countryName(item.country, firstLanguage()), formatName(item.format)),
   tracks: item.videos.slice(0, 4).map(({ id, title }) => ({ video: id, name: title })),
   forSale: item.shop?.state === 'buy',
 })

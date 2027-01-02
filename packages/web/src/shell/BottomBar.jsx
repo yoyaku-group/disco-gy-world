@@ -28,7 +28,7 @@ export default function BottomBar() {
   )
 
   return (
-    <nav className="bar" aria-label="Sections" data-part="BottomBar">
+    <nav className="bar" aria-label={t('Sections')} data-part="BottomBar">
       {tab('map', 'map', 'Map', home)}
       {tab('browse', 'browse', 'Browse', () => openPage({ name: 'browse' }))}
       {tab('radio', 'radio', 'Radio', () => openPage({ name: 'radio' }))}

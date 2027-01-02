@@ -175,3 +175,12 @@ def test_a_full_disk_still_answers(client, youtube, monkeypatch, tmp_path):
     monkeypatch.setenv("WORLD_PICTURES", str(tmp_path / "file"))
     youtube["hq720.jpg"] = SLEEVE
     assert client.get(URL).status_code == 200
+
+
+def test_a_disk_that_fills_up_keeps_no_half_picture(monkeypatch, tmp_path):
+    def full(*_):
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(pictures.os, "replace", full)
+    pictures._keep(tmp_path / "ab" / "film.webp", b"picture")
+    assert list((tmp_path / "ab").iterdir()) == []

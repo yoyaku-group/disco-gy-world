@@ -88,7 +88,8 @@ function useScreenFocus(screen) {
 }
 
 export default function App() {
-  useLanguage()
+  const [lang] = useLanguage()
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
   const { layout } = useDevice()
   const view = useStore((s) => s.view)
   const stop = useStore((s) => s.stop)
@@ -119,8 +120,8 @@ export default function App() {
 
   useEffect(() => {
     document.title = title === 'Disco World' ? title
-      : title ? `${title}, Disco World` : 'Disco World: a map of electronic music'
-  }, [title])
+      : title ? `${title}, Disco World` : t('Disco World: a map of electronic music')
+  }, [title, lang])
 
   const skip = (event) => {
     // Not an address: the history holds screens only.

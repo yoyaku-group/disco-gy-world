@@ -1,7 +1,7 @@
 // On a walk: "Stop {i} of {n}, {walk}", its note, "See the whole walk".
 // Props: stop. States: not on a walk (nothing), on a walk.
 import useStore from '../stores/useStore'
-import { useLanguage } from '../lib/words'
+import { t, useLanguage } from '../lib/words'
 import { useData } from './data'
 import { SHARED, resolveWalk } from './walks'
 
@@ -20,9 +20,9 @@ export default function WalkNote({ stop }) {
     : { name: 'walk', id: walked.id })
   return (
     <div className="walk-note" data-part="WalkNote" data-walk={walked.shared ? SHARED : walked.id}>
-      <h3>Stop {walk.i + 1} of {walked.stops.length}, {walked.title ?? 'A shared walk'}</h3>
+      <h3>{t('Stop {i} of {n}, {walk}', { i: walk.i + 1, n: walked.stops.length, walk: walked.title ?? t('A shared walk') })}</h3>
       {here.note && <p>{here.note}</p>}
-      <button type="button" className="link" onClick={whole}>See the whole walk</button>
+      <button type="button" className="link" onClick={whole}>{t('See the whole walk')}</button>
     </div>
   )
 }

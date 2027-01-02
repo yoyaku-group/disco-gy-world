@@ -2,7 +2,7 @@
 // Props: stop, none (nothing in stock here). A row opens its place with sound;
 // "Hear the selection" opens the first track that has a video.
 import { useEffect, useState } from 'react'
-import useStore from '../stores/useStore'
+import useStore, { isSiteName } from '../stores/useStore'
 import useShopStore from '../stores/useShopStore'
 import { city as findCity, nearest, nextPlaces, place } from '../lib/mapData'
 import { shopApi } from '../lib/shopApi'
@@ -58,7 +58,7 @@ export default function WhereNext({ stop, none = false }) {
   if (failed) {
     return (
       <div className="where-next" data-part="WhereNext" data-stop={stop.id}>
-        <h2>Where next?</h2>
+        <h2>{t('Where next?')}</h2>
         <Failed onRetry={failed.retry} />
         <SiteLinks />
       </div>
@@ -67,7 +67,7 @@ export default function WhereNext({ stop, none = false }) {
   if (waiting) {
     return (
       <div className="where-next" data-part="WhereNext" data-stop={stop.id}>
-        <h2>Where next?</h2>
+        <h2>{t('Where next?')}</h2>
         <Loading />
         <SiteLinks />
       </div>
@@ -109,7 +109,7 @@ export default function WhereNext({ stop, none = false }) {
             ? <i className="dot dot-city" aria-hidden="true" />
             : <Dot slug={row.id} stocked={!!counts && counts[row.id] > 0} />}
           <b className="wn-name">{rowName ?? row.id}</b>
-          {isCity && <em className="wn-side soft">City</em>}
+          {isCity && <em className="wn-side soft">{t('City')}</em>}
           {!isCity && counts && (
             <em className={counts[row.id] > 0 ? 'wn-side' : 'wn-side soft'}>
               {counts[row.id] > 0 ? <T k="{n} in stock" values={{ n: count(counts[row.id]) }} /> : <T k="Listening only" />}
@@ -133,7 +133,7 @@ export default function WhereNext({ stop, none = false }) {
   )
 
   const shops = stopCity && action(
-    'shops', 'list', `Record shops near ${stopCity.name}`, 'Addresses, from OpenStreetMap',
+    'shops', 'list', t('Record shops near {city}', { city: stopCity.name }), t('Addresses, from OpenStreetMap'),
     () => useStore.getState().openPage({ name: 'shops', id: stopCity.id }),
   )
 
@@ -143,7 +143,7 @@ export default function WhereNext({ stop, none = false }) {
         : inCity ? <T k="Nothing in stock today for the sounds of {city}" values={{ city: name }} />
           : stop.kind === 'artist' ? <T k="Nothing by {name} in stock today" values={{ name }} />
             : stop.kind === 'label' ? <T k="Nothing on {name} in stock today" values={{ name }} />
-              : 'Where next?'
+              : t('Where next?')
     return (
       <div className="where-next" data-part="WhereNext" data-stop={stop.id} data-none>
         <h2>{heading}</h2>
@@ -186,7 +186,7 @@ export default function WhereNext({ stop, none = false }) {
   // A record that stands alone, as a link opens it, has no list to go back to.
   if (stop.kind === 'list' && stop.skus.length > 1) {
     stay.push(action(
-      'back', 'list', `Back to ${from}`, `${count(stop.skus.length)} records`,
+      'back', 'list', t('Back to {name}', { name: isSiteName(from) ? t(from) : from }), t('{n} records', { n: count(stop.skus.length) }),
       () => useStore.getState().back(),
     ))
   }
@@ -196,17 +196,17 @@ export default function WhereNext({ stop, none = false }) {
       className="where-next" data-part="WhereNext" data-stop={stop.id}
       data-none={none || undefined} data-shared={walk?.id.startsWith(`${SHARED}:`) || undefined}
     >
-      <h2>Where next?</h2>
+      <h2>{t('Where next?')}</h2>
       <ul>{rows.map(placeRow)}</ul>
       {sounds.length > 0 && (
         <>
-          <h3>The sounds of {name}</h3>
+          <h3>{t('The sounds of {city}', { city: name })}</h3>
           <ul>{sounds.map(placeRow)}</ul>
         </>
       )}
       {stay.length > 0 && (
         <>
-          <h3>Or stay here</h3>
+          <h3>{t('Or stay here')}</h3>
           <ul>{stay}</ul>
         </>
       )}

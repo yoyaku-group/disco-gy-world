@@ -56,7 +56,7 @@ export default function PlayerStrip() {
         <span>
           <b>{record.title}</b>
           <small className="soft">{state ? t(state) : artists}</small>
-          <span className="sr">, open this record</span>
+          <span className="sr">, {t('open this record')}</span>
         </span>
       </button>
       <button

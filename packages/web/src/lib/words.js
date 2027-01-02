@@ -1,6 +1,6 @@
-// The languages of the page: every sentence about buying or the
-// YouTube choice also exists in French, in purchase.fr.json. The English sentence,
-// whole, is the key. A component that calls t() also calls useLanguage(), so that it
+// The languages of the page: every sentence also exists in French, in purchase.fr.json
+// (the texts of the map, the genres and the cities are in public/data/fr-*.json). The English
+// sentence, whole, is the key. A component that calls t() also calls useLanguage(), so that it
 // is drawn again when the visitor changes language. No component holds French itself.
 import { create } from 'zustand'
 import dictionary from './purchase.fr.json'
@@ -33,6 +33,9 @@ export function setLang(lang) {
   try { localStorage.setItem(KEY, lang) } catch { /* kept until the page closes */ }
   useWords.setState({ lang })
 }
+
+/** Call `tell(lang)` at each change of language. */
+export const onLanguage = (tell) => useWords.subscribe((now, before) => { if (now.lang !== before.lang) tell(now.lang) })
 
 /** [lang, setLang] */
 export function useLanguage() {

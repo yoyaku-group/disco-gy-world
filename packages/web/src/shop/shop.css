@@ -58,9 +58,9 @@
 .app[data-layout='computer'] .sheet .track-list ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s4); }
 .app[data-layout='computer'] .sheet .track-list h3 { margin: var(--s3) 0 0; }
 .app[data-layout='computer'] .sheet > .site-links { display: none; } /* they stand on the home panel and in the menu */
-.sheet-more { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); margin-top: var(--s1); }
-.sheet-more .links { margin: 0 0 0 auto; }
-.about-line { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--tap); font-weight: 600; text-align: left; }
+.sheet-more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s4); margin-top: var(--s1); }
+.sheet-more .links { margin: 0; }
+.about-line { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--tap); font-weight: 600; text-align: left; white-space: nowrap; }
 .about-line::after { content: ''; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .about-line[aria-expanded='true']::after { margin-top: 4px; transform: rotate(225deg); }
 @media (pointer: fine) {

@@ -91,7 +91,7 @@ function Line({ item, silent }) {
     <li className={out ? 'line line-out' : 'line'} data-sku={line.sku}>
       {record
         ? <button type="button" className="line-open" onClick={() => openRecord(record, records)}>{words}</button>
-        : <div className="line-open">{words}</div>}
+        : <div className="line-open" tabIndex={-1}>{words}</div>}
       <button type="button" className="line-x" lang={langOf('Remove {title}')} aria-label={t('Remove {title}', { title: line.title })} onClick={() => useShopStore.getState().remove(line.sku)}>
         <Cross />
       </button>
@@ -175,7 +175,7 @@ export default function BasketPage() {
   useLanguage()
   const lines = useLines()
   const taken = useShopStore((s) => s.taken)
-  const silent = useShopStore((s) => s.health !== 'ok')
+  const silent = useShopStore((s) => s.health !== 'ok' || (s.failed && !s.ready)) // also when it never answered
   const off = useShopStore((s) => s.health === 'ok' && s.ready && s.mode === 'off')
   const checking = useShopStore((s) => s.checking && s.target === 'basket')
   const slow = useShopStore((s) => s.slow)
@@ -188,8 +188,11 @@ export default function BasketPage() {
   const restored = useRef(null)
   useLayoutEffect(() => {
     if (!restored.current) return
-    root.current.querySelector(`[data-sku="${CSS.escape(restored.current)}"] button`)?.focus({ preventScroll: true })
-    restored.current = null
+    // The words of the line, never its cross: once as they stand, and again when its record has come.
+    const line = root.current.querySelector(`[data-sku="${CSS.escape(restored.current)}"] .line-open`)
+    const free = document.activeElement === document.body
+    if (free) line?.focus({ preventScroll: true })
+    if (!free || line?.tagName === 'BUTTON') restored.current = null
   })
   const undo = () => {
     restored.current = taken.lines[0][1].sku

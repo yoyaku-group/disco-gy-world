@@ -421,7 +421,7 @@ label.row { min-height: 50px; cursor: pointer; }
 }
 .stop-line .link + .link { margin-inline-start: 14px; }
 .app:is([data-layout='small'],[data-layout='portrait']) .stop-head > div:has(.stop-line .link + .link) {
-  max-width: 90%;
+  max-width: 100%;
 }
 /* Keep the two links legible above the covers even when a hill sits behind them. */
 .app[data-layout='portrait'] .stop:has(.slot-record[data-front]) > :is(.stop-head, .stop-row) {

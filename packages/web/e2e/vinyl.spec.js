@@ -21,8 +21,9 @@ test('one pressing, single player and a compact mobile entry', async ({ page, is
   await expect(page.locator(trigger)).toBeVisible()
   const cover = page.locator('.slot[data-front] .sleeve')
   if (isMobile) {
-    await expect(cover).toHaveCSS('width', '48px')
     const sleeve = await cover.boundingBox()
+    expect(sleeve.width).toBeGreaterThan(80) // it follows the height of the phone
+    expect(sleeve.height).toBe(sleeve.width)
     const label = await page.locator('.vinyl-mini span').boundingBox()
     expect(sleeve.x + sleeve.width).toBeLessThan(label.x)
     expect(calls).toHaveLength(1)

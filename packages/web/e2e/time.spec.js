@@ -211,6 +211,37 @@ test('a name searches all the years, and a year leads back to them', async ({ pa
   await expect(heading(page, 'presser')).toBeVisible()
 })
 
+test('Back leaves a search for the years as they were, not the page', async ({ page }) => {
+  await page.getByRole('checkbox', { name: 'With sound only' }).check()
+  await page.getByRole('searchbox').fill('press')
+  await expect(page).toHaveURL(/q=press/)
+  await page.getByRole('searchbox').fill('presser') // still the same search
+  await expect(page).toHaveURL(/q=presser/)
+  await page.goBack()
+  await expect(heading(page, 'House · 1988')).toBeVisible()
+  await expect(page.getByRole('searchbox')).toHaveValue('')
+  await expect(page.getByRole('checkbox', { name: 'With sound only' })).toBeChecked()
+  await page.goForward()
+  await expect(heading(page, 'presser')).toBeVisible()
+  await page.getByRole('button', { name: 'Back to the years' }).click()
+  await expect(heading(page, 'House · 1988')).toBeVisible()
+  await expect(page).not.toHaveURL(/q=/)
+})
+
+test('with the keyboard, the reading goes on from the title when the list has changed', async ({ page }) => {
+  const at = () => page.evaluate(() => document.activeElement.textContent)
+  await page.locator('.tile-words > button').first().focus()
+  await page.keyboard.press('ArrowRight')
+  expect(await page.evaluate(() => document.activeElement.tagName)).toBe('H2')
+  await page.keyboard.press('ArrowLeft')
+  await expect(heading(page, 'House · 1988')).toBeVisible()
+  await page.locator('.tile-words > button').first().focus()
+  await page.keyboard.press('Enter')
+  await page.getByRole('dialog').getByRole('button', { name: 'An Artist' }).press('Enter')
+  await expect(heading(page, 'An Artist')).toBeVisible()
+  await expect.poll(at).toBe('An Artist')
+})
+
 test('one tap plays, nothing of YouTube comes before it, and nobody is asked anything', async ({ page }) => {
   const asked = []
   page.on('request', (request) => { if (videoHost(new URL(request.url()))) asked.push(request.url()) })
@@ -407,6 +438,27 @@ test('the crate plays the record in front, follows what plays, and plays while d
   await page.locator('.crate-box').focus()
   await page.keyboard.press('Home')
   await playing(page, 'aaaaaaaaaaa')
+})
+
+test('the crate is never empty: fewer records in it, or a wheel turned under a thumb', async ({ page, isMobile }) => {
+  await page.getByRole('button', { name: 'Crate', exact: true }).click()
+  const box = page.locator('.crate-box')
+  await box.focus()
+  await page.keyboard.press('End')
+  await page.getByRole('checkbox', { name: 'With sound only' }).check() // the same first record, two instead of three
+  await expect(page.locator('.crate').getByText('2 / 2')).toBeVisible()
+  await expect(page.locator('.crate-records [data-front]')).toHaveCount(1)
+  if (isMobile) return
+  await box.scrollIntoViewIfNeeded()
+  const { x, y, width, height } = await box.boundingBox()
+  await page.mouse.move(x + width / 2, y + height / 2)
+  await page.mouse.down()
+  await page.mouse.move(x + width / 2, y + height / 2 + 40, { steps: 4 })
+  await expect(page.locator('.crate')).toHaveAttribute('data-held', '')
+  await page.mouse.wheel(0, 90)
+  await page.waitForTimeout(250) // longer than the wheel takes to settle
+  await page.mouse.up()
+  await expect(page.locator('.crate')).not.toHaveAttribute('data-held', '')
 })
 
 test('the crate asks for the next page before its end', async ({ page }) => {

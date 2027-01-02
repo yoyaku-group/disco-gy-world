@@ -197,7 +197,7 @@ test.describe('in French', () => {
     await size(page, 390, 844)
     await page.goto('/')
     await expect(part(page, 'HomePanel').locator('[data-part="SiteLinks"] > *'))
-      .toHaveText(['Mentions légales', 'Confidentialité', 'Credits', 'Source code', 'English', 'Licences'])
+      .toHaveText(['Mentions légales', 'Confidentialité', 'Crédits', 'Code source', 'English', 'Licences'])
   })
 
   test('the way back and the way to all records are said in French', async ({ page }) => {

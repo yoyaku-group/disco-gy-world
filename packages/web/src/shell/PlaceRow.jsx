@@ -21,7 +21,7 @@ export default function PlaceRow({ slug, city, onClick }) {
           aria-hidden="true"
         />
         <span>{city ? city.name : genre?.name}</span>
-        {city && <em className="soft">City</em>}
+        {city && <em className="soft">{t('City')}</em>}
         {stocked && numbers && <em lang={langOf('{n} in stock')}>{t('{n} in stock', { n: count(counts[slug]) })}</em>}
       </button>
     </li>

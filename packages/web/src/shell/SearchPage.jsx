@@ -87,7 +87,7 @@ function Suggestions() {
           <PlaceRow key={genre.slug} slug={genre.slug} onClick={() => useStore.getState().open({ kind: 'genre', id: genre.slug }, { push: true })} />
         ))}
       </ul>
-      <p><button type="button" className="link" onClick={() => openPage({ name: 'places' })}>All places</button></p>
+      <p><button type="button" className="link" onClick={() => openPage({ name: 'places' })}>{t('All places')}</button></p>
     </section>
   )
 }
@@ -159,8 +159,8 @@ function Results({ q }) {
   }
 
   let said = ''
-  if (close) said = typos ? `Nothing is spelled “${q}”. Closest matches:` : `Nothing found for “${q}”. Try an artist, a label or a genre.`
-  const outcome = settled ? said || [best?.name, n > 0 && (n === 1 ? '1 record' : `${count(n)} records`)].filter(Boolean).join(', ') : ''
+  if (close) said = typos ? t('Nothing is spelled “{words}”. Closest matches:', { words: q }) : t('Nothing found for “{words}”. Try an artist, a label or a genre.', { words: q })
+  const outcome = settled ? said || [best?.name, n > 0 && t(n === 1 ? '1 record' : '{n} records', { n: count(n) })].filter(Boolean).join(', ') : ''
   useEffect(() => {
     if (!outcome) return
     const timer = setTimeout(() => announce(outcome), SETTLE)
@@ -169,7 +169,7 @@ function Results({ q }) {
 
   return (
     <>
-      {!settled && !best && !n && <p className="soft" role="status">Searching…</p>}
+      {!settled && !best && !n && <p className="soft" role="status">{t('Searching…')}</p>}
       {said && <p className="search-said">{said}</p>}
       {close && !typos && <Suggestions />}
       {best && (
@@ -182,14 +182,14 @@ function Results({ q }) {
             data-key="go-there"
             onClick={() => useStore.getState().open({ kind: 'genre', id: best.id }, { sound: heard, push: true })}
           >
-            {heard ? <><Icon name="play" />Go there and listen</> : 'Go there'}
+            {heard ? <><Icon name="play" />{t('Go there and listen')}</> : t('Go there')}
           </button>
         </section>
       )}
       {/* Known at once: above what the shop is still asked, so that it does not move under a finger. */}
       {places.length > 0 && (
         <section>
-          <h2>Places</h2>
+          <h2>{t('Places')}</h2>
           <ul className="rows">
             {places.map((place) => (
               <PlaceRow
@@ -206,8 +206,8 @@ function Results({ q }) {
           <RecordResults search={{ ...shopSearch, status: !n && empty && broken ? 'failed' : shopSearch.status, retry }} />
         </section>
       )}
-      <Names title="Artists" names={shown.artists} inStock={numbers ? buyable : null} onOpen={(name) => openName('artist', name)} />
-      <Names title="Labels" names={shown.labels} inStock={numbers ? buyable : null} onOpen={(name) => openName('label', name)} />
+      <Names title={t('Artists')} names={shown.artists} inStock={numbers ? buyable : null} onOpen={(name) => openName('artist', name)} />
+      <Names title={t('Labels')} names={shown.labels} inStock={numbers ? buyable : null} onOpen={(name) => openName('label', name)} />
       {(shown.tracks.length > 0 || listening.artists.length > 0 || listening.labels.length > 0) && (
         <section className="search-listening">
           <h2 lang={langOf('Listening only')}>{t('Listening only')}</h2>
@@ -257,8 +257,8 @@ export default function SearchPage({ page }) {
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          aria-label={LABEL}
-          placeholder={LABEL}
+          aria-label={t(LABEL)}
+          placeholder={t(LABEL)}
           value={q}
           onChange={(e) => change(e.target.value)}
         />
@@ -266,7 +266,7 @@ export default function SearchPage({ page }) {
           <button
             type="button"
             className="tool search-clear"
-            aria-label="Clear"
+            aria-label={t('Clear')}
             onClick={() => {
               change('')
               input.current.focus()
@@ -276,7 +276,7 @@ export default function SearchPage({ page }) {
           </button>
         )}
       </form>
-      <div className="search-results" ref={results} tabIndex={-1} role="region" aria-label="Results">
+      <div className="search-results" ref={results} tabIndex={-1} role="region" aria-label={t('Results')}>
         {words ? <Results q={words} /> : <Suggestions />}
       </div>
     </div>

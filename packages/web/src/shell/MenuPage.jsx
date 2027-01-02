@@ -30,11 +30,11 @@ export default function MenuPage() {
 
   return (
     <div data-part="MenuPage">
-      <p className="soft page-sub">Explore genres, editions and the years that connect them.</p>
+      <p className="soft page-sub">{t('Explore genres, editions and the years that connect them.')}</p>
       {preview && (
         <p className="menu-preview">
-          Shop preview is on for this device{' '}
-          <button type="button" className="link" onClick={() => useShopStore.getState().setPreview(null)}>Leave</button>
+          {t('Shop preview is on for this device')}{' '}
+          <button type="button" className="link" onClick={() => useShopStore.getState().setPreview(null)}>{t('Leave')}</button>
         </p>
       )}
       <WalkList />
@@ -42,15 +42,15 @@ export default function MenuPage() {
         <Row label="Take me anywhere" onClick={takeMeAnywhere} />
         <li><a className="row" href="/time.html" lang={langOf('All years, full screen')}>{t('All years, full screen')}</a></li>
       </ul>
-      <h2>Listening</h2>
+      <h2>{t('Listening')}</h2>
       <label className="row">
         <input type="checkbox" checked={auto} onChange={(e) => usePlayerStore.getState().setAuto(e.target.checked)} />
-        <span>Go on to the next record automatically</span>
+        <span>{t('Go on to the next record automatically')}</span>
       </label>
       <ul className="rows">
         <Row label="Kept records" value={kept} onClick={() => openPage({ name: 'kept' })} />
       </ul>
-      <h2>This site</h2>
+      <h2>{t('This site')}</h2>
       <ul className="rows">
         {offered && <Row label="Put Disco World on your home screen" onClick={install} />}
         <Row label="Français / English" value={lang === 'fr' ? 'Français' : 'English'} onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')} />

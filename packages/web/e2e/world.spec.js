@@ -24,6 +24,28 @@ test('the archive filters one genre without changing its map date, then opens a 
   expect(await page.locator('.bar').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
 })
 
+test('Explore shows each record, and a tap on its picture plays it', async ({ page }) => {
+  await page.route('**/api/v1/pictures/**', (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="teal"/></svg>' }))
+  const heard = { id: 8, year: 1974, title: 'In the meadow', artist: 'Example', label: 'Green', country: 'France', format: 'Vinyl', styles: ['Meadow'],
+    videos: [{ id: 'aaaaaaaaaaa', title: 'Side A' }, { id: 'bbbbbbbbbbb', title: 'Side B' }] }
+  const silent = { ...heard, id: 9, title: 'Without a video', videos: [] }
+  await page.route('**/api/v1/releases**', (route) => route.fulfill({ json: new URL(route.request().url()).pathname.endsWith('/8') ? heard : { items: [heard, silent] } }))
+  await page.route('**/api/v1/timeline**', (route) => route.fulfill({ json: { years: { 1974: 2 }, genres: { meadow: 2 } } }))
+  await page.route('**/api/v1/recommendations**', (route) => route.fulfill({ json: { items: [] } }))
+  await page.goto('/?tab=browse&genre=meadow')
+  const rows = page.locator('.edition')
+  await expect(rows).toHaveCount(2)
+  await expect(rows.first().locator('.ed-picture img')).toHaveAttribute('src', '/api/v1/pictures/aaaaaaaaaaa.webp?or=bbbbbbbbbbb')
+  await expect(rows.last().locator('.ed-picture i')).toBeVisible() // drawn: nothing to play
+  await expect(rows.last().getByRole('button', { name: /^Play/ })).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await rows.first().getByRole('button', { name: 'Play In the meadow' }).click()
+  await expect(page.locator('.youtube-frame')).toBeVisible()
+  await rows.first().locator('.ed-title').click()
+  await expect(rows).toHaveCount(1)
+  expect((await rows.locator('.ed-picture').boundingBox()).width).toBeGreaterThan(190)
+})
+
 test('personal station reuses the previous listener and shows the video at once', async ({ page }) => {
   const origin = 'https://station.example.test/wp-json/yoyaku/v1/radio/'
   await page.route('**/api/v1/radio', route => route.fulfill({ json: { endpoint: origin } }))
@@ -41,4 +63,27 @@ test('personal station reuses the previous listener and shows the video at once'
   await page.locator('.radio-actions button').first().click()
   await expect(page.locator('.youtube-frame')).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('a station says when it does not answer, and when it has no more records', async ({ page }) => {
+  const origin = 'https://station.example.test/wp-json/yoyaku/v1/radio/'
+  await page.route('**/api/v1/radio', (route) => route.fulfill({ json: { endpoint: origin } }))
+  let down = true
+  await page.route(origin + '**', (route) => {
+    const url = new URL(route.request().url())
+    const headers = { 'Access-Control-Allow-Origin': new URL(page.url()).origin, 'Access-Control-Allow-Credentials': 'true' }
+    if (url.pathname.endsWith('session')) return route.fulfill({ json: { token: 'test', expires: Date.now() / 1000 + 500 }, headers })
+    if (down) return route.fulfill({ status: 500, json: {}, headers })
+    const queue = url.searchParams.get('exclude') ? [] : [{ product_id: 1, title: 'Test record', artist: 'Example' }]
+    return route.fulfill({ json: { queue }, headers })
+  })
+  await page.goto('/?tab=radio')
+  await expect(page.getByText('This station did not answer.')).toBeVisible()
+  down = false
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByText('Test record')).toBeVisible()
+  await page.getByRole('button', { name: 'Show more' }).click()
+  await expect(page.getByText('Nothing more on this station.')).toBeVisible()
+  await page.getByRole('button', { name: 'From the start' }).click()
+  await expect(page.getByText('Test record')).toBeVisible()
 })

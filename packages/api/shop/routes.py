@@ -127,10 +127,13 @@ async def in_stock(
 
 # `:path` because some references hold a slash ("9/X").
 @router.get(
-    "/record/{sku:path}", response_model=models.OneRecord, dependencies=[Depends(_no_store)]
+    "/record/{sku:path}", response_model=models.OneRecord, responses=_UNREACHABLE,
+    dependencies=[Depends(_no_store)],
 )
 async def record(sku: str, shop: Shop = Depends(get_shop)):
     """One record in stock."""
+    if shop.catalogue.current.updated_at is None:
+        return _unreachable()  # nothing read yet: a record of the shop is not "not found"
     found = shop.catalogue.current.find(sku)
     if found is None:
         raise HTTPException(status_code=404, detail="Record not found")

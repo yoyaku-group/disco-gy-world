@@ -282,7 +282,7 @@ export default function Stop() {
         {sharing && (
           <span className="stop-tools">
             <ShareButton target={{ kind: stop.kind, id: stop.id, title: stop.title }} />
-            <button type="button" className="tool close" aria-label="Close" onClick={useStore.getState().home}>
+            <button type="button" className="tool close" aria-label={t('Close')} onClick={useStore.getState().home}>
               <Icon name="close" />
             </button>
           </span>

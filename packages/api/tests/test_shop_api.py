@@ -88,9 +88,9 @@ class TestWithoutShop:
         assert client.get("/api/shop/genres").json() == {"mode": "off", "counts": {}, "unplaced": 0}
         assert client.get("/api/shop/in-stock").json() == {
             "mode": "off", "updated_at": None, "stale": True, "total": 0, "items": [], "next": None}
-        assert client.get("/api/shop/record/ZZT001").status_code == 404
-        response = client.get("/api/shop/live?ids=1001")
-        assert response.status_code == 503 and response.json() == {"error": "shop_unreachable"}
+        for path in ("record/ZZT001", "records?sku=ZZT001", "live?ids=1001"):  # not known, which is not "not found"
+            response = client.get(f"/api/shop/{path}")
+            assert response.status_code == 503 and response.json() == {"error": "shop_unreachable"}, path
         assert client.get("/api/health").status_code == 200
         found = client.get("/api/search?q=techno").json()
         assert found["records"] == [] and found["count"] > 0

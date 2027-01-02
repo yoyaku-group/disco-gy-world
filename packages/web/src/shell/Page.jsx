@@ -51,14 +51,14 @@ export default function Page() {
           {ours ? t(title) : title}
         </h1>
         {computer && (
-          <button type="button" className="tool close" aria-label="Close" onClick={stop ? back : home}>
+          <button type="button" className="tool close" aria-label={t('Close')} onClick={stop ? back : home}>
             <Icon name="close" />
           </button>
         )}
       </div>
       <Suspense fallback={<p role="status">…</p>}><Content page={page} /></Suspense>
       {['browse','radio'].includes(page.name) && /iPhone|iPad/.test(navigator.userAgent) &&
-        <a className="link" href={'yoyaku://world' + addressOf(useStore.getState()).slice(1)}>Open in YOYAKU ↗</a>}
+        <a className="link" href={'yoyaku://world' + addressOf(useStore.getState()).slice(1)}>{t('Open in YOYAKU')} ↗</a>}
       <SiteLinks rows={page.name === 'menu'} />
     </section>
   )

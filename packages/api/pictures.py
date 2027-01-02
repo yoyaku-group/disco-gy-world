@@ -171,8 +171,14 @@ def _keep(path: Path, data: bytes) -> None:
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as file:
-            file.write(data)
-        os.replace(file.name, path)
+            half = Path(file.name)
+            try:
+                file.write(data)
+                file.flush()
+                os.replace(half, path)
+            except OSError:
+                half.unlink(missing_ok=True)
+                raise
         with _lock:
             _written += 1
             due = _written % SWEEP == 0

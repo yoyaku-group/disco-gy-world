@@ -87,14 +87,22 @@
   .vinyl-disc { width: min(81%, calc(100cqh - 31px)); }
   .vinyl-paper small { display: none; }
 }
-/* Phone: the only visible part of the record is a 48px chip behind the cover. */
-.app:not([data-layout='computer']) .stop .stop-row.pressing-row { --sleeve: 48px; padding-left: calc(var(--m) + var(--sl)); }
-.app:not([data-layout='computer']) .pressing-row .sleeve { --sleeve: 48px; }
+/* Phone: the cover, and half of its record behind it. They take the height that the words, the
+   tracks and the buttons leave: 48px on the shortest screens, 168px at most, and less
+   on a narrow one, where the words beside the record need their room. */
+.app:not([data-layout='computer']) .stop .stop-row.pressing-row { --chip: clamp(48px, calc(100dvh - 568px), min(168px, (100vw - 142px) / 1.5)); --sleeve: var(--chip); padding-left: calc(var(--m) + var(--sl)); }
+.app[data-layout='sideways'] .stop .stop-row.pressing-row { --chip: 48px; }
+.app:not([data-layout='computer']) .pressing-row .sleeve { --sleeve: var(--chip); }
 .app .pressing-row .slot-record:not([data-front]) { max-height: var(--sleeve); }
-.vinyl-mini { left: calc(var(--m) + var(--sl) + 48px); width: max-content; height: 48px; color: var(--ink); }
-.vinyl-mini .vinyl-expand { position: relative; inset: auto; height: 48px; width: auto; display: flex; gap: 8px; font-size: .9rem; font-weight: 600; }
-.vinyl-mini .vinyl-expand > i { height: 46px; width: 46px; margin-left: -23px; clip-path: inset(0 0 0 50%); }
+.vinyl-mini { left: calc(var(--m) + var(--sl) + var(--chip)); width: max-content; height: var(--chip); color: var(--ink); }
+.vinyl-mini .vinyl-expand { position: relative; inset: auto; height: 100%; width: auto; display: flex; gap: 8px; font-size: .9rem; font-weight: 600; }
+.vinyl-mini .vinyl-expand > i { height: calc(var(--chip) - 2px); width: calc(var(--chip) - 2px); margin-left: calc(1px - var(--chip) / 2); clip-path: inset(0 0 0 50%); }
+/* Above and below the words, the paper beside the record still steps to the next one. */
+.vinyl-mini, .vinyl-mini .vinyl-expand { pointer-events: none; }
+.vinyl-mini .vinyl-expand > *, .vinyl-mini .vinyl-dialog { pointer-events: auto; }
+.vinyl-mini .vinyl-expand > :not(i) { min-height: 48px; display: flex; align-items: center; }
 .app[data-layout='sideways'] .vinyl-mini .vinyl-expand > span { display: none; }
+.app[data-layout='sideways'] .vinyl-mini .vinyl-expand { pointer-events: auto; }
 /* Native top layer keeps the map and its keyboard shortcuts out of the dialog. */
 .vinyl-dialog {
   margin: auto; border: 1px solid #3b4148; padding: 0; width: min(890px, 94vw);

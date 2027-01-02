@@ -66,9 +66,9 @@ export default function ShareButton({ target }) {
       }
       try {
         await navigator.clipboard.writeText(url)
-        say(COPIED)
+        say(t(COPIED))
       } catch {
-        say(copyBySelection(url) ? COPIED : NOT_COPIED)
+        say(t(copyBySelection(url) ? COPIED : NOT_COPIED))
       }
     } finally {
       busy.current = false

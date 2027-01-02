@@ -6,7 +6,7 @@ import patientFetch from './patientFetch'
 import { renew } from './renew'
 import useStore from '../stores/useStore'
 import { resolveWalk } from '../panels/walks'
-import { t } from './words'
+import { firstLanguage, t } from './words'
 
 const asked = new Map()
 
@@ -37,6 +37,37 @@ export function fetchData(name) {
   return asked.get(name)
 }
 
+const french = new Map() // file: its English texts and their French
+
+const askFrench = (name) => {
+  if (!french.has(name)) {
+    french.set(name, patientFetch(dataUrl(`fr-${name}`)).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .catch(() => { french.delete(name); return {} })) // the page then stays in English
+  }
+  return french.get(name)
+}
+
+/** The fields that are texts. The name of a record, an artist or a style stays as it is. */
+const TEXTS = new Set(['text', 'why', 'reason', 'note', 'period', 'birthplace', 'country'])
+const TITLED = new Set(['families', 'cities', 'walks'])
+
+function told(value, texts, named) {
+  if (Array.isArray(value)) return value.map((item) => told(item, texts, named))
+  if (!value || typeof value !== 'object') return value
+  const out = {}
+  for (const [key, held] of Object.entries(value)) {
+    const shown = TEXTS.has(key) || (named && (key === 'name' || key === 'title')) ? texts[held] : undefined
+    out[key] = shown ?? told(held, texts, TITLED.has(key))
+    if (shown && key === 'name') out.english = held
+  }
+  return out
+}
+
+/** The same file with its texts in the language of the page. */
+export async function inLanguage(name, data, lang = firstLanguage()) {
+  return lang === 'fr' ? told(data, await askFrench(name), false) : data
+}
+
 const genres = () => useStore.getState().map?.genres ?? []
 const cities = () => useStore.getState().cities?.cities ?? []
 const details = () => useStore.getState().details
@@ -50,7 +81,7 @@ export function place(slug) {
 /** A city, by id or by its old lowercase name. */
 export function city(id) {
   return cities().find((c) => c.id === id)
-    ?? cities().find((c) => c.name.toLowerCase() === String(id).toLowerCase())
+    ?? cities().find((c) => (c.english ?? c.name).toLowerCase() === String(id).toLowerCase())
     ?? null
 }
 
@@ -141,7 +172,7 @@ export function nextPlaces(stop, counts = {}) {
   const after = walked?.stops[walk.i + 1]
   const first = []
   if (after && known(after)) {
-    const step = t('Stop {i} of {n}, {walk}', { i: walk.i + 2, n: walked.stops.length, walk: walked.title ?? 'A shared walk' })
+    const step = t('Stop {i} of {n}, {walk}', { i: walk.i + 2, n: walked.stops.length, walk: walked.title ?? t('A shared walk') })
     // Between two steps without a link the map has no reason to give: the note of the step says why.
     const pair = [walked.stops[walk.i].id, after.id]
     const linked = map.links.some(({ from, to }) => pair.includes(from) && pair.includes(to))

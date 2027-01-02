@@ -12,11 +12,18 @@ import { narrow } from './narrow'
 import Ridges from './Ridges'
 import Sheet from './Sheet'
 import { Pages, Tiles } from './Wall'
-import usePlayer, { toggle } from './player'
+import usePlayer, { firstOf, toggle } from './player'
 import { ENOUGH, fromChoice, releases, useAnswer, usePages } from './records'
 
-const asked = new URLSearchParams(window.location.search)
 const FIRST = { year: 1988, slug: 'house' }
+const readAddress = () => {
+  const asked = new URLSearchParams(window.location.search)
+  return {
+    year: Number(asked.get('y')) || FIRST.year, wanted: asked.get('g') || FIRST.slug,
+    all: asked.get('all') === '1', crate: asked.get('view') === 'crate', q: (asked.get('q') ?? '').trim(),
+    filters: { country: asked.get('c') ?? '', format: asked.get('f') ?? '', sound: asked.get('sound') === '1', stock: asked.get('stock') === '1' },
+  }
+}
 const TYPING = 350
 // The families that the map of World does not show: their genres have no place to go to.
 const NOT_ON_MAP = /^(all|rock|pop|folk|classical|blues|latin|screen|spoken)-/
@@ -40,9 +47,16 @@ function Search({ value, onChange }) {
 
 function Results({ q, dig, open }) {
   const pages = usePages(releases({ q }))
+  const title = useRef(null)
+  // Asked from a card or a sheet that is no longer there: the reading goes on from here, not from the top.
+  useEffect(() => {
+    // Once the sheet has closed: until then nothing outside it takes the focus.
+    const timer = setTimeout(() => { if (document.activeElement === document.body) title.current.focus({ preventScroll: true }) })
+    return () => clearTimeout(timer)
+  }, [])
   return (
     <section className="wall">
-      <div className="wall-head"><h2>{q}</h2><button type="button" className="quiet" onClick={() => dig('')}>{t('Back to the years')}</button></div>
+      <div className="wall-head"><h2 ref={title} tabIndex={-1}>{q}</h2><button type="button" className="quiet" onClick={() => dig('')}>{t('Back to the years')}</button></div>
       <Pages pages={pages} open={(record) => open(record, pages.items)} empty={t('No results')} />
     </section>
   )
@@ -50,17 +64,17 @@ function Results({ q, dig, open }) {
 
 export default function TimePage() {
   const [lang, setLang] = useLanguage()
-  const [year, setYear] = useState(Number(asked.get('y')) || FIRST.year)
-  const [wanted, setWanted] = useState(asked.get('g') || FIRST.slug) // what was chosen; `slug` is what this year has
-  const [all, setAll] = useState(asked.get('all') === '1')
-  const [filters, setFilters] = useState({
-    country: asked.get('c') ?? '', format: asked.get('f') ?? '', sound: asked.get('sound') === '1', stock: asked.get('stock') === '1',
-  })
+  const [asked] = useState(readAddress)
+  const [year, setYear] = useState(asked.year)
+  const [wanted, setWanted] = useState(asked.wanted) // what was chosen; `slug` is what this year has
+  const [all, setAll] = useState(asked.all)
+  const [filters, setFilters] = useState(asked.filters)
   const { sound } = filters
-  const [crate, setCrate] = useState(asked.get('view') === 'crate')
-  const [q, setQ] = useState((asked.get('q') ?? '').trim())
+  const [crate, setCrate] = useState(asked.crate)
+  const [q, setQ] = useState(asked.q)
   const { data, failed } = useAnswer('/data/time/years.json')
   const playing = usePlayer((s) => s.record)
+  const gone = usePlayer((s) => s.gone)
   const wall = useRef(null)
   const genres = useRef(null)
 
@@ -111,7 +125,8 @@ export default function TimePage() {
     if (data) setYear(Math.min(data.last, Math.max(data.first, y)))
   }, [data])
   const dig = useCallback((text) => {
-    setQ(text.trim())
+    if (!text.trim() && window.history.state?.search) window.history.back()
+    else setQ(text.trim())
     window.scrollTo({ top: 0 })
   }, [])
   const toYear = useCallback((y) => { setQ(''); go(y); window.scrollTo({ top: 0 }) }, [go])
@@ -131,26 +146,40 @@ export default function TimePage() {
       .find((y) => y > year && y <= data.last && genre?.counts[y - data.first] >= ENOUGH && files[y].some((record) => record[6].length))
     if (!next) return
     const list = files[next].map(fromChoice(next))
-    const record = list.find((r) => r.tracks.length)
+    const record = list.find((r) => firstOf(r, now.gone))
     setYear(next)
-    now.play(record, record.tracks[0], list)
+    if (record) now.play(record, firstOf(record, now.gone), list)
   }), [files, data, genre, year, q, all, narrowed])
 
   useEffect(() => {
     const timer = setTimeout(() => {
       const address = new URLSearchParams({ y: year, g: wanted, ...(all && { all: 1 }), ...(filters.country && { c: filters.country }), ...(filters.format && { f: filters.format }), ...(sound && { sound: 1 }), ...(filters.stock && { stock: 1 }), ...(crate && { view: 'crate' }), ...(q && { q }) })
-      window.history.replaceState(null, '', `?${address}`)
+      // A search is a step of its own: Back leads to the years again. Years and filters are not.
+      const search = !!q && !readAddress().q
+      window.history[search ? 'pushState' : 'replaceState'](q && (search || window.history.state?.search) ? { search: true } : null, '', `?${address}`)
     }, 250)
     return () => clearTimeout(timer)
   }, [year, wanted, all, filters, sound, crate, q])
+  useEffect(() => {
+    const back = () => {
+      const now = readAddress()
+      setYear(now.year); setWanted(now.wanted); setAll(now.all); setFilters(now.filters); setCrate(now.crate); setQ(now.q)
+    }
+    window.addEventListener('popstate', back)
+    return () => window.removeEventListener('popstate', back)
+  }, [])
   useEffect(() => { document.title = `${q || (genre ? `${genre.name} ${year}` : t('Browse through time'))} · Disco World` }, [q, genre, year, lang])
   useEffect(() => { document.documentElement.lang = lang }, [lang])
 
   useEffect(() => {
     const press = (e) => {
       if (e.target.closest?.('dialog') || /INPUT|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key === 'ArrowRight' && !q) go(year + 1)
-      if (e.key === 'ArrowLeft' && !q) go(year - 1)
+      const way = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
+      if (way && !q) {
+        // The record that holds the focus leaves with its year.
+        if (e.target.closest?.('.tiles')) wall.current.querySelector('h2').focus({ preventScroll: true })
+        go(year + way)
+      }
       if (e.key === ' ' && e.target.tagName !== 'BUTTON' && usePlayer.getState().track) { e.preventDefault(); toggle() }
     }
     window.addEventListener('keydown', press)
@@ -158,7 +187,7 @@ export default function TimePage() {
   }, [year, q, go])
 
   if (failed) return <p className="time-note" role="alert">{t('The years did not load. Reload the page to try again.')}</p>
-  const first = list.find((r) => r.tracks.length)
+  const first = list.find((r) => firstOf(r, gone))
   // On a phone it stands at the end of the filters, elsewhere beside the title (time.css).
   const onMap = genre && !NOT_ON_MAP.test(slug) && <a className="quiet on-map" href={`/?genre=${encodeURIComponent(slug)}`}>{t('On the map')}</a>
   const nothing = t('Nothing here in {year}. Move along the line, or take another genre.', { year })
@@ -190,9 +219,9 @@ export default function TimePage() {
           </nav>
           <section className="wall" ref={wall} style={{ '--hue': family?.hue }}>
             <div className="wall-head">
-              <h2>{genre ? `${genre.name} · ${year}` : ' '}</h2>
+              <h2 tabIndex={-1}>{genre ? `${genre.name} · ${year}` : ' '}</h2>
               {first && (
-                <button type="button" className="play-year" onClick={() => usePlayer.getState().play(first, first.tracks[0], list)}>
+                <button type="button" className="play-year" onClick={() => usePlayer.getState().play(first, firstOf(first, gone), list)}>
                   <PlayIcon />{t('Play {year}', { year })}
                 </button>
               )}

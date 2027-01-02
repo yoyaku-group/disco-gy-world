@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react'
-import { count, t, useLanguage } from '../lib/words'
+import { count, firstLanguage, t, useLanguage } from '../lib/words'
 import useStore from '../stores/useStore'
 import usePlayerStore from '../stores/usePlayerStore'
 import RecordRow from '../shop/RecordRow'
 import Video from './Video'
+import Picture from '../time/Picture'
+import { countryName } from '../time/countries'
+import { formatName } from '../time/formats'
+import { pictureOf } from '../time/records'
+import { PlayIcon } from '../player/icons'
 
 function playClip(clip) {
   const player = usePlayerStore.getState()
@@ -44,7 +49,7 @@ function useResult(path) {
     }, 180)
     return () => { clearTimeout(timer); controller.abort() }
   }, [path, attempt])
-  if (path !== result.path) return { status: path && <p role="status">…</p> }
+  if (path !== result.path) return { waiting: !!path, status: path && <p role="status">…</p> }
   if (result.failed) return { status: <button className="link" onClick={() => { set({}); retry(attempt + 1) }}>{t('Retry')}</button> }
   return result
 }
@@ -54,7 +59,7 @@ const params = (fields) => new URLSearchParams(Object.entries(fields).filter(([,
 function Timeline({ page, update }) {
   const genres = useStore((s) => s.map?.genres)
   const { genre, from, to } = page
-  const { data, status } = useResult('timeline?' + params({ genre, year_min: from, year_max: to }))
+  const { data, status, waiting } = useResult('timeline?' + params({ genre, year_min: from, year_max: to }))
   const years = Object.keys(data?.years ?? {}).map(Number).filter(Boolean)
   const names = new Map([...(genres ?? []), ...(data?.extra ?? [])].map((g) => [g.slug, g.name]))
   if (genre && !names.has(genre)) names.set(genre, genre)
@@ -73,8 +78,9 @@ function Timeline({ page, update }) {
       </select>
       <VisionButton />
     </div>
-    {status}
-    {data && <>
+    {!waiting && status}
+    {/* Drawn before its numbers arrive: what is under it does not move. */}
+    {(data || waiting) && <>
       <div className="years" aria-hidden="true">
         {years.map((year) => <i key={year} data-in={year >= (from || 0) && year <= (to || 2100)}
           style={{ height: Math.max(2, 100 * Math.sqrt(data.years[year] / max)) + '%' }} />)}
@@ -92,22 +98,36 @@ function Timeline({ page, update }) {
       <div className="decades">
         {[1960,1970,1980,1990,2000,2010,2020].map((year) =>
           <button key={year} aria-pressed={year === from && to === year+9}
-            onClick={() => update({ from: year, to: year+9 })}>{year}s</button>)}
+            onClick={() => update({ from: year, to: year+9 })}>{t('{year}s', { year })}</button>)}
       </div>
-      <p className="soft">{count(Object.entries(data.years).reduce((sum, [y,n]) =>
-        sum + (+y >= (from || 0) && +y <= (to || 2100) ? n : 0), 0))} {t('editions in this period')}{' · '}
+      <p className="soft">{data ? count(Object.entries(data.years).reduce((sum, [y,n]) =>
+        sum + (+y >= (from || 0) && +y <= (to || 2100) ? n : 0), 0)) : '…'} {t('editions in this period')}{' · '}
         <a href={'/time.html?' + params({ g: genre, y: from })}>{t('All years, full screen')}</a></p>
     </>}
   </>
 }
 
-function Edition({ item, update, detail = false }) {
+/** The record as one sees it; a tap plays its first video that works here. */
+function EditionPicture({ item, eager }) {
   const gone = usePlayerStore((s) => s.gone)
-  return <article className="edition">
-    <button className="ed-title" onClick={() => update({ release: item.id })}>
-      <time>{item.year || '—'}</time><span><b>{item.title}</b><br />{item.artist}</span>
-    </button>
-    <p className="soft">{[item.label, item.catno, item.country, item.format].filter(Boolean).join(' · ')}</p>
+  const clip = item.videos.find(({ id }) => !gone[id])
+  const picture = <Picture eager={eager} record={{ id: item.id, picture: pictureOf(item.videos.map(({ id }) => id)) }} />
+  if (!clip) return <span className="ed-picture">{picture}</span>
+  return <button className="ed-picture" aria-label={t('Play {title}', { title: item.title })} onClick={() => playClip(clip)}>
+    {picture}<span className="ed-play"><PlayIcon /></span>
+  </button>
+}
+
+function Edition({ item, update, detail = false, eager = false }) {
+  const gone = usePlayerStore((s) => s.gone)
+  const name = <><time>{item.year || '—'}</time><span><b>{item.title}</b><br />{item.artist}</span></>
+  // The row of a record of the shop has its own picture.
+  const pictured = detail || !item.shop
+  return <article className={pictured ? 'edition pictured' : 'edition'} data-detail={detail || undefined}>
+    {pictured && <EditionPicture item={item} eager={eager || detail} />}
+    <div className="ed-words">
+    {detail ? <h2 className="ed-title">{name}</h2> : <button className="ed-title" onClick={() => update({ release: item.id })}>{name}</button>}
+    <p className="soft">{[item.label, item.catno !== 'none' && item.catno, countryName(item.country, firstLanguage()), formatName(item.format)].filter(Boolean).join(' · ')}</p>
     {detail && item.format === 'Vinyl' && <VisionButton releaseId={item.id} />}
     {item.shop && <RecordRow record={item.shop} />}
     {item.videos.slice(0, detail ? undefined : 1).map((clip,i) =>
@@ -117,20 +137,21 @@ function Edition({ item, update, detail = false }) {
     {detail && <>
       <p>{item.styles.join(' · ')}</p>
       {item.pressings > 1 && <button className="link" onClick={() => update({ master: item.master, release: null,
-        from: null, to: null, genre: '', q: '', mode: '' })}>{count(item.pressings)} {t('editions')} · {item.first_year}</button>}
+        from: null, to: null, genre: '', q: '', mode: '' })}>{t('{n} pressings', { n: count(item.pressings) })} · {item.first_year}</button>}
       <a className="link" href={`https://www.discogs.com/release/${item.id}`} target="_blank" rel="noreferrer">Discogs ↗</a>
     </>}
+    </div>
   </article>
 }
 
 function Results({ path, update, hidden }) {
   const [cursor, setCursor] = useState('')
   const [previous, setPrevious] = useState([])
-  const { data, status } = useResult(hidden ? null : path + (cursor ? '&cursor=' + cursor : ''))
+  const { data, status, waiting } = useResult(hidden ? null : path + (cursor ? '&cursor=' + cursor : ''))
   if (hidden) return null
   return <>
-    {[...previous, ...(data?.items || [])].map((item) => <Edition key={item.id} item={item} update={update} />)}
-    {status}
+    {[...previous, ...(data?.items || [])].map((item, i) => <Edition key={item.id} item={item} update={update} eager={i < 6} />)}
+    {waiting && !previous.length ? <div className="ed-wait">{status}</div> : status}
     {data?.next && <button className="link" onClick={() => {
       setPrevious([...previous, ...data.items])
       setCursor(data.next)

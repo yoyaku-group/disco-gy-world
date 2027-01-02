@@ -44,7 +44,7 @@ export default function TrackLine({ sku }) {
       <span className="track-title">{track?.title}</span>
       {tap ? (
         <button type="button" className="tap-to-play" onClick={again}>
-          Tap to play
+          {t('Tap to play')}
         </button>
       ) : (
         <span className="track-time soft">{waiting ? t('Loading…') : clock(time)}</span>

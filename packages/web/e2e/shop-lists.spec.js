@@ -417,6 +417,7 @@ test('one record in the basket leaves in one tap, is marked on return, and can b
   await expect(basket(page).locator('li[data-sku]')).toHaveCount(3)
   await expect(basket(page).locator('li[data-sku="ZZT001"]')).toContainText(/You left for yoyaku\.io at/)
   expect(await handoffs(request)).toHaveLength(1)
+  await expect(basket(page).locator('li[data-sku="ZZT001"] button.line-open')).toBeFocused() // never its cross
 })
 
 test('the basket says what has sold and what costs more before anything leaves', async ({ page, request, shop }) => {

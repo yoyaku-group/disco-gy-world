@@ -24,8 +24,9 @@ function Queue({ station }) {
       if (!signal.aborted) setQueue(queue.map((r) => ({ ...r, record: records.get(r.sku) })))
     }
     read().catch(() => { if (!signal.aborted) setQueue(null) })
-    return () => { controller.abort(); pending.current?.abort() }
+    return () => controller.abort()
   }, [station, attempt, exclude])
+  useEffect(() => () => pending.current?.abort(), [])
 
   async function video(row) {
     pending.current?.abort()
@@ -69,7 +70,9 @@ function Queue({ station }) {
     } catch { setMessage(t('Please try again')) }
   }
   if (queue === undefined) return <p role="status">…</p>
-  if (!queue?.length) return <button className="link" onClick={() => { setQueue(); setExclude([]); retry(attempt+1) }}>{t('Retry')}</button>
+  if (!queue) return <p role="alert">{t('This station did not answer.')} <button className="link" onClick={() => { setQueue(); retry(attempt+1) }}>{t('Retry')}</button></p>
+  if (!queue.length) return <p role="status">{t('Nothing more on this station.')}{' '}
+    {!!exclude.length && <button className="link" onClick={() => { setQueue(); setExclude([]) }}>{t('From the start')}</button>}</p>
   const visible = queue.filter((r) => feedback[r.product_id] !== 'dislike')
   const playable = visible.map((r) => r.record).filter((r) => r?.has_audio)
   return <>
