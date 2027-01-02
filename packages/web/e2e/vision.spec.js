@@ -175,6 +175,11 @@ test('a shuffled set of linked clips has no duplicate list and retry starts only
   await expect(row).toHaveAttribute('data-playback', 'playing')
   await row.click()
   await expect(row).toHaveAttribute('data-playback', 'paused')
+  const otherSide = page.getByRole('button', { name: 'Side A' })
+  if (await otherSide.count()) {
+    await otherSide.click()
+    await expect(otherSide).toHaveAttribute('aria-pressed', 'true')
+  }
   await row.click()
   await expect(row).toHaveAttribute('data-playback', 'playing')
   await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)

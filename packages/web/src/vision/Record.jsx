@@ -271,10 +271,13 @@ export default function Record({ item, Player, objectOnly, picked }) {
   function listen(clip, selectedCut, gesture) {
     if (clip.id === chosen?.id && controlRef.current) {
       controlRef.current(playback === 'playing')
-      return
+      // Pausing preserves the current inspection. Resuming from the row
+      // explicitly brings that cut and its face back into view.
+      if (playback === 'playing') return
+    } else {
+      report('loading')
+      setChosen({ ...clip, request: (chosen?.request || 0) + 1 })
     }
-    report('loading')
-    setChosen({ ...clip, request: (chosen?.request || 0) + 1 })
     // Choosing a video by title can reveal a verified groove. Unbound
     // release videos and suggestions have no implicit track selection.
     const cut = selectedCut || item.tracks.find(track =>

@@ -33,10 +33,15 @@ function Inspection({ edition, face, sides, current, running, select, turn, chil
     let disposed = false
     let viewer
     const visibility = () => scene.current?.setActive(!document.hidden)
+    function release() {
+      const current = viewer
+      scene.current = null
+      viewer = null
+      current?.dispose()
+    }
     function unavailable() {
       if (disposed) return
-      scene.current = null
-      viewer?.dispose()
+      release()
       setReady(false)
       slot.replaceChildren()
     }
@@ -62,7 +67,7 @@ function Inspection({ edition, face, sides, current, running, select, turn, chil
           return true
         },
       })
-      if (!await viewer.ready || disposed) { viewer.dispose(); return }
+      if (!await viewer.ready || disposed || !viewer) { release(); return }
       scene.current = viewer
       last.current = { side: 'A', track: null }
       visibility()
@@ -73,8 +78,7 @@ function Inspection({ edition, face, sides, current, running, select, turn, chil
     return () => {
       disposed = true
       document.removeEventListener('visibilitychange', visibility)
-      scene.current = null
-      viewer?.dispose()
+      release()
       slot.replaceChildren()
     }
   }, [item])

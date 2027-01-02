@@ -3,6 +3,8 @@ import useYouTube, { HOST, SCRIPT_LIMIT } from '../player/youtube'
 import { Icon } from './Objects'
 import { useCopy } from './words'
 
+const playerState = code => ({ 0: 'ended', 1: 'playing', 2: 'paused', 3: 'loading' })[code] || 'loading'
+
 // Keep the visible inline frame on mobile. Attach the API to this same
 // frame so the tap starts loading immediately, even on a cold WebView.
 function InlinePlayer({ clip, controlRef, report }) {
@@ -44,11 +46,14 @@ function InlinePlayer({ clip, controlRef, report }) {
             if (playing) target.pauseVideo()
             else target.playVideo()
           }
-          target.playVideo()
+          // Native autoplay may have started before the API arrived. Keep a
+          // pause or end chosen in the frame and only start an unstarted cut.
+          const state = target.getPlayerState?.()
+          if (state == null || state === -1 || state === 5) target.playVideo()
+          else change(playerState(state))
         },
         onStateChange: ({ data }) => {
-          const state = { 0: 'ended', 1: 'playing', 2: 'paused', 3: 'loading' }[data]
-          if (state) change(state)
+          change(playerState(data))
         },
         onError: () => change('failed'),
         onAutoplayBlocked: () => change('blocked'),
