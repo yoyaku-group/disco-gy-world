@@ -52,6 +52,14 @@ def test_a_reference_finds_its_own_pressing_with_the_music_of_the_record(search)
     assert answer["items"][0]["videos"][0]["id"] == "abcdefghijk"
 
 
+@pytest.mark.parametrize("path", ["releases?genre=disco", "releases?master=30", "releases?q=monday"])
+def test_every_list_gives_a_silent_pressing_the_videos_of_its_record(search, client, path):
+    answer = client.get("/api/v1/" + path).json()
+    played = {item["id"]: [v["id"] for v in item["videos"]] for item in answer["items"]}
+    assert played[5] == ["abcdefghijk"] and not played.get(2)
+    assert client.get("/api/v1/releases/5").json()["videos"] == []  # the sheet of a pressing says its own
+
+
 def test_accents_do_not_count(search):
     assert found(search(q="bjork debut")) == [7]
 

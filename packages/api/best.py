@@ -77,4 +77,4 @@ def page(db, clauses: list[str], params: list, asked: str, cursor: str | None, l
         return rows, f"{AFTER}-{pool[-1]['id']}" if len(pool) == POOL else None
     rows = db.execute(f"SELECT e.* {source} AND words.rowid>? ORDER BY words.rowid LIMIT ?",
                       [*params, at, limit + 1]).fetchall()
-    return rows[:limit], f"{AFTER}-{rows[limit - 1]['id']}" if len(rows) > limit else None
+    return [heard(db, dict(row)) for row in rows[:limit]], f"{AFTER}-{rows[limit - 1]['id']}" if len(rows) > limit else None

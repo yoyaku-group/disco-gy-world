@@ -198,11 +198,12 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
         if sort == "best":
             rows, more = best.page(db, clauses, params, " ".join(tokens), cursor, limit)
         else:
-            rows = db.execute(sql, [*params, limit + 1]).fetchall()
-            more = None if len(rows) <= limit else f"{rows[limit-1]['year']}-{rows[limit-1]['id']}"
+            found = db.execute(sql, [*params, limit + 1]).fetchall()
+            more = None if len(found) <= limit else f"{found[limit-1]['year']}-{found[limit-1]['id']}"
+            rows = [facets.heard(db, dict(row)) for row in found[:limit]]
     if mode == "all":
         sale = offers(shop, rows)
-    return {"items": [edition(r, sale) for r in rows[:limit]], "next": more}
+    return {"items": [edition(r, sale) for r in rows], "next": more}
 
 
 def lookup(db, release_id):
