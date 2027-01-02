@@ -16,7 +16,7 @@
 .crate-side h3 { margin: 14px 0 0; font-size: clamp(1.4rem, 2.3vw, 2.1rem); line-height: 1.12; overflow-wrap: anywhere; }
 .crate-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: #b9c6cc; font-variant-numeric: tabular-nums; }
 .crate-keys button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #27323a; color: #ecf3f6; }
-.crate-keys button:disabled { opacity: .35; }
+.crate-keys button[aria-disabled='true'] { opacity: .35; }
 .crate-keys svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; transform: rotate(90deg); }
 .crate-keys .back svg { transform: rotate(-90deg); }
 .crate-keys span { min-width: 76px; text-align: center; }

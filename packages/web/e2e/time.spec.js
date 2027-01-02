@@ -410,7 +410,13 @@ test('the crate: the same records, flipped through with the arrows, a wheel and 
   await expect(title).toHaveText('Third')
   await page.keyboard.press('End')
   await expect(title).toHaveText('Seventh')
-  await expect(crate.getByRole('button', { name: 'Next record' })).toBeDisabled()
+  await crate.getByRole('button', { name: 'Previous record' }).press('Enter')
+  const next = crate.getByRole('button', { name: 'Next record' })
+  await next.press('Enter')
+  await expect(title).toHaveText('Seventh')
+  await expect(next).toBeDisabled()
+  await expect(next).toBeFocused() // at the end, a keyboard keeps its place
+  await box.focus()
   await page.keyboard.press('Home')
   await expect(title).toHaveText('Second')
   await expect(heading(page, 'House · 1988')).toBeVisible() // the arrows up and down leave the year alone

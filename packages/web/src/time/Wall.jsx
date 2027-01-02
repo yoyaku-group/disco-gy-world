@@ -67,7 +67,8 @@ export function Pages({ pages, open, empty }) {
         {loading && <p role="status">{t('Loading…')}</p>}
         {failed && <p role="alert">{t('These records did not load.')} <button type="button" onClick={more}>{t('Retry')}</button></p>}
         {!loading && !failed && !items.length && <p>{empty}</p>}
-        {next && !loading && !failed && !byItself && <button type="button" className="more" onClick={more}>{t('Show more')}</button>}
+        {/* It stays while the page comes, so that a keyboard keeps its place. */}
+        {next && !failed && items.length >= AHEAD * 48 && <button type="button" className="more" aria-disabled={loading} onClick={() => { if (!loading) more() }}>{t('Show more')}</button>}
       </div>
     </>
   )
