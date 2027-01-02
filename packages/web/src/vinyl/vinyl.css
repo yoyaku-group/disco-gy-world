@@ -102,6 +102,7 @@
 .vinyl-mini .vinyl-expand > *, .vinyl-mini .vinyl-dialog { pointer-events: auto; }
 .vinyl-mini .vinyl-expand > :not(i) { min-height: 48px; display: flex; align-items: center; }
 .app[data-layout='sideways'] .vinyl-mini .vinyl-expand > span { display: none; }
+.app[data-layout='sideways'] .vinyl-mini .vinyl-expand { pointer-events: auto; }
 /* Native top layer keeps the map and its keyboard shortcuts out of the dialog. */
 .vinyl-dialog {
   margin: auto; border: 1px solid #3b4148; padding: 0; width: min(890px, 94vw);
