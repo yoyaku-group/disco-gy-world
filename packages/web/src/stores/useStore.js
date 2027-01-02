@@ -245,7 +245,9 @@ const useStore = create((set, get) => {
 const FILES = { map: 'map', genres: 'details', cities: 'cities' }
 onLanguage(async (lang) => {
   const files = Object.entries(FILES).filter(([, key]) => useStore.getState()[key])
-  const shown = await Promise.all(files.map(async ([name, key]) => [key, await inLanguage(name, await fetchData(name), lang)]))
+  // Without a line, what is shown keeps its language.
+  const shown = (await Promise.allSettled(files.map(async ([name, key]) => [key, await inLanguage(name, await fetchData(name), lang)])))
+    .filter(({ status }) => status === 'fulfilled').map(({ value }) => value)
   if (firstLanguage() !== lang) return // changed again meanwhile
   useStore.setState(Object.fromEntries(shown))
   const { stop } = useStore.getState()

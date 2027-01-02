@@ -29,6 +29,7 @@
 .pictured { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; }
 .pictured[data-detail] { grid-template-columns: minmax(0, 1fr); }
 .ed-words { min-width: 0; }
+.ed-wait { min-height: 100dvh; } /* the foot of the page stays out of sight while the list comes */
 .ed-picture { position: relative; display: block; align-self: start; width: 100%; overflow: hidden; border-radius: 4px; }
 [data-detail] .ed-picture { width: min(100%, 300px); }
 .ed-play { position: absolute; left: 6px; bottom: 6px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(6, 8, 11, .72); color: #fff; }

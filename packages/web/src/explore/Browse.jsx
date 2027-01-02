@@ -49,7 +49,7 @@ function useResult(path) {
     }, 180)
     return () => { clearTimeout(timer); controller.abort() }
   }, [path, attempt])
-  if (path !== result.path) return { status: path && <p role="status">…</p> }
+  if (path !== result.path) return { waiting: !!path, status: path && <p role="status">…</p> }
   if (result.failed) return { status: <button className="link" onClick={() => { set({}); retry(attempt + 1) }}>{t('Retry')}</button> }
   return result
 }
@@ -59,7 +59,7 @@ const params = (fields) => new URLSearchParams(Object.entries(fields).filter(([,
 function Timeline({ page, update }) {
   const genres = useStore((s) => s.map?.genres)
   const { genre, from, to } = page
-  const { data, status } = useResult('timeline?' + params({ genre, year_min: from, year_max: to }))
+  const { data, status, waiting } = useResult('timeline?' + params({ genre, year_min: from, year_max: to }))
   const years = Object.keys(data?.years ?? {}).map(Number).filter(Boolean)
   const names = new Map([...(genres ?? []), ...(data?.extra ?? [])].map((g) => [g.slug, g.name]))
   if (genre && !names.has(genre)) names.set(genre, genre)
@@ -78,8 +78,9 @@ function Timeline({ page, update }) {
       </select>
       <VisionButton />
     </div>
-    {status}
-    {data && <>
+    {!waiting && status}
+    {/* Drawn before its numbers arrive: what is under it does not move. */}
+    {(data || waiting) && <>
       <div className="years" aria-hidden="true">
         {years.map((year) => <i key={year} data-in={year >= (from || 0) && year <= (to || 2100)}
           style={{ height: Math.max(2, 100 * Math.sqrt(data.years[year] / max)) + '%' }} />)}
@@ -99,8 +100,8 @@ function Timeline({ page, update }) {
           <button key={year} aria-pressed={year === from && to === year+9}
             onClick={() => update({ from: year, to: year+9 })}>{t('{year}s', { year })}</button>)}
       </div>
-      <p className="soft">{count(Object.entries(data.years).reduce((sum, [y,n]) =>
-        sum + (+y >= (from || 0) && +y <= (to || 2100) ? n : 0), 0))} {t('editions in this period')}{' · '}
+      <p className="soft">{data ? count(Object.entries(data.years).reduce((sum, [y,n]) =>
+        sum + (+y >= (from || 0) && +y <= (to || 2100) ? n : 0), 0)) : '…'} {t('editions in this period')}{' · '}
         <a href={'/time.html?' + params({ g: genre, y: from })}>{t('All years, full screen')}</a></p>
     </>}
   </>
@@ -146,11 +147,11 @@ function Edition({ item, update, detail = false, eager = false }) {
 function Results({ path, update, hidden }) {
   const [cursor, setCursor] = useState('')
   const [previous, setPrevious] = useState([])
-  const { data, status } = useResult(hidden ? null : path + (cursor ? '&cursor=' + cursor : ''))
+  const { data, status, waiting } = useResult(hidden ? null : path + (cursor ? '&cursor=' + cursor : ''))
   if (hidden) return null
   return <>
     {[...previous, ...(data?.items || [])].map((item, i) => <Edition key={item.id} item={item} update={update} eager={i < 6} />)}
-    {status}
+    {waiting && !previous.length ? <div className="ed-wait">{status}</div> : status}
     {data?.next && <button className="link" onClick={() => {
       setPrevious([...previous, ...data.items])
       setCursor(data.next)
