@@ -10,10 +10,13 @@ function Queue({ station }) {
   const [queue, setQueue] = useState()
   const [feedback, setFeedback] = useState({})
   const [message, setMessage] = useState('')
-  const [exclude, setExclude] = useState([])
+  const [exclude, setExclude] = useState([]) // what is on the page: the next records come after it
+  const [more, setMore] = useState('') // '', waiting, failed, end
   const [attempt, retry] = useState(0)
   const current = usePlayerStore((s) => s.current?.sku)
   const pending = useRef()
+  const shown = useRef(new Set())
+  useEffect(() => { shown.current = new Set(queue?.map((r) => r.product_id)) }, [queue])
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
@@ -21,9 +24,19 @@ function Queue({ station }) {
       const params = new URLSearchParams({ station, limit: 30, exclude: exclude.join(',') })
       const { queue } = await radio('queue?' + params, undefined, signal)
       const records = await askRecords(queue.map((r) => r.sku).filter(Boolean), signal)
-      if (!signal.aborted) setQueue(queue.map((r) => ({ ...r, record: records.get(r.sku) })))
+      if (signal.aborted) return
+      const rows = queue.map((r) => ({ ...r, record: records.get(r.sku) }))
+      if (!exclude.length) return setQueue(rows)
+      // The service leaves out the last 150 only: what is already here may come again.
+      const fresh = rows.filter((r) => !shown.current.has(r.product_id))
+      setQueue((before) => [...before, ...fresh])
+      setMore(fresh.length ? '' : 'end')
     }
-    read().catch(() => { if (!signal.aborted) setQueue(null) })
+    read().catch(() => {
+      if (signal.aborted) return
+      if (exclude.length) setMore('failed')
+      else setQueue(null)
+    })
     return () => controller.abort()
   }, [station, attempt, exclude])
   useEffect(() => () => pending.current?.abort(), [])
@@ -62,6 +75,7 @@ function Queue({ station }) {
     try {
       await radio(action, { product_id: row.product_id })
       setFeedback((previous) => ({ ...previous, [row.product_id]: action }))
+      setMessage((now) => (now === '…' ? now : '')) // the answer to an older tap
       if (action === 'dislike') {
         const player = usePlayerStore.getState()
         if (player.video?.section === 'radio' && player.video.product === row.product_id) player.quit()
@@ -69,10 +83,14 @@ function Queue({ station }) {
       }
     } catch { setMessage(t('Please try again')) }
   }
+  function next() {
+    if (more === 'waiting') return
+    setMore('waiting')
+    setExclude(queue.map((r) => r.product_id).slice(-150)) // a new list each time: it asks again
+  }
   if (queue === undefined) return <p role="status">…</p>
   if (!queue) return <p role="alert">{t('This station did not answer.')} <button className="link" onClick={() => { setQueue(); retry(attempt+1) }}>{t('Retry')}</button></p>
-  if (!queue.length) return <p role="status">{t('Nothing more on this station.')}{' '}
-    {!!exclude.length && <button className="link" onClick={() => { setQueue(); setExclude([]) }}>{t('From the start')}</button>}</p>
+  if (!queue.length) return <p role="status">{t('Nothing more on this station.')}</p>
   const visible = queue.filter((r) => feedback[r.product_id] !== 'dislike')
   const playable = visible.map((r) => r.record).filter((r) => r?.has_audio)
   return <>
@@ -83,14 +101,16 @@ function Queue({ station }) {
     </button>}
     {visible.map((row) => <article key={row.product_id} className="radio-item" data-active={current === row.sku}>
       {row.record ? <RecordRow record={row.record} list={playable} onListen={playRadio} /> : <p><b>{row.title}</b><br />{row.artist}</p>}
-      <p className="soft">{[row.year, row.label, row.sku].filter(Boolean).join(' · ')}</p>
+      <p className="soft">{[row.year, !row.record && row.label, row.sku].filter(Boolean).join(' · ')}</p>
       <div className="radio-actions">
         <button onClick={() => video(row)}>{t('Play the video')}</button>
         <button aria-pressed={feedback[row.product_id] === 'like'} onClick={() => mark(row,'like')}>♡ {t('Like')}</button>
         <button onClick={() => mark(row,'dislike')}>{t('Less like this')}</button>
       </div>
     </article>)}
-    <button className="link" onClick={() => { setExclude([...exclude, ...queue.map((r) => r.product_id)].slice(-150)); setQueue() }}>{t('Show more')}</button>
+    {more === 'end' && <p role="status">{t('Nothing more on this station.')}</p>}
+    {more === 'failed' && <p role="alert">{t('This station did not answer.')}</p>}
+    {more !== 'end' && <button className="link" aria-disabled={more === 'waiting' || undefined} onClick={next}>{t(more === 'failed' ? 'Retry' : 'Show more')}</button>}
   </>
 }
 

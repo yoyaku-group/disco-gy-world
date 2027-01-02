@@ -4626,16 +4626,6 @@
    ]
   },
   {
-   "id": "radio.again",
-   "en": "From the start",
-   "fr": "Depuis le début",
-   "where": "explore",
-   "why": "the radio says what happened",
-   "source": [
-    "design"
-   ]
-  },
-  {
    "id": "browse.decade",
    "en": "{year}s",
    "fr": "Années {year}",

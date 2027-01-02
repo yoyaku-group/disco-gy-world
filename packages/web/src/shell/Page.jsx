@@ -56,7 +56,7 @@ export default function Page() {
           </button>
         )}
       </div>
-      <Suspense fallback={<p role="status">…</p>}><Content page={page} /></Suspense>
+      <Suspense fallback={<p role="status" className="list-waits">…</p>}><Content page={page} /></Suspense>
       {['browse','radio'].includes(page.name) && /iPhone|iPad/.test(navigator.userAgent) &&
         <a className="link" href={'yoyaku://world' + addressOf(useStore.getState()).slice(1)}>{t('Open in YOYAKU')} ↗</a>}
       <SiteLinks rows={page.name === 'menu'} />

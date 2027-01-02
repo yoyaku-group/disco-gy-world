@@ -59,7 +59,7 @@ const params = (fields) => new URLSearchParams(Object.entries(fields).filter(([,
 function Timeline({ page, update }) {
   const genres = useStore((s) => s.map?.genres)
   const { genre, from, to } = page
-  const narrowed = page.q || page.master || (page.mode && page.mode !== 'all') // the numbers of the years do not know these
+  const narrowed = page.q || page.master || page.mode === 'available' // the line of the years is then not about this list
   const { data, status, waiting } = useResult('timeline?' + params({ genre, year_min: from, year_max: to }))
   const years = Object.keys(data?.years ?? {}).map(Number).filter(Boolean)
   const names = new Map([...(genres ?? []), ...(data?.extra ?? [])].map((g) => [g.slug, g.name]))
@@ -151,7 +151,9 @@ function Results({ path, update, hidden }) {
   return <>
     {[...previous, ...(data?.items || [])].map((item, i) => <Edition key={item.id} item={item} update={update} eager={i < 6} />)}
     {waiting && !previous.length ? <div className="ed-wait">{status}</div> : status}
-    {data?.next && <button className="link" onClick={() => {
+    {/* It stays while more records come: a keyboard keeps its place. */}
+    {(data?.next || (waiting && !!previous.length)) && <button className="link" aria-disabled={waiting || undefined} onClick={() => {
+      if (waiting) return
       setPrevious([...previous, ...data.items])
       setCursor(data.next)
     }}>{t('Show more')}</button>}

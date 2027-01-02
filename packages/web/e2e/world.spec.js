@@ -76,7 +76,8 @@ test('a station says when it does not answer, and when it has no more records', 
     const headers = { 'Access-Control-Allow-Origin': new URL(page.url()).origin, 'Access-Control-Allow-Credentials': 'true' }
     if (url.pathname.endsWith('session')) return route.fulfill({ json: { token: 'test', expires: Date.now() / 1000 + 500 }, headers })
     if (down) return route.fulfill({ status: 500, json: {}, headers })
-    const queue = url.searchParams.get('exclude') ? [] : [{ product_id: 1, title: 'Test record', artist: 'Example' }]
+    const [one, two] = ['Test record', 'Another record'].map((title, i) => ({ product_id: i + 1, title, artist: 'Example' }))
+    const queue = { '': [one], 1: [one, two], '1,2': [] }[url.searchParams.get('exclude')]
     return route.fulfill({ json: { queue }, headers })
   })
   await page.goto('/?tab=radio')
@@ -84,10 +85,19 @@ test('a station says when it does not answer, and when it has no more records', 
   down = false
   await page.getByRole('button', { name: 'Retry' }).click()
   await expect(page.getByText('Test record')).toBeVisible()
-  await page.getByRole('button', { name: 'Show more' }).click()
+  // The next records come under the others, which stay, each of them once.
+  const rows = page.locator('.radio-item')
+  down = true
+  await page.getByRole('button', { name: 'Show more' }).press('Enter')
+  await expect(page.getByText('This station did not answer.')).toBeVisible()
+  await expect(rows).toHaveCount(1)
+  down = false
+  await page.getByRole('button', { name: 'Retry' }).press('Enter')
+  await expect(rows).toHaveCount(2)
+  await expect(page.getByRole('button', { name: 'Show more' })).toBeFocused()
+  await page.keyboard.press('Enter')
   await expect(page.getByText('Nothing more on this station.')).toBeVisible()
-  await page.getByRole('button', { name: 'From the start' }).click()
-  await expect(page.getByText('Test record')).toBeVisible()
+  await expect(rows).toHaveText([/Test record/, /Another record/])
 })
 
 test('Explore keeps its years when their numbers do not come, and a search asks for the best answer first', async ({ page }) => {

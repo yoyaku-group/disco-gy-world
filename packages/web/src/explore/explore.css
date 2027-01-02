@@ -1,4 +1,4 @@
-.explore { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); padding-bottom: 20px; }
+.explore { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); align-content: start; min-height: 80vh; padding-bottom: 20px; }
 .explore :is(input, select) { width: 100%; min-width: 0; border: 1px solid var(--line); background: var(--paper); padding: 9px; font: inherit; color: inherit; font-size: 16px; border-radius: 6px; min-height: 44px; }
 .explore button { min-height: 44px; }
 .explore .link { text-align: left; margin-right: 14px; }
@@ -14,6 +14,7 @@
 .decades button { flex: 1; font-variant-numeric: tabular-nums; min-width: 43px; }
 .modes { padding: 3px; border-radius: 8px; background: #e3ebe8; }
 .modes button, .radio-actions button { padding: 0 6px; flex: 1 1 auto; font-size: 14px; }
+.modes button { text-align: center; }
 .explore [aria-pressed=true], .start-radio { background: var(--ink); color: var(--paper); border-radius: 6px; }
 .edition, .radio-item { padding: 12px 0; overflow-wrap: anywhere; border-top: 1px solid var(--line); }
 .ed-title { display: flex; gap: 12px; align-items: baseline; text-align: left; width: 100%; }
