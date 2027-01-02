@@ -42,3 +42,26 @@ test('personal station reuses the previous listener and shows the video at once'
   await expect(page.locator('.youtube-frame')).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
+
+test('a station says when it does not answer, and when it has no more records', async ({ page }) => {
+  const origin = 'https://station.example.test/wp-json/yoyaku/v1/radio/'
+  await page.route('**/api/v1/radio', (route) => route.fulfill({ json: { endpoint: origin } }))
+  let down = true
+  await page.route(origin + '**', (route) => {
+    const url = new URL(route.request().url())
+    const headers = { 'Access-Control-Allow-Origin': new URL(page.url()).origin, 'Access-Control-Allow-Credentials': 'true' }
+    if (url.pathname.endsWith('session')) return route.fulfill({ json: { token: 'test', expires: Date.now() / 1000 + 500 }, headers })
+    if (down) return route.fulfill({ status: 500, json: {}, headers })
+    const queue = url.searchParams.get('exclude') ? [] : [{ product_id: 1, title: 'Test record', artist: 'Example' }]
+    return route.fulfill({ json: { queue }, headers })
+  })
+  await page.goto('/?tab=radio')
+  await expect(page.getByText('This station did not answer.')).toBeVisible()
+  down = false
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByText('Test record')).toBeVisible()
+  await page.getByRole('button', { name: 'Show more' }).click()
+  await expect(page.getByText('Nothing more on this station.')).toBeVisible()
+  await page.getByRole('button', { name: 'From the start' }).click()
+  await expect(page.getByText('Test record')).toBeVisible()
+})
