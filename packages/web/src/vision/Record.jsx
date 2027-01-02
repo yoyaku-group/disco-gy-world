@@ -274,7 +274,7 @@ export default function Record({ item, Player, objectOnly, picked }) {
     if (clip.id === chosen?.id && (playback === 'loading' || playback === 'buffering' || playback === 'off')) {
       // A row still selects its groove after a side change. A gesture on
       // the physical disc already selected it and owns the camera.
-      if (selectedCut && !gesture && selectedCut.edition_track_id !== state.track) select(selectedCut)
+      if (selectedCut && !gesture && (!state.open || selectedCut.edition_track_id !== state.track)) select(selectedCut)
       return
     }
     if (clip.id === chosen?.id && controlRef.current) {
