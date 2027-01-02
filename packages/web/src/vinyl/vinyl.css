@@ -55,11 +55,18 @@
 .app[data-layout='sideways'] .stop .stop-row.pressing-row { --chip: 48px; }
 .app:not([data-layout='computer']) .pressing-row .sleeve { --sleeve: var(--chip); }
 .app .pressing-row .slot-record:not([data-front]) { max-height: var(--sleeve); }
-.vinyl-mini { left: calc(var(--m) + var(--sl) + var(--chip)); width: max-content; height: var(--chip); color: var(--ink); }
-.vinyl-mini .vinyl-expand { position: relative; inset: auto; height: 100%; width: auto; display: flex; gap: 8px; font-size: .9rem; font-weight: 600; }
-.vinyl-mini .vinyl-expand { margin-left: 12px; min-width: 44px; min-height: 44px; }
+/* Only the visible control opens the viewer. Keep the space above and
+   below it available for taps and swipes through the sleeve rail. */
+.vinyl-mini {
+  left: calc(var(--m) + var(--sl) + var(--chip)); width: max-content; height: var(--chip);
+  display: flex; align-items: center; color: var(--ink); pointer-events: none;
+}
+.vinyl-mini .vinyl-expand, .vinyl-mini .vinyl-dialog { pointer-events: auto; }
+.vinyl-mini .vinyl-expand {
+  position: relative; inset: auto; width: auto; height: auto; min-width: 44px; min-height: 44px;
+  margin-left: 12px; display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600;
+}
 .app[data-layout='sideways'] .vinyl-mini .vinyl-expand > span { display: none; }
-.app[data-layout='sideways'] .vinyl-mini .vinyl-expand { pointer-events: auto; }
 /* Native top layer keeps the map and its keyboard shortcuts out of the dialog. */
 .vinyl-dialog {
   margin: auto; border: 1px solid #3b4148; padding: 0; width: min(890px, 94vw);
