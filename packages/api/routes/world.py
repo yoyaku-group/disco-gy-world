@@ -104,6 +104,16 @@ def edition(row, sale):
     return item
 
 
+def listed_editions(rows, sale):
+    # Load one immutable review snapshot per page, never once per result.
+    index = edition_viewer.pilot()
+    items = [edition(r, sale) for r in rows]
+    for item in items:
+        if not item["legacy"] and item["videos"] and item["id"] in index:
+            item["videos"] = edition_viewer.available_videos(item["videos"], edition_viewer.matched(item, index))
+    return items
+
+
 def ids(sale, answer) -> list[int]:
     return [k for k, item in sale.items() if answer(item)]
 
@@ -154,7 +164,7 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
                 playable_or=ids(sale, lambda item: item["has_audio"]) if mode == "listen" else None,
                 among=ids(sale, on_sale) if mode == "available" else None)
         sale = offers(shop, rows) if sale is None else sale
-        return {"items": [edition(r, sale) for r in rows], "next": more}
+        return {"items": listed_editions(rows, sale), "next": more}
     sale = offers(shop) if mode != "all" else None
     audible = json.dumps(ids(sale, lambda item: item["has_audio"])) if mode == "listen" else None
     asked = " ".join(tokens)
@@ -173,7 +183,7 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
         with archive(request) as db:
             rows, more = best.search(db, words, filters, where, params, asked, sort, cursor, limit)
         sale = offers(shop, rows) if sale is None else sale
-        return {"items": [edition(r, sale) for r in rows], "next": more}
+        return {"items": listed_editions(rows, sale), "next": more}
     # Scan the covering index in order for ordinary browsing.
     filed = genre and not (master or mode == "available")
     src = "filing f CROSS JOIN edition e ON e.id=f.release" if filed else "edition e"
@@ -209,7 +219,7 @@ def releases(request: Request, response: Response, genre: Text = None, q: Text =
         rows = [facets.heard(db, row) for row in rows]
     if mode == "all":
         sale = offers(shop, rows)
-    return {"items": [edition(r, sale) for r in rows], "next": more}
+    return {"items": listed_editions(rows, sale), "next": more}
 
 
 def lookup(db, release_id):
@@ -293,4 +303,4 @@ def recommendations(request: Request, response: Response, release_id: int = Quer
             (query, release_id, base["master"], base["master"], base["styles"].split("|")[0],
              base["label"], base["year"])).fetchall()
         sale = offers(shop, rows)
-        return {"items": [edition(r, sale) for r in rows]}
+        return {"items": listed_editions(rows, sale)}
