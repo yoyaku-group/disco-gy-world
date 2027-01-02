@@ -6,7 +6,7 @@ import usePlayer from './player'
 export default function Details({ record, list, dig, onYear, leave = (then) => then() }) {
   useLanguage()
   const gone = usePlayer((s) => s.gone)
-  const playing = usePlayer((s) => s.track?.video)
+  const playing = usePlayer((s) => (s.record?.id === record.id ? s.track?.video : null)) // two records may share one video
   return (
     <>
       <p><button type="button" onClick={() => leave(() => dig(record.artist))}>{record.artist}</button></p>

@@ -353,8 +353,12 @@ test('the video that just played starts again when another record, or a tap, ask
   await start(page, page.getByRole('button', { name: 'Play Second' }))
   await page.locator('.dock').getByRole('button', { name: 'Second' }).click()
   await page.evaluate(() => { window.loads = []; const player = window.fakePlayer; const load = player.loadVideoById.bind(player); player.loadVideoById = (id) => { window.loads.push(id); load(id) } })
+  const place = page.locator('.dock input[type=range]')
+  await expect(place).toHaveAttribute('aria-valuetext', '0:42')
+  await page.evaluate(() => { window.fakePlayer.getDuration = () => 0 }) // loading: no place yet
   await page.getByRole('dialog').getByRole('button', { name: 'Club Mix' }).click()
   await expect.poll(() => page.evaluate(() => window.loads)).toEqual(['aaaaaaaaaaa'])
+  await expect(place).toHaveAttribute('aria-valuetext', '0:00') // not where the record before stood
   await expect(page.locator('.dock')).toHaveAttribute('data-status', 'playing')
 })
 
@@ -364,6 +368,16 @@ test('the music goes on through the pages of the archive', async ({ page }) => {
   await start(page, page.getByRole('button', { name: 'Play Pressing 46', exact: true }))
   await end(page)
   await playing(page, 'video000048')
+})
+
+test('a phone on its side: the families stand in one line, under the year', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 })
+  const names = page.locator('.ridge-names li:not([data-away]) button')
+  await expect(names.nth(1)).toBeVisible()
+  const boxes = await names.evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON()))
+  expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1)
+  expect(boxes[0].height).toBeGreaterThanOrEqual(44)
+  expect(boxes[0].top).toBeGreaterThanOrEqual(await page.locator('.year').evaluate((year) => year.getBoundingClientRect().bottom))
 })
 
 test('the space bar pauses and plays', async ({ page }) => {
