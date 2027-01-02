@@ -158,6 +158,14 @@ export default function Vinyl({ record, desktop, edition, again }) {
   const [expanded, setExpanded] = useState(false)
   const [inspection, setInspection] = useState(null)
   const trigger = useRef(null)
+  const restoreFocus = useRef(false)
+  useLayoutEffect(() => {
+    // The trigger is inert until the modal has actually left the top layer.
+    if (!expanded && restoreFocus.current) {
+      restoreFocus.current = false
+      trigger.current?.focus({ preventScroll: true })
+    }
+  }, [expanded])
   const clips = usePlayerStore((s) => s.tracks[sku]?.list)
   const current = usePlayerStore((s) => s.current?.sku === sku ? s.current.k : -1)
   const running = usePlayerStore((s) => s.current?.sku === sku && s.status === 'playing')
@@ -179,8 +187,8 @@ export default function Vinyl({ record, desktop, edition, again }) {
     setExpanded(true)
   }
   const close = () => {
+    restoreFocus.current = true
     setExpanded(false)
-    trigger.current?.focus({ preventScroll: true })
   }
   const select = (k) => {
     const player = usePlayerStore.getState()

@@ -63,8 +63,10 @@ test('a window sleeve in the crate becomes a full label in the grid, and inspect
   await page.getByRole('button', { name: 'Close video' }).click()
   await expect(page.locator('iframe,audio,video')).toHaveCount(0)
   // The one video that was asked for, and nothing else.
-  expect(unexpected).toContain('https://www.youtube.com/iframe_api')
-  expect(unexpected.filter(url => url.includes('/embed/'))).toEqual([expect.stringContaining('/embed/abcdefghijk?')])
+  expect(unexpected.sort()).toEqual([
+    expect.stringContaining('https://www.youtube-nocookie.com/embed/abcdefghijk?'),
+    'https://www.youtube.com/iframe_api',
+  ])
 })
 
 // A deliberately shuffled list and two similarly titled mixes. No media,
@@ -128,6 +130,17 @@ test('listening needs a gesture, honors suggestions and replaces the same visibl
   await page.reload()
   await expect(exact).toHaveCount(2)
   await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0)
+})
+
+test('the visible player stays usable when only the optional controls script fails', async ({ page }) => {
+  const visits = await listening(page)
+  await page.route('https://www.youtube.com/iframe_api', r => r.abort())
+  await page.goto('/vision.html?release_id=8&view=object')
+  const row = page.locator('.dv-cut [data-face][aria-label]').first()
+  await row.click()
+  await expect(row).toHaveAttribute('data-playback', 'native')
+  await expect(page.locator('.dv-now iframe')).toBeVisible()
+  expect(visits).toEqual(['/embed/00000000001'])
 })
 
 test('a direct tap on the spindle requests the first exact video and leaves the suggestion alone', async ({ page }) => {

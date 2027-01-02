@@ -12,8 +12,11 @@ function InlinePlayer({ clip, controlRef, report }) {
   const failures = useYouTube(s => s.failed)
   const [attempt, retry] = useState(failures)
   const [status, set] = useState('loading')
-  const failed = failures !== attempt || status === 'failed'
-  useEffect(() => { report(failed ? 'failed' : status) }, [failed, status, report])
+  // A script blocker can leave the embed itself fully functional. Keep its
+  // native controls available, with no claim about the playback state.
+  const nativeOnly = !YT && failures !== attempt
+  const failed = status === 'failed'
+  useEffect(() => { report(nativeOnly ? 'native' : status) }, [nativeOnly, status, report])
   useEffect(() => {
     if (failed) return
     const api = useYouTube.getState()
@@ -58,10 +61,10 @@ function InlinePlayer({ clip, controlRef, report }) {
     }
   }, [YT, clip, controlRef, failed, t])
   useEffect(() => {
-    if (failed || status !== 'loading') return
+    if (nativeOnly || failed || status !== 'loading') return
     const timer = setTimeout(() => set('failed'), SCRIPT_LIMIT + 5000)
     return () => clearTimeout(timer)
-  }, [failed, status])
+  }, [nativeOnly, failed, status])
   if (failed) return <div role="status">
     <p>{t('This video does not play here.')}</p>
     <button onClick={() => { retry(failures); set('loading') }}>{t('Try again')}</button>

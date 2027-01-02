@@ -140,6 +140,7 @@ describe('shop inspection scene', () => {
   it('never draws an unverified, flat or contradictory pressing', () => {
     expect(sceneOf({ ...edition, flat: true })).toBeNull()
     expect(sceneOf({ ...edition, verified: false })).toBeNull()
+    expect(sceneOf({ ...edition, discs: 0, tracks: [edition.tracks[0]] })).toBeNull()
     expect(sceneOf({ ...edition, discs: 1 })).toBeNull()
     expect(sceneOf({ ...edition, tracks: [...edition.tracks, { position: 'A1' }] })).toBeNull()
   })

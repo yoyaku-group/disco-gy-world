@@ -78,7 +78,7 @@ function Tracks({ item, state, showSide, select, listen, chosen, playback }) {
   </>
 }
 
-function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, activateCut }) {
+function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, activateCut, playingId }) {
   const t = useCopy()
   const ref = useRef(null)
   const selection = useRef(state)
@@ -188,7 +188,9 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, a
   }
   const playable = state.open && listeningCut(item, state)
   const flat = status === 'flat'
-  const action = !inspect ? '3D' : sleeved && !state.open ? 'Slide out' : flat ? 'Listen' : state.spinning ? 'Stop spin' : 'Spin'
+  const listenAction = playable && playable.clip.id === playingId ? 'Pause' : 'Listen'
+  const action = !inspect ? '3D' : sleeved && !state.open ? 'Slide out' :
+    flat ? listenAction : state.spinning ? 'Stop spin' : 'Spin'
   const actionable = !flat || !state.open || !!playable
   const loading = inspect && (status === 'pending' || status === 'idle')
   const waiting = loading && state.pendingTap
@@ -210,7 +212,7 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, a
       </div>
       <div className="dv-object" onPointerMove={movePreview} onPointerUp={endPreview}
         onPointerCancel={() => { gesture.current = null }}>
-        {status !== 'ready' && <button className="dv-placeholder" aria-label={t(playable ? 'Listen' : action)} disabled={waiting || !actionable}
+        {status !== 'ready' && <button className="dv-placeholder" aria-label={t(playable ? listenAction : action)} disabled={waiting || !actionable}
           onPointerDown={startPreview} onClick={e => { if (!e.detail) activate(true) }}>
           <Miniature item={item} side={state.side} open={state.open} />
         </button>}
@@ -219,7 +221,7 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, a
       <div className="dv-stage-foot">
         <div className="dv-tools">
           {actionable && <button onClick={() => activate(flat)} disabled={waiting}>
-            <Icon name={state.spinning ? 'stop' : action === 'Slide out' ? 'eject' : action === 'Listen' ? 'video' : 'spin'} />
+            <Icon name={state.spinning ? 'stop' : action === 'Slide out' ? 'eject' : action === 'Listen' ? 'video' : action === 'Pause' ? 'pause' : 'spin'} />
             {waiting ? t('Loading') : action === '3D' ? action : t(action)}
           </button>}
           {inspect && item.sides.length > 1 && <button disabled={loading} onClick={flip}><Icon name="flip" />{t('Flip')}</button>}
@@ -297,6 +299,7 @@ export default function Record({ item, Player, objectOnly, picked }) {
     listen(linked.clip, linked.cut, preview ? null : selection)
     return true
   }
+  const playingId = playback === 'playing' ? chosen?.id : null
   const photos = casePhotos(item)
   const gallery = item.gallery.filter(scan => !photos.includes(scan))
   const comparison = item.raw.package?.differences?.length > 0
@@ -306,7 +309,7 @@ export default function Record({ item, Player, objectOnly, picked }) {
   if (gallery.length) tabs.push(['gallery', 'Gallery', gallery.length])
   return <div className="dv-detail" data-inspect={inspect}>
     {photos.length ? <Case {...{ photos, inspect, setInspect }} /> :
-      <Stage {...{ item, engine, state, update, inspect, setInspect, objectOnly, activateCut }} />}
+      <Stage {...{ item, engine, state, update, inspect, setInspect, objectOnly, activateCut, playingId }} />}
     {chosen && <ListeningPanel chosen={chosen} Player={Player} controlRef={controlRef} report={report} close={() => setChosen(null)} />}
     <article className="dv-info">
       <header>

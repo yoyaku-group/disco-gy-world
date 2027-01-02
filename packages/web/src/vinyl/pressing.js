@@ -150,7 +150,7 @@ export function sceneOf(edition) {
   if (!edition?.payload || !edition.verified || edition.flat) return null
   const tracks = (edition.tracks || []).filter(t => /^[A-H]\d{0,2}$/.test(t.position))
     .map((track, i) => ({ ...track, edition_track_id: String(track.edition_track_id || 'slot-' + i) }))
-  const count = Number(edition.discs || 1)
+  const count = Number(edition.discs ?? 1)
   if (!Number.isInteger(count) || count < 1 || count > 4) return null
   const sides = 'ABCDEFGH'.slice(0, count * 2).split('')
   if (tracks.some(t => !sides.includes(t.position[0]))) return null
