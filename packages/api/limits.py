@@ -139,7 +139,8 @@ def limited(name: str):
 
 def _busy() -> HTTPException:
     return HTTPException(
-        503, "The site is busy. Please try again in a moment.", headers={"Retry-After": "2"}
+        503, "The site is busy. Please try again in a moment.",
+        headers={"Retry-After": "2", "Cache-Control": "no-store"},
     )
 
 
