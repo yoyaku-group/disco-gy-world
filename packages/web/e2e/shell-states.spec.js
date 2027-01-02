@@ -51,6 +51,20 @@ test.describe('search', () => {
     await expect(page.getByRole('heading', { name: 'Most records in stock today' })).toBeVisible()
   })
 
+  test('words go on to all the editions, and the way back finds the search again', async ({ page }) => {
+    await page.route('**/api/v1/timeline?*', (route) => route.fulfill({ json: { years: { 1959: 1 }, genres: {} } }))
+    await page.route('**/api/v1/releases?*', (route) => route.fulfill({ json: { next: null,
+      items: [{ id: 8, year: 1959, title: 'Kind Of Blue', artist: 'Miles Davis', videos: [], styles: [] }] } }))
+    for (const words of ['qqqq', 'plume']) { // nothing at the shop, and records there
+      await search(page, words)
+      await press(page.getByRole('button', { name: `Look for “${words}” in all editions` }))
+      await expect(page).toHaveURL(new RegExp(`tab=browse&q=${words}`))
+      await expect(page.locator('.ed-title')).toContainText('Kind Of Blue')
+      await page.goBack()
+      await expect(field(page)).toHaveValue(words)
+    }
+  })
+
   test('an artist of the records found opens their records', async ({ page }) => {
     await search(page, 'nora')
     await press(page.getByRole('button', { name: /^Nora Plume/ }).first())

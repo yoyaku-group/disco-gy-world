@@ -92,6 +92,22 @@ function Suggestions() {
   )
 }
 
+/** The shop and our selection hold few of the records there are: Explore looks among all of them. */
+function AllEditions({ q }) {
+  return (
+    <p>
+      <button
+        type="button"
+        className="link search-all"
+        data-key="all-editions"
+        onClick={() => useStore.getState().openPage({ name: 'browse', q: q.slice(0, 300) }, { push: true })}
+      >
+        {t('Look for “{words}” in all editions', { words: q })}
+      </button>
+    </p>
+  )
+}
+
 /** Everything that answers, from the shop, the map and our selection. */
 function Results({ q }) {
   const map = useStore((s) => s.map)
@@ -171,7 +187,7 @@ function Results({ q }) {
     <>
       {!settled && !best && !n && <p className="soft" role="status">{t('Searching…')}</p>}
       {said && <p className="search-said">{said}</p>}
-      {close && !typos && <Suggestions />}
+      {close && !typos && <><AllEditions q={q} /><Suggestions /></>}
       {best && (
         <section className="search-best">
           <h2>{best.name}{numbers && counts[best.id] > 0 && <span lang={langOf('{n} in stock')}>, {t('{n} in stock', { n: count(counts[best.id]) })}</span>}</h2>
@@ -223,6 +239,7 @@ function Results({ q }) {
           </ul>
         </section>
       )}
+      {settled && !(close && !typos) && <AllEditions q={q} />}
     </>
   )
 }

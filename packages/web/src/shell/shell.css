@@ -138,6 +138,7 @@ label.row { min-height: 50px; cursor: pointer; }
 .search-clear { position: absolute; right: 3px; top: 7px; }
 .search-results:focus { outline: none; }
 .search-said { margin: 14px 0; max-width: 52ch; }
+.search-all { margin-top: 12px; min-height: 44px; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
 .search-best .btn { margin-top: var(--s2); }
 .search-best .btn .icon { width: 18px; height: 18px; }
 
