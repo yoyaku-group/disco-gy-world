@@ -367,9 +367,10 @@ test('a wide record fits again after rotating the inspection sheet', async ({ pa
   await expect(stage).toHaveAttribute('data-render', /^(ready|flat)$/)
   // The standalone object opens extracted. In the flat build without
   // a linked recording its first control is already the jacket action.
-  const jacket = page.getByRole('button', { name: 'Put away' })
+  const tools = stage.locator('.dv-tools')
+  const jacket = tools.getByRole('button', { name: 'Put away' })
   await jacket.click()
-  await page.getByRole('button', { name: 'Slide out' }).click()
+  await tools.getByRole('button', { name: 'Slide out' }).click()
   await expect(jacket).toBeVisible()
   // The shared renderer anchors its tooltip with a positioned slot. Its canvas
   // still has the previous width until the slot resizes. Model this in flat CI.
