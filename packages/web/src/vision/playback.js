@@ -26,3 +26,10 @@ export function flatLinks(tracks, raw) {
   }
   return { trackVideos, suggestedTrackVideos }
 }
+
+// A suggested link stays explicitly secondary, never eligible for a groove.
+export function extrasOf(item) {
+  const listed = new Set([item.trackVideos, item.suggestedTrackVideos]
+    .flatMap(group => Object.values(group || {}).map(clip => clip.id)))
+  return item.videos.filter(clip => !listed.has(clip.id))
+}

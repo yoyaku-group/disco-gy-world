@@ -3,7 +3,7 @@ import afterResize from '../lib/afterResize'
 import { Icon, Miniature, Scan } from './Objects'
 import { useCopy } from './words'
 import Clips, { ListeningPanel } from './Clips'
-import { listeningCut } from './playback'
+import { extrasOf, listeningCut } from './playback'
 import { Case, CDTracks } from './Case'
 import { casePhotos, editionName, medium } from './edition'
 
@@ -12,7 +12,7 @@ function duration(value) {
   return Math.floor(value / 60) + ':' + String(Math.floor(value % 60)).padStart(2, '0')
 }
 
-function Tracks({ item, state, showSide, select, listen, chosen }) {
+function Tracks({ item, state, showSide, select, listen, chosen, playback }) {
   const t = useCopy()
   const list = useRef(null)
   const previousSide = useRef('A')
@@ -50,22 +50,25 @@ function Tracks({ item, state, showSide, select, listen, chosen }) {
       {item.tracks.map(track => {
         const id = track.edition_track_id
         const clip = item.trackVideos?.[id]
+        const status = clip && chosen?.id === clip.id ? playback : undefined
+        const action = status === 'playing' ? 'Pause' : status === 'failed' ? 'Try again' : 'Play'
         const suggestion = item.suggestedTrackVideos?.[id]
         const name = [track.printed, track.artist, track.title].filter(Boolean).join(' · ')
         return <div key={id} className="dv-cut">
           <button data-face={track.position?.[0] === state.side}
             disabled={!clip && (!track.position || !item.sides.length)}
-            aria-label={clip ? t('Play video') + ' · ' + name : undefined}
+            data-playback={status} aria-label={clip ? t(action) + ' · ' + name : undefined}
             aria-pressed={id === state.track} onClick={() => clip ? listen(clip, track) : select(track)}>
             <span className="dv-mono">{track.printed || '—'}</span>
             <span>{track.artist && <small>{track.artist} · </small>}{track.title || '—'}</span>
             <span className="dv-cut-action"><time>{duration(track.duration)}</time>
-              {clip && <Icon name={chosen?.id === clip.id ? 'playing' : 'video'} />}
+              {clip && (status === 'loading' || status === 'buffering' ? '…' : status === 'failed' ? '↻' :
+                <Icon name={status === 'playing' ? 'pause' : 'video'} />)}
             </span>
           </button>
           {suggestion && <button className="dv-suggestion"
             title={suggestion.title} aria-label={t('Suggested video') + ' · ' + suggestion.title}
-            onClick={() => listen(suggestion, track)}>
+            onClick={() => listen(suggestion)}>
             {t('Suggestion')}<Icon name="video" />
           </button>}
         </div>
@@ -75,7 +78,7 @@ function Tracks({ item, state, showSide, select, listen, chosen }) {
   </>
 }
 
-function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, activateCut }) {
+function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, activateCut, playingId }) {
   const t = useCopy()
   const ref = useRef(null)
   const selection = useRef(state)
@@ -99,7 +102,7 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, a
       scene?.dispose()
       engine.current = null
       update(prev => ({ ...prev, pendingTap: false, open: prev.pendingTap || prev.open,
-        spinning: prev.pendingTap || prev.spinning }))
+        spinning: false }))
       set('flat')
     }
     // The host has already chosen this object. Only debounce the web crate.
@@ -148,7 +151,7 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, a
     if (fromObject && activateCut(state, true)) return
     if (engine.current) return engine.current.tap()
     if (status === 'flat') {
-      update({ ...state, open: true, spinning: !state.spinning })
+      update({ ...state, open: true, spinning: false })
     } else {
       // Remember one explicit tap on the preview without restarting the GPU.
       // Any later track or side choice takes precedence over that tap.
@@ -184,7 +187,11 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, a
     update(prev => ({ ...prev, pendingTap: false, spinning: false }))
   }
   const playable = state.open && listeningCut(item, state)
-  const action = !inspect && playable ? 'Listen' : sleeved && !state.open ? 'Slide out' : state.spinning ? 'Stop spin' : 'Spin'
+  const flat = status === 'flat'
+  const listenAction = playable && playable.clip.id === playingId ? 'Pause' : 'Listen'
+  const action = !inspect ? '3D' : sleeved && !state.open ? 'Slide out' :
+    flat ? listenAction : state.spinning ? 'Stop spin' : 'Spin'
+  const actionable = !flat || !state.open || !!playable
   const loading = inspect && (status === 'pending' || status === 'idle')
   const waiting = loading && state.pendingTap
   const cut = state.track && item.tracks.find(track => track.edition_track_id === state.track)
@@ -199,25 +206,25 @@ function Stage({ item, engine, state, update, inspect, setInspect, objectOnly, a
             {cut?.printed || t('Side') + ' ' + state.side}
           </span>}
         </span>
-        <span>{status === 'flat' ? t('Flat view') : loading ? t('Loading') : '3D'}</span>
+        <span>{status === 'ready' ? '3D' : loading ? t('Loading') : t('Flat view')}</span>
         {inspect && <button className="dv-shrink" aria-label={t('Compact view')} onClick={shrink}>
           <Icon name="small" /></button>}
       </div>
       <div className="dv-object" onPointerMove={movePreview} onPointerUp={endPreview}
         onPointerCancel={() => { gesture.current = null }}>
-        {status !== 'ready' && <button className="dv-placeholder" aria-label={t(playable ? 'Listen' : action)} disabled={waiting}
+        {status !== 'ready' && <button className="dv-placeholder" aria-label={t(playable ? listenAction : action)} disabled={waiting || !actionable}
           onPointerDown={startPreview} onClick={e => { if (!e.detail) activate(true) }}>
-          <Miniature item={item} side={state.side} open={state.open} spinning={state.spinning} />
+          <Miniature item={item} side={state.side} open={state.open} />
         </button>}
         <div className="dv-scene" ref={ref} aria-hidden="true" />
       </div>
       <div className="dv-stage-foot">
         <div className="dv-tools">
-          <button onClick={() => activate(!inspect)} disabled={waiting}>
-            <Icon name={state.spinning ? 'stop' : action === 'Slide out' ? 'eject' : action === 'Listen' ? 'video' : 'spin'} />
-            {waiting ? t('Loading') : t(action)}
-          </button>
-          {inspect && item.sides.length > 0 && <button disabled={loading} onClick={flip}><Icon name="flip" />{t('Flip')}</button>}
+          {actionable && <button onClick={() => activate(flat)} disabled={waiting}>
+            <Icon name={action === '3D' ? 'cube' : state.spinning ? 'stop' : action === 'Slide out' ? 'eject' : action === 'Listen' ? 'video' : action === 'Pause' ? 'pause' : 'spin'} />
+            {waiting ? t('Loading') : action === '3D' ? action : t(action)}
+          </button>}
+          {inspect && item.sides.length > 1 && <button disabled={loading} onClick={flip}><Icon name="flip" />{t('Flip')}</button>}
           {sleeved && state.open && <button onClick={() => engine.current ? engine.current.shelve() :
             update({ ...state, pendingTap: false, open: false, spinning: false })}><Icon name="crate" />{t('Put away')}</button>}
         </div>
@@ -244,6 +251,8 @@ export default function Record({ item, Player, objectOnly, picked }) {
   // Explicit selection in the crate is a gesture. A link, reload, swipe or
   // Next opens the edition without requesting any third-party resources.
   const [first] = useState(() => picked ? listeningCut(item) : null)
+  const controlRef = useRef(null)
+  const [playback, report] = useState('loading')
   const [chosen, setChosen] = useState(first?.clip || null)
   const [inspect, setInspect] = useState(() => objectOnly || picked || !window.matchMedia?.('(max-width: 720px)').matches)
   const [state, update] = useState(() => ({
@@ -260,7 +269,23 @@ export default function Record({ item, Player, objectOnly, picked }) {
     else update({ ...state, side: track.position[0], track: track.edition_track_id, pendingTap: false, open: true })
   }
   function listen(clip, selectedCut, gesture) {
-    setChosen({ ...clip })
+    // A repeat tap on a pending recording is still one request. Replacing the
+    // frame loses the gesture and the archive toggle would pause a loading cut.
+    if (clip.id === chosen?.id && (playback === 'loading' || playback === 'buffering' || playback === 'off')) {
+      // A row still selects its groove after a side change. A gesture on
+      // the physical disc already selected it and owns the camera.
+      if (selectedCut && !gesture && (!state.open || selectedCut.edition_track_id !== state.track)) select(selectedCut)
+      return
+    }
+    if (clip.id === chosen?.id && controlRef.current) {
+      controlRef.current(playback === 'playing')
+      // Pausing preserves the current inspection. Resuming from the row
+      // explicitly brings that cut and its face back into view.
+      if (playback === 'playing' || playback === 'native') return
+    } else {
+      report('loading')
+      setChosen({ ...clip, request: (chosen?.request || 0) + 1 })
+    }
     // Choosing a video by title can reveal a verified groove. Unbound
     // release videos and suggestions have no implicit track selection.
     const cut = selectedCut || item.tracks.find(track =>
@@ -275,7 +300,7 @@ export default function Record({ item, Player, objectOnly, picked }) {
       if (!gesture && !state.spinning && spin) engine.current.tap()
     } else {
       update(prev => ({ ...prev, open: true, track: cut.edition_track_id,
-        side: cut.position[0], pendingTap: spin, spinning: spin || prev.spinning }))
+        side: cut.position[0], pendingTap: spin, spinning: false }))
     }
   }
   function activateCut(selection, preview = false) {
@@ -285,16 +310,18 @@ export default function Record({ item, Player, objectOnly, picked }) {
     listen(linked.clip, linked.cut, preview ? null : selection)
     return true
   }
+  const playingId = playback === 'playing' ? chosen?.id : null
   const photos = casePhotos(item)
   const gallery = item.gallery.filter(scan => !photos.includes(scan))
   const comparison = item.raw.package?.differences?.length > 0
   const tabs = [['tracks', 'Tracklist', comparison ? null : item.tracks.length]]
-  if (item.videos.length) tabs.push(['videos', 'Edition videos', item.videos.length])
+  const extras = extrasOf(item)
+  if (extras.length) tabs.push(['extras', 'Extras', extras.length])
   if (gallery.length) tabs.push(['gallery', 'Gallery', gallery.length])
   return <div className="dv-detail" data-inspect={inspect}>
     {photos.length ? <Case {...{ photos, inspect, setInspect }} /> :
-      <Stage {...{ item, engine, state, update, inspect, setInspect, objectOnly, activateCut }} />}
-    {chosen && <ListeningPanel chosen={chosen} Player={Player} close={() => setChosen(null)} />}
+      <Stage {...{ item, engine, state, update, inspect, setInspect, objectOnly, activateCut, playingId }} />}
+    {chosen && <ListeningPanel chosen={chosen} Player={Player} controlRef={controlRef} report={report} close={() => setChosen(null)} />}
     <article className="dv-info">
       <header>
         <p className="dv-mono dv-edition"><span>{[item.raw.country, item.raw.year, item.catalogue].filter(Boolean).join(' / ')}</span>
@@ -310,16 +337,14 @@ export default function Record({ item, Player, objectOnly, picked }) {
       </nav>
       <section className="dv-list" key={mode}>
         {mode === 'tracks' && (photos.length ? <CDTracks item={item} /> :
-          <Tracks {...{ item, state, showSide, select, listen, chosen }} />)}
-        {mode === 'videos' && <Clips {...{ item, chosen, listen }} />}
+          <Tracks {...{ item, state, showSide, select, listen, chosen, playback }} />)}
+        {mode === 'extras' && <Clips {...{ extras, chosen, listen }} />}
         {mode === 'gallery' && <div className="dv-gallery">
           {gallery.map(scan => scan.role === 'label'
             ? <Miniature key={scan.key} item={item} scan={scan} />
             : <Scan alt={t('Artwork')} key={scan.key} src={scan.src} />)}
         </div>}
       </section>
-      <a className="dv-credit" href={'https://www.discogs.com/release/' + item.id}
-        rel="noreferrer" target="_blank">Data provided by Discogs <span>↗</span></a>
     </article>
   </div>
 }

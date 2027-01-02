@@ -31,38 +31,59 @@ async function example(page) {
   return unexpected
 }
 
-test('a label stays on a black disc throughout the crate and grid, and inspection stays silent', async ({ page }) => {
+test('the mobile label fills the artwork area without sharing a column with 3D', async ({ page }) => {
+  const unexpected = await example(page)
+  await page.setViewportSize({ width: 393, height: 852 })
+  await page.goto('/vision.html?release_id=7')
+  const label = page.locator('.dv-placeholder .dv-label')
+  await expect(label).toBeVisible()
+  const art = await label.boundingBox()
+  const stage = await page.locator('.dv-stage').boundingBox()
+  const button = await page.locator('.dv-tools button').boundingBox()
+  expect(art.width).toBeGreaterThan(.89 * Math.min(stage.width, stage.height))
+  const centerX = art.x + art.width / 2
+  expect(Math.abs(centerX - stage.x - stage.width / 2)).toBeLessThan(1)
+  expect(Math.hypot(button.x - centerX, button.y - art.y - art.height / 2)).toBeGreaterThan(art.width / 2)
+  await expect(page.locator('.dv-scene canvas')).toHaveCount(0)
+  expect(unexpected).toEqual([])
+})
+
+test('a window sleeve in the crate becomes a full label in the grid, and inspection stays silent', async ({ page }) => {
   const unexpected = await example(page)
   await page.goto('/vision.html?release_id=7')
   await expect(page.getByRole('heading', { name: one.title })).toBeVisible()
   await expect(page.locator('.dv-tracks time')).toHaveText(['5:15', '6:10'])
-  await expect(page.locator('.dv-strip .dv-disc .dv-label img')).toHaveCount(1)
+  await expect(page.locator('.dv-strip .dv-sleeve .dv-label img')).toHaveCount(1)
   await expect(page.locator('.dv-strip .dv-jacket img')).toHaveCount(1)
   if (page.viewportSize().width < 720) {
     await expect(page.locator('.dv-scene canvas')).toHaveCount(0)
     await page.locator('.dv-tools button').first().click()
   }
   await expect(page.locator('.dv-stage')).toHaveAttribute('data-render', /^(ready|flat)$/)
-  await page.locator('.dv-tools button').first().click()
+  if (await page.locator('.dv-stage').getAttribute('data-render') === 'ready')
+    await page.locator('.dv-tools button').first().click()
   await page.getByRole('button', { name: 'Grid' }).click()
-  const label = page.locator('.dv-grid .dv-disc .dv-label')
+  const label = page.locator('.dv-grid .dv-label')
   await expect(label).toBeVisible()
   const ratio = await label.evaluate(el => el.offsetWidth / el.parentElement.offsetWidth)
-  expect(ratio).toBeGreaterThan(.28)
-  expect(ratio).toBeLessThan(.42)
+  expect(ratio).toBeCloseTo(1, 2)
+  await expect(page.locator('.dv-disc,.dv-pair,.dv-credit')).toHaveCount(0)
   await page.locator('.dv-grid button').last().click()
   await expect(page).toHaveURL(/release_id=8/)
   const next = page.getByRole('button', { name: 'Next', exact: true })
   for (let i = 0; i < 5; i++) await next.click()
   await expect(page.getByRole('heading', { name: one.title })).toBeVisible()
-  await page.getByRole('button', { name: /Edition videos/ }).click()
+  await page.getByRole('button', { name: /Extras/ }).click()
   await expect(page.locator('.dv-clips > button')).toHaveText(['A live set'])
   await page.getByRole('button', { name: 'A live set' }).click()
   await expect(page.locator('iframe')).toHaveCount(1)
   await page.getByRole('button', { name: 'Close video' }).click()
   await expect(page.locator('iframe,audio,video')).toHaveCount(0)
   // The one video that was asked for, and nothing else.
-  expect(unexpected).toEqual(['https://www.youtube-nocookie.com/embed/abcdefghijk?playsinline=1&autoplay=1'])
+  expect(unexpected.sort()).toEqual([
+    expect.stringContaining('https://www.youtube-nocookie.com/embed/abcdefghijk?'),
+    'https://www.youtube.com/iframe_api',
+  ])
 })
 
 // A deliberately shuffled list and two similarly titled mixes. No media,
@@ -97,7 +118,7 @@ test('listening needs a gesture, honors suggestions and replaces the same visibl
   await expect(page.locator('.dv-stage')).toHaveAttribute('data-render', mounted)
   await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
   await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0)
-  const exact = page.locator('.dv-cut [aria-label^="Play video"]')
+  const exact = page.locator('.dv-cut [data-face][aria-label]')
   await expect(exact).toHaveCount(2)
   expect(visits).toEqual([])
   await exact.first().click()
@@ -105,7 +126,7 @@ test('listening needs a gesture, honors suggestions and replaces the same visibl
   const visible = async id => {
     await expect(player).toHaveCount(1)
     await expect(player).toHaveAttribute('src',
-      'https://www.youtube-nocookie.com/embed/0000000000' + id + '?playsinline=1&autoplay=1')
+      new RegExp('/embed/0000000000' + id + '[?]playsinline=1&autoplay=1&enablejsapi=1&origin='))
     await expect(player).toBeInViewport({ ratio: .99 })
     const box = await player.boundingBox()
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(200)
@@ -128,6 +149,110 @@ test('listening needs a gesture, honors suggestions and replaces the same visibl
   await expect(page.locator('.dv-now,iframe,audio,video')).toHaveCount(0)
 })
 
+test('a second tap while controls load keeps one frame and one request', async ({ page }) => {
+  const visits = await listening(page)
+  let resume
+  const wait = new Promise(resolve => { resume = resolve })
+  await page.route('https://www.youtube.com/iframe_api', async route => {
+    await wait
+    await route.abort()
+  })
+  await page.goto('/vision.html?release_id=8&view=object')
+  const row = page.locator('.dv-cut [data-face][aria-label]').first()
+  try {
+    await row.click()
+    const frame = page.locator('.dv-now iframe')
+    await expect(frame).toBeVisible()
+    await frame.evaluate(el => { el.dataset.position = '84' })
+    const otherSide = page.getByRole('button', { name: 'Side B', exact: true })
+    if (await otherSide.count()) {
+      await otherSide.click()
+      await expect(row).toHaveAttribute('aria-pressed', 'false')
+    }
+    await row.click()
+    await expect(row).toHaveAttribute('aria-pressed', 'true')
+    await expect(frame).toHaveAttribute('data-position', '84')
+  } finally { resume() }
+  await expect(row).toHaveAttribute('data-playback', 'native')
+  expect(visits).toEqual(['/embed/00000000001'])
+})
+
+test('changing a disabled recording never leaves a loading indicator or loads a player', async ({ page }) => {
+  const visits = await listening(page)
+  await page.addInitScript(() => window.localStorage.setItem('world-youtube-choice',
+    JSON.stringify({ choice: 'no', at: '2025-01-01T00:00:00Z', text: 1 })))
+  await page.goto('/vision.html?release_id=8&view=object')
+  const rows = page.locator('.dv-cut [data-face][aria-label]')
+  for (const row of [rows.first(), rows.last()]) {
+    await row.click()
+    await expect(row).toHaveAttribute('data-playback', 'off')
+  }
+  const otherSide = page.getByRole('button', { name: 'Side A', exact: true })
+  if (await otherSide.count()) {
+    await otherSide.click()
+    await expect(rows.last()).toHaveAttribute('aria-pressed', 'false')
+  }
+  await rows.last().click()
+  await expect(rows.last()).toHaveAttribute('aria-pressed', 'true')
+  await expect(rows.last()).toHaveAttribute('data-playback', 'off')
+  const putAway = page.getByRole('button', { name: 'Put away' })
+  await putAway.click()
+  await expect(putAway).toHaveCount(0)
+  await rows.last().click()
+  await expect(putAway).toBeVisible()
+  await expect(rows.last()).toHaveAttribute('data-playback', 'off')
+  await expect(page.locator('.dv-now iframe')).toHaveCount(0)
+  expect(visits).toEqual([])
+})
+
+test('the visible player stays usable when only the optional controls script fails', async ({ page }) => {
+  const visits = await listening(page)
+  await page.route('https://www.youtube.com/iframe_api', r => r.abort())
+  await page.goto('/vision.html?release_id=8&view=object')
+  const row = page.locator('.dv-cut [data-face][aria-label]').first()
+  await row.click()
+  await expect(row).toHaveAttribute('data-playback', 'native')
+  const frame = page.locator('.dv-now iframe')
+  await expect(frame).toBeVisible()
+  await frame.evaluate(el => { el.dataset.position = '84' })
+  await row.click()
+  await expect(frame).toBeFocused()
+  await expect(frame).toHaveAttribute('data-position', '84')
+  expect(visits).toEqual(['/embed/00000000001'])
+})
+
+test('a slow buffer keeps the initialized frame and its position past the startup deadline', async ({ page }) => {
+  await page.clock.install()
+  const visits = await listening(page)
+  await page.route('https://www.youtube.com/iframe_api', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `
+      window.YT = { Player: class {
+        constructor(frame, { events }) {
+          this.events = events
+          window.bufferState = data => events.onStateChange({ data })
+          events.onReady({ target: this })
+        }
+        playVideo() { window.bufferState(1) }
+      } }
+      window.onYouTubeIframeAPIReady()
+    `,
+  }))
+  await page.goto('/vision.html?release_id=8&view=object')
+  const row = page.locator('.dv-cut [data-face][aria-label]').first()
+  await row.click()
+  await expect(row).toHaveAttribute('data-playback', 'playing')
+  const frame = page.locator('.dv-now iframe')
+  await frame.evaluate(el => { el.dataset.position = '84' })
+  await page.evaluate(() => window.bufferState(3))
+  await expect(row).toHaveAttribute('data-playback', 'buffering')
+  await page.clock.fastForward(20_000)
+  await expect(frame).toHaveAttribute('data-position', '84')
+  await page.evaluate(() => window.bufferState(1))
+  await expect(row).toHaveAttribute('data-playback', 'playing')
+  expect(visits).toEqual(['/embed/00000000001'])
+})
+
 test('a direct tap on the spindle requests the first exact video and leaves the suggestion alone', async ({ page }) => {
   const visits = await listening(page)
   await page.route('**/api/v1/releases/8/viewer', r => r.fulfill({ json: { ...listen, images: one.images } }))
@@ -138,21 +263,37 @@ test('a direct tap on the spindle requests the first exact video and leaves the 
   await expect(page.locator('.dv-now')).toHaveCount(0)
   if (page.viewportSize().width < 720) await disc.tap()
   else await disc.click()
-  await expect(page.locator('.dv-now iframe')).toHaveAttribute('title', 'Glass dub', { timeout: 5000 })
+  await expect(page.locator('.dv-now iframe')).toHaveAttribute('title', 'Glass dub')
   await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/A2.*Glass dub/)
   await expect.poll(() => visits).toEqual(['/embed/00000000001'])
 })
 
-test('a reviewed clip selected by title finds the right groove even in a shuffled video list', async ({ page }) => {
+test('a shuffled set of linked clips has no duplicate list and retry starts only the requested cut', async ({ page }) => {
   const visits = await listening(page)
   await page.goto('/vision.html?release_id=8&view=object')
   await expect(page.locator('.dv-stage')).toHaveAttribute('data-render', /^(ready|flat)$/)
-  await page.getByRole('button', { name: /Edition videos/ }).click()
-  await page.getByRole('button', { name: 'The other side' }).click()
+  await expect(page.getByRole('button', { name: /Edition videos|Extras/ })).toHaveCount(0)
+  await expect(page.locator('.dv-cut')).toHaveCount(4)
+  await expect(page.locator('.dv')).not.toContainText(/Discogs|YouTube/i)
+  await page.evaluate(() => { window.refusesVideos = true })
+  const row = page.locator('.dv-cut button[data-face]').nth(2)
+  await row.click()
+  await expect(row).toHaveAttribute('data-playback', 'failed')
+  await page.evaluate(() => { window.refusesVideos = false })
+  await page.getByRole('button', { name: 'Try again', exact: true }).click()
   await expect(page.locator('.dv-now iframe')).toHaveAttribute('title', 'The other side')
-  await page.getByRole('button', { name: /Tracklist/ }).click()
+  await expect(row).toHaveAttribute('data-playback', 'playing')
+  await row.click()
+  await expect(row).toHaveAttribute('data-playback', 'paused')
+  const otherSide = page.getByRole('button', { name: 'Side A' })
+  if (await otherSide.count()) {
+    await otherSide.click()
+    await expect(otherSide).toHaveAttribute('aria-pressed', 'true')
+  }
+  await row.click()
+  await expect(row).toHaveAttribute('data-playback', 'playing')
   await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)
-  await expect.poll(() => visits).toEqual(['/embed/00000000002'])
+  await expect.poll(() => visits).toEqual(['/embed/00000000002', '/embed/00000000002'])
 })
 
 test('choosing a record in the crate starts the first exact cut, Next and Back stay silent', async ({ page }) => {
@@ -221,8 +362,8 @@ test('all four typeset inserts paint on a double vinyl, including the first WebK
   const stage = page.locator('.dv-stage')
   await expect(stage).toHaveAttribute('data-render', mounted)
   if (await stage.getAttribute('data-render') === 'flat') {
-    await expect(stage.locator('.dv-jacket')).toBeVisible()
-    await expect(stage.locator('.dv-disc .dv-label')).toBeVisible()
+    await expect(stage.locator('.dv-label,.dv-jacket')).toHaveCount(1)
+    await expect(stage.locator('.dv-disc')).toHaveCount(0)
   } else {
     for (const side of sides) {
       if (side !== 'A') await page.getByRole('button', { name: 'Side ' + side }).click()
@@ -255,7 +396,7 @@ test('tilting a jacket leaves room for its near corner and the extracted record'
   if (await stage.getAttribute('data-render') === 'flat') {
     await expect(stage.locator('.dv-jacket')).toBeVisible()
     await slide.click()
-    await expect(stage.locator('.dv-disc')).toBeVisible()
+    await expect(stage.locator('.dv-label,.dv-jacket')).toHaveCount(1)
   } else {
     const canvas = stage.locator('canvas')
     const box = await canvas.boundingBox()
@@ -297,8 +438,13 @@ test('a wide record fits again after rotating the inspection sheet', async ({ pa
   await page.goto('/vision.html?release_id=8&view=object')
   const stage = page.locator('.dv-stage')
   await expect(stage).toHaveAttribute('data-render', /^(ready|flat)$/)
-  await page.locator('.dv-tools button').first().click()
-  await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
+  // The standalone object opens extracted. In the flat build without
+  // a linked recording its first control is already the jacket action.
+  const tools = stage.locator('.dv-tools')
+  const jacket = tools.getByRole('button', { name: 'Put away' })
+  await jacket.click()
+  await tools.getByRole('button', { name: 'Slide out' }).click()
+  await expect(jacket).toBeVisible()
   // The shared renderer anchors its tooltip with a positioned slot. Its canvas
   // still has the previous width until the slot resizes. Model this in flat CI.
   if (await stage.getAttribute('data-render') === 'flat') {
@@ -397,10 +543,14 @@ for (const item of [one, two]) {
       else await art.click()
       await expect(action).toBeDisabled()
     })
-    await expect(action).toHaveText('Stop spin')
+    const live = await page.locator('.dv-stage').getAttribute('data-render') === 'ready'
+    if (live) await expect(action).toHaveText('Stop spin')
+    else await expect(page.getByRole('button', { name: /spin/i })).toHaveCount(0)
     if (item === two) await expect(page.getByRole('button', { name: 'Put away' })).toBeVisible()
-    await action.click()
-    await expect(action).toHaveText('Spin')
+    if (live) {
+      await action.click()
+      await expect(action).toHaveText('Spin')
+    }
     await expect(page.locator('.dv-tracks [aria-pressed=true],iframe,audio,video')).toHaveCount(0)
     expect(unexpected).toEqual([])
   })
@@ -410,16 +560,26 @@ for (const shelve of [false, true]) {
   test('a second choice before the scene is ready ' + (shelve ? 'keeps the jacket closed' : 'keeps the disc turning'), async ({ page }) => {
     const visits = await listening(page)
     await duringLoad(page, listen, async () => {
-      const exact = page.locator('.dv-cut [aria-label^="Play video"]')
+      const exact = page.locator('.dv-cut [data-face][aria-label]')
       await exact.first().click()
       await exact.last().click()
       await expect(page.locator('.dv-now iframe')).toHaveAttribute('title', 'The other side')
       if (shelve) await page.getByRole('button', { name: 'Put away' }).click()
     })
-    await expect(page.locator('.dv-tools button').first()).toHaveText(shelve ? 'Slide out' : 'Stop spin')
+    const live = await page.locator('.dv-stage').getAttribute('data-render') === 'ready'
+    const primary = page.locator('.dv-tools button').first()
+    await expect(primary).toHaveText(shelve ? 'Slide out' : live ? 'Stop spin' : 'Pause')
     await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)
     await expect(page.getByRole('button', { name: 'Put away' })).toHaveCount(shelve ? 0 : 1)
     await expect.poll(() => visits.at(-1)).toBe('/embed/00000000002')
+    if (!live && !shelve) {
+      await primary.click()
+      await expect(primary).toHaveText('Listen')
+      await primary.click()
+      await expect(primary).toHaveText('Pause')
+      await expect(page.locator('.dv-cut [aria-pressed=true]')).toHaveText(/B1.*The other side/)
+      await expect(page.locator('.dv-now iframe')).toHaveAttribute('title', 'The other side')
+    }
   })
 }
 
@@ -431,7 +591,9 @@ test('a touch can cross the transition from preview to scene without being lost'
     await page.mouse.down()
   })
   await page.mouse.up()
-  await expect(page.locator('.dv-tools button').first()).toHaveText('Stop spin', { timeout: 7000 })
+  if (await page.locator('.dv-stage').getAttribute('data-render') === 'ready')
+    await expect(page.locator('.dv-tools button').first()).toHaveText('Stop spin', { timeout: 7000 })
+  else await expect(page.getByRole('button', { name: /spin/i })).toHaveCount(0)
   await expect(page.locator('.dv-tracks [aria-pressed=true],iframe,audio,video')).toHaveCount(0)
   expect(unexpected).toEqual([])
 })
@@ -448,9 +610,10 @@ test('a later cut choice replaces a spin request made during startup', async ({ 
   if (await last.isEnabled()) {
     await expect(last).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('.dv-position')).toHaveText('B')
-    await expect(action).toHaveText('Spin')
+    if (await page.locator('.dv-stage').getAttribute('data-render') === 'ready')
+      await expect(action).toHaveText('Spin')
   } else {
-    await expect(action).toHaveText('Stop spin')
+    await expect(page.getByRole('button', { name: /spin/i })).toHaveCount(0)
   }
   await expect(page.locator('iframe,audio,video')).toHaveCount(0)
   expect(unexpected).toEqual([])
@@ -486,7 +649,7 @@ test('a CD shows its own case and both lists with no borrowed grooves or media',
   await page.route('**/api/v1/vision', r => r.fulfill({ json: { items: [two, cd] } }))
   await page.goto('/vision.html?release_id=9')
   await expect(page.locator('.dv-edition')).toContainText('CD · Limited edition · #9')
-  await expect(page.getByRole('button', { name: /Edition videos/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Extras/ })).toHaveCount(0)
   await expect(page.locator('.dv-strip [aria-current=true] img')).toHaveAttribute('src', '/test/case.svg')
   await expect(page.locator('.dv-case img')).toHaveAttribute('src', '/test/case.svg')
   await page.getByRole('button', { name: 'Back cover', exact: true }).click()
@@ -598,10 +761,10 @@ test('the archive keeps its only player inside the inspector and leaves the sear
   await expect.poll(() => page.evaluate(() => window.playingVideo)).toBe('00000000001')
   await expect(page.locator('.youtube-frame')).toHaveCount(1)
   await expect(viewer.locator('.youtube-frame')).toBeInViewport({ ratio: .99 })
-  const second = viewer.locator('.dv-cut [aria-label^="Play video"]').last()
+  const second = viewer.locator('.dv-cut [data-face][aria-label]').last()
   await page.evaluate(() => { window.refusesVideos = true })
   await second.click()
-  await expect(viewer.getByRole('button', { name: 'Try again' })).toBeVisible()
+  await expect(viewer.getByRole('button', { name: 'Try again', exact: true })).toBeVisible()
   await expect(viewer.locator('.youtube-frame')).toHaveCount(0)
   await page.evaluate(() => { window.refusesVideos = false })
   await second.click()

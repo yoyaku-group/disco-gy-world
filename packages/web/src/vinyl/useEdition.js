@@ -29,6 +29,7 @@ export default function useEdition(sku) {
           loadAssets(assets) { next.assets = assets },
           loadGrooves(tracks) { next.tracks = tracks },
         }, answer.data, { presentation: 'deck' })
+        next.payload = answer.data
         next.discs = answer.data.disc_count
         next.format = answer.data.disc_format
         next.verified = true

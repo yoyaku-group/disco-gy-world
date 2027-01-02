@@ -102,8 +102,15 @@ test('a tap beside the sleeve steps, a swipe steps and is never a tap', async ({
   await page.goto('/?genre=meadow')
   await expect(sheet(page)).toBeVisible()
   const first = await sheet(page).textContent()
+  // Otherwise the tap can win the race with the inspection control and
+  // miss a regression where its invisible hit area covers the whole row.
+  const expand = page.locator('.vinyl-mini .vinyl-expand')
+  await expect(expand).toBeVisible()
   const row = page.locator('.stop-row')
   const box = await row.boundingBox()
+  const control = await expand.boundingBox()
+  expect(control.height).toBeGreaterThanOrEqual(44)
+  expect(control.y).toBeGreaterThan(box.y + 24)
   const tapAt = (x) => (test.info().project.use.hasTouch
     ? page.touchscreen.tap(x, box.y + 24) : page.mouse.click(x, box.y + 24))
   // The free space to the right of the compact viewer still steps.

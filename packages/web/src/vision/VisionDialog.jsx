@@ -7,12 +7,18 @@ import Vision from './Vision'
 
 // Mount only after consent. The browse page keeps its query and its player
 // store, while the sole visible frame belongs to the inspector.
-function ArchivePlayer({ clip }) {
+function ArchivePlayer({ clip, controlRef, report }) {
   const t = useCopy()
   const [request] = useState(() => ({
     video: clip.id, title: clip.title, section: 'browse', inspector: true,
   }))
   const active = usePlayerStore(s => s.video === request)
+  const status = usePlayerStore(s => s.status)
+  useEffect(() => {
+    report(active ? status : 'failed')
+    if (active) controlRef.current = () => usePlayerStore.getState().toggle()
+    return () => { controlRef.current = null }
+  }, [active, status, report, controlRef])
   const unavailable = usePlayerStore(s => !!s.gone[clip.id])
   useLayoutEffect(() => {
     // A new explicit tap may retry a failed request. Store updates alone

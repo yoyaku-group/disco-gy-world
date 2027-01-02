@@ -1,6 +1,6 @@
 /* One selected pressing, within the original height of the sleeve rail. */
 .app .stop-row.pressing-row { position: relative; }
-/* The disc takes the place of the next sleeve. A flat record has none, and its row does not move. */
+/* The label takes the place of the next sleeve. A flat record has none, and its row does not move. */
 .app .pressing-row:has([data-part='Vinyl']) .stop-track .slot:not([data-front]) { visibility: hidden; }
 .app .pressing-row .slot[data-front] .cover:not([data-paper]) img { object-fit: contain; background: var(--paper); }
 .app .pressing-row .slot:not([data-front]) { height: var(--sleeve); min-height: 0; overflow: hidden; }
@@ -17,56 +17,20 @@
 .vinyl-inline { height: var(--sleeve); width: var(--sleeve); container-type: size; }
 .vinyl-turn {
   position: absolute; inset: 0 0 16%; display: grid; place-items: center;
-  perspective: 700px;
-}
-.vinyl-disc {
-  position: relative; width: 83%; aspect-ratio: 1;
-  filter: drop-shadow(0 5px 4px #0008);
-}
-.vinyl-disc canvas, .vinyl-plane, .vinyl-plane svg, .vinyl-disc::before {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-}
-.vinyl-disc::before, .vinyl-mini .vinyl-expand > i, .vinyl-standby {
-  content: ''; border-radius: 50%;
-  background: var(--record-light, conic-gradient(#101113, #27282a, #101113, #27282a, #101113));
-  box-shadow: inset 0 0 0 1px var(--record-edge, #ffffff38);
-}
-.vinyl-disc::before, .vinyl-plane { transform: scaleY(.94); }
-.vinyl-disc:has([data-drawn])::before { display: none; }
-.vinyl-plane svg { overflow: visible; }
-.vinyl-plane circle {
-  fill: none; stroke: transparent; pointer-events: stroke;
-  transition: stroke .16s ease;
-}
-.vinyl-plane circle.vinyl-cut { stroke: var(--vinyl-gap, #08090bd9); pointer-events: none; }
-/* The shared material already paints its separations. Keep SVG for fallback. */
-.vinyl-disc[data-finish] canvas[data-drawn] + .vinyl-plane .vinyl-cut { stroke: none; }
-.vinyl-plane circle[data-playable="true"] { cursor: pointer; }
-.vinyl-plane circle[data-current="true"] { stroke: var(--vinyl-active, #1e90ff66); }
-@media (hover: none) { .vinyl-tip { display: none; } }
-@media (hover: hover) {
-  .vinyl-plane circle[data-playable="true"]:hover { stroke: var(--vinyl-hover, #56b5ff88); }
-}
-.vinyl-paper, .vinyl-hub {
-  position: absolute; inset: var(--vinyl-inset, 32%); border-radius: 50%; overflow: hidden;
+  container-type: size;
 }
 .vinyl-paper {
-  font: 600 10px/1 monospace; color: #222629; background: #e0d9c4;
-  border: 1px solid #0008; text-align: center;
-  animation: vinyl-spin var(--vinyl-spin, 2.4s) linear infinite paused;
+  position: relative; width: 100cqmin; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+  font: 600 12cqmin/1 monospace; color: #222629; background: #e0d9c4;
+  text-align: center; display: grid; place-content: center; gap: .5em;
 }
-.vinyl-paper b, .vinyl-paper small { position: absolute; left: 0; width: 100%; top: 14%; }
-.vinyl-paper small { top: 68%; font-size: .65em; white-space: nowrap; overflow: hidden; }
-.vinyl-paper img { width: 100%; height: 100%; object-fit: cover; position: relative; display: block; filter: brightness(var(--record-paper, 1)); }
-.vinyl-paper::after { content: ''; position: absolute; inset: 46%; background: #111315; border-radius: 50%; }
-.vinyl-disc[data-running="true"] .vinyl-paper { animation-play-state: running; }
-@keyframes vinyl-spin { to { transform: rotate(360deg); } }
-.vinyl-standby { position: absolute; inset: 9%; }
-.vinyl-tip {
-  position: absolute; pointer-events: none; left: 50%; bottom: 0; transform: translateX(-50%);
-  color: white; background: #14171af5; max-width: 116%; overflow: hidden; text-overflow: ellipsis;
-  font: 500 12px/1.25 monospace; padding: 5px; white-space: nowrap;
-}
+.vinyl-paper small { font-size: .65em; }
+.vinyl-paper img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #e0d9c4; }
+.vinyl-scene { position: absolute; inset: 0; contain: size; touch-action: none; }
+.vinyl-scene[data-live=false] { opacity: 0; pointer-events: none; }
+.vinyl-scene canvas { display: block; cursor: grab; touch-action: none; }
+.vinyl-scene canvas:active { cursor: grabbing; }
+.vinyl-scene .groove-tooltip { max-width: 75%; overflow-wrap: anywhere; }
 .vinyl-sides {
   position: absolute; inset: auto 0 0; display: flex; border-top: 1px solid #ffffff24;
   height: max(16%, 30px); background: #212529; overflow-x: auto;
@@ -80,28 +44,29 @@
 .vinyl-expand, .vinyl-close {
   position: absolute; inset: 0 0 auto auto; width: 36px; height: 36px; display: grid; place-items: center;
 }
+.vinyl-inline .vinyl-expand { inset: 0 0 max(16%, 30px); width: auto; height: auto; place-items: start end; padding: 8px; }
+.vinyl-inline .vinyl-expand svg { background: #212529; }
 .vinyl-inline button:focus-visible, .vinyl-dialog button:focus-visible { outline: 2px solid #89cfff; outline-offset: -3px; }
 @container (height < 180px) {
   .vinyl-turn { bottom: 31px; }
-  .vinyl-disc { width: min(81%, calc(100cqh - 31px)); }
-  .vinyl-paper small { display: none; }
 }
-/* Phone: the cover, and half of its record behind it. They take the height that the words, the
-   tracks and the buttons leave: 48px on the shortest screens, 168px at most, and less
-   on a narrow one, where the words beside the record need their room. */
+/* Phone: an explicit inspection button next to the sleeve. */
 .app:not([data-layout='computer']) .stop .stop-row.pressing-row { --chip: clamp(48px, calc(100dvh - 568px), min(168px, (100vw - 142px) / 1.5)); --sleeve: var(--chip); padding-left: calc(var(--m) + var(--sl)); }
 .app[data-layout='sideways'] .stop .stop-row.pressing-row { --chip: 48px; }
 .app:not([data-layout='computer']) .pressing-row .sleeve { --sleeve: var(--chip); }
 .app .pressing-row .slot-record:not([data-front]) { max-height: var(--sleeve); }
-.vinyl-mini { left: calc(var(--m) + var(--sl) + var(--chip)); width: max-content; height: var(--chip); color: var(--ink); }
-.vinyl-mini .vinyl-expand { position: relative; inset: auto; height: 100%; width: auto; display: flex; gap: 8px; font-size: .9rem; font-weight: 600; }
-.vinyl-mini .vinyl-expand > i { height: calc(var(--chip) - 2px); width: calc(var(--chip) - 2px); margin-left: calc(1px - var(--chip) / 2); clip-path: inset(0 0 0 50%); }
-/* Above and below the words, the paper beside the record still steps to the next one. */
-.vinyl-mini, .vinyl-mini .vinyl-expand { pointer-events: none; }
-.vinyl-mini .vinyl-expand > *, .vinyl-mini .vinyl-dialog { pointer-events: auto; }
-.vinyl-mini .vinyl-expand > :not(i) { min-height: 48px; display: flex; align-items: center; }
+/* Only the visible control opens the viewer. Keep the space above and
+   below it available for taps and swipes through the sleeve rail. */
+.vinyl-mini {
+  left: calc(var(--m) + var(--sl) + var(--chip)); width: max-content; height: var(--chip);
+  display: flex; align-items: center; color: var(--ink); pointer-events: none;
+}
+.vinyl-mini .vinyl-expand, .vinyl-mini .vinyl-dialog { pointer-events: auto; }
+.vinyl-mini .vinyl-expand {
+  position: relative; inset: auto; width: auto; height: auto; min-width: 44px; min-height: 44px;
+  margin-left: 12px; display: flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 600;
+}
 .app[data-layout='sideways'] .vinyl-mini .vinyl-expand > span { display: none; }
-.app[data-layout='sideways'] .vinyl-mini .vinyl-expand { pointer-events: auto; }
 /* Native top layer keeps the map and its keyboard shortcuts out of the dialog. */
 .vinyl-dialog {
   margin: auto; border: 1px solid #3b4148; padding: 0; width: min(890px, 94vw);
@@ -112,8 +77,6 @@
 .vinyl-stage { position: relative; aspect-ratio: 1; background: radial-gradient(ellipse, #353b41, #191d21); touch-action: pinch-zoom; }
 .vinyl-stage .vinyl-sides { height: 48px; }
 .vinyl-stage .vinyl-turn { bottom: 48px; }
-.vinyl-stage .vinyl-disc { width: 86%; }
-.vinyl-stage .vinyl-paper { font-size: clamp(14px, 2vw, 21px); }
 .vinyl-close { z-index: 1; width: 48px; height: 48px; font: 300 28px/1 sans-serif; color: white; }
 .vinyl-notes { display: flex; flex-direction: column; align-self: stretch; min-width: 0; padding: 32px 24px; overflow-wrap: anywhere; }
 .vinyl-notes small, .vinyl-notes b { font: 500 13px/1.4 monospace; color: #b6c1cc; }
@@ -143,8 +106,4 @@
   .vinyl-body { grid-template-columns: min(48%, 92dvh) 1fr; }
   .vinyl-notes { padding: 14px; }
   .vinyl-notes ol { margin-top: 10px; }
-  .vinyl-stage .vinyl-disc { width: min(84%, calc(92dvh - 48px)); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vinyl-disc[data-running="true"] .vinyl-paper { animation: none; }
 }

@@ -142,3 +142,27 @@ export function faceOf(sides, k) {
 const labelKeys = ['labelA', 'labelB', 'disc2LabelA', 'disc2LabelB', 'disc3LabelA', 'disc3LabelB', 'disc4LabelA', 'disc4LabelB']
 export const labelKey = (side) => labelKeys[side.charCodeAt(0) - 65]
 export const labelOf = (assets, side) => assets?.[labelKey(side)]
+
+// Adapt the shop's silent payload to the same interactive scene as the
+// archive. Only physical tracks get a raycast target. The playback index
+// comes from the independently matched sides, never from array order.
+export function sceneOf(edition) {
+  if (!edition?.payload || !edition.verified || edition.flat) return null
+  const tracks = (edition.tracks || []).filter(t => /^[A-H]\d{0,2}$/.test(t.position))
+    .map((track, i) => ({ ...track, edition_track_id: String(track.edition_track_id || 'slot-' + i) }))
+  const count = Number(edition.discs ?? 1)
+  if (!Number.isInteger(count) || count < 1 || count > 4) return null
+  const sides = 'ABCDEFGH'.slice(0, count * 2).split('')
+  if (tracks.some(t => !sides.includes(t.position[0]))) return null
+  if (new Set(tracks.map(t => canonical(t.position))).size !== tracks.length ||
+      new Set(tracks.map(t => t.edition_track_id)).size !== tracks.length) return null
+  // The scene computes multi-disc bounds before applying its payload. The
+  // older endpoint can omit render_mode even for a verified pressing.
+  const assets = edition.payload.assets || {}
+  const mode = edition.payload.render_mode || (assets.cover_front ? 'sleeve_and_disc' : 'disc_only')
+  return {
+    id: 'shop-' + edition.sku, format: edition.format || '12', sides,
+    scans: [], display: [], tracks,
+    payload: { ...edition.payload, assets, render_mode: mode, disc_count: count, tracklist: tracks },
+  }
+}

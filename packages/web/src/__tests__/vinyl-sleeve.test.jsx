@@ -33,7 +33,7 @@ afterEach(() => {
   ;[window.innerWidth, window.innerHeight] = size
 })
 
-describe.each([['a phone', 390, 844, '.vinyl-expand'], ['a computer', 1280, 720, '.vinyl-disc']])('on %s', (_, width, height, disc) => {
+describe.each([['a phone', 390, 844, '.vinyl-expand'], ['a computer', 1280, 720, '.vinyl-paper']])('on %s', (_, width, height, disc) => {
   beforeEach(() => { [window.innerWidth, window.innerHeight] = [width, height] })
 
   it('a flat record is its photo alone', async () => {
