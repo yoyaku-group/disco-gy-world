@@ -33,6 +33,13 @@ function InlinePlayer({ clip, controlRef, report }) {
     return () => frame.remove()
   }, [clip, failed, t])
   useEffect(() => {
+    if (!nativeOnly) return
+    // The frame owns its controls when the API is unavailable. Repeating a
+    // selection should reach those controls without navigating the frame.
+    controlRef.current = () => holder.current?.querySelector('iframe')?.focus()
+    return () => { controlRef.current = null }
+  }, [nativeOnly, controlRef])
+  useEffect(() => {
     if (!YT || failed) return
     let disposed = false
     const change = next => { if (!disposed) set(next) }

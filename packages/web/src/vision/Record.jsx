@@ -273,7 +273,7 @@ export default function Record({ item, Player, objectOnly, picked }) {
       controlRef.current(playback === 'playing')
       // Pausing preserves the current inspection. Resuming from the row
       // explicitly brings that cut and its face back into view.
-      if (playback === 'playing') return
+      if (playback === 'playing' || playback === 'native') return
     } else {
       report('loading')
       setChosen({ ...clip, request: (chosen?.request || 0) + 1 })

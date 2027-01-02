@@ -156,9 +156,13 @@ export function sceneOf(edition) {
   if (tracks.some(t => !sides.includes(t.position[0]))) return null
   if (new Set(tracks.map(t => canonical(t.position))).size !== tracks.length ||
       new Set(tracks.map(t => t.edition_track_id)).size !== tracks.length) return null
+  // The scene computes multi-disc bounds before applying its payload. The
+  // older endpoint can omit render_mode even for a verified pressing.
+  const assets = edition.payload.assets || {}
+  const mode = edition.payload.render_mode || (assets.cover_front ? 'sleeve_and_disc' : 'disc_only')
   return {
     id: 'shop-' + edition.sku, format: edition.format || '12', sides,
     scans: [], display: [], tracks,
-    payload: { ...edition.payload, assets: edition.payload.assets || {}, disc_count: count, tracklist: tracks },
+    payload: { ...edition.payload, assets, render_mode: mode, disc_count: count, tracklist: tracks },
   }
 }

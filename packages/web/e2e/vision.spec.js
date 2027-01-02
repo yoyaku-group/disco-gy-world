@@ -139,7 +139,12 @@ test('the visible player stays usable when only the optional controls script fai
   const row = page.locator('.dv-cut [data-face][aria-label]').first()
   await row.click()
   await expect(row).toHaveAttribute('data-playback', 'native')
-  await expect(page.locator('.dv-now iframe')).toBeVisible()
+  const frame = page.locator('.dv-now iframe')
+  await expect(frame).toBeVisible()
+  await frame.evaluate(el => { el.dataset.position = '84' })
+  await row.click()
+  await expect(frame).toBeFocused()
+  await expect(frame).toHaveAttribute('data-position', '84')
   expect(visits).toEqual(['/embed/00000000001'])
 })
 

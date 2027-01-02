@@ -44,8 +44,9 @@ it('only mounts the real scene on demand and routes an exact physical cut to the
   const play = vi.fn()
   const original = usePlayerStore.getState()
   const record = { sku: 'TEST', artists: [], title: 'Physical' }
-  const edition = { sku: record.sku, verified: true, payload: {}, tracks: [
+  const edition = { sku: record.sku, verified: true, discs: 2, payload: {}, tracks: [
     { position: 'A1', title: 'First' }, { position: 'A2', title: 'Silent' },
+    { position: 'B1', title: 'Second' }, { position: 'C1', title: 'Third' },
   ] }
   usePlayerStore.setState({ play, tracks: { TEST: { list: [{ title: 'A1 First' }] } } })
   try {
@@ -55,6 +56,11 @@ it('only mounts the real scene on demand and routes an exact physical cut to the
     await waitFor(() => expect(container.querySelector('.vinyl-scene')?.dataset.live).toBe('true'))
     const [, item, callbacks] = mount.mock.calls[0]
     const gesture = i => callbacks.onActivate({ open: true, side: 'A', track: item.tracks[i].edition_track_id })
+    act(() => { callbacks.onChange({ side: 'D', open: true }) })
+    expect(container.querySelector('.vinyl-sides').textContent).toBe('ABC')
+    expect(container.querySelector('.vinyl-sides [aria-pressed=true], .vinyl-paper, .vinyl-notes li')).toBeNull()
+    act(() => { callbacks.onChange({ side: 'A', open: true }) })
+    expect(container.querySelectorAll('.vinyl-notes li')).toHaveLength(2)
     expect(gesture(1)).toBe(false)
     expect(play).not.toHaveBeenCalled()
     act(() => { expect(gesture(0)).toBe(true) })

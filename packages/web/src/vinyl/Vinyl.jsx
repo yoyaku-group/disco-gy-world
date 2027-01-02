@@ -184,14 +184,18 @@ export default function Vinyl({ record, desktop, edition, again }) {
   // A manual flip lasts until a different track starts, even if it is on the
   // same pressing. Pausing and opening the dialog leave the inspection intact.
   if (inspection && inspection.key !== key) setInspection(null)
-  const face = (sides[inspection?.face] && inspection.face) || selected || names[0] || ''
-  const rows = [...(sides[face] ?? []), ...unplaced(sides, clips)]
+  // A physical flip can expose an undocumented reverse. The scene keeps
+  // its physical slot, but no label, button or track belongs to that face.
+  const unknown = expanded && inspection?.key === key && !sides[inspection.face]
+  const face = unknown ? '' : (sides[inspection?.face] && inspection.face) || selected || names[0] || ''
+  const rows = unknown ? [] : [...(sides[face] ?? []), ...unplaced(sides, clips)]
   const open = () => {
     if (edition && !edition.verified) again()
     setExpanded(true)
   }
   const close = () => {
     restoreFocus.current = true
+    if (unknown) setInspection(null)
     setExpanded(false)
   }
   const select = (k) => {
@@ -202,7 +206,7 @@ export default function Vinyl({ record, desktop, edition, again }) {
     else player.play(record, k)
   }
   const turn = face => setInspection({ key, face })
-  const artwork = <Paper key={sku + face} sku={sku} side={face} url={labelOf(edition?.assets, face)} />
+  const artwork = !unknown && <Paper key={sku + face} sku={sku} side={face} url={labelOf(edition?.assets, face)} />
   const platter = (
     <>
       <div className="vinyl-turn" data-face={face} data-running={running}>
