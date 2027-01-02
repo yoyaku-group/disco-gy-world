@@ -2,7 +2,8 @@
 
 The index of words only knows which editions hold the words. The first POOL of them, the oldest
 entries of the archive, where the records everybody files are, are weighed here; the others follow in
-the order of their number. Each record comes once, with the pressing that answers best, then all the
+the order of their number. With a filter (a genre, some years), they are looked for among the first
+SCANNED that hold the words: a common word is on hundreds of thousands. Each record comes once, with the pressing that answers best, then all the
 other pressings."""
 
 import re
@@ -12,6 +13,7 @@ from math import log2
 from .facets import heard
 
 POOL = 3000
+SCANNED = 20_000
 RANKED, AFTER = 0, 1  # what a cursor counts: places in the weighed ones, or the last number seen
 
 
@@ -31,7 +33,7 @@ def answer(row, asked: str) -> int:
     artists, titles = parts(row["artist"]), parts(row["title"])
     points = 0
     if fold(row["catno"]).replace(" ", "") == asked.replace(" ", ""):
-        points += 100
+        points += 100 if re.search(r"\d", asked) else 10  # "Love" is a word before it is a reference
     if asked in titles or asked == fold(row["title"]):
         points += 45  # a record that bears the name of its artist is no better an answer
     elif asked in artists:
@@ -62,19 +64,50 @@ def order(rows, asked: str) -> list[int]:
     return [number for _, number in sorted(heads) + sorted(others)]
 
 
-def page(db, clauses: list[str], params: list, asked: str, cursor: str | None, limit: int):
-    """The editions of a page, and the cursor of the next one. `clauses` hold the words and the filters."""
+def stocked(rows, asked: str, sort: str, cursor: str | None, limit: int):
+    """The same for the few records on sale, `rows`: reading them all is faster than asking the index of words."""
+    words = set(fold(asked).split())
+    rows = {row["id"]: dict(row) for row in rows
+            if words <= set(fold(" ".join(row[c] or "" for c in ("title", "artist", "label", "catno", "styles"))).split())}
+    at = int(cursor.split("-")[1]) if cursor else 0
+    if sort == "best":
+        numbers = order([{**row, "played": row["videos"] != ""} for row in rows.values()], asked)
+        return [rows[n] for n in numbers[at:at + limit]], f"{RANKED}-{at + limit}" if len(numbers) > at + limit else None
+    numbers = sorted((n for n in rows if not at or n < at), reverse=True)
+    found = [rows[n] for n in numbers[:limit]]
+    return found, f"{found[-1]['year']}-{found[-1]['id']}" if len(numbers) > limit else None
+
+
+def page(db, match: str, clauses: list[str], params: list, asked: str, cursor: str | None, limit: int):
+    """The editions of a page, and the cursor of the next one. `match` are the words, `clauses` the filters."""
     kind, at = map(int, cursor.split("-")) if cursor else (RANKED, 0)
-    source = f"FROM words CROSS JOIN edition e ON e.id=words.rowid WHERE {' AND '.join(clauses)}"
+    where = " AND ".join(clauses)
     if kind == RANKED:
         pool = db.execute("SELECT e.id,e.master,e.year,e.artist,e.title,e.label,e.catno,e.videos<>'' AS played "
-                          f"{source} ORDER BY words.rowid LIMIT ?", [*params, POOL]).fetchall()
+                          "FROM (SELECT rowid AS number FROM words WHERE words MATCH ? ORDER BY rowid LIMIT ?) w "
+                          f"CROSS JOIN edition e ON e.id=w.number WHERE {where} LIMIT ?",
+                          [match, SCANNED, *params, POOL]).fetchall()
+        # Where the weighed ones end: at the last one of a full pool, or at the last number looked at.
+        last = pool[-1]["id"] if len(pool) == POOL else None
+        if last is None:
+            row = db.execute("SELECT rowid FROM words WHERE words MATCH ? ORDER BY rowid LIMIT 1 OFFSET ?",
+                             (match, SCANNED - 1)).fetchone()
+            last = row and row[0]
         numbers = order(pool, asked)[at:at + limit]
         found = [dict(db.execute("SELECT * FROM edition WHERE id=?", (number,)).fetchone()) for number in numbers]
         rows = [heard(db, row) for row in found]
         if at + limit < len(pool):
             return rows, f"{RANKED}-{at + limit}"
-        return rows, f"{AFTER}-{pool[-1]['id']}" if len(pool) == POOL else None
-    rows = db.execute(f"SELECT e.* {source} AND words.rowid>? ORDER BY words.rowid LIMIT ?",
-                      [*params, at, limit + 1]).fetchall()
+        if last is None or len(rows) >= limit:
+            return rows, f"{AFTER}-{last}" if last is not None else None
+        others, more = after(db, match, where, params, last, limit - len(rows))
+        return rows + others, more
+    return after(db, match, where, params, at, limit)
+
+
+def after(db, match: str, where: str, params: list, at: int, limit: int):
+    """The editions that follow the weighed ones, by their number."""
+    rows = db.execute("SELECT e.* FROM words CROSS JOIN edition e ON e.id=words.rowid "
+                      f"WHERE words MATCH ? AND words.rowid>? AND {where} ORDER BY words.rowid LIMIT ?",
+                      [match, at, *params, limit + 1]).fetchall()
     return [heard(db, dict(row)) for row in rows[:limit]], f"{AFTER}-{rows[limit - 1]['id']}" if len(rows) > limit else None

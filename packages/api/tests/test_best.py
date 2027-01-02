@@ -2,6 +2,7 @@
 import pytest
 
 from packages.api import best
+from packages.api.routes import world
 from packages.pipeline.world_archive import build
 
 # id, master, year, artist, title, label, reference, video
@@ -52,6 +53,13 @@ def test_a_reference_finds_its_own_pressing_with_the_music_of_the_record(search)
     assert answer["items"][0]["videos"][0]["id"] == "abcdefghijk"
 
 
+def test_a_reference_without_a_number_is_first_of_all_a_word():
+    row = {"id": 1, "master": 0, "year": 1999, "artist": "Someone", "title": "Else", "label": "Tiny", "catno": "Love", "played": 1}
+    titled = {**row, "id": 2, "title": "Love", "catno": "T 2"}
+    assert best.order([row, titled], "love") == [2, 1]
+    assert best.order([titled, {**row, "catno": "Love 7"}], "love 7") == [1, 2]
+
+
 @pytest.mark.parametrize("path", ["releases?genre=disco", "releases?master=30", "releases?q=monday"])
 def test_every_list_gives_a_silent_pressing_the_videos_of_its_record(search, client, path):
     answer = client.get("/api/v1/" + path).json()
@@ -64,17 +72,39 @@ def test_accents_do_not_count(search):
     assert found(search(q="bjork debut")) == [7]
 
 
-@pytest.mark.parametrize("pool", [3000, 3])
-def test_every_pressing_comes_once_page_after_page(search, monkeypatch, pool):
-    monkeypatch.setattr(best, "POOL", pool)
+def all_pages(search, **query):
     seen, cursor = [], None
     for _ in range(10):
-        answer = search(q="blue monday", limit=2, **({"cursor": cursor} if cursor else {}))
+        answer = search(**query, **({"cursor": cursor} if cursor else {}))
         seen += found(answer)
         cursor = answer["next"]
         if not cursor:
-            break
-    assert sorted(seen) == [1, 2, 3, 4, 5, 6]
+            return seen
+    raise AssertionError("it never ends")
+
+
+@pytest.mark.parametrize("pool,scanned", [(3000, 20_000), (3, 20_000), (3000, 2), (3000, 6), (2, 3)])
+@pytest.mark.parametrize("limit", [1, 2, 30])
+def test_every_pressing_comes_once_page_after_page(search, monkeypatch, pool, scanned, limit):
+    monkeypatch.setattr(best, "POOL", pool)
+    monkeypatch.setattr(best, "SCANNED", scanned)
+    assert sorted(all_pages(search, q="blue monday", limit=limit)) == [1, 2, 3, 4, 5, 6]
+    # Nothing among the first ones looked at: the page is filled with those that follow.
+    assert sorted(all_pages(search, q="blue monday", limit=limit, year_min=1995)) == [5, 6]
+    assert search(q="blue monday", limit=limit, year_min=1995)["items"]
+
+
+@pytest.mark.parametrize("sort", ["best", "newest"])
+def test_a_search_among_what_is_on_sale_gives_the_same_as_everywhere(search, monkeypatch, sort):
+    sale = {n: {"state": "buy", "has_audio": False} for n in (2, 3, 5, 7)} | {4: {"state": "gone", "has_audio": False}}
+    monkeypatch.setattr(world, "offers", lambda shop, rows=None: sale)
+    everywhere = [n for n in all_pages(search, q="blue monday", sort=sort) if n in (2, 3, 5)]
+    for limit in (1, 2, 30):
+        stocked = all_pages(search, q="blue monday", sort=sort, mode="available", limit=limit)
+        assert sorted(stocked) == sorted(everywhere) and (sort == "best" or stocked == [5, 3, 2])
+    assert found(search(q="Bjork DEBUT", sort=sort, mode="available")) == [7]
+    assert found(search(q="blue monday", sort=sort, mode="available", genre="disco", year_max=1990)) in ([3, 2], [2, 3])
+    assert "played" not in search(q="debut", sort=sort, mode="available")["items"][0]
 
 
 def test_the_filters_still_hold(search):
