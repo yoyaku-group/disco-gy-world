@@ -185,7 +185,9 @@ test('another family of music opens on its largest genre', async ({ page }) => {
 
 test('every pressing comes, page after page, and none twice', async ({ page }) => {
   await page.getByRole('button', { name: 'See every pressing (60)' }).click()
-  await expect(page.locator('.tile')).toHaveCount(48)
+  // The first page, from its head. Where its end is near the window, the next one is already on its way.
+  await expect(page.locator('.tile').nth(47)).toBeAttached()
+  expect((await page.locator('.wall').boundingBox()).y).toBeLessThan(60)
   await page.locator('.tile').last().scrollIntoViewIfNeeded()
   await expect(page.locator('.tile')).toHaveCount(60)
   expect(new Set(await names(page)).size).toBe(60)
