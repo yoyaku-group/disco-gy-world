@@ -13,6 +13,7 @@ import RecordStrip from '../shop/RecordStrip'
 import { useRecordSearch } from '../shop/records'
 import SelectionRow from '../player/SelectionRow'
 import { releasesOf } from '../panels/names'
+import { labelOf } from '../time/records'
 import { announce, note } from '../lib/announce'
 import { count, langOf, t, useLanguage } from '../lib/words'
 import { findNames, findPlaces, findTracks, norm, spelled } from '../utils/vibeSearch'
@@ -164,7 +165,7 @@ function Results({ q }) {
   const places = shown.places.filter((p) => p !== best).slice(0, 8)
   const heard = !!best && (!told || counts[best.id] > 0) // a place without a record starts no sound
   const atShop = new Set([...shown.artists, ...shown.labels].map(norm))
-  const onlyOurs = (names) => names.filter((name) => !atShop.has(norm(name)))
+  const onlyOurs = (names) => names.filter((name) => labelOf(name) && !atShop.has(norm(name)))
   const listening = close
     ? { artists: onlyOurs(close.ownArtists), labels: onlyOurs(close.ownLabels) }
     : { artists: onlyOurs(ours.artists).slice(0, 4), labels: onlyOurs(ours.labels).slice(0, 4) }

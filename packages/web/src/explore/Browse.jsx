@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { count, firstLanguage, t, useLanguage } from '../lib/words'
 import useStore from '../stores/useStore'
 import usePlayerStore from '../stores/usePlayerStore'
@@ -179,6 +179,7 @@ function Details({ id, update }) {
 
 export default function Browse({ page }) {
   useLanguage()
+  const everywhere = useRef(null)
   const update = (patch) => useStore.getState().openPage({ ...page, ...patch })
   const { genre, from, to, q, master, release } = page
   // Until the visitor chooses: what can be heard, each with its picture. A search or the pressings of a record look everywhere.
@@ -186,7 +187,10 @@ export default function Browse({ page }) {
   const path = 'releases?' + params({ genre, year_min: from, year_max: to, q, mode: mode !== 'all' && mode, master, sort: q && 'best' })
   // Words that find nothing in a genre, in some years or in what is on sale may be elsewhere.
   const widen = q && (genre || from || to || master || mode !== 'all')
-    ? () => update({ genre: '', from: null, to: null, master: null, mode: 'all' }) : null
+    ? () => {
+      update({ genre: '', from: null, to: null, master: null, mode: 'all' })
+      everywhere.current?.focus() // the button goes away: a keyboard goes on from what is now chosen
+    } : null
   return <div className="explore">
     <Video section="browse" />
     {release ? <Details id={release} update={update} /> : <>
@@ -196,7 +200,7 @@ export default function Browse({ page }) {
         maxLength={300} value={q || ''} onChange={(e) => update({ q: e.target.value })} />
       <div className="modes">
         {[['listen','Listen'],['available','In stock'],['all','All editions']].map(([value,label]) =>
-          <button key={value} aria-pressed={mode === value} onClick={() => update({ mode: value })}>{t(label)}</button>)}
+          <button key={value} ref={value === 'all' ? everywhere : null} aria-pressed={mode === value} onClick={() => update({ mode: value })}>{t(label)}</button>)}
       </div>
     </>}
     <Results key={path} path={path} update={update} hidden={!!release} widen={widen} />

@@ -100,6 +100,9 @@
 
 .selection-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: var(--s3); width: 100%; padding: 10px 0; border-bottom: 1px solid var(--hair); line-height: 1.28; }
 .selection-row > .sel-disc { width: 72px; height: 72px; }
+/* The picture of its video over the drawn record, which stays when none comes. */
+.selection-row .picture { background: none; border-radius: 3px; }
+.selection-row .picture i { display: none; }
 .selection-row b, .selection-row span span, .selection-row small { display: block; overflow-wrap: anywhere; }
 .selection-row b { font-weight: 600; }
 .selection-row small { font-size: var(--t-small); }
